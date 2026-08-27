@@ -247,7 +247,7 @@ export default function AccountDashboard() {
               { label: 'Addresses', href: '/account/address', count: counts.addresses },
               { label: 'Settings', href: '/account/settings', count: null },
             ].map((item) => (
-              
+              <a
                 key={item.label}
                 href={item.href}
                 className="flex flex-col items-center justify-center gap-2 border-2 border-black py-6 text-center transition hover:bg-black hover:text-[#FFD400]"

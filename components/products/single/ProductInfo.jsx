@@ -1,0 +1,139 @@
+// components/products/single/ProductInfo.jsx
+
+import { Truck, ShieldCheck, Share2 } from 'lucide-react';
+import { toast } from 'sonner';
+import ProductPrice from './ProductPrice';
+import ProductColorSelector from './ProductColorSelector';
+import ProductSizeSelector from './ProductSizeSelector';
+import QuantitySelector from './QuantitySelector';
+import AddToCartSection from './AddToCartSection';
+import useProductSelection from '@/hooks/useProductSelection';
+import { colors as colorOptions } from '@/data/products/colorsData';
+import ProductBadge from '@/components/products/ProductBadge';
+
+export default function ProductInfo({ product }) {
+  const selection = useProductSelection(product);
+  const colorLabel = colorOptions.find((option) => option.id === selection.selectedColor)?.label;
+
+  const totalQuantity = product.sizes?.reduce((acc, s) => acc + (s.quantity || 0), 0) || 0;
+  const isOutOfStock = totalQuantity === 0;
+
+  const stockLabel = isOutOfStock
+    ? 'Out of stock'
+    : totalQuantity <= 15
+      ? 'Low Stock — Order Soon'
+      : 'In Stock';
+
+  const categoryName = product.category?.name ?? '';
+  const brandName = product.brand?.name ?? product.brand ?? '';
+
+  const tags = [brandName, categoryName, product.type].filter(Boolean);
+
+  const handleShare = () => {
+    if (typeof window !== 'undefined') {
+      navigator.clipboard.writeText(window.location.href);
+      toast.success('Product link copied to clipboard!');
+    }
+  };
+
+  return (
+    <div className="flex flex-col">
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-black/50">{brandName}</p>
+      <h1 className="mt-2 font-['Archivo'] font-extrabold text-3xl text-black md:text-4xl">
+        {product.name}
+      </h1>
+
+      {(product.isNew || product.isBestSeller || isOutOfStock || product.status === 'Sold Out') && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {(isOutOfStock || product.status === 'Sold Out') && <ProductBadge label="Sold Out" variant="sale" />}
+          {product.isNew && !(isOutOfStock || product.status === 'Sold Out') && <ProductBadge label="New Arrival" variant="new" />}
+          {product.isBestSeller && !(isOutOfStock || product.status === 'Sold Out') && <ProductBadge label="Best Seller" variant="sale" />}
+        </div>
+      )}
+
+      <div className="mt-4">
+        <ProductPrice price={product.price} salePrice={product.salePrice} />
+      </div>
+
+      <p
+        className={`mt-2 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.05em] ${
+          isOutOfStock ? 'text-black/50' : 'text-[#8A6B00]'
+        }`}
+      >
+        <span className={`inline-block h-2 w-2 rounded-full ${isOutOfStock ? 'bg-black/30' : 'bg-[#FFD400] border border-black'}`} />
+        {stockLabel}
+      </p>
+
+      <p className="mt-5 text-sm leading-relaxed text-black/70">{product.shortDescription}</p>
+
+      <div className="mt-6">
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
+          Color {colorLabel && <span className="text-black">— {colorLabel}</span>}
+        </p>
+        <ProductColorSelector
+          colors={product.colors}
+          selectedColor={selection.selectedColor}
+          onSelect={selection.setSelectedColor}
+        />
+      </div>
+
+      <div className="mt-6">
+        <ProductSizeSelector
+          sizes={product.sizes}
+          selectedSize={selection.selectedSize}
+          onSelect={selection.setSelectedSize}
+        />
+      </div>
+
+      <div className="mt-6">
+        <QuantitySelector
+          quantity={selection.quantity}
+          onIncrement={selection.increment}
+          onDecrement={selection.decrement}
+        />
+      </div>
+
+      <div className="mt-6">
+        <AddToCartSection product={product} selection={selection} />
+      </div>
+
+      <dl className="mt-8 space-y-2 border-t-2 border-black pt-6 font-mono text-sm text-black/80">
+        <div className="flex justify-between gap-4">
+          <dt>SKU</dt>
+          <dd>{product.sku}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt>Category</dt>
+          <dd>{categoryName || '—'}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt>Product Type</dt>
+          <dd>{product.type || '—'}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt>Tags</dt>
+          <dd className="text-right">{tags.join(', ') || '—'}</dd>
+        </div>
+      </dl>
+
+      <div className="mt-6 space-y-3 border-t-2 border-black pt-6 text-sm text-black/80">
+        <p className="flex items-center gap-2">
+          <Truck size={16} strokeWidth={1.75} /> {product.estimatedDelivery}
+        </p>
+        <p className="flex items-center gap-2">
+          <ShieldCheck size={16} strokeWidth={1.75} /> Secure checkout. Your information is protected.
+        </p>
+        <p className="text-black/60">{product.shippingNotice}</p>
+      </div>
+
+      <div className="mt-6 flex items-center gap-3 border-t-2 border-black pt-6">
+        <button
+          onClick={handleShare}
+          className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70 transition hover:text-black"
+        >
+          <Share2 size={14} strokeWidth={1.75} /> Share
+        </button>
+      </div>
+    </div>
+  );
+}

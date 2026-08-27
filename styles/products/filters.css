@@ -1,0 +1,31 @@
+.price-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: rgba(74, 29, 17, 0.25);
+  border-radius: 999px;
+}
+
+.price-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4a1d11;
+  cursor: pointer;
+  border: 2px solid #ece5db;
+}
+
+.price-range-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4a1d11;
+  cursor: pointer;
+  border: 2px solid #ece5db;
+}
+
+input[type='checkbox'] {
+  accent-color: #4a1d11;
+}

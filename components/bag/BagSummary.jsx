@@ -1,0 +1,59 @@
+// components/bag/BagSummary.jsx
+import Link from 'next/link';
+
+export default function BagSummary({ items }) {
+  const subtotal = items.reduce((sum, item) => {
+    return sum + (item.salePrice ?? item.price) * item.quantity;
+  }, 0);
+
+  const total = subtotal;
+
+  return (
+    <div className="border-2 border-black p-6 lg:p-8">
+      <h2 className="font-['Archivo'] font-extrabold uppercase text-xl text-black">
+        Order Summary
+      </h2>
+
+      <div className="mt-6 space-y-3 border-t-2 border-black/10 pt-6 text-sm text-black font-mono">
+        <div className="flex items-center justify-between">
+          <span className="text-black/60 font-sans">Subtotal</span>
+          <span>৳{subtotal.toLocaleString()}</span>
+        </div>
+
+        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.1em] text-black/50 font-sans">
+          <span>Shipping</span>
+          <span>Calculated at checkout</span>
+        </div>
+
+        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.1em] text-black/50 font-sans">
+          <span>Have a coupon?</span>
+          <span>Apply at checkout</span>
+        </div>
+
+        <div className="flex items-center justify-between border-t-2 border-black pt-4 text-base font-bold">
+          <span className="uppercase tracking-[0.1em] text-[11px] font-sans">Total</span>
+          <span className="text-xl">৳{total.toLocaleString()}</span>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-3">
+        <Link
+          href="/checkout"
+          className="block w-full bg-black py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black"
+        >
+          Proceed to Checkout
+        </Link>
+        <Link
+          href="/shop"
+          className="block w-full border-2 border-black py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-black hover:text-white"
+        >
+          Continue Shopping
+        </Link>
+      </div>
+
+      <p className="mt-5 text-center text-[10px] uppercase tracking-[0.1em] text-black/40">
+        Secure checkout · Multiple payment options · Cash on Delivery available
+      </p>
+    </div>
+  );
+}

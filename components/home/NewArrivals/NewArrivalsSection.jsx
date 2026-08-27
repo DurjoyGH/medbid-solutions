@@ -1,0 +1,21 @@
+// components/home/NewArrivals/NewArrivalsSection.jsx
+import SectionTitle from '../shared/SectionTitle';
+import SecondaryButton from '../shared/SecondaryButton';
+import ProductGrid from '@/components/products/ProductGrid';
+
+export default function NewArrivalsSection({ products }) {
+  if (!products || products.length === 0) return null;
+
+  return (
+    <section className="bg-[#F5F5F5] px-6 py-20 lg:px-10 border-b-2 border-black">
+      <div className="mx-auto flex max-w-[1440px] items-baseline justify-between">
+        <SectionTitle eyebrow="Just Landed" title="New Arrivals" />
+        <SecondaryButton href="/shop?sort=newest">View All</SecondaryButton>
+      </div>
+
+      <div className="mx-auto mt-10 max-w-[1440px]">
+        <ProductGrid products={products} />
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,7 @@
+.review-card + .review-card {
+  border-top: 1px solid rgba(74, 29, 17, 0.15);
+}
+
+.rating-star {
+  transition: color 0.2s ease, fill 0.2s ease;
+}

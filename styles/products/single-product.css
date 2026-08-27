@@ -1,0 +1,12 @@
+.product-gallery-thumb {
+  transition: border-color 0.3s ease, opacity 0.3s ease;
+}
+
+:where(button, a, input, select):focus-visible {
+  outline: 1px solid #4a1d11;
+  outline-offset: 2px;
+}
+
+html {
+  scroll-behavior: smooth;
+}

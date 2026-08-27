@@ -1,0 +1,44 @@
+//pages/api/admin/upload.js
+
+import formidable from "formidable";
+import fs from "fs";
+import { uploadToCloudinary } from "@/lib/cloudinary";
+
+export const config = { api: { bodyParser: false } };
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", ["POST"]);
+    return res.status(405).end();
+  }
+
+  const form = formidable({
+    multiples: true,
+    maxFileSize: 8 * 1024 * 1024,
+    filter: ({ mimetype }) => mimetype && mimetype.startsWith("image/"),
+  });
+
+  form.parse(req, async (err, fields, files) => {
+    if (err) return res.status(500).json({ error: "Upload failed." });
+
+    const folderField = fields.folder;
+    const folderName = Array.isArray(folderField) ? folderField[0] : folderField || "products";
+
+    const uploaded = Array.isArray(files.images) ? files.images : [files.images].filter(Boolean);
+    if (uploaded.length === 0) return res.status(400).json({ error: "No images received." });
+
+    try {
+      const urls = await Promise.all(
+        uploaded.map(async (file) => {
+          const buffer = fs.readFileSync(file.filepath);
+          const url = await uploadToCloudinary(buffer, folderName);
+          fs.unlink(file.filepath, () => {}); // clean up formidable's temp file
+          return url;
+        })
+      );
+      return res.status(200).json({ urls });
+    } catch (e) {
+      return res.status(500).json({ error: "Cloudinary upload failed: " + e.message });
+    }
+  });
+}

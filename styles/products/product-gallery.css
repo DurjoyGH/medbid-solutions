@@ -1,0 +1,16 @@
+.gallery-zoom-image {
+  will-change: transform;
+}
+
+.gallery-fade {
+  animation: galleryFadeIn 0.35s ease forwards;
+}
+
+@keyframes galleryFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

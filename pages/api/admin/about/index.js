@@ -1,0 +1,32 @@
+import dbConnect from "@/lib/dbConnect";
+import About from "@/models/About";
+
+export default async function handler(req, res) {
+  await dbConnect();
+  
+  if (req.method === "GET") {
+    let about = await About.findOne({});
+    if (!about) {
+      about = await About.create({ content: "Welcome to 64/4 Ateliers. Tell your story here..." });
+    }
+    return res.status(200).json(about);
+  }
+
+  if (req.method === "PUT") {
+    try {
+      let about = await About.findOne({});
+      if (!about) {
+        about = await About.create({ content: req.body.content });
+      } else {
+        about.content = req.body.content;
+        await about.save();
+      }
+      return res.status(200).json(about);
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  }
+
+  res.setHeader("Allow", ["GET", "PUT"]);
+  return res.status(405).end();
+}

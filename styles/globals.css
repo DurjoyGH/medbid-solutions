@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    border: none;
+    outline: none;
+    box-shadow: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  textarea:focus,
+  select:focus {
+    border: none;
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+@layer utilities {
+  .theme-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 10, 10, 0.4) rgba(10, 10, 10, 0.05);
+  }
+  .theme-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .theme-scrollbar::-webkit-scrollbar-track {
+    background: rgba(10, 10, 10, 0.05);
+  }
+  .theme-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(10, 10, 10, 0.4);
+    border-radius: 4px;
+  }
+  .theme-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(10, 10, 10, 0.6);
+  }
+
+  /* Hazard corner tick — the NovaMart signature mark */
+  .hazard-tick {
+    position: relative;
+  }
+  .hazard-tick::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 22px;
+    height: 6px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #ffd400,
+      #ffd400 4px,
+      #0a0a0a 4px,
+      #0a0a0a 8px
+    );
+  }
+
+  .hazard-strip {
+    background: repeating-linear-gradient(
+      -45deg,
+      #ffd400,
+      #ffd400 10px,
+      #0a0a0a 10px,
+      #0a0a0a 20px
+    );
+  }
+}

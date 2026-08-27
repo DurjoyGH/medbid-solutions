@@ -1,0 +1,16 @@
+.shop-banner {
+  background-color: #4a1d11;
+}
+
+.shop-banner h1 {
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+}
+
+:where(button, a, input, select):focus-visible {
+  outline: 1px solid #4a1d11;
+  outline-offset: 2px;
+}
+
+html {
+  scroll-behavior: smooth;
+}

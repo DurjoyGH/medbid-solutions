@@ -1,0 +1,171 @@
+// components/products/ProductQuickView.jsx
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { toast } from 'sonner';
+import useCart from '@/hooks/useCart';
+import ProductColorSelector from './ProductColorSelector';
+
+export default function ProductQuickView({ product, onClose }) {
+  const { addItem } = useCart();
+  const [selectedColor, setSelectedColor] = useState(null);
+  const [selectedSize, setSelectedSize] = useState(null);
+
+  useEffect(() => {
+    if (product) {
+      setSelectedColor(product.colors?.length === 1 ? product.colors[0] : null);
+      if (product.sizes?.length > 0) {
+        const first = product.sizes[0];
+        setSelectedSize(typeof first === 'string' ? first : first.size);
+      } else {
+        setSelectedSize(null);
+      }
+    }
+  }, [product]);
+  const [isAdding, setIsAdding] = useState(false);
+
+  const handleAddToCart = async () => {
+    if (!selectedSize) {
+      toast.error('Please select a size.');
+      return;
+    }
+
+    if (!selectedColor && product?.colors?.length > 0) {
+      toast.error('Please select a color.');
+      return;
+    }
+
+    setIsAdding(true);
+    try {
+      await addItem({
+        productId: product._id || product.id,
+        quantity: 1,
+        size: selectedSize,
+        color: selectedColor || '',
+      });
+      toast.success(`${product.name} added to your bag.`);
+      onClose();
+    } catch (error) {
+      toast.error('Failed to add to bag. Please try again.');
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {product && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 px-4 py-10"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ y: 24, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 24, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            onClick={(event) => event.stopPropagation()}
+            className="relative grid w-full max-w-3xl grid-cols-1 overflow-hidden border-2 border-black bg-white md:grid-cols-2"
+          >
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close quick view"
+              className="absolute right-4 top-4 z-10 text-black hover:text-[#B58900]"
+            >
+              <X size={20} strokeWidth={1.75} />
+            </button>
+
+            <div className="relative h-72 w-full md:h-full bg-[#F5F5F5]">
+              <Image
+                src={product.images[0]}
+                alt={product.name}
+                fill
+                sizes="50vw"
+                className="object-cover"
+              />
+            </div>
+
+            <div className="flex flex-col gap-4 p-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-black/50">
+                {product.brand?.name ?? product.brand ?? ''}
+              </p>
+              <h3 className="font-['Archivo'] font-extrabold text-2xl text-black">{product.name}</h3>
+
+              <div className="flex items-center gap-2 text-sm font-mono">
+                {product.salePrice ? (
+                  <>
+                    <span className="text-black/40 line-through">
+                      ৳{product.price.toLocaleString()}
+                    </span>
+                    <span className="font-bold text-black">৳{product.salePrice.toLocaleString()}</span>
+                  </>
+                ) : (
+                  <span className="font-bold text-black">৳{product.price.toLocaleString()}</span>
+                )}
+              </div>
+
+              <p className="text-sm leading-relaxed text-black/70">{product.description}</p>
+
+              <div>
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">Color</p>
+                <ProductColorSelector
+                  colors={product.colors}
+                  selectedColor={selectedColor}
+                  onSelect={setSelectedColor}
+                  size="lg"
+                />
+              </div>
+
+              <div>
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">Size</p>
+                <div className="flex flex-wrap gap-2">
+                  {product.sizes.map((item) => {
+                    const sizeName = typeof item === 'string' ? item : item.size;
+                    const isOut = typeof item === 'object' && item.quantity === 0;
+
+                    if (!sizeName) return null;
+
+                    const isActive =
+                      selectedSize != null &&
+                      selectedSize.toLowerCase() === sizeName.toLowerCase();
+
+                    return (
+                      <button
+                        key={sizeName}
+                        type="button"
+                        disabled={isOut}
+                        onClick={() => !isOut && setSelectedSize(sizeName)}
+                        className={`border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition ${
+                          isOut ? 'border-black/10 text-black/30 cursor-not-allowed bg-transparent' :
+                          isActive
+                            ? 'border-black bg-black text-[#FFD400]'
+                            : 'border-black/30 text-black hover:border-black'
+                        }`}
+                      >
+                        <span className="uppercase">{sizeName}</span> {isOut && <span className="normal-case tracking-normal">(Out of stock)</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isAdding}
+                className="mt-2 bg-black py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black disabled:opacity-50"
+              >
+                {isAdding ? 'Adding...' : 'Add To Bag'}
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

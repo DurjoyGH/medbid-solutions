@@ -1,7 +1,10 @@
+// components/auth/SignupForm.jsx
 import Link from 'next/link';
 import AuthInput from './AuthInput';
 import PasswordInput from './PasswordInput';
 import AuthButton from './AuthButton';
+import AuthDivider from './AuthDivider';
+import SocialLoginButtons from './SocialLoginButtons';
 import useAuthForm from '@/hooks/useAuthForm';
 import { authContent } from '@/data/auth/authContent';
 import {
@@ -10,6 +13,7 @@ import {
   EMAIL_PATTERN,
   PHONE_PATTERN,
   PASSWORD_MIN_LENGTH,
+  PASSWORD_PATTERN,
 } from '@/constants/auth';
 import { suggestEmailCorrection } from '@/utils/emailChecker';
 
@@ -78,6 +82,10 @@ export default function SignupForm() {
             value: PASSWORD_MIN_LENGTH,
             message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
           },
+          pattern: {
+            value: PASSWORD_PATTERN,
+            message: 'Password must include at least one letter and one number',
+          },
         })}
       />
 
@@ -92,6 +100,9 @@ export default function SignupForm() {
       />
 
       <AuthButton loading={isSubmitting}>{content.submitLabel}</AuthButton>
+
+      <AuthDivider />
+      <SocialLoginButtons />
 
       <div className="mt-6 flex items-center justify-center gap-2 text-[10px] tracking-wide text-black/70 sm:text-xs sm:tracking-wider">
         <p>

@@ -1,7 +1,10 @@
+// components/auth/LoginForm.jsx
 import Link from 'next/link';
 import AuthInput from './AuthInput';
 import PasswordInput from './PasswordInput';
 import AuthButton from './AuthButton';
+import AuthDivider from './AuthDivider';
+import SocialLoginButtons from './SocialLoginButtons';
 import useAuthForm from '@/hooks/useAuthForm';
 import { authContent } from '@/data/auth/authContent';
 import { AUTH_ROUTES, EMAIL_PATTERN } from '@/constants/auth';
@@ -51,6 +54,9 @@ export default function LoginForm() {
       </div>
 
       <AuthButton loading={isSubmitting}>{content.submitLabel}</AuthButton>
+
+      <AuthDivider />
+      <SocialLoginButtons />
 
       <div className="mt-6 flex items-center justify-center gap-2 text-[10px] tracking-wide text-black/70 sm:text-xs sm:tracking-wider">
         <p>

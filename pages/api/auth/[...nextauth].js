@@ -1,5 +1,8 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import FacebookProvider from "next-auth/providers/facebook";
+import crypto from "crypto";
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
 import LoginActivity from "@/models/LoginActivity";
@@ -105,11 +108,64 @@ export const authOptions = {
         return { id: user._id.toString(), name: user.name, email: user.email, image: user.image, role: user.role, subRole: user.subRole };
       },
     }),
+    // NOTE (FR-001): Env-gated — these providers are only registered when
+    // credentials are configured, so NextAuth never errors out on missing
+    // clientId/secret in environments (like this one) where they're unset.
+    // The "Continue with Google/Facebook" buttons are real, working code
+    // once GOOGLE_CLIENT_ID/SECRET and FACEBOOK_CLIENT_ID/SECRET are added.
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? [GoogleProvider({
+          clientId: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        })]
+      : []),
+    ...(process.env.FACEBOOK_CLIENT_ID && process.env.FACEBOOK_CLIENT_SECRET
+      ? [FacebookProvider({
+          clientId: process.env.FACEBOOK_CLIENT_ID,
+          clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
+        })]
+      : []),
   ],
 
   session: { strategy: "jwt" },
 
   callbacks: {
+    // NOTE (FR-001): "unifying to a single customer identity per verified
+    // contact method" / "If the contact method is already associated with an
+    // account, the system logs the user into the existing account instead of
+    // creating a duplicate." Since this app manages its own User collection
+    // rather than using the official NextAuth Mongo adapter, that
+    // find-or-create + linking logic has to happen here explicitly.
+    async signIn({ user, account }) {
+      if (account?.provider === "google" || account?.provider === "facebook") {
+        await connectDB();
+
+        let existingUser = await User.findOne({ email: user.email });
+
+        if (!existingUser) {
+          // DB Design doc specifies password_hash as nullable for
+          // social-login-only accounts; models/User.js still marks
+          // `password` required (Step 2/Database work to relax that).
+          // A random, never-disclosed password satisfies the schema in the
+          // meantime — this account can only ever sign in via the provider.
+          existingUser = await User.create({
+            name: user.name || "NovaMart Customer",
+            email: user.email,
+            password: crypto.randomBytes(24).toString("hex"),
+            image: user.image || "",
+            isVerified: true, // the provider has already verified this email
+          });
+        } else if (!existingUser.isVerified) {
+          existingUser.isVerified = true;
+          await existingUser.save();
+        }
+
+        user.id = existingUser._id.toString();
+        user.role = existingUser.role;
+        user.subRole = existingUser.subRole;
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;

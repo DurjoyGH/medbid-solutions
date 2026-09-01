@@ -4,15 +4,18 @@ import { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { PRICE_RANGE } from '@/constants/productFilters';
 
-// NOTE: "collections" filtering has been removed — the SRS has no Collection
-// entity (only Category + Brand, per FR-004/FR-024/FR-025), so it's replaced
-// with "brands" here.
+// NOTE: "collections" filtering was removed earlier (the SRS has no
+// Collection entity — only Category + Brand, per FR-004/FR-024/FR-025).
+// dealsOnly is new here: previously "Deals" was only a *sort* (deals sorted
+// to the top, but every product still shown) — this makes it an actual
+// filter, so /shop?deals=true genuinely shows only discounted products.
 const initialFilters = {
   categories: [],  // category slugs
   brands: [],      // brand slugs
   types: [],       // product type strings (subcategories)
   colors: [],
   sizes: [],
+  dealsOnly: false,
   priceRange: [PRICE_RANGE.min, PRICE_RANGE.max],
 };
 
@@ -23,7 +26,7 @@ export default function useFilters(products = []) {
   // Initialise filters from URL query params on first load
   useEffect(() => {
     if (router.isReady) {
-      const { category, brand, type, color, size } = router.query;
+      const { category, brand, type, color, size, deals } = router.query;
       setFilters((prev) => ({
         ...prev,
         categories: category
@@ -37,6 +40,7 @@ export default function useFilters(products = []) {
           : [],
         colors: color ? (Array.isArray(color) ? color : [color]) : [],
         sizes: size ? (Array.isArray(size) ? size : [size]) : [],
+        dealsOnly: deals === 'true' || deals === '1',
       }));
     }
   }, [router.isReady, router.query]);
@@ -57,6 +61,10 @@ export default function useFilters(products = []) {
   const toggleType = (value) => toggleValue('types', value);
   const toggleColor = (value) => toggleValue('colors', value);
   const toggleSize = (value) => toggleValue('sizes', value);
+
+  const toggleDealsOnly = () => {
+    setFilters((prev) => ({ ...prev, dealsOnly: !prev.dealsOnly }));
+  };
 
   const setPriceRange = (range) => {
     setFilters((prev) => ({ ...prev, priceRange: range }));
@@ -91,11 +99,13 @@ export default function useFilters(products = []) {
           return s && filters.sizes.some((f) => f.toLowerCase() === s.toLowerCase());
         });
 
+      const matchesDeals = !filters.dealsOnly || Boolean(product.salePrice);
+
       const effectivePrice = product.salePrice ?? product.price;
       const matchesPrice =
         effectivePrice >= filters.priceRange[0] && effectivePrice <= filters.priceRange[1];
 
-      return matchesCategory && matchesBrand && matchesType && matchesColor && matchesSize && matchesPrice;
+      return matchesCategory && matchesBrand && matchesType && matchesColor && matchesSize && matchesDeals && matchesPrice;
     });
   }, [products, filters]);
 
@@ -106,6 +116,7 @@ export default function useFilters(products = []) {
     toggleType,
     toggleColor,
     toggleSize,
+    toggleDealsOnly,
     setPriceRange,
     clearAll,
     filteredProducts,

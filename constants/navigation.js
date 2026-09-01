@@ -96,11 +96,13 @@ export const navLinks = [
         links: [
           { label: 'New Arrivals', href: '/shop?sort=newest' },
           { label: 'Best Sellers', href: '/shop?sort=best-selling' },
-          { label: "Today's Deals", href: '/shop?sort=deals' },
+          { label: "Today's Deals", href: '/shop?deals=true&sort=deals' },
         ],
       },
     ],
   },
-  { label: 'Deals', href: '/shop?sort=deals' },
+  // "Deals" now filters to products with an active salePrice, sorted by
+  // discount depth — not just a re-sort of the full, unfiltered catalog.
+  { label: 'Deals', href: '/shop?deals=true&sort=deals' },
   { label: 'Blog', href: '/read-into' },
 ];

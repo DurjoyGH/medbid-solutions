@@ -15,6 +15,7 @@ export default function FilterSidebar({
   onToggleType,
   onToggleColor,
   onToggleSize,
+  onToggleDealsOnly,
   onPriceChange,
   onClearAll,
 }) {
@@ -30,6 +31,18 @@ export default function FilterSidebar({
           Clear All
         </button>
       </div>
+
+      <FilterSection title="Availability">
+        <label className="flex items-center gap-2.5 text-sm text-black">
+          <input
+            type="checkbox"
+            checked={filters.dealsOnly}
+            onChange={onToggleDealsOnly}
+            className="h-3.5 w-3.5 accent-black"
+          />
+          On Sale Only
+        </label>
+      </FilterSection>
 
       <FilterSection title="Category">
         <CategoryFilter

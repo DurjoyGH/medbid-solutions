@@ -4,7 +4,7 @@
 export const dealsPromo = {
   heading: "Today's Top Deals",
   ctaLabel: 'Shop All Deals',
-  ctaLink: '/shop?sort=deals',
+  ctaLink: '/shop?deals=true&sort=deals',
   panels: [
     {
       id: 'deal-panel-1',

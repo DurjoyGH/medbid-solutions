@@ -1,5 +1,6 @@
 // components/home/ReadInto/ReadIntoSection.jsx
 import { useRef } from 'react';
+import { useRouter } from 'next/router';
 import SectionTitle from '../shared/SectionTitle';
 import CarouselArrow from '../shared/CarouselArrow';
 import StoryCard from './StoryCard';
@@ -12,8 +13,9 @@ import { blogPosts } from '@/data/blog/blogData';
 // and Account pages) always reflects the same posts as the blog itself.
 export default function ReadIntoSection() {
   const scrollerRef = useRef(null);
+  const router = useRouter();
 
-  const stories = blogPosts.slice(0, 8).map((post) => ({
+  const stories = blogPosts.slice(0, 4).map((post) => ({
     id: post.id,
     title: post.title,
     date: post.publishedAt,
@@ -21,10 +23,8 @@ export default function ReadIntoSection() {
     href: `/read-into/${post.slug}`,
   }));
 
-  const scrollByCard = (direction) => {
-    const node = scrollerRef.current;
-    if (!node) return;
-    node.scrollBy({ left: direction === 'next' ? 260 : -260, behavior: 'smooth' });
+  const handleArrowClick = () => {
+    router.push('/read-into');
   };
 
   return (
@@ -48,11 +48,13 @@ export default function ReadIntoSection() {
                 href={story.href}
               />
             ))}
+            {/* Spacer for right margin to prevent last item from being cut off against the edge */}
+            <div className="w-1 flex-shrink-0 lg:w-4" aria-hidden="true" />
           </div>
 
           <CarouselArrow
             direction="next"
-            onClick={() => scrollByCard('next')}
+            onClick={handleArrowClick}
             className="absolute right-0 top-[100px] hidden lg:flex lg:right-4 z-10"
           />
         </div>

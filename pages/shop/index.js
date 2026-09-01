@@ -1,7 +1,8 @@
 // pages/shop/index.js
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import Link from 'next/link';
+import { SlidersHorizontal, Tag, X } from 'lucide-react';
 import ProductPageLayout from '@/components/products/ProductPageLayout';
 import FilterSidebar from '@/components/products/filters/FilterSidebar';
 import SortDropdown from '@/components/products/filters/SortDropdown';
@@ -21,6 +22,7 @@ export default function ShopPage() {
     toggleType,
     toggleColor,
     toggleSize,
+    toggleDealsOnly,
     setPriceRange,
     clearAll,
     filteredProducts,
@@ -43,7 +45,7 @@ export default function ShopPage() {
   return (
     <>
      <Head>
-        <title>Shop All Products | NovaMart</title>
+        <title>{filters.dealsOnly ? "Today's Deals | NovaMart" : 'Shop All Products | NovaMart'}</title>
         <meta name="description" content="Shop thousands of products across electronics, home & kitchen, beauty, sports and more — with secure payments and nationwide delivery from NovaMart." />
         <link rel="canonical" href="https://novamart.com/shop" />
         <meta property="og:title" content="Shop All | NovaMart" />
@@ -52,7 +54,28 @@ export default function ShopPage() {
         <meta property="og:url" content="https://novamart.com/shop" />
         <meta property="og:type" content="website" />
       </Head>
-    <ProductPageLayout title="Shop All" breadcrumb="Home / Shop" resultCount={sortedProducts.length}>
+    <ProductPageLayout
+      title={filters.dealsOnly ? "Today's Deals" : 'Shop All'}
+      breadcrumb={filters.dealsOnly ? 'Home / Deals' : 'Home / Shop'}
+      resultCount={sortedProducts.length}
+    >
+      {filters.dealsOnly && (
+        <div className="mx-auto mb-8 flex max-w-[1440px] items-center justify-between gap-3 border-2 border-black bg-[#FFD400] px-5 py-3.5">
+          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-black">
+            <Tag size={14} strokeWidth={1.75} />
+            Showing {sortedProducts.length} products currently on sale
+          </p>
+          <button
+            type="button"
+            onClick={toggleDealsOnly}
+            className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black underline hover:no-underline"
+          >
+            <X size={13} strokeWidth={2} />
+            Clear
+          </button>
+        </div>
+      )}
+
       <div className="mx-auto flex max-w-[1440px] flex-col gap-10 lg:flex-row">
         <button
           type="button"
@@ -75,6 +98,7 @@ export default function ShopPage() {
             onToggleType={toggleType}
             onToggleColor={toggleColor}
             onToggleSize={toggleSize}
+            onToggleDealsOnly={toggleDealsOnly}
             onPriceChange={setPriceRange}
             onClearAll={clearAll}
           />
@@ -95,9 +119,19 @@ export default function ShopPage() {
           ) : loading ? (
             <p className="py-20 text-center text-sm text-black/60">Loading products…</p>
           ) : sortedProducts.length === 0 ? (
-            <p className="py-20 text-center text-sm text-black/60">
-              No products match your filters.
-            </p>
+            <div className="py-20 text-center">
+              <p className="text-sm text-black/60">
+                {filters.dealsOnly ? 'No products are on sale right now.' : 'No products match your filters.'}
+              </p>
+              {filters.dealsOnly && (
+                <Link
+                  href="/shop"
+                  className="mt-4 inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-black underline hover:text-[#B58900]"
+                >
+                  Browse the full catalog
+                </Link>
+              )}
+            </div>
           ) : (
             <ProductGrid products={paginatedProducts} />
           )}
@@ -106,10 +140,7 @@ export default function ShopPage() {
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
-              onPageChange={(page) => {
-                setCurrentPage(page);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onPageChange={setCurrentPage}
             />
           )}
         </div>

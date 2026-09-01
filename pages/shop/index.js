@@ -42,6 +42,11 @@ export default function ShopPage() {
     currentPage * PRODUCTS_PER_PAGE
   );
 
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <>
      <Head>
@@ -140,7 +145,7 @@ export default function ShopPage() {
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
-              onPageChange={setCurrentPage}
+              onPageChange={handlePageChange}
             />
           )}
         </div>

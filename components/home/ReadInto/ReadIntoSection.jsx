@@ -1,39 +1,25 @@
-import { useRef, useEffect, useState } from 'react';
+// components/home/ReadInto/ReadIntoSection.jsx
+import { useRef } from 'react';
 import SectionTitle from '../shared/SectionTitle';
 import CarouselArrow from '../shared/CarouselArrow';
 import StoryCard from './StoryCard';
+import { blogPosts } from '@/data/blog/blogData';
 
+// NOTE: Previously fetched /api/read-into (the old rigid "philosophy /
+// craftsmanship" ReadInto model — see models/ReadInto.js). Now sources from
+// the same mock blog data used by the full /read-into blog pages, so this
+// teaser strip (shared across Home, Product, Bag, Checkout, Wishlist, Auth
+// and Account pages) always reflects the same posts as the blog itself.
 export default function ReadIntoSection() {
   const scrollerRef = useRef(null);
-  const [stories, setStories] = useState([]);
 
-  useEffect(() => {
-    fetch('/api/read-into')
-      .then(res => res.json())
-      .then(data => {
-        let allSections = [];
-        if (Array.isArray(data)) {
-          data.forEach(page => {
-            if (page.sections && page.sections.length > 0) {
-              page.sections.forEach((sec, idx) => {
-                if (sec.title || sec.image) {
-                  allSections.push({
-                    id: `${page.slug}-${idx}`,
-                    title: sec.title,
-                    date: page.updatedAt,
-                    image: sec.image,
-                    href: `/read-into/${page.slug}`
-                  });
-                }
-              });
-            }
-          });
-        }
-        
-        setStories(allSections);
-      })
-      .catch(() => {});
-  }, []);
+  const stories = blogPosts.slice(0, 8).map((post) => ({
+    id: post.id,
+    title: post.title,
+    date: post.publishedAt,
+    image: post.coverImage,
+    href: `/read-into/${post.slug}`,
+  }));
 
   const scrollByCard = (direction) => {
     const node = scrollerRef.current;
@@ -47,7 +33,7 @@ export default function ReadIntoSection() {
         <div>
           <SectionTitle
             title="Guides & Specs"
-            description="Wiring notes, maintenance tips and buying guides."
+            description="Buying guides, delivery tips and payment explainers."
           />
         </div>
 

@@ -7,6 +7,8 @@ import Order from "@/models/Order";
 import Product from "@/models/Product";
 import { sendAdminRefundAlert, sendOrderCancellationEmail } from "@/lib/email/emails";
 
+const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000; // FR-010: 12 hours
+
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
   if (!session) return res.status(401).json({ error: "Unauthorized" });
@@ -18,7 +20,7 @@ export default async function handler(req, res) {
     try {
       const order = await Order.findOne({ orderId: id, user: session.user.id });
       if (!order) return res.status(404).json({ error: "Order not found" });
-      
+
       return res.status(200).json(order);
     } catch (error) {
       return res.status(500).json({ error: error.message });
@@ -34,6 +36,17 @@ export default async function handler(req, res) {
 
       const oldOrder = await Order.findOne({ orderId: id, user: session.user.id, status: 'Processing' });
       if (!oldOrder) return res.status(404).json({ error: "Order not found or cannot be cancelled" });
+
+      // FR-010: "Customers can cancel an order within 12 hours of placing
+      // it, provided the order has not yet been dispatched." The status
+      // check above covers "not dispatched" (still Processing); this covers
+      // the 12-hour window.
+      const orderAgeMs = Date.now() - new Date(oldOrder.createdAt).getTime();
+      if (orderAgeMs > CANCELLATION_WINDOW_MS) {
+        return res.status(400).json({
+          error: "This order can no longer be cancelled — the 12-hour cancellation window has passed. Please use the returns process instead once it's delivered.",
+        });
+      }
 
       if (!oldOrder.inventoryRestored) {
         for (const item of oldOrder.items) {
@@ -62,7 +75,7 @@ export default async function handler(req, res) {
           { path: 'collection', select: 'name' }
         ]
       });
-      
+
       if (!order) return res.status(404).json({ error: "Order not found or cannot be cancelled" });
 
       try {

@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { Pencil, Check, X, Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
@@ -15,7 +16,7 @@ export default function AccountDashboard() {
   const [profile, setProfile] = useState(null);
   const fileInputRef = useRef(null);
   const [isUploading, setIsUploading] = useState(false);
-  
+
   const [counts, setCounts] = useState({ orders: 0, wishlist: 0, addresses: 0 });
 
   const [form, setForm] = useState({
@@ -109,7 +110,6 @@ export default function AccountDashboard() {
 
   if (isLoading) return <AccountLayout><p className="py-10 text-center">Loading...</p></AccountLayout>;
 
-
   return (
     <>
      <Head>
@@ -175,12 +175,12 @@ export default function AccountDashboard() {
               </div>
               {isEditing && (
                 <>
-                  <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    onChange={handlePhotoUpload} 
-                    accept="image/*" 
-                    className="hidden" 
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handlePhotoUpload}
+                    accept="image/*"
+                    className="hidden"
                   />
                   <button
                     type="button"
@@ -247,7 +247,7 @@ export default function AccountDashboard() {
               { label: 'Addresses', href: '/account/address', count: counts.addresses },
               { label: 'Settings', href: '/account/settings', count: null },
             ].map((item) => (
-              <a
+              <Link
                 key={item.label}
                 href={item.href}
                 className="flex flex-col items-center justify-center gap-2 border-2 border-black py-6 text-center transition hover:bg-black hover:text-[#FFD400]"
@@ -256,7 +256,7 @@ export default function AccountDashboard() {
                   <span className="font-mono text-2xl font-bold">{item.count}</span>
                 )}
                 <span className="text-[11px] font-bold uppercase tracking-[0.18em]">{item.label}</span>
-              </a>
+              </Link>
             ))}
           </div>
         </section>

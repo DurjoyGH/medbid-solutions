@@ -1,18 +1,17 @@
 import Head from 'next/head';
 import { useState, useEffect } from 'react';
-import { Eye, EyeOff, Bell, BellOff } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import AccountLayout from '@/components/account/AccountLayout';
-import AuthInput from '@/components/auth/AuthInput';
 import PasswordInput from '@/components/auth/PasswordInput';
 import NotificationSettings from '@/components/account/NotificationSettings';
+import { PASSWORD_MIN_LENGTH, PASSWORD_PATTERN } from '@/constants/auth';
 
 export default function SettingsPage() {
   const { data: session, status } = useSession();
   const [profile, setProfile] = useState(null);
-  
+
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
   const [isChangingPw, setIsChangingPw] = useState(false);
 
@@ -26,13 +25,14 @@ export default function SettingsPage() {
     }
   }, [session, status]);
 
-
-
   const handleChangePassword = async () => {
     if (!pwForm.current) { toast.error('Enter your current password.'); return; }
-    if (pwForm.next.length < 6) { toast.error('New password must be at least 6 characters.'); return; }
+    if (pwForm.next.length < PASSWORD_MIN_LENGTH || !PASSWORD_PATTERN.test(pwForm.next)) {
+      toast.error(`New password must be at least ${PASSWORD_MIN_LENGTH} characters and include a letter and a number.`);
+      return;
+    }
     if (pwForm.next !== pwForm.confirm) { toast.error('Passwords do not match.'); return; }
-    
+
     setIsChangingPw(true);
     try {
       await axios.put('/api/users/password', {
@@ -47,7 +47,6 @@ export default function SettingsPage() {
       setIsChangingPw(false);
     }
   };
-
 
   return (
     <>
@@ -110,8 +109,6 @@ export default function SettingsPage() {
         </section>
 
         <NotificationSettings profile={profile} />
-
-
       </div>
     </AccountLayout>
     </>

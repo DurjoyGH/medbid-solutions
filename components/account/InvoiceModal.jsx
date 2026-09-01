@@ -1,11 +1,11 @@
 import { X, Printer } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
-
+import { brand } from '@/constants/brand';
 import { useState } from 'react';
 
 export default function InvoiceModal({ order, onClose }) {
   const [isDownloading, setIsDownloading] = useState(false);
-  
+
   if (!order) return null;
 
   const handleDownload = async () => {
@@ -32,7 +32,7 @@ export default function InvoiceModal({ order, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
       <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto bg-white border-2 border-black shadow-2xl theme-scrollbar">
-        
+
         <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-black bg-white px-6 py-4 print:hidden">
           <h2 className="font-['Archivo'] font-extrabold uppercase text-xl text-black">Order Invoice</h2>
           <div className="flex gap-4">
@@ -53,8 +53,8 @@ export default function InvoiceModal({ order, onClose }) {
           <div className="flex flex-col items-center justify-between gap-6 border-b-2 border-black pb-8 sm:flex-row sm:items-start">
             <div className="flex flex-col items-center sm:items-start">
               <Logo />
-              <p className="mt-2 text-[11px] uppercase tracking-[0.1em] text-black/50">
-                Power, Parts &amp; Precision
+              <p className="mt-2 max-w-[220px] text-[11px] uppercase tracking-[0.1em] text-black/50">
+                {brand.tagline}
               </p>
             </div>
             <div className="text-center sm:text-right">
@@ -145,8 +145,6 @@ export default function InvoiceModal({ order, onClose }) {
             left: 0;
             top: 0;
             width: 100%;
-            padding: 2cm !important;
-            background: #FFFFFF !important;
           }
         }
       `}</style>

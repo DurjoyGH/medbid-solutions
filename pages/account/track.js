@@ -1,25 +1,12 @@
 import Head from 'next/head';
 import { useState, useEffect } from 'react';
-import { Search, Package, CheckCircle, Truck, Clock, Copy, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Copy, ChevronLeft, ChevronRight } from 'lucide-react';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import AccountLayout from '@/components/account/AccountLayout';
+import OrderTrackingTimeline from '@/components/account/OrderTrackingTimeline';
 import { STATUS_STYLES } from '@/data/account/accountData';
 import { toast } from 'sonner';
-
-const TRACK_STEPS = [
-  { id: 'placed', label: 'Order Placed', icon: Clock },
-  { id: 'processing', label: 'Processing', icon: Package },
-  { id: 'shipped', label: 'Out for Delivery', icon: Truck },
-  { id: 'delivered', label: 'Delivered', icon: CheckCircle },
-];
-
-const STATUS_STEP_MAP = {
-  Processing: 1,
-  Shipped: 2,
-  Delivered: 3,
-  Cancelled: -1,
-};
 
 export default function TrackOrderPage() {
   const { data: session, status } = useSession();
@@ -70,9 +57,6 @@ export default function TrackOrderPage() {
       setIsSearching(false);
     }
   };
-
-  const currentStep = tracked ? (STATUS_STEP_MAP[tracked.status] ?? 0) : -1;
-  const isCancelled = tracked?.status === 'Cancelled';
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -176,7 +160,7 @@ export default function TrackOrderPage() {
                   ))}
                 </tbody>
               </table>
-              
+
               {totalPages > 1 && (
                 <div className="flex items-center justify-between border-t-2 border-black px-4 py-3 bg-black/2">
                   <span className="text-[11px] text-black/60">
@@ -208,57 +192,7 @@ export default function TrackOrderPage() {
           )}
         </div>
 
-        {tracked && (
-          <div className="border-2 border-black p-6 md:p-8">
-            <div className="mb-6 flex items-center justify-between">
-              <div>
-                <p className="font-mono text-lg font-bold text-black">{tracked.orderId}</p>
-                <p className="text-[11px] text-black/50">Ordered on {new Date(tracked.createdAt).toLocaleDateString()}</p>
-              </div>
-              <span className={`px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] ${STATUS_STYLES[tracked.status] || STATUS_STYLES['Processing']}`}>
-                {tracked.status}
-              </span>
-            </div>
-
-            {isCancelled ? (
-              <div className="border-2 border-[#B3261E]/30 bg-[#B3261E]/5 px-4 py-3 text-sm text-[#B3261E]">
-                This order has been cancelled.
-              </div>
-            ) : (
-              <div className="relative">
-                <div className="absolute left-5 top-5 h-[calc(100%-40px)] w-[2px] bg-black/15" />
-
-                <div className="space-y-8">
-                  {TRACK_STEPS.map((step, index) => {
-                    const Icon = step.icon;
-                    const isDone = index <= currentStep;
-                    return (
-                      <div key={step.id} className="relative flex items-start gap-5">
-                        <div
-                          className={`relative z-10 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-2 transition ${
-                            isDone
-                              ? 'border-black bg-black text-[#FFD400]'
-                              : 'border-black/25 bg-white text-black/40'
-                          }`}
-                        >
-                          <Icon size={16} strokeWidth={1.75} />
-                        </div>
-                        <div className="pt-2">
-                          <p className={`text-sm font-bold ${isDone ? 'text-black' : 'text-black/40'}`}>
-                            {step.label}
-                          </p>
-                          {isDone && index === currentStep && (
-                            <p className="mt-0.5 text-[11px] text-black/50">Current status</p>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        {tracked && <OrderTrackingTimeline order={tracked} />}
       </div>
     </AccountLayout>
     </>

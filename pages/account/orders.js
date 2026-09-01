@@ -12,14 +12,18 @@ import { STATUS_STYLES } from '@/data/account/accountData';
 import useConfirm from '@/hooks/useConfirm';
 import { toast } from "sonner";
 
+const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000; // FR-010: 12 hours
+
 function OrderRow({ order}) {
   const [isOpen, setIsOpen] = useState(false);
   const [showInvoice, setShowInvoice] = useState(false);
   const [trackingStatus, setTrackingStatus] = useState(order.pathao?.order_status || null);
   const [isTracking, setIsTracking] = useState(false);
 
+  const orderAgeMs = Date.now() - new Date(order.createdAt).getTime();
+  const isWithinCancelWindow = orderAgeMs <= CANCELLATION_WINDOW_MS;
 
-    const handleTrack = async () => {
+  const handleTrack = async () => {
     setIsTracking(true);
     try {
       const res = await axios.get(`/api/orders/${order.orderId}/track`);
@@ -115,14 +119,20 @@ function OrderRow({ order}) {
               </Link>
             )}
             {order.status === 'Processing' && (
-              <button
-                type="button"
-                onClick={handleCancelOrder}
-                disabled={isCancelling}
-                className="border-2 border-[#B3261E] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#B3261E] transition hover:bg-[#B3261E]/5 disabled:opacity-50"
-              >
-                {isCancelling ? 'Cancelling...' : 'Cancel Order'}
-              </button>
+              isWithinCancelWindow ? (
+                <button
+                  type="button"
+                  onClick={handleCancelOrder}
+                  disabled={isCancelling}
+                  className="border-2 border-[#B3261E] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#B3261E] transition hover:bg-[#B3261E]/5 disabled:opacity-50"
+                >
+                  {isCancelling ? 'Cancelling...' : 'Cancel Order'}
+                </button>
+              ) : (
+                <span className="text-[11px] text-black/40">
+                  Cancellation window (12 hrs) has passed
+                </span>
+              )
             )}
             <button
               onClick={() => setShowInvoice(true)}
@@ -190,7 +200,7 @@ export default function OrdersPage() {
 
         {orders.length === 0 ? (
           <div className="py-16 text-center border-2 border-dashed border-black/20">
-            <p className="text-sm text-black/60">You haven't placed any orders yet.</p>
+            <p className="text-sm text-black/60">You haven&apos;t placed any orders yet.</p>
             <Link
               href="/shop"
               className="mt-6 inline-block bg-black px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black"

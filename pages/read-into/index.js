@@ -1,19 +1,32 @@
-import Layout from '@/components/layout/Layout';
+// pages/read-into/index.js
 import Head from 'next/head';
-import Image from 'next/image';
-import Link from 'next/link';
-import dbConnect from '@/lib/dbConnect';
-import ReadInto from '@/models/ReadInto';
+import { useState } from 'react';
+import Layout from '@/components/layout/Layout';
+import BlogCard from '@/components/blog/BlogCard';
+import { blogPosts, blogCategories } from '@/data/blog/blogData';
 
-export default function ReadIntoPage({ items }) {
+// NOTE: This route stays at /read-into to match existing nav links, but now
+// serves as the real SRS FR-026 Blog module ("create, edit, publish, and
+// unpublish blog posts, including SEO metadata"). The old ReadInto model/
+// API (a rigid, hardcoded "philosophy"/"craftsmanship" 2-entry system, not
+// a real blog — see models/ReadInto.js) is left in place, unused. Content
+// here is mock data for this frontend step; a real Blog model/API is
+// Step 2/3 work.
+export default function ReadIntoPage() {
+  const [activeCategory, setActiveCategory] = useState('All');
+
+  const filteredPosts = activeCategory === 'All'
+    ? blogPosts
+    : blogPosts.filter((post) => post.category === activeCategory);
+
   return (
     <>
       <Head>
         <title>Guides &amp; Specs | NovaMart</title>
-        <meta name="description" content="Wiring notes, maintenance guides and buying tips from NovaMart — explore our philosophy and how we test stock." />
+        <meta name="description" content="Buying guides, delivery tips, payment explainers and company news from NovaMart." />
         <link rel="canonical" href="https://novamart.com/read-into" />
         <meta property="og:title" content="Guides & Specs | NovaMart" />
-        <meta property="og:description" content="Wiring notes, maintenance guides and buying tips." />
+        <meta property="og:description" content="Buying guides, delivery tips, payment explainers and company news from NovaMart." />
         <meta property="og:image" content="https://novamart.com/logo.png" />
         <meta property="og:url" content="https://novamart.com/read-into" />
         <meta property="og:type" content="website" />
@@ -21,79 +34,49 @@ export default function ReadIntoPage({ items }) {
 
       <Layout>
         <div className="bg-white pt-32">
+          <div className="mx-auto max-w-[1440px] px-6 pb-10 text-center lg:px-10">
+            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">
+              NovaMart Blog
+            </span>
+            <h1 className="mt-4 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
+              Guides &amp; Specs
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-black/60 md:text-base">
+              Buying guides, delivery tips, payment explainers and the occasional bit of company news —
+              everything to help you shop smarter on NovaMart.
+            </p>
+          </div>
 
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-3 px-6 pb-12 lg:px-10">
+            {['All', ...blogCategories].map((category) => (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setActiveCategory(category)}
+                className={`border-2 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.15em] transition ${
+                  activeCategory === category
+                    ? 'border-black bg-black text-[#FFD400]'
+                    : 'border-black/20 text-black/60 hover:border-black hover:text-black'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
 
-          {items.map((item, index) => {
-            const isEven = index % 2 === 0;
-
-            return (
-              <section key={item._id} className={`mx-auto max-w-6xl px-6 py-24 lg:px-10 ${index === 0 ? 'border-b-2 border-black' : ''}`}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24 items-center">
-
-                  <div className={`relative aspect-[4/3] w-full md:aspect-[4/5] ${isEven ? 'order-1 md:order-1' : 'order-1 md:order-2'}`}>
-                    {item.coverImage1 && (
-                      <div className={`absolute top-0 ${isEven ? 'left-0' : 'right-0'} w-2/3 aspect-[3/4] z-10 border-2 border-black`}>
-                        <Image
-                          src={item.coverImage1}
-                          alt={item.title}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                    )}
-                    {item.coverImage2 && (
-                      <div className={`absolute bottom-0 ${isEven ? 'right-0' : 'left-0'} w-2/3 aspect-[3/4] z-0 border-2 border-black`}>
-                        <Image
-                          src={item.coverImage2}
-                          alt={`${item.title} Detail`}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className={isEven ? "order-2 md:order-2" : "order-2 md:order-1"}>
-                    <h2 className="font-['Archivo'] font-extrabold uppercase text-4xl md:text-5xl text-black mb-6">
-                      {item.title}
-                    </h2>
-                    <div className="font-['Inter'] text-lg text-black/70 space-y-6 leading-relaxed mb-10 whitespace-pre-wrap">
-                      {item.summary}
-                    </div>
-                    <Link
-                      href={`/read-into/${item.slug}`}
-                      className="inline-block border-2 border-black px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-black hover:text-white"
-                    >
-                      Read {item.title}
-                    </Link>
-                  </div>
-
-                </div>
-              </section>
-            );
-          })}
+          <div className="mx-auto max-w-[1440px] px-6 pb-24 lg:px-10">
+            {filteredPosts.length === 0 ? (
+              <p className="py-16 text-center text-sm text-black/50">No posts in this category yet.</p>
+            ) : (
+              <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredPosts.map((post) => (
+                  <BlogCard key={post.id} post={post} />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </Layout>
     </>
   );
-}
-
-export async function getServerSideProps() {
-  await dbConnect();
-  const defaults = [
-    { slug: "philosophy", title: "Our Philosophy", summary: "", coverImage1: "", coverImage2: "" },
-    { slug: "craftsmanship", title: "Craftsmanship", summary: "", coverImage1: "", coverImage2: "" }
-  ];
-
-  for (const d of defaults) {
-    await ReadInto.findOneAndUpdate({ slug: d.slug }, { $setOnInsert: d }, { upsert: true });
-  }
-
-  const items = await ReadInto.find().sort({ slug: -1 }).lean();
-
-  return {
-    props: {
-      items: JSON.parse(JSON.stringify(items)),
-    },
-  };
 }

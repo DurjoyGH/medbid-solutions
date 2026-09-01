@@ -21,17 +21,17 @@ export default function AccountWishlistPage() {
     if (session) {
       axios.get('/api/wishlist').then(res => {
         const fetchedItems = (res.data?.items || []).map(product => ({
-          id: product._id || product,
-          productId: product._id || product,
-          name: product.name,
+          id: product._id,
           slug: product.slug,
+          image: product.images?.[0] || '/placeholder.png',
+          name: product.name,
+          brand: product.brand?.name ?? product.brand ?? product.type ?? '',
           price: product.price,
           salePrice: product.salePrice,
-          image: product.images?.[0] || '',
-          collection: product.type || '',
           isNew: product.isNew,
           status: product.status,
-          stock: product.stock
+          colors: product.colors || [],
+          sizes: product.sizes || [],
         }));
         setItems(fetchedItems);
         setIsLoading(false);
@@ -79,7 +79,7 @@ export default function AccountWishlistPage() {
           <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-black/20">
             <Heart size={40} strokeWidth={1} className="text-black/25" />
             <h2 className="mt-5 font-['Archivo'] font-extrabold uppercase text-xl text-black">Your wishlist is empty</h2>
-            <p className="mt-2 text-sm text-black/60">Save the parts you need and find them here.</p>
+            <p className="mt-2 text-sm text-black/60">Save what catches your eye and find it here whenever you&apos;re ready.</p>
             <Link
               href="/shop"
               className="mt-6 bg-black px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black"

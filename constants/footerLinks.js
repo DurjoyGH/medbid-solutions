@@ -1,6 +1,4 @@
 // constants/footerLinks.js
-// Generic footer navigation, linking only to real, existing routes.
-
 export const footerColumns = [
   {
     title: 'Shop',
@@ -24,7 +22,7 @@ export const footerColumns = [
     title: 'Customer Care',
     links: [
       { label: 'FAQs', href: '/faqs' },
-      { label: 'Track Your Order', href: '/account/track' },
+      { label: 'Track Your Order', href: '/track-order' },
       { label: 'Size Guide', href: '/size-guide' },
       { label: 'Shipping & Delivery', href: '/shipping' },
       { label: 'Returns & Exchanges', href: '/returns' },

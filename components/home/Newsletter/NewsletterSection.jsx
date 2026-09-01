@@ -26,6 +26,12 @@ export default function NewsletterSection() {
     reset();
   };
 
+  const onError = (errors) => {
+    if (errors.email) {
+      toast.error(errors.email.message);
+    }
+  };
+
   return (
     <section className="bg-[#F5F5F5] px-6 py-12 lg:px-10 border-t-2 border-black">
       <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-8 lg:flex-row">
@@ -36,11 +42,10 @@ export default function NewsletterSection() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="flex w-full max-w-md items-stretch gap-3">
+        <form onSubmit={handleSubmit(onSubmit, onError)} className="flex w-full max-w-md items-stretch gap-3">
           <Input
             type="email"
             placeholder="Enter your email address"
-            error={errors.email?.message}
             {...register('email', { required: 'Email is required' })}
           />
           <PrimaryButton type="submit" disabled={isSubmitting}>

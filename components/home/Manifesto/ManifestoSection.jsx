@@ -1,12 +1,17 @@
 // components/home/Manifesto/ManifestoSection.jsx
-import SectionTitle from '../shared/SectionTitle';
+import Logo from '@/components/ui/Logo';
 import SecondaryButton from '../shared/SecondaryButton';
 
 export default function ManifestoSection() {
   return (
     <section className="bg-white px-6 py-20 text-center lg:py-24 border-b-2 border-black">
       <div className="mx-auto max-w-2xl">
-        <SectionTitle eyebrow="NovaMart" align="center" />
+        {/* Logo in place of the plain "NovaMart" eyebrow text */}
+        <div className="flex justify-center">
+          <Logo
+            className="pointer-events-none [&_span]:!text-2xl md:[&_span]:!text-3xl"
+          />
+        </div>
 
         <p className="mt-6 font-['Archivo'] font-extrabold uppercase text-2xl leading-snug text-black md:text-3xl">
           One Marketplace. Everything You Need.

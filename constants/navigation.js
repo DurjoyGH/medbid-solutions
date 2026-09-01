@@ -89,7 +89,10 @@ export const navLinks = [
       },
       {
         title: 'Shop by Brand',
-        links: brands.map((b) => ({ label: b.name, href: `/shop?brand=${b.id}` })),
+        links: [
+          ...brands.slice(0, 6).map((b) => ({ label: b.name, href: `/shop?brand=${b.id}` })),
+          { label: 'Show More...', href: '/shop' },
+        ],
       },
       {
         title: 'Trending Now',

@@ -134,7 +134,7 @@ function SidebarContent({ onClose, session, unreadOrdersCount }) {
 
       <nav ref={navRef} onScroll={handleScroll} className="flex flex-1 flex-col overflow-y-auto py-3 theme-scrollbar">
         {menuGroups.map((group) => {
-          const subRole = session?.user?.subRole || "viewer";
+          const subRole = session?.user?.subRole || "super_admin";
           const allowedItems = group.items.filter(item =>
             PERMISSIONS[subRole]?.includes(item.name)
           );

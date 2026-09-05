@@ -1,28 +1,29 @@
+// components/admin/AdminShared.jsx
 import { useState } from "react";
-import { FiLoader, FiEye, FiEyeOff } from "react-icons/fi";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 
 /** Page section header with optional action button */
 export function AdminPageHeader({ title, subtitle, action }) {
   return (
-    <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 border-b-2 border-black pb-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 className="font-['PP_New_Editorial'] text-2xl text-[#4A1D11]">{title}</h2>
+        <h2 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black">{title}</h2>
         {subtitle && (
-          <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-[#4A1D11]/50">{subtitle}</p>
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-black/50">{subtitle}</p>
         )}
       </div>
-      {action && <div className="mt-3 sm:mt-0">{action}</div>}
+      {action && <div>{action}</div>}
     </div>
   );
 }
 
 /** Primary action button */
 export function AdminBtn({ children, onClick, type = "button", variant = "primary", disabled = false, className = "" }) {
-  const base = "inline-flex items-center gap-2 px-4 py-2 text-[11px] uppercase tracking-[0.18em] transition-all duration-150 focus:outline-none";
+  const base = "inline-flex items-center gap-2 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.15em] transition disabled:cursor-not-allowed";
   const variants = {
-    primary: "bg-[#4A1D11] text-[#ECE5DB] hover:bg-[#3a160d] disabled:opacity-50",
-    ghost: "border border-[#4A1D11]/30 text-[#4A1D11]/80 hover:border-[#4A1D11] hover:text-[#4A1D11]",
-    danger: "bg-red-600 text-white hover:bg-red-700",
+    primary: "bg-black text-white hover:bg-[#FFD400] hover:text-black disabled:opacity-50",
+    ghost: "border-2 border-black text-black hover:bg-black hover:text-white disabled:opacity-50",
+    danger: "border-2 border-[#B3261E] text-[#B3261E] hover:bg-[#B3261E] hover:text-white disabled:opacity-50",
   };
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${variants[variant]} ${className}`}>
@@ -34,7 +35,7 @@ export function AdminBtn({ children, onClick, type = "button", variant = "primar
 /** Card wrapper */
 export function AdminCard({ children, className = "" }) {
   return (
-    <div className={`bg-white border border-[#4A1D11]/10 p-5 ${className}`}>
+    <div className={`bg-white border-2 border-black p-5 ${className}`}>
       {children}
     </div>
   );
@@ -45,17 +46,17 @@ export function StatCard({ label, value, icon: Icon, delta }) {
   return (
     <AdminCard className="flex items-center justify-between">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.2em] text-[#4A1D11]/50">{label}</p>
-        <p className="mt-1 font-['PP_New_Editorial'] text-2xl text-[#4A1D11]">{value}</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-black/50">{label}</p>
+        <p className="mt-1 font-['Archivo'] font-extrabold text-3xl text-black">{value}</p>
         {delta && (
-          <p className={`mt-1 text-[10px] ${delta.startsWith("+") ? "text-emerald-600" : "text-red-500"}`}>
+          <p className={`mt-1 text-[10px] font-bold ${delta.startsWith("+") ? "text-[#2E6B34]" : "text-[#B3261E]"}`}>
             {delta} vs last month
           </p>
         )}
       </div>
       {Icon && (
-        <div className="flex h-11 w-11 items-center justify-center border border-[#4A1D11]/15 text-[#4A1D11]/40">
-          <Icon size={18} />
+        <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center border-2 border-black text-black">
+          <Icon size={18} strokeWidth={1.75} />
         </div>
       )}
     </AdminCard>
@@ -65,22 +66,23 @@ export function StatCard({ label, value, icon: Icon, delta }) {
 /** Status badge */
 export function StatusBadge({ status }) {
   const map = {
-    active:      "bg-emerald-50 text-emerald-700 border-emerald-200",
-    inactive:    "bg-gray-50 text-gray-500 border-gray-200",
-    pending:     "bg-amber-50 text-amber-700 border-amber-200",
-    delivered:   "bg-emerald-50 text-emerald-700 border-emerald-200",
-    shipped:     "bg-blue-50 text-blue-700 border-blue-200",
-    processing:  "bg-violet-50 text-violet-700 border-violet-200",
-    cancelled:   "bg-red-50 text-red-600 border-red-200",
-    "coming soon": "bg-amber-50 text-amber-700 border-amber-200",
-    "sold out":  "bg-red-50 text-red-600 border-red-200",
-    draft:       "bg-gray-50 text-gray-500 border-gray-200",
-    scheduled:   "bg-violet-50 text-violet-700 border-violet-200",
-    published:   "bg-emerald-50 text-emerald-700 border-emerald-200",
+    active:       "text-[#2E6B34] border-[#2E6B34]",
+    inactive:     "text-black/40 border-black/25",
+    pending:      "text-[#8A6B00] border-[#FFD400]",
+    delivered:    "text-[#2E6B34] border-[#2E6B34]",
+    shipped:      "text-[#1D4ED8] border-[#1D4ED8]",
+    processing:   "bg-[#FFD400] text-black border-black",
+    cancelled:    "text-[#B3261E] border-[#B3261E]",
+    returned:     "text-[#6B46C1] border-[#6B46C1]",
+    "coming soon": "text-[#8A6B00] border-[#FFD400]",
+    "sold out":   "bg-black text-white border-black",
+    draft:        "text-black/40 border-black/25",
+    scheduled:    "text-[#6B46C1] border-[#6B46C1]",
+    published:    "text-[#2E6B34] border-[#2E6B34]",
   };
-  const cls = map[status?.toLowerCase()] || "bg-gray-50 text-gray-500 border-gray-200";
+  const cls = map[status?.toLowerCase()] || "text-black/40 border-black/25";
   return (
-    <span className={`inline-block border px-2 py-0.5 text-[9px] uppercase tracking-[0.15em] ${cls}`}>
+    <span className={`inline-block border-2 bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.15em] ${cls}`}>
       {status}
     </span>
   );
@@ -89,25 +91,25 @@ export function StatusBadge({ status }) {
 /** Responsive table wrapper */
 export function AdminTable({ headers, children }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto border-2 border-black">
       <table className="w-full text-left text-sm">
-        <thead>
-          <tr className="border-b border-[#4A1D11]/12">
+        <thead className="bg-black text-white">
+          <tr>
             {headers.map((h) => (
-              <th key={h} className="px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#4A1D11]/50 whitespace-nowrap">
+              <th key={h} className="px-4 py-3 text-[9px] font-bold uppercase tracking-[0.2em] whitespace-nowrap">
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#4A1D11]/8">{children}</tbody>
+        <tbody className="divide-y divide-black/10">{children}</tbody>
       </table>
     </div>
   );
 }
 
 export function Td({ children, className = "" }) {
-  return <td className={`px-4 py-3 text-[#4A1D11]/80 ${className}`}>{children}</td>;
+  return <td className={`px-4 py-3 text-black/80 ${className}`}>{children}</td>;
 }
 
 /** Search input */
@@ -118,7 +120,7 @@ export function AdminSearch({ value, onChange, placeholder = "Search…" }) {
       value={value}
       onChange={onChange}
       placeholder={placeholder}
-      className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[12px] text-[#4A1D11] placeholder:text-[#4A1D11]/40 focus:border-[#4A1D11]/60 focus:outline-none"
+      className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] text-black placeholder:text-black/40 focus:outline-none"
     />
   );
 }
@@ -129,7 +131,7 @@ export function AdminSelect({ value, onChange, options, className = "" }) {
     <select
       value={value}
       onChange={onChange}
-      className={`border border-[#4A1D11]/20 bg-white px-3 py-2 text-[12px] text-[#4A1D11] focus:border-[#4A1D11]/60 focus:outline-none ${className}`}
+      className={`border-2 border-black bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none ${className}`}
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>{o.label}</option>
@@ -142,8 +144,8 @@ export function AdminSelect({ value, onChange, options, className = "" }) {
 export function AdminField({ label, required, children }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[10px] uppercase tracking-[0.18em] text-[#4A1D11]/70">
-        {label}{required && <span className="ml-0.5 text-red-500">*</span>}
+      <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-black/70">
+        {label}{required && <span className="ml-0.5 text-[#B3261E]">*</span>}
       </label>
       {children}
     </div>
@@ -163,15 +165,15 @@ export function AdminInput({ value, onChange, placeholder, type = "text", classN
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] placeholder:text-[#4A1D11]/30 focus:border-[#4A1D11]/60 focus:outline-none ${isPassword ? "pr-10" : ""} ${className}`}
+        className={`w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] text-black placeholder:text-black/40 focus:outline-none ${isPassword ? "pr-10" : ""} ${className}`}
       />
       {isPassword && (
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-[#4A1D11]/50 hover:text-[#4A1D11]"
+          className="absolute inset-y-0 right-0 flex items-center px-3 text-black/50 hover:text-black"
         >
-          {showPassword ? <FiEyeOff size={14} /> : <FiEye size={14} />}
+          {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
         </button>
       )}
     </div>
@@ -186,7 +188,7 @@ export function AdminTextarea({ value, onChange, placeholder, rows = 4, classNam
       onChange={onChange}
       placeholder={placeholder}
       rows={rows}
-      className={`w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] placeholder:text-[#4A1D11]/30 focus:border-[#4A1D11]/60 focus:outline-none resize-none ${className}`}
+      className={`w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] text-black placeholder:text-black/40 focus:outline-none resize-none ${className}`}
     />
   );
 }
@@ -194,8 +196,8 @@ export function AdminTextarea({ value, onChange, placeholder, rows = 4, classNam
 /** Empty state */
 export function EmptyState({ message = "No data found." }) {
   return (
-    <div className="py-16 text-center">
-      <p className="text-[11px] uppercase tracking-[0.2em] text-[#4A1D11]/35">{message}</p>
+    <div className="border-2 border-dashed border-black/20 py-16 text-center">
+      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/40">{message}</p>
     </div>
   );
 }
@@ -203,7 +205,7 @@ export function EmptyState({ message = "No data found." }) {
 /** Section title within a page */
 export function SectionTitle({ children }) {
   return (
-    <h3 className="mb-4 border-b border-[#4A1D11]/12 pb-3 text-[10px] uppercase tracking-[0.22em] text-[#4A1D11]/60">
+    <h3 className="mb-4 border-b-2 border-black pb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-black/70">
       {children}
     </h3>
   );
@@ -212,7 +214,7 @@ export function SectionTitle({ children }) {
 export function AdminLoading() {
   return (
     <div className="flex h-[60vh] items-center justify-center">
-      <FiLoader className="animate-spin text-[#4A1D11] text-3xl" />
+      <Loader2 size={32} strokeWidth={1.75} className="animate-spin text-black" />
     </div>
   );
 }

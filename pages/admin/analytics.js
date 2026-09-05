@@ -1,234 +1,380 @@
-import { useState, useEffect } from "react";
-import { AdminPageHeader, AdminCard, StatCard } from "@/components/admin/AdminShared";
-import { FiTrendingUp, FiShoppingCart, FiUsers, FiEye, FiLoader } from "react-icons/fi";
+// pages/admin/analytics.js
+import Head from 'next/head';
+import { useState } from 'react';
+import {
+  AdminPageHeader,
+  AdminCard,
+  StatCard,
+  StatusBadge,
+  AdminTable,
+  Td,
+  SectionTitle,
+  AdminBtn,
+} from '@/components/admin/AdminShared';
+import AdminLayout from '@/components/admin/AdminLayout';
+import RequireAdmin from '@/components/admin/RequireAdmin';
+import {
+  TrendingUp,
+  ShoppingCart,
+  Users,
+  Percent,
+  Download,
+  AlertCircle,
+} from 'lucide-react';
 import {
   BarChart,
   Bar,
+  Cell,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer
-} from "recharts";
+  ResponsiveContainer,
+} from 'recharts';
+import {
+  salesByPeriod,
+  topClickedProducts,
+  topProductsByRevenue,
+  topCustomers,
+  customerGrowth,
+  paymentBreakdown,
+  couponUsage,
+  refundReport,
+  orderStatusBreakdown,
+  inventorySummary,
+  lowStockInventory,
+  recentActivity,
+} from '@/data/admin/analyticsData';
+import { exportToCSV } from '@/utils/exportCSV';
 
-export default function AnalyticsPage() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+const PERIODS = [
+  { id: 'daily', label: 'Daily' },
+  { id: 'monthly', label: 'Monthly' },
+  { id: 'yearly', label: 'Yearly' },
+];
 
-  useEffect(() => {
-    fetch("/api/admin/analytics")
-      .then(res => res.json())
-      .then(d => {
-        setData(d);
-        setLoading(false);
-      })
-      .catch(e => {
-        setError("Failed to load analytics");
-        setLoading(false);
-      });
-  }, []);
-
-  if (loading) {
-    return (
-      
-          <div className="flex h-[60vh] items-center justify-center">
-            <FiLoader className="animate-spin text-[#4A1D11] text-3xl" />
-          </div>
-        
-    );
-  }
-
-  if (error || !data) {
-    return (
-      
-          <div className="p-8 text-center text-red-600">{error}</div>
-        
-    );
-  }
-
-  const {
-    topClicked,
-    totalRevenue,
-    revenueDelta,
-    ordersThisMonth,
-    ordersDelta,
-    usersThisMonth,
-    usersDelta,
-    monthlyRevenue,
-    topProducts,
-    recentActivity
-  } = data;
-
-  const stats = [
-    { label: "Total Revenue",      value: `৳${totalRevenue.toLocaleString()}`, delta: "", icon: FiTrendingUp },
-    { label: "Orders (MTD)",       value: ordersThisMonth.toString(),         delta: Number(ordersDelta) >= 0 ? `+${ordersDelta}%` : `${ordersDelta}%`, icon: FiShoppingCart },
-    { label: "Visitors (MTD)",     value: "Coming Soon",                      delta: "via Google Analytics", icon: FiEye },
-    { label: "New Customers (MTD)",value: usersThisMonth.toString(),          delta: Number(usersDelta) >= 0 ? `+${usersDelta}%` : `${usersDelta}%`, icon: FiUsers },
-  ];
-
+function ExportButton({ filename, rows }) {
   return (
-    
-        <div className="mx-auto max-w-7xl space-y-7">
-          <AdminPageHeader title="Analytics" subtitle="Sales, traffic, and performance overview" />
-
-          {/* Stats row */}
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {stats.map((s) => <StatCard key={s.label} {...s} />)}
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {/* Revenue chart (bar) */}
-            <div className="lg:col-span-2">
-              <AdminCard className="h-full">
-                <div className="mb-5 flex items-center justify-between">
-                  <h3 className="text-[10px] uppercase tracking-[0.2em] text-[#4A1D11]/60">Monthly Revenue (Last 6 Months)</h3>
-                </div>
-                <div className="h-[250px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={monthlyRevenue}
-                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#4A1D11" strokeOpacity={0.1} />
-                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#4A1D11", opacity: 0.6 }} dy={10} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#4A1D11", opacity: 0.6 }} tickFormatter={(val) => `৳${(val/1000).toFixed(0)}k`} />
-                      <Tooltip 
-                        cursor={{ fill: "#4A1D11", opacity: 0.05 }}
-                        contentStyle={{ backgroundColor: "#ECE5DB", border: "1px solid rgba(74,29,17,0.2)", borderRadius: "4px", fontSize: "12px", color: "#4A1D11" }}
-                        formatter={(value) => [`৳${value.toLocaleString()}`, "Revenue"]}
-                      />
-                      <Bar dataKey="revenue" fill="#4A1D11" radius={[2, 2, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </AdminCard>
-            </div>
-
-            {/* Top Clicked Products */}
-            <div>
-              <AdminCard className="h-full">
-                <h3 className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#4A1D11]/60">Top 5 Clicked Products</h3>
-                <div className="space-y-4">
-                  {topClicked.length > 0 ? topClicked.map((t) => (
-                    <div key={t.name}>
-                      <div className="mb-1.5 flex items-center justify-between">
-                        <p className="text-[12px] text-[#4A1D11] truncate max-w-[150px]" title={t.name}>{t.name}</p>
-                        <p className="text-[11px] text-[#4A1D11]/60">{t.clicks.toLocaleString()} clicks ({t.percent}%)</p>
-                      </div>
-                      <div className="h-1.5 w-full bg-[#4A1D11]/8">
-                        <div
-                          className="h-full bg-[#4A1D11]"
-                          style={{ width: `${t.percent}%` }}
-                        />
-                      </div>
-                    </div>
-                  )) : (
-                     <p className="text-[11px] text-[#4A1D11]/60">No click data available yet.</p>
-                  )}
-                </div>
-              </AdminCard>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* Top Products */}
-            <AdminCard>
-              <h3 className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#4A1D11]/60">Top Products by Revenue</h3>
-              <div className="space-y-4">
-                {topProducts.length > 0 ? topProducts.map((p, i) => (
-                  <div key={p.name}>
-                    <div className="mb-1 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-['PP_New_Editorial'] text-base text-[#4A1D11]/30">0{i + 1}</span>
-                        <div>
-                          <p className="text-[12px] font-medium text-[#4A1D11] truncate max-w-[180px]" title={p.name}>{p.name}</p>
-                          <p className="text-[10px] text-[#4A1D11]/50">{p.units} units sold</p>
-                        </div>
-                      </div>
-                      <p className="text-[12px] font-semibold text-[#4A1D11]">৳{p.revenue.toLocaleString()}</p>
-                    </div>
-                    <div className="h-1 w-full bg-[#4A1D11]/8">
-                      <div className="h-full bg-[#4A1D11]/50" style={{ width: `${p.percent}%` }} />
-                    </div>
-                  </div>
-                )) : (
-                  <p className="text-[11px] text-[#4A1D11]/60">No revenue data available.</p>
-                )}
-              </div>
-            </AdminCard>
-
-            {/* Activity feed */}
-            <AdminCard>
-              <h3 className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#4A1D11]/60">Recent Activity</h3>
-              <div className="space-y-1">
-                {recentActivity.length > 0 ? recentActivity.map((a, i) => (
-                  <div key={i} className="flex items-start justify-between border-b border-[#4A1D11]/8 py-3 last:border-0">
-                    <div>
-                      <p className="text-[12px] font-medium text-[#4A1D11]">{a.event}</p>
-                      <p className="text-[10px] text-[#4A1D11]/55">{a.detail}</p>
-                    </div>
-                    <p className="ml-4 shrink-0 text-[10px] text-[#4A1D11]/40">{a.time}</p>
-                  </div>
-                )) : (
-                  <p className="text-[11px] text-[#4A1D11]/60 py-2">No recent activity.</p>
-                )}
-              </div>
-            </AdminCard>
-          </div>
-
-          {/* Orders by month */}
-          <AdminCard>
-            <h3 className="mb-4 text-[10px] uppercase tracking-[0.2em] text-[#4A1D11]/60">Orders Summary (Last 6 Months)</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#4A1D11]/12">
-                    {["Month", "Orders", "Revenue", "Avg. Order Value", "Growth"].map((h) => (
-                      <th key={h} className="px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#4A1D11]/50">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#4A1D11]/8">
-                  {monthlyRevenue.slice().reverse().map((m, i, arr) => {
-                    const aov = m.orders > 0 ? Math.round(m.revenue / m.orders) : 0;
-                    const prev = arr[i + 1];
-                    let growth = "—";
-                    if (prev && prev.revenue > 0) {
-                      growth = (((m.revenue - prev.revenue) / prev.revenue) * 100).toFixed(1);
-                    } else if (prev && prev.revenue === 0 && m.revenue > 0) {
-                       growth = "100.0";
-                    }
-                    return (
-                      <tr key={m.month} className="hover:bg-[#4A1D11]/2">
-                        <td className="px-4 py-3 font-medium text-[#4A1D11]">{m.month}</td>
-                        <td className="px-4 py-3 text-[#4A1D11]/80">{m.orders}</td>
-                        <td className="px-4 py-3 text-[#4A1D11]/80">৳{m.revenue.toLocaleString()}</td>
-                        <td className="px-4 py-3 text-[#4A1D11]/80">৳{aov.toLocaleString()}</td>
-                        <td className="px-4 py-3">
-                          {growth !== "—" ? (
-                            <span className={Number(growth) >= 0 ? "text-emerald-600" : "text-red-500"}>
-                              {Number(growth) >= 0 ? "+" : ""}{growth}%
-                            </span>
-                          ) : (
-                            <span className="text-[#4A1D11]/40">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </AdminCard>
-        </div>
-      
+    <AdminBtn variant="ghost" onClick={() => exportToCSV(filename, rows)} className="!px-3 !py-1.5">
+      <Download size={12} strokeWidth={1.75} />
+      Export CSV
+    </AdminBtn>
   );
 }
 
+export default function AnalyticsPage() {
+  const [period, setPeriod] = useState('monthly');
+  const salesData = salesByPeriod[period];
 
-import AdminLayout from "@/components/admin/AdminLayout";
-import RequireAdmin from "@/components/admin/RequireAdmin";
+  const totalRevenue = salesData.reduce((sum, d) => sum + d.revenue, 0);
+  const totalOrders = salesData.reduce((sum, d) => sum + d.orders, 0);
+  const totalCustomersThisPeriod = customerGrowth.reduce((s, d) => s + d.newCustomers, 0);
+  const totalCouponSavings = couponUsage.reduce((s, c) => s + c.totalDiscount, 0);
+
+  return (
+    <>
+      <Head>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+
+      <AdminPageHeader title="Analytics & Reports" subtitle="Sales, customers, inventory, and payment performance" />
+
+      {/* Top-level KPIs */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label={`Revenue (${period})`} value={`৳${totalRevenue.toLocaleString()}`} icon={TrendingUp} />
+        <StatCard label={`Orders (${period})`} value={totalOrders} icon={ShoppingCart} />
+        <StatCard label="New Customers" value={totalCustomersThisPeriod} icon={Users} />
+        <StatCard label="Coupon Savings Given" value={`৳${totalCouponSavings.toLocaleString()}`} icon={Percent} />
+      </div>
+
+      {/* Sales Overview — FR-021 daily/monthly/yearly sales */}
+      <div className="mt-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <SectionTitle>Sales Overview</SectionTitle>
+          <div className="mb-4 flex items-center gap-2">
+            <div className="flex border-2 border-black">
+              {PERIODS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPeriod(p.id)}
+                  className={`px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] transition ${
+                    period === p.id ? 'bg-black text-white' : 'text-black hover:bg-black/5'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <ExportButton
+              filename={`novamart-sales-${period}`}
+              rows={salesData.map((d) => ({ Period: d.label, Revenue: d.revenue, Orders: d.orders }))}
+            />
+          </div>
+        </div>
+
+        <AdminCard>
+          <div className="mb-3 flex items-center gap-2 text-[11px] text-black/50">
+            <AlertCircle size={12} strokeWidth={1.75} />
+            The most recent period is provisional (highlighted in yellow) — figures may still change as orders are finalized.
+          </div>
+          <div className="h-[280px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={salesData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#000" strokeOpacity={0.08} />
+                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#000', opacity: 0.5 }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#000', opacity: 0.5 }} tickFormatter={(v) => `৳${(v / 1000).toFixed(0)}k`} />
+                <Tooltip
+                  cursor={{ fill: '#000', opacity: 0.05 }}
+                  contentStyle={{ backgroundColor: '#fff', border: '2px solid #000', borderRadius: 0, fontSize: '12px', color: '#000' }}
+                  formatter={(value, name, props) => [
+                    `৳${value.toLocaleString()}${props.payload.provisional ? ' (provisional)' : ''}`,
+                    'Revenue',
+                  ]}
+                />
+                <Bar dataKey="revenue" radius={[2, 2, 0, 0]}>
+                  {salesData.map((entry, i) => (
+                    <Cell key={i} fill={entry.provisional ? '#FFD400' : '#000'} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </AdminCard>
+      </div>
+
+      {/* Top clicked + Top revenue products */}
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div>
+          <SectionTitle>Top 5 Clicked Products</SectionTitle>
+          <AdminCard>
+            <div className="space-y-4">
+              {topClickedProducts.map((t) => (
+                <div key={t.name}>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <p className="max-w-[160px] truncate text-[12px] text-black" title={t.name}>{t.name}</p>
+                    <p className="text-[11px] text-black/50">{t.clicks.toLocaleString()} clicks</p>
+                  </div>
+                  <div className="h-1.5 w-full bg-black/8">
+                    <div className="h-full bg-black" style={{ width: `${t.percent}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </AdminCard>
+        </div>
+
+        <div>
+          <SectionTitle>Top Products by Revenue</SectionTitle>
+          <AdminCard>
+            <div className="space-y-4">
+              {topProductsByRevenue.map((p, i) => (
+                <div key={p.name}>
+                  <div className="mb-1 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="font-['Archivo'] text-base text-black/25">0{i + 1}</span>
+                      <div>
+                        <p className="max-w-[170px] truncate text-[12px] font-bold text-black" title={p.name}>{p.name}</p>
+                        <p className="text-[10px] text-black/50">{p.units} units sold</p>
+                      </div>
+                    </div>
+                    <p className="text-[12px] font-bold text-black">৳{p.revenue.toLocaleString()}</p>
+                  </div>
+                  <div className="h-1 w-full bg-black/8">
+                    <div className="h-full bg-[#FFD400] border-t border-black/20" style={{ width: `${p.percent}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </AdminCard>
+        </div>
+      </div>
+
+      {/* Top Customers + Customer Growth — previously entirely missing */}
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <SectionTitle>Top Customers</SectionTitle>
+            <ExportButton
+              filename="novamart-top-customers"
+              rows={topCustomers.map((c) => ({ Name: c.name, Email: c.email, Orders: c.orders, 'Total Spent': c.totalSpent }))}
+            />
+          </div>
+          <AdminTable headers={['Customer', 'Orders', 'Total Spent']}>
+            {topCustomers.map((c) => (
+              <tr key={c.email} className="hover:bg-black/[0.02]">
+                <Td>
+                  <p className="font-bold text-black">{c.name}</p>
+                  <p className="text-[11px] text-black/50">{c.email}</p>
+                </Td>
+                <Td>{c.orders}</Td>
+                <Td className="font-mono font-bold">৳{c.totalSpent.toLocaleString()}</Td>
+              </tr>
+            ))}
+          </AdminTable>
+        </div>
+
+        <div>
+          <SectionTitle>Customer Growth</SectionTitle>
+          <AdminCard>
+            <div className="h-[220px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={customerGrowth} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#000" strokeOpacity={0.08} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#000', opacity: 0.5 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#000', opacity: 0.5 }} />
+                  <Tooltip
+                    contentStyle={{ backgroundColor: '#fff', border: '2px solid #000', borderRadius: 0, fontSize: '12px', color: '#000' }}
+                    formatter={(value, name, props) => [
+                      `${value} new customers${props.payload.provisional ? ' (provisional)' : ''}`,
+                      '',
+                    ]}
+                  />
+                  <Line type="monotone" dataKey="newCustomers" stroke="#000" strokeWidth={2} dot={{ r: 3, fill: '#000' }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </AdminCard>
+        </div>
+      </div>
+
+      {/* Payment Reports — previously entirely missing */}
+      <div className="mt-8">
+        <div className="mb-4 flex items-center justify-between">
+          <SectionTitle>Payment Method Breakdown</SectionTitle>
+          <ExportButton
+            filename="novamart-payment-breakdown"
+            rows={paymentBreakdown.map((p) => ({ Method: p.method, Orders: p.orders, Revenue: p.revenue }))}
+          />
+        </div>
+        <AdminCard>
+          <div className="space-y-4">
+            {paymentBreakdown.map((p) => (
+              <div key={p.method}>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <p className="text-[12px] font-bold text-black">{p.method}</p>
+                  <p className="text-[11px] text-black/50">{p.orders} orders · ৳{p.revenue.toLocaleString()}</p>
+                </div>
+                <div className="h-2 w-full bg-black/8">
+                  <div className="h-full bg-black" style={{ width: `${p.percent}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </AdminCard>
+      </div>
+
+      {/* Coupon Usage — previously entirely missing */}
+      <div className="mt-8">
+        <div className="mb-4 flex items-center justify-between">
+          <SectionTitle>Coupon Usage</SectionTitle>
+          <ExportButton
+            filename="novamart-coupon-usage"
+            rows={couponUsage.map((c) => ({ Code: c.code, Type: c.type, 'Times Used': c.timesUsed, 'Total Discount': c.totalDiscount, Status: c.status }))}
+          />
+        </div>
+        <AdminTable headers={['Code', 'Discount', 'Times Used', 'Total Discount Given', 'Status']}>
+          {couponUsage.map((c) => (
+            <tr key={c.code} className="hover:bg-black/[0.02]">
+              <Td className="font-mono font-bold">{c.code}</Td>
+              <Td>{c.value}</Td>
+              <Td>{c.timesUsed}</Td>
+              <Td className="font-mono">৳{c.totalDiscount.toLocaleString()}</Td>
+              <Td><StatusBadge status={c.status} /></Td>
+            </tr>
+          ))}
+        </AdminTable>
+      </div>
+
+      {/* Order Status Breakdown (pending/cancelled/etc.) */}
+      <div className="mt-8">
+        <SectionTitle>Order Status Breakdown</SectionTitle>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+          {Object.entries(orderStatusBreakdown).map(([status, count]) => (
+            <AdminCard key={status} className="text-center">
+              <p className="font-['Archivo'] font-extrabold text-2xl text-black">{count}</p>
+              <div className="mt-2"><StatusBadge status={status} /></div>
+            </AdminCard>
+          ))}
+        </div>
+      </div>
+
+      {/* Refund Report — previously entirely missing */}
+      <div className="mt-8">
+        <div className="mb-4 flex items-center justify-between">
+          <SectionTitle>Refund Report</SectionTitle>
+          <ExportButton
+            filename="novamart-refunds"
+            rows={refundReport.map((r) => ({ 'Order ID': r.orderId, Customer: r.customer, Amount: r.amount, Method: r.method, Reason: r.reason, Status: r.status, Date: r.date }))}
+          />
+        </div>
+        <AdminTable headers={['Order ID', 'Customer', 'Amount', 'Method', 'Reason', 'Status', 'Date']}>
+          {refundReport.map((r) => (
+            <tr key={r.orderId} className="hover:bg-black/[0.02]">
+              <Td className="font-mono font-bold">{r.orderId}</Td>
+              <Td>{r.customer}</Td>
+              <Td className="font-mono">৳{r.amount.toLocaleString()}</Td>
+              <Td className="text-black/60">{r.method}</Td>
+              <Td className="text-black/60">{r.reason}</Td>
+              <Td><StatusBadge status={r.status} /></Td>
+              <Td className="whitespace-nowrap text-black/50">{r.date}</Td>
+            </tr>
+          ))}
+        </AdminTable>
+      </div>
+
+      {/* Inventory Report — previously entirely missing */}
+      <div className="mt-8">
+        <div className="mb-4 flex items-center justify-between">
+          <SectionTitle>Inventory Report</SectionTitle>
+          <ExportButton
+            filename="novamart-inventory"
+            rows={lowStockInventory.map((i) => ({ Product: i.name, SKU: i.sku, Quantity: i.quantity, Threshold: i.threshold, Status: i.status }))}
+          />
+        </div>
+        <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <StatCard label="Total SKUs" value={inventorySummary.totalSkus} />
+          <StatCard label="Total Units in Stock" value={inventorySummary.totalUnits.toLocaleString()} />
+          <StatCard label="Low Stock" value={inventorySummary.lowStockCount} />
+          <StatCard label="Out of Stock" value={inventorySummary.outOfStockCount} />
+        </div>
+        {lowStockInventory.length === 0 ? (
+          <AdminCard><p className="text-[12px] text-black/50">Everything is well stocked.</p></AdminCard>
+        ) : (
+          <AdminTable headers={['Product', 'SKU', 'Quantity Remaining', 'Reorder Threshold', 'Status']}>
+            {lowStockInventory.map((i) => (
+              <tr key={i.sku} className="hover:bg-black/[0.02]">
+                <Td className="font-bold">{i.name}</Td>
+                <Td className="font-mono text-black/60">{i.sku}</Td>
+                <Td className="font-mono">{i.quantity}</Td>
+                <Td className="font-mono text-black/50">{i.threshold}</Td>
+                <Td><StatusBadge status={i.status === 'out-of-stock' ? 'Sold Out' : 'Pending'} /></Td>
+              </tr>
+            ))}
+          </AdminTable>
+        )}
+      </div>
+
+      {/* Recent Activity */}
+      <div className="mt-8">
+        <SectionTitle>Recent Activity</SectionTitle>
+        <AdminCard className="!p-0 divide-y divide-black/10">
+          {recentActivity.map((a, i) => (
+            <div key={i} className="flex items-start justify-between px-5 py-3.5">
+              <div>
+                <p className="text-[12px] font-bold text-black">{a.event}</p>
+                <p className="text-[11px] text-black/50">{a.detail}</p>
+              </div>
+              <p className="ml-4 shrink-0 text-[10px] text-black/40">{a.time}</p>
+            </div>
+          ))}
+        </AdminCard>
+      </div>
+    </>
+  );
+}
 
 AnalyticsPage.getLayout = function getLayout(page) {
   return (

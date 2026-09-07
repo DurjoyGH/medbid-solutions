@@ -46,7 +46,7 @@ const menuGroups = [
       { name: "Bulk Import", icon: Upload, path: "/admin/bulk" },
       { name: "Categories", icon: Layers, path: "/admin/categories" },
       { name: "Brands", icon: Tag, path: "/admin/brands" },
-      { name: "Size Guides", icon: Ruler, path: "/admin/size-guides" },
+      { name: "Size Guide Templates", icon: Ruler, path: "/admin/size-guides" },
     ],
   },
   {
@@ -79,12 +79,12 @@ const menuGroups = [
 
 const PERMISSIONS = {
   super_admin: [
-    "Dashboard", "Analytics & Reports", "Products", "Bulk Import", "Categories", "Brands", "Size Guides",
+    "Dashboard", "Analytics & Reports", "Products", "Bulk Import", "Categories", "Brands", "Size Guide Templates",
     "Orders", "Returns & Refunds", "Customers", "Coupons & Discounts", "Homepage & Banners", "Blog",
     "Policies & FAQs", "Contact Inquiries", "Admin Accounts & Roles", "Audit Logs", "Settings"
   ],
   editor: [
-    "Dashboard", "Analytics & Reports", "Products", "Categories", "Brands", "Size Guides",
+    "Dashboard", "Analytics & Reports", "Products", "Categories", "Brands", "Size Guide Templates",
     "Homepage & Banners", "Blog", "Policies & FAQs", "Contact Inquiries"
   ],
   order_manager: [

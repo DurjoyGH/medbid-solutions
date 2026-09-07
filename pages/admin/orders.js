@@ -1,334 +1,440 @@
-//pages/admin/orders.js
+// pages/admin/orders.js
+import { useState, useEffect, useMemo } from 'react';
+import Head from 'next/head';
+import { toast } from 'sonner';
+import {
+  AdminPageHeader,
+  AdminCard,
+  AdminSearch,
+  AdminTable,
+  Td,
+  StatusBadge,
+  EmptyState,
+  AdminBtn,
+} from '@/components/admin/AdminShared';
+import AdminLayout from '@/components/admin/AdminLayout';
+import RequireAdmin from '@/components/admin/RequireAdmin';
+import { Eye, X, AlertCircle, ShieldAlert } from 'lucide-react';
+import {
+  initialOrders,
+  ORDER_TRANSITIONS,
+  ALL_STATUSES,
+  PAYMENT_METHODS,
+} from '@/data/admin/ordersData';
 
-import { useState, useEffect } from "react";
-import { AdminPageHeader, AdminCard, AdminSearch,
-  AdminTable, Td, EmptyState, AdminLoading } from "@/components/admin/AdminShared";
-import { FiEye, FiX } from "react-icons/fi";
-import axios from "axios";
+const ITEMS_PER_PAGE = 10;
 
-const STATUSES = ["Processing", "Shipped", "Delivered", "Cancelled", "Returned"];
-
+// NOTE (MVP Step 1 — Frontend): Orders are seeded mock data, and all status
+// changes / "Send to Pathao" actions operate on local state only — nothing
+// persists across a refresh, and "Send to Pathao" here simulates a
+// consignment ID rather than calling the real /api/admin/orders/[id]/
+// create-parcel endpoint (which needs a real, DB-persisted order to look
+// up). Real persistence is Step 2 (Database) / Step 3 (Backend). The
+// status-transition state machine and per-order status history ARE real
+// logic, not mocked — they enforce FR-020's explicit requirement that
+// invalid transitions (e.g. Delivered -> Processing) are always rejected.
 export default function OrdersPage() {
-  const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
-  const [sortOrder, setSortOrder] = useState("newest");
+  const [orders, setOrders] = useState(initialOrders);
+  const [search, setSearch] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterPayment, setFilterPayment] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [sortOrder, setSortOrder] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [viewing, setViewing] = useState(null);
-  const [orders, setOrders] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [sendingToPathao, setSendingToPathao] = useState(false);
+  const [showOverride, setShowOverride] = useState(false);
+  const [overrideStatus, setOverrideStatus] = useState('');
+  const [overrideNote, setOverrideNote] = useState('');
+  const [manualTracking, setManualTracking] = useState('');
 
-  useEffect(() => {
-    axios.get('/api/admin/orders').then((res) => {
-      setOrders(res.data);
-      setIsLoading(false);
-      const hasUnread = res.data.some(o => !o.isRead);
-      if (hasUnread) {
-        axios.post('/api/admin/orders/mark-read').catch(console.error);
-      }
-    }).catch(() => setIsLoading(false));
-  }, []);
+  const filtered = useMemo(() => {
+    return orders
+      .filter((o) => {
+        const s = search.toLowerCase();
+        const matchSearch = o.orderId.toLowerCase().includes(s) || o.shippingAddress.fullName.toLowerCase().includes(s);
+        const matchStatus = filterStatus === 'all' || o.status === filterStatus;
+        const matchPayment = filterPayment === 'all' || o.paymentMethod === filterPayment;
+        const orderDate = new Date(o.createdAt);
+        const matchFrom = !dateFrom || orderDate >= new Date(dateFrom);
+        const matchTo = !dateTo || orderDate <= new Date(dateTo + 'T23:59:59');
+        return matchSearch && matchStatus && matchPayment && matchFrom && matchTo;
+      })
+      .sort((a, b) => {
+        if (!a.isRead && b.isRead) return -1;
+        if (!b.isRead && a.isRead) return 1;
+        const aDate = new Date(a.createdAt);
+        const bDate = new Date(b.createdAt);
+        return sortOrder === 'newest' ? bDate - aDate : aDate - bDate;
+      });
+  }, [orders, search, filterStatus, filterPayment, dateFrom, dateTo, sortOrder]);
 
-  const handleSendToPathao = async (orderId) => {
-    setSendingToPathao(true);
-    try {
-      const res = await axios.post(`/api/admin/orders/${orderId}/create-parcel`);
-      setOrders((prev) => prev.map((o) => o.orderId === orderId ? res.data.order : o));
-      setViewing(res.data.order);
-    } catch (err) {
-      console.error(err.response?.data?.error || 'Failed to create parcel');
-    } finally {
-      setSendingToPathao(false);
-    }
-  };
+  useEffect(() => { setCurrentPage(1); }, [search, filterStatus, filterPayment, dateFrom, dateTo, sortOrder]);
 
-  const handleStatusChange = async (orderId, newStatus) => {
-    setOrders((prev) => prev.map((o) => o.orderId === orderId ? { ...o, status: newStatus } : o));
-    if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, status: newStatus }));
-    try {
-      await axios.patch(`/api/admin/orders/${orderId}`, { status: newStatus });
-    } catch (err) {
-      console.error("Failed to update status", err);
-    }
-  };
-
-  const handleToggleRead = async (orderId, currentIsRead) => {
-    const newIsRead = !currentIsRead;
-    setOrders((prev) => prev.map((o) => o.orderId === orderId ? { ...o, isRead: newIsRead } : o));
-    if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, isRead: newIsRead }));
-    try {
-      await axios.post(`/api/admin/orders/${orderId}/toggle-read`, { isRead: newIsRead });
-    } catch (err) {
-      console.error("Failed to toggle read status", err);
-    }
-  };
-
-  const filtered = orders.filter((o) => {
-    const s = search.toLowerCase();
-    const matchSearch =
-      o.orderId.toLowerCase().includes(s) ||
-      o.shippingAddress.fullName.toLowerCase().includes(s);
-    const matchStatus = filterStatus === "all" || o.status === filterStatus;
-    return matchSearch && matchStatus;
-  }).sort((a, b) => {
-    if (!a.isRead && b.isRead) return -1;
-    if (!b.isRead && a.isRead) return 1;
-    const aDate = new Date(a.createdAt);
-    const bDate = new Date(b.createdAt);
-    return sortOrder === "newest" ? bDate - aDate : aDate - bDate;
-  });
-
-  // Reset page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, filterStatus, sortOrder]);
-
-  const ITEMS_PER_PAGE = 10;
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const paginatedOrders = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
-  if (isLoading) return <AdminLoading />;
+  const applyStatusChange = (orderId, newStatus, note, isOverride = false) => {
+    const entry = { status: newStatus, changedBy: 'Admin (You)', changedAt: new Date().toISOString(), note, isOverride };
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.orderId === orderId
+          ? { ...o, status: newStatus, isRead: true, statusHistory: [...o.statusHistory, entry] }
+          : o
+      )
+    );
+    if (viewing?.orderId === orderId) {
+      setViewing((v) => ({ ...v, status: newStatus, isRead: true, statusHistory: [...v.statusHistory, entry] }));
+    }
+    toast.success(`Order moved to ${newStatus}. Customer will be notified by email.`);
+  };
+
+  const handleStatusChange = (orderId, currentStatus, newStatus) => {
+    const allowed = ORDER_TRANSITIONS[currentStatus] || [];
+    if (!allowed.includes(newStatus)) {
+      toast.error(`Cannot move from "${currentStatus}" to "${newStatus}". Allowed next step${allowed.length !== 1 ? 's' : ''}: ${allowed.join(', ') || 'none — this is a terminal status'}.`);
+      return;
+    }
+    applyStatusChange(orderId, newStatus, `Status changed from ${currentStatus} to ${newStatus}`, false);
+  };
+
+  const handleOverrideSubmit = () => {
+    if (!overrideStatus) return toast.error('Select a status to apply.');
+    if (!overrideNote.trim()) return toast.error('A reason is required for a manual override.');
+    applyStatusChange(viewing.orderId, overrideStatus, `Manual override: ${overrideNote}`, true);
+    setShowOverride(false);
+    setOverrideStatus('');
+    setOverrideNote('');
+  };
+
+  const handleConfirmCodPayment = (orderId) => {
+    setOrders((prev) => prev.map((o) => (o.orderId === orderId ? { ...o, paymentStatus: 'Paid' } : o)));
+    if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, paymentStatus: 'Paid' }));
+    toast.success('Cash on Delivery payment confirmed.');
+  };
+
+  const handleToggleRead = (orderId, currentIsRead) => {
+    setOrders((prev) => prev.map((o) => (o.orderId === orderId ? { ...o, isRead: !currentIsRead } : o)));
+    if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, isRead: !currentIsRead }));
+  };
+
+  const handleSendToPathao = (orderId) => {
+    setSendingToPathao(true);
+    setTimeout(() => {
+      const consignment = { consignment_id: `PTH-${Math.floor(80000 + Math.random() * 9999)}`, order_status: 'Pickup Requested' };
+      setOrders((prev) => prev.map((o) => (o.orderId === orderId ? { ...o, pathao: consignment } : o)));
+      if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, pathao: consignment }));
+      setSendingToPathao(false);
+      toast.success('Sent to Pathao (simulated — Step 3 wires the real courier API).');
+    }, 700);
+  };
+
+  const handleAttachManualTracking = (orderId) => {
+    if (!manualTracking.trim()) return toast.error('Enter a tracking reference first.');
+    setOrders((prev) => prev.map((o) => (o.orderId === orderId ? { ...o, trackingReference: manualTracking.trim() } : o)));
+    if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, trackingReference: manualTracking.trim() }));
+    setManualTracking('');
+    toast.success('Tracking reference attached.');
+  };
+
+  const clearDateFilters = () => { setDateFrom(''); setDateTo(''); };
 
   return (
-    
-        <div className="mx-auto max-w-7xl space-y-6">
-          <AdminPageHeader
-            title="Orders"
-            subtitle={`${orders.length} total orders`}
-          />
+    <>
+      <Head><meta name="robots" content="noindex, nofollow" /></Head>
 
-          {/* Status summary pills */}
-          <div className="flex flex-wrap gap-2">
-            {["all", ...STATUSES].map((s) => {
-              const count = s === "all" ? orders.length : orders.filter((o) => o.status === s).length;
-              return (
-                <button
-                  key={s}
-                  onClick={() => setFilterStatus(s)}
-                  className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.15em] transition border ${
-                    filterStatus === s
-                      ? "bg-[#4A1D11] text-[#ECE5DB] border-[#4A1D11]"
-                      : "border-[#4A1D11]/20 text-[#4A1D11]/60 hover:border-[#4A1D11]/50 hover:text-[#4A1D11]"
-                  }`}
-                >
-                  {s === "all" ? "All" : s} ({count})
-                </button>
-              );
-            })}
-          </div>
+      <div className="mx-auto max-w-7xl space-y-6">
+        <AdminPageHeader title="Orders" subtitle={`${orders.length} total orders`} />
 
-          <AdminCard className="py-3 flex items-center justify-between gap-4">
-            <div className="flex-1">
-              <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by order ID or customer name…" />
-            </div>
-            <select
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
-              className="border border-[#4A1D11]/20 bg-transparent px-3 py-1.5 text-[11px] uppercase tracking-[0.1em] text-[#4A1D11] focus:outline-none"
-            >
-              <option value="newest">Newest First</option>
-              <option value="older">Oldest First</option>
-            </select>
-          </AdminCard>
+        {/* Status summary pills */}
+        <div className="flex flex-wrap gap-2">
+          {['all', ...ALL_STATUSES].map((s) => {
+            const count = s === 'all' ? orders.length : orders.filter((o) => o.status === s).length;
+            return (
+              <button
+                key={s}
+                onClick={() => setFilterStatus(s)}
+                className={`border-2 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] transition ${
+                  filterStatus === s ? 'border-black bg-black text-white' : 'border-black/20 text-black/60 hover:border-black hover:text-black'
+                }`}
+              >
+                {s === 'all' ? 'All' : s} ({count})
+              </button>
+            );
+          })}
+        </div>
 
-          <AdminCard className="p-0">
-            {paginatedOrders.length === 0 ? (
-              <EmptyState message="No orders match your filters." />
-            ) : (
-              <>
-                <AdminTable headers={["Order ID", "Date", "Customer", "Product", "Qty", "Amount", "Status", ""]}>
-                  {paginatedOrders.map((o) => (
-                    <tr key={o.orderId} className={`transition ${!o.isRead ? 'bg-[#4A1D11]/5 font-semibold' : 'hover:bg-[#4A1D11]/2'}`}>
-                      <Td>
-                        <div className="flex items-center gap-2">
-                          {!o.isRead && <div className="h-2 w-2 shrink-0 rounded-full bg-red-500" title="New/Updated" />}
-                          <span className="font-mono text-[11px] font-semibold text-[#4A1D11]">{o.orderId}</span>
-                        </div>
-                      </Td>
-                      <Td><span className="text-[#4A1D11]/60">{new Date(o.createdAt).toLocaleDateString()}</span></Td>
-                      <Td>
-                        <div>
-                          <p className="font-medium text-[#4A1D11]">{o.shippingAddress.fullName}</p>
-                          <p className="text-[10px] text-[#4A1D11]/50">{o.shippingAddress.phone}</p>
-                        </div>
-                      </Td>
-                      <Td>
-                        <span className="line-clamp-1">
-                          {o.items[0]?.name}{o.items.length > 1 ? ` +${o.items.length - 1} more` : ''}
-                        </span>
-                      </Td>
-                      <Td>{o.items.reduce((sum, i) => sum + i.quantity, 0)}</Td>
-                      <Td>৳{o.total.toLocaleString()}</Td>
-                      <Td>
-                        <select
-                          value={o.status}
-                          onChange={(e) => handleStatusChange(o.orderId, e.target.value)}
-                          className="border border-[#4A1D11]/20 bg-transparent px-2 py-1 text-[11px] text-[#4A1D11] focus:outline-none"
-                        >
-                          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                        </select>
-                      </Td>
-                      <Td>
-                        <button onClick={() => setViewing(o)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]">
-                          <FiEye size={14} />
-                        </button>
-                      </Td>
-                    </tr>
-                  ))}
-                </AdminTable>
-                
-                {/* Pagination Controls */}
-                {totalPages > 1 && (
-                  <div className="flex items-center justify-between border-t border-[#4A1D11]/10 px-4 py-3 sm:px-6">
-                    <p className="text-[11px] text-[#4A1D11]/60">
-                      Showing <span className="font-medium">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> to{" "}
-                      <span className="font-medium">{Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)}</span> of{" "}
-                      <span className="font-medium">{filtered.length}</span> results
-                    </p>
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                        <button
-                          key={page}
-                          onClick={() => setCurrentPage(page)}
-                          className={`flex h-6 w-6 items-center justify-center border text-[11px] transition ${
-                            currentPage === page
-                              ? "border-[#4A1D11] bg-[#4A1D11] text-[#ECE5DB]"
-                              : "border-[#4A1D11]/20 text-[#4A1D11]/70 hover:border-[#4A1D11]/50 hover:text-[#4A1D11]"
-                          }`}
-                        >
-                          {page}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
+        {/* Filters — FR-020: filterable by status, date, payment method */}
+        <AdminCard className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by order ID or customer name…" /></div>
+          <select value={filterPayment} onChange={(e) => setFilterPayment(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none">
+            <option value="all">All Payment Methods</option>
+            {PAYMENT_METHODS.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+          <div className="flex items-center gap-2">
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="border-2 border-black bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none" />
+            <span className="text-black/40 text-[11px]">to</span>
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="border-2 border-black bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none" />
+            {(dateFrom || dateTo) && (
+              <button onClick={clearDateFilters} className="text-[11px] text-black/50 underline hover:text-black">Clear</button>
             )}
-          </AdminCard>
+          </div>
+          <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none">
+            <option value="newest">Newest First</option>
+            <option value="older">Oldest First</option>
+          </select>
+        </AdminCard>
 
-          {/* Order Detail Drawer */}
-          {viewing && (
-            <div className="fixed inset-0 z-50 flex justify-end bg-[#4A1D11]/20 backdrop-blur-sm">
-              <div className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-[#4A1D11]/15 px-6 py-4">
-                  <div>
-                    <h3 className="text-[10px] uppercase tracking-[0.22em] text-[#4A1D11]">Order Details</h3>
-                    <p className="font-mono text-sm font-bold text-[#4A1D11]">{viewing.orderId}</p>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <button onClick={() => handleToggleRead(viewing.orderId, viewing.isRead !== false)} className="text-[10px] uppercase tracking-wider text-[#4A1D11]/60 hover:text-[#4A1D11] border border-[#4A1D11]/20 px-2 py-1 rounded">
-                      {viewing.isRead === false ? "Mark as Read" : "Mark as Unread"}
+        {paginatedOrders.length === 0 ? (
+          <EmptyState message="No orders match your filters." />
+        ) : (
+          <div>
+            <AdminTable headers={['Order ID', 'Date', 'Customer', 'Product', 'Qty', 'Payment', 'Amount', 'Status', '']}>
+              {paginatedOrders.map((o) => {
+                const allowed = ORDER_TRANSITIONS[o.status] || [];
+                return (
+                  <tr key={o.orderId} className={`transition ${!o.isRead ? 'bg-[#FFD400]/10' : 'hover:bg-black/[0.02]'}`}>
+                    <Td>
+                      <div className="flex items-center gap-2">
+                        {!o.isRead && <div className="h-2 w-2 shrink-0 rounded-full bg-[#B3261E]" title="New/Updated" />}
+                        <span className="font-mono text-[11px] font-bold text-black">{o.orderId}</span>
+                      </div>
+                    </Td>
+                    <Td><span className="whitespace-nowrap text-black/60">{new Date(o.createdAt).toLocaleDateString()}</span></Td>
+                    <Td>
+                      <p className="font-bold text-black">{o.shippingAddress.fullName}</p>
+                      <p className="text-[10px] text-black/50">{o.shippingAddress.phone}</p>
+                    </Td>
+                    <Td><span className="line-clamp-1">{o.items[0]?.name}{o.items.length > 1 ? ` +${o.items.length - 1} more` : ''}</span></Td>
+                    <Td>{o.items.reduce((sum, i) => sum + i.quantity, 0)}</Td>
+                    <Td>
+                      <p className="text-black/70">{o.paymentMethod}</p>
+                      <p className={`text-[10px] font-bold ${o.paymentStatus === 'Paid' ? 'text-[#2E6B34]' : o.paymentStatus === 'Refunded' ? 'text-[#6B46C1]' : o.paymentStatus === 'Failed' ? 'text-[#B3261E]' : 'text-[#8A6B00]'}`}>
+                        {o.paymentStatus}
+                      </p>
+                    </Td>
+                    <Td>৳{o.total.toLocaleString()}</Td>
+                    <Td>
+                      <select
+                        value=""
+                        onChange={(e) => e.target.value && handleStatusChange(o.orderId, o.status, e.target.value)}
+                        className="border-2 border-black bg-white px-2 py-1.5 text-[11px] text-black focus:outline-none"
+                      >
+                        <option value="" disabled><StatusBadge status={o.status} /> {o.status}</option>
+                        {allowed.length === 0 ? (
+                          <option disabled>No further transitions</option>
+                        ) : (
+                          allowed.map((s) => <option key={s} value={s}>Move to {s}</option>)
+                        )}
+                      </select>
+                    </Td>
+                    <Td>
+                      <button onClick={() => setViewing(o)} className="text-black/40 transition hover:text-black">
+                        <Eye size={15} strokeWidth={1.75} />
+                      </button>
+                    </Td>
+                  </tr>
+                );
+              })}
+            </AdminTable>
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between border-t-2 border-black/10 bg-white px-4 py-3">
+                <p className="text-[11px] text-black/60">
+                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)} of {filtered.length}
+                </p>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`flex h-7 w-7 items-center justify-center border-2 text-[11px] transition ${
+                        currentPage === page ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-black'
+                      }`}
+                    >
+                      {page}
                     </button>
-                    <button onClick={() => setViewing(null)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiX size={20} /></button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Order Detail Drawer */}
+        {viewing && (() => {
+          const allowed = ORDER_TRANSITIONS[viewing.status] || [];
+          return (
+            <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
+              <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
+                <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+                  <div>
+                    <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Order Details</h3>
+                    <p className="font-mono text-sm font-bold text-black">{viewing.orderId}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button onClick={() => handleToggleRead(viewing.orderId, viewing.isRead)} className="border-2 border-black px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-black hover:bg-black hover:text-white">
+                      {!viewing.isRead ? 'Mark Read' : 'Mark Unread'}
+                    </button>
+                    <button onClick={() => setViewing(null)} className="text-black/50 hover:text-black"><X size={20} /></button>
                   </div>
                 </div>
 
                 <div className="flex-1 space-y-5 p-6">
-                  {/* Status update */}
+                  {/* Status update — FR-020: only valid next states are offered */}
                   <div>
-                    <p className="mb-1.5 text-[10px] uppercase tracking-[0.18em] text-[#4A1D11]/50">Update Status</p>
+                    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Current Status</p>
+                    <StatusBadge status={viewing.status} />
+
+                    <p className="mb-2 mt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">
+                      {allowed.length === 0 ? 'No further transitions (terminal status)' : 'Move To'}
+                    </p>
                     <div className="flex flex-wrap gap-2">
-                      {STATUSES.map((s) => (
+                      {allowed.map((s) => (
                         <button
                           key={s}
-                          onClick={() => handleStatusChange(viewing.orderId, s)}
-                          className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] border transition ${
-                            viewing.status === s
-                              ? "bg-[#4A1D11] text-[#ECE5DB] border-[#4A1D11]"
-                              : "border-[#4A1D11]/20 text-[#4A1D11]/60 hover:border-[#4A1D11]"
-                          }`}
+                          onClick={() => handleStatusChange(viewing.orderId, viewing.status, s)}
+                          className="border-2 border-black px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-black hover:text-white"
                         >
                           {s}
                         </button>
                       ))}
                     </div>
-                  </div>
 
-                  {/* Pathao Delivery */}
-                  <div className="border border-[#4A1D11]/12 p-4 space-y-3">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#4A1D11]/50">Pathao Delivery</p>
+                    <button
+                      onClick={() => setShowOverride((v) => !v)}
+                      className="mt-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-black/40 hover:text-[#B3261E]"
+                    >
+                      <ShieldAlert size={12} strokeWidth={1.75} /> Manual Override
+                    </button>
 
-                    {viewing.pathao?.consignment_id ? (
-                      <div className="border border-green-800/20 bg-green-50 p-3 text-[12px] text-green-800">
-                        <p>Consignment ID: <strong>{viewing.pathao.consignment_id}</strong></p>
-                        <p className="mt-1">Status: {viewing.pathao.order_status}</p>
+                    {showOverride && (
+                      <div className="mt-2 space-y-2 border-2 border-dashed border-[#B3261E]/40 bg-[#B3261E]/5 p-3">
+                        <p className="flex items-start gap-1.5 text-[10px] text-[#B3261E]">
+                          <AlertCircle size={12} strokeWidth={1.75} className="mt-0.5 flex-shrink-0" />
+                          Bypasses the normal flow. A reason is required and is recorded in this order's status history.
+                        </p>
+                        <select value={overrideStatus} onChange={(e) => setOverrideStatus(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-1.5 text-[12px] focus:outline-none">
+                          <option value="">Select status…</option>
+                          {ALL_STATUSES.filter((s) => s !== viewing.status).map((s) => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                        <input
+                          value={overrideNote}
+                          onChange={(e) => setOverrideNote(e.target.value)}
+                          placeholder="Reason for override (required)"
+                          className="w-full border-2 border-black bg-white px-2 py-1.5 text-[12px] focus:outline-none"
+                        />
+                        <AdminBtn variant="danger" onClick={handleOverrideSubmit} className="w-full justify-center !py-2">Apply Override</AdminBtn>
                       </div>
-                    ) : (
-                      <button
-                        onClick={() => handleSendToPathao(viewing.orderId)}
-                        disabled={sendingToPathao}
-                        className="w-full bg-[#4A1D11] py-2.5 text-[11px] uppercase tracking-[0.15em] text-[#ECE5DB] transition hover:bg-[#3a160d] disabled:opacity-60"
-                      >
-                        {sendingToPathao ? 'Sending...' : 'Send to Pathao'}
-                      </button>
                     )}
                   </div>
 
-                  {/* Customer info */}
-                  <div className="border border-[#4A1D11]/12 p-4 space-y-2">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#4A1D11]/50 mb-2">Customer</p>
-                    <p className="font-medium text-[#4A1D11]">{viewing.shippingAddress.fullName}</p>
-                    <p className="text-[12px] text-[#4A1D11]/60">{viewing.shippingAddress.phone}</p>
-                    <div className="mt-3 text-[12px] text-[#4A1D11]/60 space-y-1">
-                      <p><span className="font-medium text-[#4A1D11]/80">Detailed Address:</span> {viewing.shippingAddress.address}</p>
-                      <p><span className="font-medium text-[#4A1D11]/80">City:</span> {viewing.shippingAddress.city}</p>
-                      {viewing.shippingAddress.zone && <p><span className="font-medium text-[#4A1D11]/80">Zone:</span> {viewing.shippingAddress.zone}</p>}
-                      {viewing.shippingAddress.area && <p><span className="font-medium text-[#4A1D11]/80">Area:</span> {viewing.shippingAddress.area}</p>}
+                  {/* Payment */}
+                  <div className="border-2 border-black/12 p-4 space-y-2">
+                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Payment</p>
+                    <p className="text-[13px] text-black">{viewing.paymentMethod}</p>
+                    <p className={`text-[12px] font-bold ${viewing.paymentStatus === 'Paid' ? 'text-[#2E6B34]' : viewing.paymentStatus === 'Refunded' ? 'text-[#6B46C1]' : viewing.paymentStatus === 'Failed' ? 'text-[#B3261E]' : 'text-[#8A6B00]'}`}>
+                      {viewing.paymentStatus}
+                    </p>
+                    {viewing.paymentMethod === 'Cash on Delivery' && viewing.paymentStatus === 'Due on Delivery' && (
+                      <AdminBtn onClick={() => handleConfirmCodPayment(viewing.orderId)} className="mt-2 w-full justify-center">
+                        Confirm COD Payment Received
+                      </AdminBtn>
+                    )}
+                  </div>
+
+                  {/* Delivery */}
+                  <div className="border-2 border-black/12 p-4 space-y-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Delivery</p>
+
+                    {viewing.pathao?.consignment_id ? (
+                      <div className="border-2 border-[#2E6B34]/30 bg-[#2E6B34]/5 p-3 text-[12px] text-[#2E6B34]">
+                        <p>Pathao Consignment: <strong>{viewing.pathao.consignment_id}</strong></p>
+                        <p className="mt-1">Status: {viewing.pathao.order_status}</p>
+                      </div>
+                    ) : viewing.trackingReference ? (
+                      <div className="border-2 border-black/20 bg-black/[0.02] p-3 text-[12px] text-black">
+                        Manual tracking reference: <strong className="font-mono">{viewing.trackingReference}</strong>
+                      </div>
+                    ) : (
+                      <>
+                        <AdminBtn onClick={() => handleSendToPathao(viewing.orderId)} disabled={sendingToPathao} className="w-full justify-center">
+                          {sendingToPathao ? 'Sending…' : 'Send to Pathao'}
+                        </AdminBtn>
+                        <div className="flex gap-2">
+                          <input
+                            value={manualTracking}
+                            onChange={(e) => setManualTracking(e.target.value)}
+                            placeholder="Or enter tracking ref manually"
+                            className="flex-1 border-2 border-black/20 bg-white px-2 py-1.5 text-[12px] focus:outline-none"
+                          />
+                          <AdminBtn variant="ghost" onClick={() => handleAttachManualTracking(viewing.orderId)} className="!px-3">Attach</AdminBtn>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Customer */}
+                  <div className="border-2 border-black/12 p-4 space-y-1">
+                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Customer</p>
+                    <p className="font-bold text-black">{viewing.shippingAddress.fullName}</p>
+                    <p className="text-[12px] text-black/60">{viewing.shippingAddress.phone}</p>
+                    <div className="mt-2 space-y-1 text-[12px] text-black/60">
+                      <p><span className="text-black/80">Address:</span> {viewing.shippingAddress.address}</p>
+                      <p><span className="text-black/80">City:</span> {viewing.shippingAddress.city}</p>
+                      {viewing.shippingAddress.zone && <p><span className="text-black/80">Zone:</span> {viewing.shippingAddress.zone}</p>}
+                      {viewing.shippingAddress.area && <p><span className="text-black/80">Area:</span> {viewing.shippingAddress.area}</p>}
                     </div>
                   </div>
 
-                  {/* Product info */}
-                  <div className="border border-[#4A1D11]/12 p-4 space-y-2">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#4A1D11]/50 mb-2">Order Items</p>
-                    <div className="space-y-3">
-                      {viewing.items.map((item) => (
-                        <div key={item._id} className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium text-[#4A1D11]">{item.name}</p>
-                            <p className="text-[11px] text-[#4A1D11]/60">
-                              Size: {item.size} {item.color ? `— Color: ${item.color}` : ''} — Qty: {item.quantity}
-                            </p>
-                          </div>
-                          <p className="font-semibold text-[#4A1D11]">
-                            ৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}
+                  {/* Items */}
+                  <div className="border-2 border-black/12 p-4 space-y-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Order Items</p>
+                    {viewing.items.map((item) => (
+                      <div key={item._id} className="flex items-center justify-between">
+                        <div>
+                          <p className="font-bold text-black">{item.name}</p>
+                          <p className="text-[11px] text-black/60">Size: {item.size} {item.color ? `— Color: ${item.color}` : ''} — Qty: {item.quantity}</p>
+                        </div>
+                        <p className="font-bold text-black">৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Summary */}
+                  <div className="space-y-2 border-t-2 border-black/12 pt-4">
+                    <div className="flex justify-between text-[12px] text-black/60"><span>Subtotal</span><span>৳{viewing.subtotal.toLocaleString()}</span></div>
+                    {viewing.discountAmount > 0 && <div className="flex justify-between text-[12px] text-black/60"><span>Discount {viewing.couponCode && `(${viewing.couponCode})`}</span><span>−৳{viewing.discountAmount.toLocaleString()}</span></div>}
+                    <div className="flex justify-between text-[12px] text-black/60"><span>Shipping</span><span>৳{viewing.shippingFee.toLocaleString()}</span></div>
+                    <div className="flex justify-between border-t-2 border-black pt-2 font-bold text-black"><span>Total</span><span>৳{viewing.total.toLocaleString()}</span></div>
+                  </div>
+
+                  {/* Status history — FR-020 acceptance criterion: attributed + visible */}
+                  <div>
+                    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Status History</p>
+                    <div className="space-y-2 border-l-2 border-black/15 pl-4">
+                      {viewing.statusHistory.map((h, i) => (
+                        <div key={i} className="relative">
+                          <div className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-black" />
+                          <p className="text-[12px] font-bold text-black">
+                            {h.status} {h.isOverride && <span className="ml-1 text-[9px] font-bold uppercase text-[#B3261E]">Override</span>}
                           </p>
+                          <p className="text-[11px] text-black/50">{h.note} — {h.changedBy}</p>
+                          <p className="text-[10px] text-black/35">{new Date(h.changedAt).toLocaleString()}</p>
                         </div>
                       ))}
                     </div>
                   </div>
-
-                  {/* Summary */}
-                  <div className="space-y-2 border-t border-[#4A1D11]/12 pt-4">
-                    <div className="flex justify-between text-[12px] text-[#4A1D11]/60">
-                      <span>Subtotal</span><span>৳{viewing.subtotal.toLocaleString()}</span>
-                    </div>
-                    {viewing.discountAmount > 0 && (
-                      <div className="flex justify-between text-[12px] text-[#4A1D11]/60">
-                        <span>Discount</span><span>−৳{viewing.discountAmount.toLocaleString()}</span>
-                      </div>
-                    )}
-                    <div className="flex justify-between text-[12px] text-[#4A1D11]/60">
-                      <span>Shipping</span><span>৳{viewing.shippingFee.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between font-semibold text-[#4A1D11]">
-                      <span>Total</span><span>৳{viewing.total.toLocaleString()}</span>
-                    </div>
-                  </div>
-
-                  <p className="text-[10px] text-[#4A1D11]/40">
-                    Order placed: {new Date(viewing.createdAt).toLocaleString('en-US', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' })}
-                  </p>
                 </div>
               </div>
             </div>
-          )}
-        </div>
-      
+          );
+        })()}
+      </div>
+    </>
   );
 }
-
-import AdminLayout from "@/components/admin/AdminLayout";
-import RequireAdmin from "@/components/admin/RequireAdmin";
 
 OrdersPage.getLayout = function getLayout(page) {
   return (

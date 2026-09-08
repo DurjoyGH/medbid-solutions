@@ -78,6 +78,7 @@ export function StatusBadge({ status }) {
     "sold out":   "bg-black text-white border-black",
     draft:        "text-black/40 border-black/25",
     scheduled:    "text-[#6B46C1] border-[#6B46C1]",
+    exhausted:    "text-black/50 border-black/30 bg-black/5",
     published:    "text-[#2E6B34] border-[#2E6B34]",
   };
   const cls = map[status?.toLowerCase()] || "text-black/40 border-black/25";

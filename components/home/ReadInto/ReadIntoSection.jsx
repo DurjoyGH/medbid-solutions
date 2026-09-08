@@ -15,7 +15,7 @@ export default function ReadIntoSection() {
   const scrollerRef = useRef(null);
   const router = useRouter();
 
-  const stories = blogPosts.slice(0, 4).map((post) => ({
+  const stories = blogPosts.filter((post) => post.status === 'Published').slice(0, 8).map((post) => ({
     id: post.id,
     title: post.title,
     date: post.publishedAt,

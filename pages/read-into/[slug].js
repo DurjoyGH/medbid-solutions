@@ -111,13 +111,13 @@ export default function ReadIntoSinglePage({ post, relatedPosts }) {
 
 export async function getStaticPaths() {
   return {
-    paths: blogPosts.map((post) => ({ params: { slug: post.slug } })),
+    paths: blogPosts.filter((p) => p.status === 'Published').map((post) => ({ params: { slug: post.slug } })),
     fallback: false,
   };
 }
 
 export async function getStaticProps({ params }) {
-  const post = blogPosts.find((p) => p.slug === params.slug);
+  const post = blogPosts.find((p) => p.slug === params.slug && p.status === 'Published');
 
   if (!post) {
     return { notFound: true };

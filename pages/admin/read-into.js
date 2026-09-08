@@ -1,258 +1,324 @@
-import { useState, useEffect } from "react";
-import { toast } from "sonner";
-import AdminLayout from "@/components/admin/AdminLayout";
-import RequireAdmin from "@/components/admin/RequireAdmin";
-import { AdminPageHeader, AdminCard, AdminBtn, AdminField, AdminInput, AdminTextarea, AdminLoading } from "@/components/admin/AdminShared";
-import { FiSave, FiPlus, FiTrash2, FiImage, FiUpload } from "react-icons/fi";
+// pages/admin/read-into.js
+import { useState } from 'react';
+import Head from 'next/head';
+import { toast } from 'sonner';
+import AdminLayout from '@/components/admin/AdminLayout';
+import RequireAdmin from '@/components/admin/RequireAdmin';
+import {
+  AdminPageHeader,
+  AdminCard,
+  AdminBtn,
+  AdminSearch,
+  AdminTable,
+  Td,
+  StatusBadge,
+  AdminField,
+  AdminInput,
+  AdminTextarea,
+  SectionTitle,
+  EmptyState,
+} from '@/components/admin/AdminShared';
+import { Plus, Pencil, Trash2, X, Upload, Eye, ArrowLeft } from 'lucide-react';
+import { blogPosts as seedPosts, blogCategories } from '@/data/blog/blogData';
 
-export default function AdminReadInto() {
-  const [items, setItems] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const [activeSlug, setActiveSlug] = useState("philosophy");
-  const [formData, setFormData] = useState(null);
+const autoSlug = (title) => title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+const emptyPost = {
+  title: '', slug: '', category: blogCategories[0], author: 'NovaMart Team',
+  publishedAt: new Date().toISOString().slice(0, 10), status: 'Draft',
+  coverImage: '', excerpt: '', seoTitle: '', seoDescription: '',
+  sections: [{ title: '', image: '', content: '' }],
+  closingText: '',
+};
 
-  const fetchData = async () => {
-    try {
-      const res = await fetch("/api/admin/read-into");
-      const data = await res.json();
-      setItems(data);
-      if (data.length > 0) {
-        setFormData(data.find(i => i.slug === activeSlug) || data[0]);
-      }
-    } catch (err) {
-      toast.error("Failed to load data");
-    } finally {
-      setIsLoading(false);
-    }
+// NOTE (MVP Step 1 — Frontend): Seeded from data/blog/blogData.js, the same
+// data powering the public /read-into blog. All add/edit/delete/publish
+// actions here are local-state only — nothing persists across a refresh.
+// Real persistence (a proper Blog model/API, matching FR-026's create/edit/
+// publish/unpublish requirement) is Step 2/3.
+export default function BlogAdminPage() {
+  const [posts, setPosts] = useState(seedPosts);
+  const [search, setSearch] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [view, setView] = useState('list'); // 'list' | 'editor'
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyPost);
+  const [uploading, setUploading] = useState(false);
+
+  const filtered = posts.filter((p) => {
+    const s = search.toLowerCase();
+    const matchSearch = p.title.toLowerCase().includes(s);
+    const matchStatus = filterStatus === 'all' || p.status === filterStatus;
+    const matchCategory = filterCategory === 'all' || p.category === filterCategory;
+    return matchSearch && matchStatus && matchCategory;
+  });
+
+  const openNew = () => { setForm(emptyPost); setEditingId(null); setView('editor'); };
+  const openEdit = (post) => { setForm({ ...post, sections: post.sections.map((s) => ({ ...s })) }); setEditingId(post.id); setView('editor'); };
+
+  const handleDelete = (id) => {
+    if (!confirm('Delete this post? This cannot be undone.')) return;
+    setPosts((prev) => prev.filter((p) => p.id !== id));
+    toast.success('Post deleted (local only — not yet persisted).');
   };
 
-  useEffect(() => {
-    if (items.length > 0) {
-      setFormData(items.find(i => i.slug === activeSlug) || items[0]);
-    }
-  }, [activeSlug, items]);
+  const handleTogglePublish = (post) => {
+    const newStatus = post.status === 'Published' ? 'Draft' : 'Published';
+    setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, status: newStatus } : p)));
+    toast.success(newStatus === 'Published' ? 'Post published.' : 'Post unpublished — no longer visible on the live blog.');
+  };
 
-  const handleSave = async () => {
-    if (!formData) return;
-    setIsSaving(true);
+  const handleImageUpload = async (e, callback) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('images', file);
+    setUploading(true);
     try {
-      const res = await fetch("/api/admin/read-into", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      if (!res.ok) throw new Error("Failed to save");
-      const updated = await res.json();
-      setItems(items.map(i => i.slug === updated.slug ? updated : i));
-      toast.success("Saved successfully");
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed.');
+      callback(data.urls[0]);
+      toast.success('Image uploaded.');
     } catch (err) {
       toast.error(err.message);
     } finally {
-      setIsSaving(false);
+      setUploading(false);
     }
   };
 
-  const addSection = () => {
-    setFormData(prev => ({
-      ...prev,
-      sections: [...prev.sections, { image: "", title: "", content: "" }]
-    }));
-  };
+  const addSection = () => setForm((f) => ({ ...f, sections: [...f.sections, { title: '', image: '', content: '' }] }));
+  const removeSection = (i) => setForm((f) => ({ ...f, sections: f.sections.filter((_, idx) => idx !== i) }));
+  const updateSection = (i, field, value) => setForm((f) => ({ ...f, sections: f.sections.map((s, idx) => (idx === i ? { ...s, [field]: value } : s)) }));
 
-  const removeSection = (index) => {
-    setFormData(prev => ({
-      ...prev,
-      sections: prev.sections.filter((_, i) => i !== index)
-    }));
-  };
+  const handleSave = (publish) => {
+    if (!form.title.trim()) return toast.error('Title is required.');
+    if (!form.excerpt.trim()) return toast.error('Excerpt is required (shown on cards and used as a fallback SEO description).');
+    if (!form.coverImage) return toast.error('Cover image is required.');
 
-  const updateSection = (index, field, value) => {
-    setFormData(prev => {
-      const newSections = [...prev.sections];
-      newSections[index][field] = value;
-      return { ...prev, sections: newSections };
-    });
-  };
+    const payload = { ...form, slug: form.slug || autoSlug(form.title), status: publish ? 'Published' : form.status };
 
-  const handleFileUpload = async (e, callback) => {
-    if(e.target.files && e.target.files[0]){
-      const file = e.target.files[0];
-      const fd = new FormData();
-      fd.append("images", file);
-      const toastId = toast.loading("Uploading image...");
-      try {
-        const res = await fetch("/api/admin/upload", {
-          method: "POST",
-          body: fd,
-        });
-        const data = await res.json();
-        if (res.ok && data.urls && data.urls.length > 0) {
-          callback(data.urls[0]);
-          toast.success("Image uploaded successfully.", { id: toastId });
-        } else {
-          throw new Error(data.error || "Upload failed");
-        }
-      } catch (err) {
-        toast.error(err.message, { id: toastId });
-      }
+    if (editingId) {
+      setPosts((prev) => prev.map((p) => (p.id === editingId ? { ...p, ...payload } : p)));
+    } else {
+      if (posts.some((p) => p.slug === payload.slug)) return toast.error('A post with this title/slug already exists.');
+      setPosts((prev) => [{ ...payload, id: `b${Date.now()}` }, ...prev]);
     }
+
+    setView('list');
+    toast.success(`Post ${editingId ? 'updated' : 'created'}${publish ? ' and published' : ' as draft'} (local only — not yet persisted).`);
   };
 
-  const ImageUploader = ({ label, value, onChange }) => (
-    <AdminField label={label}>
-      <div className="relative aspect-square max-w-[200px] bg-[#ECE5DB] border border-[#4A1D11]/15 group mt-2 overflow-hidden flex items-center justify-center">
-        {value ? (
-          <>
-            <img src={value} alt="Preview" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-[#4A1D11]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <label className="cursor-pointer bg-white text-[#4A1D11] px-4 py-2 text-[10px] uppercase tracking-wider font-bold shadow-sm">
-                Change
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, onChange)} />
-              </label>
-            </div>
-          </>
-        ) : (
-          <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer text-[#4A1D11]/50 hover:text-[#4A1D11] transition py-8">
-            <FiUpload size={24} className="mb-2" />
-            <span className="text-[10px] uppercase tracking-wide">Upload Image</span>
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, onChange)} />
-          </label>
-        )}
-      </div>
-    </AdminField>
-  );
+  // ---------------- List View ----------------
+  if (view === 'list') {
+    return (
+      <>
+        <Head><meta name="robots" content="noindex, nofollow" /></Head>
+        <div className="mx-auto max-w-6xl space-y-6">
+          <AdminPageHeader
+            title="Blog"
+            subtitle={`${posts.length} posts — ${posts.filter((p) => p.status === 'Published').length} published`}
+            action={<AdminBtn onClick={openNew}><Plus size={13} strokeWidth={2} /> New Post</AdminBtn>}
+          />
 
-  if (isLoading) return <AdminLoading />;
-
-  return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <AdminPageHeader
-        title="Manage Read Into 64/4"
-        subtitle="Edit the Philosophy and Craftsmanship pages"
-        action={
-          <AdminBtn onClick={handleSave} disabled={isSaving}>
-            <FiSave size={14} /> {isSaving ? "Saving..." : "Save Changes"}
-          </AdminBtn>
-        }
-      />
-
-      <div className="flex border-b border-[#4A1D11]/15 mb-6">
-        {["philosophy", "craftsmanship"].map((slug) => (
-          <button
-            key={slug}
-            onClick={() => setActiveSlug(slug)}
-            className={`px-5 py-2.5 text-[11px] uppercase tracking-[0.18em] transition ${
-              activeSlug === slug
-                ? "border-b-2 border-[#4A1D11] text-[#4A1D11] font-semibold"
-                : "text-[#4A1D11]/50 hover:text-[#4A1D11]"
-            }`}
-          >
-            {slug === "philosophy" ? "Our Philosophy" : "Craftsmanship"}
-          </button>
-        ))}
-      </div>
-
-      {formData && (
-        <div className="space-y-6">
-          <AdminCard title={`Index Page Content (${formData.title})`}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-1.5 flex flex-col h-full">
-                <label className="block text-[10px] uppercase tracking-[0.18em] text-[#4A1D11]/70">
-                  Summary (for index page)
-                </label>
-                <AdminTextarea
-                  value={formData.summary}
-                  onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
-                  placeholder="Short summary for the index page..."
-                  className="flex-1 min-h-[150px]"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <ImageUploader 
-                  label="Cover Image 1 (Left/Top)" 
-                  value={formData.coverImage1} 
-                  onChange={(url) => setFormData({ ...formData, coverImage1: url })}
-                />
-                <ImageUploader 
-                  label="Cover Image 2 (Right/Bottom)" 
-                  value={formData.coverImage2} 
-                  onChange={(url) => setFormData({ ...formData, coverImage2: url })}
-                />
-              </div>
-            </div>
+          <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search posts…" /></div>
+            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
+              <option value="all">All Categories</option>
+              {blogCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-40">
+              <option value="all">All Statuses</option>
+              <option value="Published">Published</option>
+              <option value="Draft">Draft</option>
+            </select>
           </AdminCard>
 
-          <AdminCard title="Inner Page Sections">
-            {formData.sections?.map((section, idx) => (
-              <div key={idx} className="relative mb-6 border border-[#4A1D11]/10 p-5 bg-[#4A1D11]/[0.02]">
-                <button
-                  onClick={() => removeSection(idx)}
-                  className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-2 rounded hover:bg-red-50 transition"
-                  title="Remove Section"
-                >
-                  <FiTrash2 size={14} />
+          {filtered.length === 0 ? (
+            <EmptyState message="No posts found." />
+          ) : (
+            <AdminTable headers={['Post', 'Category', 'Author', 'Date', 'Status', '']}>
+              {filtered.map((p) => (
+                <tr key={p.id} className="transition hover:bg-black/[0.02]">
+                  <Td>
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-14 shrink-0 overflow-hidden border-2 border-black bg-[#F5F5F5]">
+                        {p.coverImage && <img src={p.coverImage} alt={p.title} className="h-full w-full object-cover" />}
+                      </div>
+                      <span className="max-w-xs truncate font-bold text-black">{p.title}</span>
+                    </div>
+                  </Td>
+                  <Td>{p.category}</Td>
+                  <Td className="text-black/60">{p.author}</Td>
+                  <Td className="whitespace-nowrap text-black/60">{new Date(p.publishedAt).toLocaleDateString()}</Td>
+                  <Td><StatusBadge status={p.status} /></Td>
+                  <Td>
+                    <div className="flex items-center gap-3">
+                      {p.status === 'Published' && (
+                        <a href={`/read-into/${p.slug}`} target="_blank" rel="noreferrer" className="text-black/40 hover:text-black" title="View live">
+                          <Eye size={14} strokeWidth={1.75} />
+                        </a>
+                      )}
+                      <button onClick={() => handleTogglePublish(p)} className="text-[10px] font-bold uppercase tracking-[0.1em] text-black/50 underline hover:text-black">
+                        {p.status === 'Published' ? 'Unpublish' : 'Publish'}
+                      </button>
+                      <button onClick={() => openEdit(p)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
+                      <button onClick={() => handleDelete(p.id)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                    </div>
+                  </Td>
+                </tr>
+              ))}
+            </AdminTable>
+          )}
+        </div>
+      </>
+    );
+  }
+
+  // ---------------- Editor View ----------------
+  return (
+    <>
+      <Head><meta name="robots" content="noindex, nofollow" /></Head>
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="flex items-center justify-between border-b-2 border-black pb-5">
+          <button onClick={() => setView('list')} className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black/60 hover:text-black">
+            <ArrowLeft size={13} strokeWidth={1.75} /> Back to Blog
+          </button>
+          <div className="flex gap-3">
+            <AdminBtn variant="ghost" onClick={() => handleSave(false)}>Save as Draft</AdminBtn>
+            <AdminBtn onClick={() => handleSave(true)}>Publish</AdminBtn>
+          </div>
+        </div>
+
+        <AdminCard className="space-y-5">
+          <SectionTitle>Post Details</SectionTitle>
+          <AdminField label="Title" required>
+            <AdminInput
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value, slug: editingId ? form.slug : autoSlug(e.target.value) })}
+              placeholder="e.g. How to Track Your Order in 3 Easy Steps"
+            />
+          </AdminField>
+          <AdminField label="URL Slug">
+            <div className="border-2 border-black/15 bg-black/[0.02] px-3 py-2.5 font-mono text-[13px] text-black/60">
+              /read-into/{form.slug || 'auto-generated-from-title'}
+            </div>
+          </AdminField>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <AdminField label="Category">
+              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                {blogCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </AdminField>
+            <AdminField label="Author">
+              <AdminInput value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
+            </AdminField>
+          </div>
+          <AdminField label="Published Date">
+            <AdminInput type="date" value={form.publishedAt} onChange={(e) => setForm({ ...form, publishedAt: e.target.value })} />
+          </AdminField>
+          <AdminField label="Excerpt" required>
+            <AdminTextarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} rows={2} placeholder="Shown on blog cards and used as a fallback meta description." />
+          </AdminField>
+        </AdminCard>
+
+        <AdminCard className="space-y-4">
+          <SectionTitle>Cover Image</SectionTitle>
+          <div className="group relative aspect-video max-w-md overflow-hidden border-2 border-black bg-[#F5F5F5]">
+            {form.coverImage ? (
+              <>
+                <img src={form.coverImage} alt="Cover" className="h-full w-full object-cover" />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                  <label className="cursor-pointer bg-white px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-black shadow-sm">
+                    {uploading ? 'Uploading…' : 'Change Image'}
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (url) => setForm({ ...form, coverImage: url }))} disabled={uploading} />
+                  </label>
+                </div>
+              </>
+            ) : (
+              <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 text-black/50 hover:text-black">
+                <Upload size={22} strokeWidth={1.75} />
+                <span className="text-[10px] font-bold uppercase tracking-wide">{uploading ? 'Uploading…' : 'Upload Cover Image'}</span>
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (url) => setForm({ ...form, coverImage: url }))} disabled={uploading} />
+              </label>
+            )}
+          </div>
+        </AdminCard>
+
+        <AdminCard className="space-y-4">
+          <div className="flex items-center justify-between">
+            <SectionTitle>Post Sections</SectionTitle>
+            <AdminBtn variant="ghost" onClick={addSection}><Plus size={12} strokeWidth={2} /> Add Section</AdminBtn>
+          </div>
+          {form.sections.map((section, idx) => (
+            <div key={idx} className="relative border-2 border-black/12 bg-[#F5F5F5] p-5">
+              {form.sections.length > 1 && (
+                <button onClick={() => removeSection(idx)} className="absolute right-3 top-3 text-black/40 hover:text-[#B3261E]">
+                  <Trash2 size={14} strokeWidth={1.75} />
                 </button>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
-                  <div className="space-y-4">
-                    <AdminField label={`Section ${idx + 1} Title`}>
-                      <AdminInput
-                        value={section.title}
-                        onChange={(e) => updateSection(idx, "title", e.target.value)}
-                        placeholder="e.g. Intentional Simplicity"
-                      />
-                    </AdminField>
-                    <AdminField label="Section Content">
-                      <AdminTextarea
-                        value={section.content}
-                        onChange={(e) => updateSection(idx, "content", e.target.value)}
-                        placeholder="Paragraphs of text..."
-                        rows={6}
-                      />
-                    </AdminField>
-                  </div>
-                  <div>
-                    <ImageUploader 
-                      label="Section Image" 
-                      value={section.image} 
-                      onChange={(url) => updateSection(idx, "image", url)}
-                    />
-                  </div>
+              )}
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="space-y-3">
+                  <AdminField label={`Section ${idx + 1} Title`}>
+                    <AdminInput value={section.title} onChange={(e) => updateSection(idx, 'title', e.target.value)} placeholder="e.g. Find Your Order Number" />
+                  </AdminField>
+                  <AdminField label="Section Content">
+                    <AdminTextarea value={section.content} onChange={(e) => updateSection(idx, 'content', e.target.value)} rows={5} placeholder="Paragraph text…" />
+                  </AdminField>
+                </div>
+                <div className="group relative aspect-[3/4] overflow-hidden border-2 border-black bg-white">
+                  {section.image ? (
+                    <>
+                      <img src={section.image} alt="" className="h-full w-full object-cover" />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                        <label className="cursor-pointer bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-black shadow-sm">
+                          Change
+                          <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (url) => updateSection(idx, 'image', url))} />
+                        </label>
+                      </div>
+                    </>
+                  ) : (
+                    <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 text-black/40 hover:text-black">
+                      <Upload size={18} strokeWidth={1.75} />
+                      <span className="text-[10px] font-bold uppercase tracking-wide">Upload</span>
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (url) => updateSection(idx, 'image', url))} />
+                    </label>
+                  )}
                 </div>
               </div>
-            ))}
-            {(!formData.sections || formData.sections.length === 0) && (
-              <p className="text-[#4A1D11]/50 text-sm text-center py-4 mb-4">No sections added yet.</p>
-            )}
-            
-            <div className="flex justify-center border-t border-[#4A1D11]/15 pt-6 mt-2">
-              <AdminBtn onClick={addSection} variant="outline" className="text-[12px] px-8 py-3 w-full max-w-sm flex items-center justify-center gap-2">
-                <FiPlus size={14} /> Add New Section
-              </AdminBtn>
             </div>
-          </AdminCard>
+          ))}
+        </AdminCard>
 
-          <AdminCard title="Final Closing Text">
-            <AdminField label="Closing Statement (Italic text at bottom)">
-              <AdminTextarea
-                value={formData.finalText}
-                onChange={(e) => setFormData({ ...formData, finalText: e.target.value })}
-                placeholder='"We do not design for a season..."'
-                rows={3}
-              />
-            </AdminField>
-          </AdminCard>
+        <AdminCard className="space-y-4">
+          <SectionTitle>Closing Statement</SectionTitle>
+          <AdminField label="Closing Text (shown in a large centered quote at the end of the post)">
+            <AdminTextarea value={form.closingText} onChange={(e) => setForm({ ...form, closingText: e.target.value })} rows={2} />
+          </AdminField>
+        </AdminCard>
+
+        <AdminCard className="space-y-4">
+          <SectionTitle>SEO Metadata</SectionTitle>
+          <AdminField label="SEO Title">
+            <AdminInput value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value })} placeholder="Falls back to the post title if left blank." />
+          </AdminField>
+          <AdminField label="SEO Description">
+            <AdminTextarea value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value })} rows={2} placeholder="Falls back to the excerpt if left blank." />
+          </AdminField>
+        </AdminCard>
+
+        <div className="flex justify-end gap-3 border-t-2 border-black pt-5">
+          <AdminBtn variant="ghost" onClick={() => setView('list')}>Cancel</AdminBtn>
+          <AdminBtn variant="ghost" onClick={() => handleSave(false)}>Save as Draft</AdminBtn>
+          <AdminBtn onClick={() => handleSave(true)}>Publish</AdminBtn>
         </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 }
 
-AdminReadInto.getLayout = function getLayout(page) {
+BlogAdminPage.getLayout = function getLayout(page) {
   return (
     <RequireAdmin>
       <AdminLayout>{page}</AdminLayout>

@@ -15,9 +15,11 @@ import { blogPosts, blogCategories } from '@/data/blog/blogData';
 export default function ReadIntoPage() {
   const [activeCategory, setActiveCategory] = useState('All');
 
+  const publishedPosts = blogPosts.filter((post) => post.status === 'Published');
+
   const filteredPosts = activeCategory === 'All'
-    ? blogPosts
-    : blogPosts.filter((post) => post.category === activeCategory);
+    ? publishedPosts
+    : publishedPosts.filter((post) => post.category === activeCategory);
 
   return (
     <>

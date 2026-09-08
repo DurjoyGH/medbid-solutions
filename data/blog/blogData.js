@@ -3,6 +3,11 @@
 // from a proper Blog model/API in Step 2/3 (FR-026: create, edit, publish,
 // unpublish, with SEO metadata). This route stays at /read-into to match
 // existing nav links, but now serves as the real Blog module.
+//
+// `status` added so FR-026's publish/unpublish requirement is real: the
+// public listing, detail page, and homepage teaser all filter to
+// status === 'Published' — a Draft post exists here but isn't reachable
+// anywhere on the live site.
 
 export const blogCategories = ['Guides', 'Payments & Shipping', 'Buying Tips', 'Company News'];
 
@@ -14,6 +19,7 @@ export const blogPosts = [
     category: 'Guides',
     author: 'NovaMart Team',
     publishedAt: '2026-08-20',
+    status: 'Published',
     coverImage: 'https://picsum.photos/seed/novamart-blog-track/1200/800',
     excerpt: 'From order number to doorstep — here is exactly how to follow your package every step of the way, no account required.',
     seoTitle: 'How to Track Your NovaMart Order | NovaMart Blog',
@@ -44,6 +50,7 @@ export const blogPosts = [
     category: 'Payments & Shipping',
     author: 'NovaMart Team',
     publishedAt: '2026-07-30',
+    status: 'Published',
     coverImage: 'https://picsum.photos/seed/novamart-blog-payments/1200/800',
     excerpt: 'Cash on Delivery, mobile wallets, or card — here\'s how to pick the payment method that actually fits how you shop.',
     seoTitle: "Choosing a Payment Method on NovaMart | NovaMart Blog",
@@ -69,6 +76,7 @@ export const blogPosts = [
     category: 'Buying Tips',
     author: 'NovaMart Team',
     publishedAt: '2026-07-15',
+    status: 'Published',
     coverImage: 'https://picsum.photos/seed/novamart-blog-checkout/1200/800',
     excerpt: 'A few small habits that shave real minutes off your next checkout, whether you\'re a guest or a regular.',
     seoTitle: 'Faster Checkout Tips | NovaMart Blog',
@@ -94,6 +102,7 @@ export const blogPosts = [
     category: 'Guides',
     author: 'NovaMart Team',
     publishedAt: '2026-06-28',
+    status: 'Published',
     coverImage: 'https://picsum.photos/seed/novamart-blog-returns/1200/800',
     excerpt: 'Changed your mind, or something arrived not quite right? Here\'s exactly how returns and refunds work.',
     seoTitle: 'NovaMart Return & Refund Policy Explained | NovaMart Blog',
@@ -119,6 +128,7 @@ export const blogPosts = [
     category: 'Payments & Shipping',
     author: 'NovaMart Team',
     publishedAt: '2026-06-10',
+    status: 'Published',
     coverImage: 'https://picsum.photos/seed/novamart-blog-delivery/1200/800',
     excerpt: 'Two ways your order can reach you — here\'s how we decide which one to offer at checkout.',
     seoTitle: 'NovaMart Delivery Options Explained | NovaMart Blog',
@@ -144,6 +154,7 @@ export const blogPosts = [
     category: 'Company News',
     author: 'NovaMart Team',
     publishedAt: '2026-05-22',
+    status: 'Published',
     coverImage: 'https://picsum.photos/seed/novamart-blog-security/1200/800',
     excerpt: 'A quick look at what happens behind the scenes to keep your payments, data, and orders safe.',
     seoTitle: 'How NovaMart Keeps Your Orders Secure | NovaMart Blog',
@@ -169,6 +180,7 @@ export const blogPosts = [
     category: 'Buying Tips',
     author: 'NovaMart Team',
     publishedAt: '2026-05-03',
+    status: 'Published',
     coverImage: 'https://picsum.photos/seed/novamart-blog-deals/1200/800',
     excerpt: 'Not every "sale" is a real discount. Here\'s what to actually check before you add something to your bag.',
     seoTitle: 'How to Spot a Real Deal on NovaMart | NovaMart Blog',
@@ -194,6 +206,7 @@ export const blogPosts = [
     category: 'Company News',
     author: 'NovaMart Team',
     publishedAt: '2026-04-18',
+    status: 'Published',
     coverImage: 'https://picsum.photos/seed/novamart-blog-about/1200/800',
     excerpt: 'A short introduction to what we\'re building, and why we started with electronics, home, and beauty.',
     seoTitle: 'About NovaMart | NovaMart Blog',

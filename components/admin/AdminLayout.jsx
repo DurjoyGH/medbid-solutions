@@ -132,7 +132,7 @@ function SidebarContent({ onClose, session, unreadOrdersCount }) {
         )}
       </div>
 
-      <nav ref={navRef} onScroll={handleScroll} className="flex flex-1 flex-col overflow-y-auto py-3 theme-scrollbar">
+      <nav ref={navRef} onScroll={handleScroll} className="flex flex-1 flex-col overflow-y-auto py-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {menuGroups.map((group) => {
           const subRole = session?.user?.subRole || "super_admin";
           const allowedItems = group.items.filter(item =>
@@ -170,7 +170,7 @@ function SidebarContent({ onClose, session, unreadOrdersCount }) {
                         key={item.name}
                         href={item.path}
                         onClick={onClose}
-                        className={`flex items-center gap-3 px-5 py-2.5 text-[11px] font-bold tracking-[0.05em] transition ${
+                        className={`flex w-full items-center gap-3 px-5 py-2.5 text-[11px] font-bold tracking-[0.05em] transition ${
                           isActive
                             ? "bg-[#FFD400] text-black"
                             : "text-white/70 hover:bg-white/10 hover:text-white"

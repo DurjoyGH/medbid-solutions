@@ -56,8 +56,8 @@ export default function HeroSection() {
 
           {/* Headline — split for accent treatment */}
           <h1 className="mt-6 font-['Archivo'] font-extrabold uppercase leading-[0.95] text-white">
-            <span className="block text-5xl md:text-6xl lg:text-7xl xl:text-[88px]">Shop</span>
-            <span className="block text-5xl md:text-6xl lg:text-7xl xl:text-[88px]">
+            <span className="block text-[11vw] min-[420px]:text-5xl md:text-6xl lg:text-7xl xl:text-[88px]">Shop</span>
+            <span className="block text-[11vw] min-[420px]:text-5xl md:text-6xl lg:text-7xl xl:text-[88px]">
               Every
               <span className="relative inline-block">
                 thing.
@@ -67,7 +67,7 @@ export default function HeroSection() {
                 />
               </span>
             </span>
-            <span className="mt-2 block text-4xl text-[#FFD400] md:text-5xl lg:text-6xl xl:text-7xl">
+            <span className="mt-2 block text-[9vw] min-[420px]:text-4xl text-[#FFD400] md:text-5xl lg:text-6xl xl:text-7xl">
               Delivered Fast.
             </span>
           </h1>
@@ -80,21 +80,21 @@ export default function HeroSection() {
           {/* Search bar */}
           <form
             onSubmit={handleSubmit}
-            className="mt-9 flex w-full max-w-xl items-stretch border-2 border-white/15 bg-white/5 backdrop-blur-sm transition focus-within:border-[#FFD400]"
+            className="mt-9 flex w-full max-w-xl flex-col sm:flex-row sm:items-stretch border-2 border-white/15 bg-white/5 backdrop-blur-sm transition focus-within:border-[#FFD400] overflow-hidden"
           >
-            <div className="flex flex-1 items-center gap-3 px-4">
+            <div className="flex flex-1 items-center gap-3 px-4 py-3 sm:py-0">
               <Search size={16} strokeWidth={1.75} className="flex-shrink-0 text-white/40" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={heroContent.searchPlaceholder}
-                className="w-full bg-transparent py-4 text-sm text-white placeholder:text-white/30 focus:outline-none"
+                className="w-full bg-transparent py-2 sm:py-4 text-sm text-white placeholder:text-white/30 focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="flex items-center gap-2 whitespace-nowrap bg-[#FFD400] px-6 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-white hover:text-black"
+              className="flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap bg-[#FFD400] px-6 py-4 sm:py-0 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-white hover:text-black"
             >
               Search
               <ArrowRight size={13} strokeWidth={2.5} />
@@ -119,16 +119,13 @@ export default function HeroSection() {
         </div>
 
         {/* RIGHT — stats grid */}
-        <div className="mt-16 grid w-full grid-cols-2 gap-4 lg:mt-0 lg:w-[380px] lg:flex-shrink-0 xl:w-[440px]">
+        <div className="mt-16 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-0 lg:w-[400px] lg:flex-shrink-0 xl:w-[480px]">
           {heroStats.map((stat, i) => {
             const Icon = STAT_ICONS[i % STAT_ICONS.length];
-            const isLarge = i === 0; // first card spans 2 cols on mobile
             return (
               <div
                 key={stat.label}
-                className={`group relative overflow-hidden border-2 border-white/10 bg-white/[0.03] p-6 transition duration-300 hover:border-[#FFD400] hover:bg-[#FFD400]/5 ${
-                  isLarge ? 'col-span-2 lg:col-span-1' : ''
-                }`}
+                className="group relative overflow-hidden border-2 border-white/10 bg-white/[0.03] p-6 transition duration-300 hover:border-[#FFD400] hover:bg-[#FFD400]/5"
               >
                 {/* Corner accent */}
                 <span className="absolute right-0 top-0 h-6 w-6 border-b-2 border-l-2 border-[#FFD400] opacity-0 transition-opacity group-hover:opacity-100" />
@@ -138,10 +135,10 @@ export default function HeroSection() {
                   strokeWidth={1.5}
                   className="mb-4 text-[#FFD400] opacity-60"
                 />
-                <p className="font-['Archivo'] font-extrabold text-3xl text-[#FFD400] xl:text-4xl">
+                <p className="font-['Archivo'] font-extrabold text-2xl min-[400px]:text-3xl lg:text-[22px] xl:text-3xl text-[#FFD400] break-words xl:tracking-tight">
                   {stat.value}
                 </p>
-                <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">
+                <p className="mt-2 text-[9px] min-[400px]:text-[10px] font-bold uppercase tracking-[0.15em] min-[400px]:tracking-[0.22em] text-white/40 break-words">
                   {stat.label}
                 </p>
               </div>
@@ -151,7 +148,7 @@ export default function HeroSection() {
           {/* CTA card */}
           <Link
             href="/shop"
-            className="group col-span-2 flex items-center justify-between border-2 border-[#FFD400] bg-[#FFD400] px-6 py-5 transition hover:bg-black"
+            className="group sm:col-span-2 flex items-center justify-between border-2 border-[#FFD400] bg-[#FFD400] px-6 py-5 transition hover:bg-black"
           >
             <span className="font-['Archivo'] font-extrabold uppercase tracking-wide text-black transition group-hover:text-[#FFD400]">
               Browse All Products

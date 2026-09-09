@@ -117,10 +117,18 @@ export default function AccountDashboard() {
     </Head>
     <AccountLayout>
       <div className="space-y-8">
-        <div className="flex items-center justify-between border-b-2 border-black pb-5">
+        <div className="flex flex-col items-start gap-3 border-b-2 border-black pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
           <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">
             My Account
           </h1>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-black/60 transition hover:text-black"
+          >
+            <LogOut size={14} strokeWidth={2} />
+            Log Out
+          </button>
         </div>
 
         <section className="border-2 border-black p-6 md:p-8">

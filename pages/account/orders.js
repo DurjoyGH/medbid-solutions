@@ -109,11 +109,11 @@ function OrderRow({ order}) {
             ))}
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3 border-t-2 border-black/10 pt-5">
+          <div className="mt-5 flex flex-col items-stretch gap-3 border-t-2 border-black/10 pt-5 sm:flex-row sm:items-center sm:flex-wrap">
             {order.status === 'Delivered' && (
               <Link
                 href={`/account/orders/${order.orderId}/return`}
-                className="border-2 border-black px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-black transition hover:bg-black/5"
+                className="w-full text-center border-2 border-black px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-black transition hover:bg-black/5 sm:w-auto"
               >
                 Request Return
               </Link>
@@ -124,19 +124,19 @@ function OrderRow({ order}) {
                   type="button"
                   onClick={handleCancelOrder}
                   disabled={isCancelling}
-                  className="border-2 border-[#B3261E] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#B3261E] transition hover:bg-[#B3261E]/5 disabled:opacity-50"
+                  className="w-full border-2 border-[#B3261E] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#B3261E] transition hover:bg-[#B3261E]/5 disabled:opacity-50 sm:w-auto"
                 >
                   {isCancelling ? 'Cancelling...' : 'Cancel Order'}
                 </button>
               ) : (
-                <span className="text-[11px] text-black/40">
+                <span className="w-full text-center text-[11px] text-black/40 sm:w-auto sm:text-left">
                   Cancellation window (12 hrs) has passed
                 </span>
               )
             )}
             <button
               onClick={() => setShowInvoice(true)}
-              className="border-2 border-black px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-black transition hover:bg-black hover:text-white"
+              className="w-full border-2 border-black px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-black transition hover:bg-black hover:text-white sm:w-auto"
             >
               View Invoice
             </button>
@@ -145,12 +145,12 @@ function OrderRow({ order}) {
                 type="button"
                 onClick={handleTrack}
                 disabled={isTracking}
-                className="text-[11px] uppercase tracking-[0.1em] text-black/60 underline transition hover:text-black disabled:opacity-50"
+                className="w-full text-[11px] uppercase tracking-[0.1em] text-black/60 underline transition hover:text-black disabled:opacity-50 sm:w-auto sm:ml-auto"
               >
                 {isTracking ? 'Checking...' : trackingStatus || 'Track Order'}
               </button>
             ) : order.status !== 'Cancelled' ? (
-              <span className="text-[11px] text-black/40">Not yet dispatched</span>
+              <span className="w-full text-center text-[11px] text-black/40 sm:w-auto sm:ml-auto sm:text-right">Not yet dispatched</span>
             ) : null}
           </div>
         </div>

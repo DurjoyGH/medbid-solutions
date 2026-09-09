@@ -1,361 +1,327 @@
-import { useState, useEffect } from 'react';
-import { AdminPageHeader, AdminCard, AdminBtn, AdminSearch,
-  AdminTable, Td, StatusBadge, SectionTitle,
-  AdminField, AdminInput, AdminSelect, EmptyState, AdminLoading } from "@/components/admin/AdminShared";
-import { useSession } from "next-auth/react";
-import { FiPlus, FiEdit2, FiTrash2, FiX, FiShield } from "react-icons/fi";
-import { toast } from "sonner";
-import useConfirm from "@/hooks/useConfirm";
+// pages/admin/accounts.js
+import { useState } from 'react';
+import Head from 'next/head';
+import { toast } from 'sonner';
+import {
+  AdminPageHeader,
+  AdminCard,
+  AdminBtn,
+  AdminSearch,
+  AdminTable,
+  Td,
+  StatusBadge,
+  AdminField,
+  AdminInput,
+  AdminTextarea,
+  SectionTitle,
+  EmptyState,
+} from '@/components/admin/AdminShared';
+import AdminLayout from '@/components/admin/AdminLayout';
+import RequireAdmin from '@/components/admin/RequireAdmin';
+import { Plus, Pencil, Trash2, X, Lock, Unlock, ShieldAlert, AlertCircle } from 'lucide-react';
+import { initialRoles, initialAdminAccounts, PERMISSION_GROUPS } from '@/data/admin/rolesData';
 
-const ROLES = [
-  { value: "super_admin", label: "Super Admin" },
-  { value: "editor",      label: "Content Editor" },
-  { value: "order_manager",label: "Order Manager" },
-  { value: "viewer",      label: "View Only" },
-];
+const emptyAccountForm = { name: '', email: '', role: 'viewer' };
+const emptyRoleForm = { name: '', description: '', permissions: [] };
 
-const PERMISSIONS = {
-  super_admin: [
-    "Dashboard", "Analytics", "Categories", "Products", "Bulk Upload", "Schedule & Status",
-    "Orders", "Customers", "Discounts & Coupons", "Homepage & Banners", "Manage Archives",
-    "Policies & FAQs", "Size Guides", "Admin Accounts", "Settings"
-  ],
-  editor: [
-    "Dashboard", "Analytics", "Categories", "Products", "Homepage & Banners",
-    "Policies & FAQs", "Size Guides"
-  ],
-  order_manager: [
-    "Dashboard", "Analytics", "Orders", "Customers", "Schedule & Status"
-  ],
-  viewer: [
-    "Dashboard", "Analytics"
-  ],
-};
+// NOTE (MVP Step 1 — Frontend): Local state only, seeded with the 4 real
+// subRole values already wired into middleware.js, plus mock admin
+// accounts. Creating a new custom role or account here is a UI preview —
+// middleware.js's RBAC check only recognizes super_admin/editor/
+// order_manager/viewer today, and account creation doesn't create a real
+// User document. lib/email/emails.js already has an unused
+// sendAdminInvitationEmail(to, password, role, name) function built for
+// exactly this — Step 3 should wire "Create Account" directly to it.
+export default function AdminAccountsPage() {
+  const [activeTab, setActiveTab] = useState('accounts');
 
-const ALL_PERMISSIONS = PERMISSIONS.super_admin;
+  const [accounts, setAccounts] = useState(initialAdminAccounts);
+  const [roles, setRoles] = useState(initialRoles);
+  const [search, setSearch] = useState('');
 
-const emptyForm = { name: "", email: "", subRole: "editor", status: "Active", password: "" };
+  const [showAccountForm, setShowAccountForm] = useState(false);
+  const [editingAccountId, setEditingAccountId] = useState(null);
+  const [accountForm, setAccountForm] = useState(emptyAccountForm);
 
-export default function AccountsPage() {
-  const { data: session } = useSession();
-  const { confirmDelete, ConfirmModal } = useConfirm();
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const [accounts, setAccounts] = useState([]);
-  const [search, setSearch] = useState("");
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState(emptyForm);
-  const [selectedAcc, setSelectedAcc] = useState(null);
+  const [showRoleForm, setShowRoleForm] = useState(false);
+  const [editingRoleId, setEditingRoleId] = useState(null);
+  const [roleForm, setRoleForm] = useState(emptyRoleForm);
 
-  useEffect(() => {
-    fetchAccounts();
-  }, []);
+  const getRole = (id) => roles.find((r) => r.id === id);
 
-  const fetchAccounts = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch('/api/admin/accounts');
-      if (res.ok) {
-        const data = await res.json();
-        setAccounts(data);
-      } else {
-        toast.error("Failed to load accounts");
-      }
-    } catch (err) {
-      toast.error("An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const filtered = accounts.filter((a) =>
-    (a.name.toLowerCase().includes(search.toLowerCase()) || a.email.toLowerCase().includes(search.toLowerCase())) &&
-    a.email !== session?.user?.email
+  const filteredAccounts = accounts.filter(
+    (a) => a.name.toLowerCase().includes(search.toLowerCase()) || a.email.toLowerCase().includes(search.toLowerCase())
   );
-  
-  const myAccount = accounts.find(a => a.email === session?.user?.email);
 
-  const openNew = () => { setForm(emptyForm); setEditingId(null); setShowForm(true); };
-  const openEdit = (a) => { setForm({ ...a }); setEditingId(a.id); setShowForm(true); };
-  
-  const handleDelete = (id) => {
-    confirmDelete(async () => {
-      try {
-        const res = await fetch(`/api/admin/accounts/${id}`, { method: 'DELETE' });
-        if (res.ok) {
-          setAccounts((prev) => prev.filter((a) => a.id !== id));
-          toast.success("Account deleted");
-          if (selectedAcc?.id === id) setSelectedAcc(null);
-        } else {
-          const data = await res.json();
-          toast.error(data.message || "Failed to delete account");
-        }
-      } catch (err) {
-        toast.error("An error occurred");
-      }
-    });
-  };
+  // ---------------- Accounts ----------------
+  const openNewAccount = () => { setAccountForm(emptyAccountForm); setEditingAccountId(null); setShowAccountForm(true); };
+  const openEditAccount = (a) => { setAccountForm({ name: a.name, email: a.email, role: a.role }); setEditingAccountId(a.id); setShowAccountForm(true); };
 
-  const handleSave = async () => {
-    if (!form.name || !form.email) return toast.error("Name and email are required.");
-    
-    setIsSaving(true);
-    try {
-      if (editingId) {
-        const res = await fetch(`/api/admin/accounts/${editingId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form)
-        });
-        if (res.ok) {
-          const updated = await res.json();
-          setAccounts((prev) => prev.map((a) => a.id === editingId ? updated : a));
-          toast.success("Account updated.");
-          setShowForm(false);
-        } else {
-          const data = await res.json();
-          toast.error(data.message || "Failed to update account");
-        }
-      } else {
-        const res = await fetch(`/api/admin/accounts`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form)
-        });
-        if (res.ok) {
-          const created = await res.json();
-          setAccounts((prev) => [...prev, created]);
-          toast.success("Account created and invitation sent.");
-          setShowForm(false);
-        } else {
-          const data = await res.json();
-          toast.error(data.message || "Failed to create account");
-        }
-      }
-    } catch (err) {
-      toast.error("An error occurred while saving");
-    } finally {
-      setIsSaving(false);
+  const handleSaveAccount = () => {
+    if (!accountForm.name.trim() || !accountForm.email.trim()) return toast.error('Name and email are required.');
+
+    if (editingAccountId) {
+      setAccounts((prev) => prev.map((a) => (a.id === editingAccountId ? { ...a, ...accountForm } : a)));
+      toast.success('Account updated (local only — not yet persisted).');
+    } else {
+      const tempPassword = Math.random().toString(36).slice(-10);
+      setAccounts((prev) => [
+        ...prev,
+        { ...accountForm, id: `a${Date.now()}`, status: 'Active', lastLogin: null, createdAt: new Date().toISOString().slice(0, 10) },
+      ]);
+      toast.success(`Account created — invitation email simulated (temp password: ${tempPassword}).`);
     }
+    setShowAccountForm(false);
   };
 
-  const getRoleLabel = (role) => ROLES.find((r) => r.value === role)?.label || role;
+  const toggleAccountLock = (a) => {
+    const newStatus = a.status === 'Active' ? 'Locked' : 'Active';
+    setAccounts((prev) => prev.map((x) => (x.id === a.id ? { ...x, status: newStatus } : x)));
+    toast.success(newStatus === 'Locked' ? `${a.name}'s access has been locked.` : `${a.name}'s access has been restored.`);
+  };
 
-  if (isLoading) return <AdminLoading />;
+  const handleDeleteAccount = (a) => {
+    if (a.role === 'super_admin' && accounts.filter((x) => x.role === 'super_admin').length === 1) {
+      toast.error('Cannot remove the last Super Admin account.');
+      return;
+    }
+    if (!confirm(`Remove ${a.name}'s admin access?`)) return;
+    setAccounts((prev) => prev.filter((x) => x.id !== a.id));
+    toast.success('Account removed (local only — not yet persisted).');
+  };
+
+  // ---------------- Roles ----------------
+  const openNewRole = () => { setRoleForm(emptyRoleForm); setEditingRoleId(null); setShowRoleForm(true); };
+  const openEditRole = (r) => {
+    if (r.isSystemRole) {
+      toast.error(`"${r.name}" is a system role wired into real RBAC (middleware.js) — renaming it here would desync from the real permission check. Create a new custom role instead.`);
+      return;
+    }
+    setRoleForm({ name: r.name, description: r.description, permissions: [...r.permissions] });
+    setEditingRoleId(r.id);
+    setShowRoleForm(true);
+  };
+
+  const togglePermission = (perm) => {
+    setRoleForm((prev) => ({
+      ...prev,
+      permissions: prev.permissions.includes(perm) ? prev.permissions.filter((p) => p !== perm) : [...prev.permissions, perm],
+    }));
+  };
+
+  const handleSaveRole = () => {
+    if (!roleForm.name.trim()) return toast.error('Role name is required.');
+
+    if (editingRoleId) {
+      setRoles((prev) => prev.map((r) => (r.id === editingRoleId ? { ...r, ...roleForm } : r)));
+    } else {
+      const id = roleForm.name.toLowerCase().replace(/\s+/g, '_');
+      if (roles.some((r) => r.id === id)) return toast.error('A role with this name already exists.');
+      setRoles((prev) => [...prev, { ...roleForm, id, isSystemRole: false }]);
+    }
+    setShowRoleForm(false);
+    toast.success(`Role ${editingRoleId ? 'updated' : 'created'} — preview only until Step 3 makes RBAC dynamic.`);
+  };
+
+  const handleDeleteRole = (r) => {
+    if (r.isSystemRole) return toast.error(`"${r.name}" is a system role and cannot be deleted.`);
+    if (accounts.some((a) => a.role === r.id)) return toast.error('Reassign accounts using this role before deleting it.');
+    if (!confirm(`Delete the "${r.name}" role?`)) return;
+    setRoles((prev) => prev.filter((x) => x.id !== r.id));
+    toast.success('Role deleted (local only — not yet persisted).');
+  };
 
   return (
-    
-        <div className="mx-auto max-w-6xl space-y-6">
-          <AdminPageHeader
-            title="Admin Accounts"
-            subtitle="Manage team members and permissions"
-            action={<AdminBtn onClick={openNew}><FiPlus size={13} /> Add Account</AdminBtn>}
-          />
+    <>
+      <Head><meta name="robots" content="noindex, nofollow" /></Head>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {/* Accounts list */}
-            <div className="lg:col-span-2 space-y-4">
-              {myAccount && (
-                <AdminCard className="bg-[#4A1D11]/5 border-[#4A1D11]/10">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4A1D11] text-[#ECE5DB]">
-                        {myAccount.name.charAt(0)}
+      <div className="mx-auto max-w-5xl space-y-6">
+        <AdminPageHeader title="Admin Accounts & Roles" subtitle={`${accounts.length} admin accounts, ${roles.length} roles`} />
+
+        <div className="flex border-b-2 border-black">
+          {['accounts', 'roles'].map((t) => (
+            <button
+              key={t}
+              onClick={() => setActiveTab(t)}
+              className={`px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
+                activeTab === t ? 'border-b-2 border-black bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
+              }`}
+              style={activeTab === t ? { marginBottom: '-2px' } : {}}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        {/* ---------------- Accounts Tab ---------------- */}
+        {activeTab === 'accounts' && (
+          <div className="space-y-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search accounts…" /></div>
+              <AdminBtn onClick={openNewAccount}><Plus size={13} strokeWidth={2} /> Add Admin Account</AdminBtn>
+            </div>
+
+            {filteredAccounts.length === 0 ? (
+              <EmptyState message="No admin accounts found." />
+            ) : (
+              <AdminTable headers={['Name', 'Email', 'Role', 'Last Login', 'Status', '']}>
+                {filteredAccounts.map((a) => (
+                  <tr key={a.id} className="transition hover:bg-black/[0.02]">
+                    <Td className="font-bold">{a.name}</Td>
+                    <Td className="text-black/60">{a.email}</Td>
+                    <Td>{getRole(a.role)?.name || a.role}</Td>
+                    <Td className="whitespace-nowrap text-black/50">{a.lastLogin ? new Date(a.lastLogin).toLocaleString() : 'Never'}</Td>
+                    <Td><StatusBadge status={a.status} /></Td>
+                    <Td>
+                      <div className="flex items-center gap-3">
+                        <button onClick={() => toggleAccountLock(a)} className="text-black/40 hover:text-black" title={a.status === 'Active' ? 'Lock account' : 'Unlock account'}>
+                          {a.status === 'Active' ? <Lock size={14} strokeWidth={1.75} /> : <Unlock size={14} strokeWidth={1.75} />}
+                        </button>
+                        <button onClick={() => openEditAccount(a)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
+                        <button onClick={() => handleDeleteAccount(a)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
                       </div>
-                      <div>
-                        <p className="text-[10px] uppercase tracking-[0.15em] text-[#4A1D11]/50 mb-0.5">Logged In As</p>
-                        <p className="font-semibold text-[#4A1D11]">{myAccount.name}</p>
-                        <p className="text-[11px] text-[#4A1D11]/60">{myAccount.email}</p>
+                    </Td>
+                  </tr>
+                ))}
+              </AdminTable>
+            )}
+          </div>
+        )}
+
+        {/* ---------------- Roles Tab ---------------- */}
+        {activeTab === 'roles' && (
+          <div className="space-y-5">
+            <div className="flex items-start gap-2.5 border-2 border-dashed border-black/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
+              <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
+              <p>
+                The four roles marked <strong>System</strong> are the ones actually enforced by the real backend
+                (<span className="font-mono">middleware.js</span>) — they can&apos;t be renamed or deleted here. Custom roles you
+                create are a preview of the target system; they won&apos;t restrict real access until Step 3 makes RBAC dynamic.
+              </p>
+            </div>
+
+            <div className="flex justify-end">
+              <AdminBtn onClick={openNewRole}><Plus size={13} strokeWidth={2} /> Create Custom Role</AdminBtn>
+            </div>
+
+            <div className="space-y-4">
+              {roles.map((r) => (
+                <AdminCard key={r.id}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="font-bold text-black">{r.name}</p>
+                        {r.isSystemRole && (
+                          <span className="flex items-center gap-1 border border-black px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-black">
+                            <ShieldAlert size={9} strokeWidth={2} /> System
+                          </span>
+                        )}
                       </div>
+                      <p className="mt-1 text-[12px] text-black/60">{r.description}</p>
+                      <p className="mt-1 text-[11px] text-black/40">{accounts.filter((a) => a.role === r.id).length} account(s) using this role</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-[11px] font-medium text-[#4A1D11]">{getRoleLabel(myAccount.subRole)}</p>
-                      <p className="text-[10px] text-[#4A1D11]/50">Last Login: {myAccount.lastLogin}</p>
+                    <div className="flex flex-shrink-0 items-center gap-3">
+                      <button onClick={() => openEditRole(r)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
+                      {!r.isSystemRole && (
+                        <button onClick={() => handleDeleteRole(r)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                      )}
                     </div>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t-2 border-black/10 pt-3">
+                    {r.permissions.map((p) => (
+                      <span key={p} className="border border-black/20 px-2 py-0.5 text-[10px] text-black/70">{p}</span>
+                    ))}
                   </div>
                 </AdminCard>
-              )}
-
-              <AdminCard className="py-3">
-                <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search team members..." />
-              </AdminCard>
-
-              <AdminCard className="p-0">
-                {filtered.length === 0 ? (
-                  <EmptyState message="No admin accounts found." />
-                ) : (
-                  <AdminTable headers={["Admin", "Role", "Last Login", "Status", ""]}>
-                    {filtered.map((a) => (
-                      <tr
-                        key={a.id}
-                        className={`hover:bg-[#4A1D11]/2 cursor-pointer transition ${selectedAcc?.id === a.id ? "bg-[#4A1D11]/5" : ""}`}
-                        onClick={() => setSelectedAcc(a)}
-                      >
-                        <Td>
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4A1D11] text-[11px] text-[#ECE5DB]">
-                              {a.name.charAt(0)}
-                            </div>
-                            <div>
-                              <p className="font-medium text-[#4A1D11]">{a.name}</p>
-                              <p className="text-[10px] text-[#4A1D11]/50">{a.email}</p>
-                            </div>
-                          </div>
-                        </Td>
-                        <Td>
-                          <span className="flex items-center gap-1.5 text-[#4A1D11]/70">
-                            <FiShield size={11} />
-                            {getRoleLabel(a.subRole)}
-                          </span>
-                        </Td>
-                        <Td><span className="text-[#4A1D11]/60">{a.lastLogin}</span></Td>
-                        <Td><StatusBadge status={a.status} /></Td>
-                        <Td>
-                          <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-                            <button onClick={() => openEdit(a)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiEdit2 size={14} /></button>
-                            <button onClick={() => handleDelete(a.id)} className="text-[#4A1D11]/50 hover:text-red-600"><FiTrash2 size={14} /></button>
-                          </div>
-                        </Td>
-                      </tr>
-                    ))}
-                  </AdminTable>
-                )}
-              </AdminCard>
-            </div>
-
-            {/* Permission panel */}
-            <div>
-              <AdminCard>
-                {selectedAcc ? (
-                  <>
-                    <div className="mb-4 flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4A1D11] text-[#ECE5DB]">
-                        {selectedAcc.name.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-medium text-[#4A1D11]">{selectedAcc.name}</p>
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-[#4A1D11]/50">{getRoleLabel(selectedAcc.subRole)}</p>
-                      </div>
-                    </div>
-                    <SectionTitle>Access Permissions</SectionTitle>
-                    <div className="space-y-1.5">
-                      {PERMISSIONS[selectedAcc.subRole]?.map((p) => (
-                        <div key={p} className="flex items-center gap-2">
-                          <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                          <span className="text-[12px] text-[#4A1D11]/80">{p}</span>
-                        </div>
-                      ))}
-                      {ALL_PERMISSIONS
-                        .filter((p) => !PERMISSIONS[selectedAcc.subRole]?.includes(p))
-                        .map((p) => (
-                          <div key={p} className="flex items-center gap-2 opacity-40">
-                            <div className="h-1.5 w-1.5 rounded-full bg-red-400" />
-                            <span className="text-[12px] text-[#4A1D11]/60 line-through">{p}</span>
-                          </div>
-                        ))}
-                    </div>
-                  </>
-                ) : (
-                  <div className="py-8 text-center">
-                    <FiShield size={24} className="mx-auto mb-2 text-[#4A1D11]/20" />
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#4A1D11]/35">Select an account to view permissions</p>
-                  </div>
-                )}
-              </AdminCard>
-
-              {/* Roles reference */}
-              <AdminCard className="mt-4">
-                <SectionTitle>Role Reference</SectionTitle>
-                <div className="space-y-3">
-                  {ROLES.map((r) => {
-                    const count = accounts.filter(a => a.subRole === r.value).length;
-                    return (
-                      <div key={r.value} className="flex items-center justify-between">
-                        <div>
-                          <p className="text-[11px] font-medium text-[#4A1D11]">{r.label}</p>
-                          <p className="text-[10px] text-[#4A1D11]/50">{PERMISSIONS[r.value]?.length} modules</p>
-                        </div>
-                        <div className="text-[10px] font-medium text-[#4A1D11]/70 bg-[#4A1D11]/5 px-2 py-0.5 rounded">
-                          {count} {count === 1 ? 'account' : 'accounts'}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </AdminCard>
+              ))}
             </div>
           </div>
+        )}
 
-          {showForm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A1D11]/30 backdrop-blur-sm p-4">
-              <div className="w-full max-w-md bg-white">
-                <div className="flex items-center justify-between border-b border-[#4A1D11]/15 px-6 py-4">
-                  <h3 className="text-[10px] uppercase tracking-[0.22em] text-[#4A1D11]">{editingId ? "Edit Account" : "New Admin Account"}</h3>
-                  <button onClick={() => setShowForm(false)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiX size={18} /></button>
-                </div>
-                <div className="space-y-4 p-6">
-                  <AdminField label="Full Name" required>
-                    <AdminInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Tasnim Reza" />
-                  </AdminField>
-                  <AdminField label="Email Address" required>
-                    <AdminInput type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="tasnim@64ateliers.com" />
-                  </AdminField>
-                  {!editingId && (
-                    <AdminField label="Temporary Password">
-                      <AdminInput type="password" value={form.password || ""} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Leave empty to auto-generate" />
-                    </AdminField>
-                  )}
-                  <AdminField label="Role">
-                    <select
-                      value={form.subRole}
-                      onChange={(e) => setForm({ ...form, subRole: e.target.value })}
-                      className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] focus:outline-none"
-                    >
-                      {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                    </select>
-                  </AdminField>
-                  <AdminField label="Status">
-                    <select
-                      value={form.status}
-                      onChange={(e) => setForm({ ...form, status: e.target.value })}
-                      className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] focus:outline-none"
-                    >
-                      {["Active", "Inactive"].map((s) => <option key={s}>{s}</option>)}
-                    </select>
-                  </AdminField>
-
-                  {/* Permission preview */}
-                  <div className="border border-[#4A1D11]/12 p-3">
-                    <p className="mb-2 text-[10px] uppercase tracking-[0.15em] text-[#4A1D11]/50">Permissions for {getRoleLabel(form.subRole)}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {PERMISSIONS[form.subRole]?.map((p) => (
-                        <span key={p} className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em]">{p}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end gap-3 border-t border-[#4A1D11]/12 pt-4">
-                    <AdminBtn variant="ghost" onClick={() => setShowForm(false)} disabled={isSaving}>Cancel</AdminBtn>
-                    <AdminBtn onClick={handleSave} disabled={isSaving}>
-                      {isSaving ? "Saving..." : (editingId ? "Save Changes" : "Create Account")}
-                    </AdminBtn>
-                  </div>
+        {/* Account Form Modal */}
+        {showAccountForm && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-md bg-white border-2 border-black">
+              <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingAccountId ? 'Edit Account' : 'Add Admin Account'}</h3>
+                <button onClick={() => setShowAccountForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
+              </div>
+              <div className="space-y-4 p-6">
+                <AdminField label="Full Name" required>
+                  <AdminInput value={accountForm.name} onChange={(e) => setAccountForm({ ...accountForm, name: e.target.value })} />
+                </AdminField>
+                <AdminField label="Email" required>
+                  <AdminInput type="email" value={accountForm.email} onChange={(e) => setAccountForm({ ...accountForm, email: e.target.value })} disabled={!!editingAccountId} />
+                </AdminField>
+                <AdminField label="Role">
+                  <select value={accountForm.role} onChange={(e) => setAccountForm({ ...accountForm, role: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                    {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  </select>
+                </AdminField>
+                {!editingAccountId && (
+                  <p className="text-[10px] text-black/40">
+                    A temporary password will be generated and emailed to this address (simulated for now).
+                  </p>
+                )}
+                <div className="flex justify-end gap-3 border-t-2 border-black/10 pt-4">
+                  <AdminBtn variant="ghost" onClick={() => setShowAccountForm(false)}>Cancel</AdminBtn>
+                  <AdminBtn onClick={handleSaveAccount}>{editingAccountId ? 'Save Changes' : 'Create Account'}</AdminBtn>
                 </div>
               </div>
             </div>
-          )}
-          <ConfirmModal />
-        </div>
-      
+          </div>
+        )}
+
+        {/* Role Form Modal */}
+        {showRoleForm && (
+          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
+            <div className="mb-10 w-full max-w-xl bg-white border-2 border-black">
+              <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingRoleId ? 'Edit Role' : 'Create Custom Role'}</h3>
+                <button onClick={() => setShowRoleForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
+              </div>
+              <div className="space-y-5 p-6">
+                <AdminField label="Role Name" required>
+                  <AdminInput value={roleForm.name} onChange={(e) => setRoleForm({ ...roleForm, name: e.target.value })} placeholder="e.g. Marketing Team" disabled={!!editingRoleId} />
+                </AdminField>
+                <AdminField label="Description">
+                  <AdminTextarea value={roleForm.description} onChange={(e) => setRoleForm({ ...roleForm, description: e.target.value })} rows={2} />
+                </AdminField>
+
+                <div>
+                  <SectionTitle>Permissions</SectionTitle>
+                  <div className="space-y-4">
+                    {PERMISSION_GROUPS.map((g) => (
+                      <div key={g.group}>
+                        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">{g.group}</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          {g.items.map((item) => (
+                            <label key={item} className="flex cursor-pointer items-center gap-2 text-[12px]">
+                              <input type="checkbox" checked={roleForm.permissions.includes(item)} onChange={() => togglePermission(item)} className="accent-black" />
+                              {item}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 border-t-2 border-black/10 pt-4">
+                  <AdminBtn variant="ghost" onClick={() => setShowRoleForm(false)}>Cancel</AdminBtn>
+                  <AdminBtn onClick={handleSaveRole}>{editingRoleId ? 'Save Changes' : 'Create Role'}</AdminBtn>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
-
-import AdminLayout from "@/components/admin/AdminLayout";
-import RequireAdmin from "@/components/admin/RequireAdmin";
-
-AccountsPage.getLayout = function getLayout(page) {
+AdminAccountsPage.getLayout = function getLayout(page) {
   return (
     <RequireAdmin>
       <AdminLayout>{page}</AdminLayout>

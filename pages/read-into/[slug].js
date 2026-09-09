@@ -38,16 +38,18 @@ export default function ReadIntoSinglePage({ post, relatedPosts }) {
           </p>
         </div>
 
-        <div className="relative mx-auto mt-10 aspect-[16/9] w-full max-w-5xl border-2 border-black px-6 lg:px-0">
-          <div className="relative h-full w-full">
-            <Image
-              src={post.coverImage}
-              alt={post.title}
-              fill
-              sizes="(min-width: 1024px) 1000px, 100vw"
-              className="object-cover"
-              priority
-            />
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
+          <div className="relative mx-auto mt-10 aspect-[16/9] w-full max-w-5xl border-2 border-black">
+            <div className="relative h-full w-full">
+              <Image
+                src={post.coverImage}
+                alt={post.title}
+                fill
+                sizes="(min-width: 1024px) 1000px, 100vw"
+                className="object-cover"
+                priority
+              />
+            </div>
           </div>
         </div>
 

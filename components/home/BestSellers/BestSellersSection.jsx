@@ -8,7 +8,7 @@ export default function BestSellersSection({ products }) {
 
   return (
     <section className="bg-white px-6 py-20 lg:px-10 border-b-2 border-black">
-      <div className="mx-auto flex max-w-[1440px] items-baseline justify-between">
+      <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-4 px-6 sm:flex-row sm:items-baseline sm:justify-between lg:px-10">
         <SectionTitle eyebrow="Customer Favorites" title="Best Selling Products" />
         <SecondaryButton href="/shop?sort=best-selling">View All</SecondaryButton>
       </div>

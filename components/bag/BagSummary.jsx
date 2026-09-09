@@ -20,14 +20,14 @@ export default function BagSummary({ items }) {
           <span>৳{subtotal.toLocaleString()}</span>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.1em] text-black/50 font-sans">
-          <span>Shipping</span>
-          <span>Calculated at checkout</span>
+        <div className="flex items-start justify-between gap-4 text-[11px] uppercase tracking-[0.1em] text-black/50 font-sans">
+          <span className="flex-shrink-0">Shipping</span>
+          <span className="text-right">Calculated at checkout</span>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.1em] text-black/50 font-sans">
-          <span>Have a coupon?</span>
-          <span>Apply at checkout</span>
+        <div className="flex items-start justify-between gap-4 text-[11px] uppercase tracking-[0.1em] text-black/50 font-sans">
+          <span className="flex-shrink-0">Have a coupon?</span>
+          <span className="text-right">Apply at checkout</span>
         </div>
 
         <div className="flex items-center justify-between border-t-2 border-black pt-4 text-base font-bold">

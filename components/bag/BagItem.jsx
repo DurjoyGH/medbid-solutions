@@ -64,7 +64,7 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
           </button>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center border-2 border-black">
             <button
               type="button"

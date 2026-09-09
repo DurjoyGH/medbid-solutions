@@ -65,7 +65,7 @@ export default function ShopPage() {
       resultCount={sortedProducts.length}
     >
       {filters.dealsOnly && (
-        <div className="mx-auto mb-8 flex max-w-[1440px] items-center justify-between gap-3 border-2 border-black bg-[#FFD400] px-5 py-3.5">
+        <div className="mx-auto mb-8 flex max-w-[1440px] flex-col items-start gap-3 border-2 border-black bg-[#FFD400] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-black">
             <Tag size={14} strokeWidth={1.75} />
             Showing {sortedProducts.length} products currently on sale
@@ -110,7 +110,7 @@ export default function ShopPage() {
         </div>
 
         <div className="flex-1">
-          <div className="mb-8 flex items-center justify-between border-b-2 border-black/10 pb-4">
+          <div className="mb-8 flex flex-col items-start gap-4 border-b-2 border-black/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-black/60">
               {loading ? 'Loading...' : `${sortedProducts.length} Products`}
             </p>

@@ -42,7 +42,7 @@ export default function NewsletterSection() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit, onError)} className="flex w-full max-w-md items-stretch gap-3">
+        <form onSubmit={handleSubmit(onSubmit, onError)} className="flex w-full max-w-md flex-col items-stretch gap-3 sm:flex-row">
           <Input
             type="email"
             placeholder="Enter your email address"

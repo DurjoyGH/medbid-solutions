@@ -154,27 +154,27 @@ export default function CheckoutOrderSummary({
         )}
 
         <div className="mt-5 space-y-2.5 border-t-2 border-black/10 pt-5 text-sm text-black font-mono">
-          <div className="flex items-center justify-between">
-            <span className="text-black/60 font-sans">Subtotal</span>
-            <span>৳{subtotal.toLocaleString()}</span>
+          <div className="flex items-start justify-between gap-4">
+            <span className="text-black/60 font-sans flex-shrink-0">Subtotal</span>
+            <span className="text-right">৳{subtotal.toLocaleString()}</span>
           </div>
           {finalDiscount > 0 && (
-            <div className="flex items-center justify-between">
-              <span className="text-black/60 font-sans">Discount ({appliedCoupon?.code})</span>
-              <span className="text-[#2E6B34]">−৳{finalDiscount.toLocaleString()}</span>
+            <div className="flex items-start justify-between gap-4">
+              <span className="text-black/60 font-sans flex-shrink-0">Discount ({appliedCoupon?.code})</span>
+              <span className="text-[#2E6B34] text-right">−৳{finalDiscount.toLocaleString()}</span>
             </div>
           )}
-          <div className="flex items-center justify-between">
-            <span className="text-black/60 font-sans">
+          <div className="flex items-start justify-between gap-4">
+            <span className="text-black/60 font-sans flex-shrink-0">
               Shipping {shippingLabel ? `(${shippingLabel})` : ''}
             </span>
-            <span>
+            <span className="text-right">
                {loadingFee ? 'Calculating...' : shippingPrice !== null ? `৳${shippingPrice}` : '—'}
             </span>
           </div>
-          <div className="flex items-center justify-between border-t-2 border-black pt-3">
-            <span className="text-[11px] uppercase tracking-[0.1em] font-sans font-bold">Total</span>
-            <span className="text-xl font-bold">৳{total.toLocaleString()}</span>
+          <div className="flex items-start justify-between gap-4 border-t-2 border-black pt-3">
+            <span className="text-[11px] uppercase tracking-[0.1em] font-sans font-bold flex-shrink-0">Total</span>
+            <span className="text-xl font-bold text-right">৳{total.toLocaleString()}</span>
           </div>
         </div>
 

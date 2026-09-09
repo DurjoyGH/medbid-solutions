@@ -255,22 +255,22 @@ export default function AdminLayout({ children }) {
       )}
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="sticky top-0 z-40 flex items-center justify-between bg-white border-b-2 border-black px-5 h-[72px]">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-white border-b-2 border-black px-4 sm:px-5 h-[72px]">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
-              className="rounded p-1.5 text-black/60 transition hover:bg-black/5 hover:text-black md:hidden"
+              className="rounded p-1.5 text-black/60 transition hover:bg-black/5 hover:text-black md:hidden shrink-0"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
             >
               <Menu size={20} />
             </button>
-            <div>
-              <h1 className="font-['Archivo'] font-extrabold uppercase text-sm tracking-[0.05em] text-black">{getPageTitle()}</h1>
-              <p className="text-[10px] uppercase tracking-[0.15em] text-black/40">NovaMart Admin</p>
+            <div className="min-w-0">
+              <h1 className="truncate font-['Archivo'] font-extrabold uppercase text-sm tracking-[0.05em] text-black">{getPageTitle()}</h1>
+              <p className="hidden text-[10px] uppercase tracking-[0.15em] text-black/40 sm:block">NovaMart Admin</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
             <Link href="/admin/orders" className="relative text-black/70 hover:text-black transition mr-1 mt-1" aria-label="Notifications">
               <Bell size={20} strokeWidth={1.75} />
               {unreadOrdersCount > 0 && (
@@ -282,9 +282,10 @@ export default function AdminLayout({ children }) {
 
             <Link
               href="/"
-              className="flex items-center gap-1.5 border-2 border-black px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-black transition hover:bg-black hover:text-white"
+              className="flex items-center justify-center border-2 border-black px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-black transition hover:bg-black hover:text-white sm:px-3"
             >
-              ← Back to Site
+              <span className="sm:hidden">Site</span>
+              <span className="hidden sm:inline">← Back to Site</span>
             </Link>
           </div>
         </header>

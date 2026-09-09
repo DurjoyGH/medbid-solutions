@@ -1,358 +1,261 @@
-import { useState, useEffect } from "react";
-import { AdminPageHeader, AdminCard, AdminBtn, AdminField,
-  AdminInput, AdminTextarea, SectionTitle, EmptyState, AdminLoading } from "@/components/admin/AdminShared";
-import { FiPlus, FiEdit2, FiTrash2, FiX, FiChevronDown, FiSave } from "react-icons/fi";
-import { toast } from "sonner";
-import useConfirm from "@/hooks/useConfirm";
+// pages/admin/policies.js
+import { useState } from 'react';
+import Head from 'next/head';
+import { toast } from 'sonner';
+import {
+  AdminPageHeader,
+  AdminCard,
+  AdminBtn,
+  AdminSearch,
+  AdminField,
+  AdminInput,
+  AdminTextarea,
+  SectionTitle,
+  EmptyState,
+} from '@/components/admin/AdminShared';
+import AdminLayout from '@/components/admin/AdminLayout';
+import RequireAdmin from '@/components/admin/RequireAdmin';
+import { Save, Plus, Pencil, Trash2, X, ArrowUp, ArrowDown, ExternalLink } from 'lucide-react';
+import { initialPolicies, initialFaqs, initialAbout, FAQ_CATEGORIES } from '@/data/admin/policiesData';
 
-const PREDEFINED_POLICIES = [
-  { title: "Shipping & Delivery", slug: "shipping-delivery" },
-  { title: "Returns & Exchanges", slug: "returns-exchanges" },
-  { title: "Privacy Policy", slug: "privacy-policy" },
-  { title: "Terms of Service", slug: "terms-of-service" },
-];
+const TABS = ['policies', 'faqs', 'about'];
+const emptyFaq = { question: '', answer: '', category: FAQ_CATEGORIES[0], isActive: true };
 
-const emptyPolicy = { title: "", slug: "", content: "" };
-const emptyFaq = { question: "", answer: "" };
+// NOTE (MVP Step 1 — Frontend): Local state only, seeded with mock content
+// — nothing persists across a refresh. Real persistence (matching the DB
+// Design doc's faq_entries table for FAQs, plus a Policy/About content
+// model) is Step 2 (Database) / Step 3 (Backend).
+export default function PoliciesAdminPage() {
+  const [activeTab, setActiveTab] = useState('policies');
 
-export default function PoliciesPage() {
-  const { confirmDelete, ConfirmModal } = useConfirm();
-  const [activeTab, setActiveTab] = useState("policies");
-  const [policies, setPolicies] = useState([]);
-  const [faqs, setFaqs] = useState([]);
-  const [aboutContent, setAboutContent] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [policies, setPolicies] = useState(initialPolicies);
+  const [activePolicyId, setActivePolicyId] = useState(initialPolicies[0].id);
+  const activePolicy = policies.find((p) => p.id === activePolicyId);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    try {
-      const [policiesRes, faqsRes, aboutRes] = await Promise.all([
-        fetch("/api/admin/policies"),
-        fetch("/api/admin/faqs"),
-        fetch("/api/admin/about")
-      ]);
-      const policiesData = await policiesRes.json();
-      const faqsData = await faqsRes.json();
-      const aboutData = await aboutRes.json();
-      setPolicies(policiesData);
-      setFaqs(faqsData);
-      if (aboutData && aboutData.content) {
-        setAboutContent(aboutData.content);
-      }
-    } catch (error) {
-      toast.error("Failed to load data.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const [showPolicyForm, setShowPolicyForm] = useState(false);
-  const [editingPolicyId, setEditingPolicyId] = useState(null);
-  const [policyForm, setPolicyForm] = useState(emptyPolicy);
-
+  const [faqs, setFaqs] = useState(initialFaqs);
+  const [faqSearch, setFaqSearch] = useState('');
+  const [faqCategoryFilter, setFaqCategoryFilter] = useState('all');
   const [showFaqForm, setShowFaqForm] = useState(false);
   const [editingFaqId, setEditingFaqId] = useState(null);
   const [faqForm, setFaqForm] = useState(emptyFaq);
 
-  const [expandedFaq, setExpandedFaq] = useState(null);
+  const [about, setAbout] = useState(initialAbout);
 
-  // Policy handlers
-  const openNewPolicy = () => { setPolicyForm(emptyPolicy); setEditingPolicyId(null); setShowPolicyForm(true); };
-  const openEditPolicy = (p) => { setPolicyForm({ ...p }); setEditingPolicyId(p._id); setShowPolicyForm(true); };
-  const deletePolicy = (id) => { 
-    confirmDelete(async () => {
-      try {
-        const res = await fetch(`/api/admin/policies/${id}`, { method: "DELETE" });
-        if (!res.ok) throw new Error("Failed to delete");
-        setPolicies((prev) => prev.filter((p) => p._id !== id));
-        toast.success("Policy deleted.");
-      } catch (error) {
-        toast.error(error.message);
-      }
-    });
-  };
-  const savePolicy = async () => {
-    if (!policyForm.title || !policyForm.slug || !policyForm.content) return toast.error("Title, slug, and content are required.");
-    try {
-      const method = editingPolicyId ? "PUT" : "POST";
-      const url = editingPolicyId ? `/api/admin/policies/${editingPolicyId}` : "/api/admin/policies";
-      
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(policyForm),
-      });
-      
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to save policy");
-      }
-      
-      const savedPolicy = await res.json();
-      if (editingPolicyId) {
-        setPolicies((prev) => prev.map((p) => p._id === editingPolicyId ? savedPolicy : p));
-      } else {
-        setPolicies((prev) => [savedPolicy, ...prev]);
-      }
-      setShowPolicyForm(false);
-      toast.success("Policy saved.");
-    } catch (error) {
-      toast.error(error.message);
-    }
+  const updateActivePolicy = (field, value) => {
+    setPolicies((prev) => prev.map((p) => (p.id === activePolicyId ? { ...p, [field]: value } : p)));
   };
 
-  // FAQ handlers
+  const handleSavePolicy = () => {
+    setPolicies((prev) => prev.map((p) => (p.id === activePolicyId ? { ...p, lastUpdated: new Date().toISOString().slice(0, 10) } : p)));
+    toast.success('Policy saved (local only — not yet persisted).');
+  };
+
+  const filteredFaqs = faqs
+    .filter((f) => {
+      const s = faqSearch.toLowerCase();
+      const matchSearch = f.question.toLowerCase().includes(s) || f.answer.toLowerCase().includes(s);
+      const matchCategory = faqCategoryFilter === 'all' || f.category === faqCategoryFilter;
+      return matchSearch && matchCategory;
+    })
+    .sort((a, b) => a.order - b.order);
+
   const openNewFaq = () => { setFaqForm(emptyFaq); setEditingFaqId(null); setShowFaqForm(true); };
-  const openEditFaq = (f) => { setFaqForm({ ...f }); setEditingFaqId(f._id); setShowFaqForm(true); };
-  const deleteFaq = (id) => { 
-    confirmDelete(async () => {
-      try {
-        const res = await fetch(`/api/admin/faqs/${id}`, { method: "DELETE" });
-        if (!res.ok) throw new Error("Failed to delete");
-        setFaqs((prev) => prev.filter((f) => f._id !== id));
-        toast.success("FAQ deleted.");
-      } catch (error) {
-        toast.error(error.message);
-      }
+  const openEditFaq = (f) => { setFaqForm({ question: f.question, answer: f.answer, category: f.category, isActive: f.isActive }); setEditingFaqId(f.id); setShowFaqForm(true); };
+
+  const handleDeleteFaq = (id) => {
+    if (!confirm('Delete this FAQ entry?')) return;
+    setFaqs((prev) => prev.filter((f) => f.id !== id));
+    toast.success('FAQ deleted (local only — not yet persisted).');
+  };
+
+  const handleSaveFaq = () => {
+    if (!faqForm.question.trim() || !faqForm.answer.trim()) return toast.error('Question and answer are required.');
+
+    if (editingFaqId) {
+      setFaqs((prev) => prev.map((f) => (f.id === editingFaqId ? { ...f, ...faqForm } : f)));
+    } else {
+      setFaqs((prev) => [...prev, { ...faqForm, id: `faq${Date.now()}`, order: prev.length }]);
+    }
+    setShowFaqForm(false);
+    toast.success(`FAQ ${editingFaqId ? 'updated' : 'created'} (local only — not yet persisted).`);
+  };
+
+  const toggleFaqActive = (id) => {
+    setFaqs((prev) => prev.map((f) => (f.id === id ? { ...f, isActive: !f.isActive } : f)));
+  };
+
+  const moveFaq = (id, direction) => {
+    setFaqs((prev) => {
+      const sorted = [...prev].sort((a, b) => a.order - b.order);
+      const idx = sorted.findIndex((f) => f.id === id);
+      const swapWith = direction === 'up' ? idx - 1 : idx + 1;
+      if (swapWith < 0 || swapWith >= sorted.length) return prev;
+      [sorted[idx].order, sorted[swapWith].order] = [sorted[swapWith].order, sorted[idx].order];
+      return sorted.map((f) => ({ ...f }));
     });
   };
-  const saveFaq = async () => {
-    if (!faqForm.question || !faqForm.answer) return toast.error("Question and answer are required.");
-    try {
-      const method = editingFaqId ? "PUT" : "POST";
-      const url = editingFaqId ? `/api/admin/faqs/${editingFaqId}` : "/api/admin/faqs";
-      
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(faqForm),
-      });
-      
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to save FAQ");
-      }
-      
-      const savedFaq = await res.json();
-      if (editingFaqId) {
-        setFaqs((prev) => prev.map((f) => f._id === editingFaqId ? savedFaq : f));
-      } else {
-        setFaqs((prev) => [savedFaq, ...prev]);
-      }
-      setShowFaqForm(false);
-      toast.success("FAQ saved.");
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
 
-  // About handlers
-  const saveAbout = async () => {
-    if (!aboutContent) return toast.error("About content cannot be empty.");
-    try {
-      const res = await fetch("/api/admin/about", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: aboutContent }),
-      });
-      if (!res.ok) throw new Error("Failed to save About text");
-      toast.success("About Us content saved.");
-    } catch (error) {
-      toast.error(error.message);
-    }
+  const handleSaveAbout = () => {
+    toast.success('About page saved (local only — not yet persisted).');
   };
-
-  if (isLoading) return <AdminLoading />;
 
   return (
-    
-        <div className="mx-auto max-w-4xl space-y-6">
-          <AdminPageHeader
-            title="Policies & FAQs"
-            subtitle="Manage all policy pages and FAQ content"
-            action={
-              activeTab === "policies"
-                ? <AdminBtn onClick={openNewPolicy}><FiPlus size={13} /> Add Policy</AdminBtn>
-                : activeTab === "faqs" 
-                ? <AdminBtn onClick={openNewFaq}><FiPlus size={13} /> Add FAQ</AdminBtn>
-                : <AdminBtn onClick={saveAbout}><FiSave size={13} /> Save About</AdminBtn>
-            }
-          />
+    <>
+      <Head><meta name="robots" content="noindex, nofollow" /></Head>
 
-          {/* Tab switcher */}
-          <div className="flex border-b border-[#4A1D11]/15">
-            {["policies", "faqs", "about"].map((t) => (
-              <button
-                key={t}
-                onClick={() => setActiveTab(t)}
-                className={`px-5 py-2.5 text-[11px] uppercase tracking-[0.18em] transition capitalize ${
-                  activeTab === t
-                    ? "border-b-2 border-[#4A1D11] text-[#4A1D11] font-semibold"
-                    : "text-[#4A1D11]/50 hover:text-[#4A1D11]"
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+      <div className="mx-auto max-w-4xl space-y-6">
+        <AdminPageHeader title="Policies & FAQs" subtitle="Legal content, FAQ entries, and the About page" />
 
-          {/* Policies */}
-          {activeTab === "policies" && (
-            <div className="space-y-4">
-              {isLoading ? (
-                <div className="py-10 text-center text-[#4A1D11]/50 text-sm">Loading policies...</div>
-              ) : policies.length === 0 ? (
-                <EmptyState message="No policies yet." />
-              ) : (
-                policies.map((p) => (
-                  <AdminCard key={p._id}>
-                    <div className="mb-3 flex items-center justify-between">
-                      <div>
-                        <h3 className="font-medium text-[#4A1D11]">{p.title}</h3>
-                        <p className="text-[10px] font-mono text-[#4A1D11]/40">Updated {new Date(p.updatedAt).toLocaleDateString()}</p>
-                      </div>
-                      <div className="flex gap-2">
-                        <button onClick={() => openEditPolicy(p)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiEdit2 size={14} /></button>
-                        <button onClick={() => deletePolicy(p._id)} className="text-[#4A1D11]/50 hover:text-red-600"><FiTrash2 size={14} /></button>
-                      </div>
-                    </div>
-                    <p className="text-[12px] leading-relaxed text-[#4A1D11]/70 line-clamp-3">{p.content}</p>
-                  </AdminCard>
-                ))
-              )}
-            </div>
-          )}
-
-          {/* FAQs */}
-          {activeTab === "faqs" && (
-            <div className="space-y-2">
-              {isLoading ? (
-                <div className="py-10 text-center text-[#4A1D11]/50 text-sm">Loading FAQs...</div>
-              ) : faqs.length === 0 ? (
-                <EmptyState message="No FAQs yet." />
-              ) : (
-                faqs.map((f) => (
-                  <AdminCard key={f._id} className="p-0 overflow-hidden">
-                    <div className="flex items-center justify-between px-5 py-4">
-                      <button
-                        onClick={() => setExpandedFaq(expandedFaq === f._id ? null : f._id)}
-                        className="flex flex-1 items-center justify-between text-left"
-                      >
-                        <span className="font-medium text-[#4A1D11]">{f.question}</span>
-                        <FiChevronDown
-                          size={16}
-                          className={`ml-3 shrink-0 text-[#4A1D11]/50 transition-transform ${expandedFaq === f._id ? "rotate-180" : ""}`}
-                        />
-                      </button>
-                      <div className="ml-4 flex gap-2">
-                        <button onClick={() => openEditFaq(f)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiEdit2 size={13} /></button>
-                        <button onClick={() => deleteFaq(f._id)} className="text-[#4A1D11]/50 hover:text-red-600"><FiTrash2 size={13} /></button>
-                      </div>
-                    </div>
-                    {expandedFaq === f._id && (
-                      <div className="border-t border-[#4A1D11]/10 px-5 py-4">
-                        <p className="text-[13px] leading-relaxed text-[#4A1D11]/70 whitespace-pre-line">{f.answer}</p>
-                      </div>
-                    )}
-                  </AdminCard>
-                ))
-              )}
-            </div>
-          )}
-
-          {/* About Us */}
-          {activeTab === "about" && (
-            <AdminCard className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[#4A1D11]/15 pb-4">
-                <SectionTitle>About Us Content</SectionTitle>
-              </div>
-              <AdminField label="Story / About Text">
-                <AdminTextarea 
-                  value={aboutContent} 
-                  onChange={(e) => setAboutContent(e.target.value)} 
-                  rows={15} 
-                  placeholder="Write your brand's story and about us content here..." 
-                />
-              </AdminField>
-            </AdminCard>
-          )}
-
-          {/* Policy Form Modal */}
-          {showPolicyForm && (
-            <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#4A1D11]/30 backdrop-blur-sm p-4 pt-10">
-              <div className="w-full max-w-2xl bg-white">
-                <div className="flex items-center justify-between border-b border-[#4A1D11]/15 px-6 py-4">
-                  <h3 className="text-[10px] uppercase tracking-[0.22em] text-[#4A1D11]">{editingPolicyId ? "Edit Policy" : "New Policy"}</h3>
-                  <button onClick={() => setShowPolicyForm(false)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiX size={18} /></button>
-                </div>
-                <div className="space-y-4 p-6">
-                  <AdminField label="Select Policy" required>
-                    <select 
-                      className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] focus:outline-none"
-                      value={policyForm.slug}
-                      disabled={!!editingPolicyId}
-                      onChange={(e) => {
-                        const selected = PREDEFINED_POLICIES.find(p => p.slug === e.target.value);
-                        if (selected) {
-                          setPolicyForm({ ...policyForm, title: selected.title, slug: selected.slug });
-                        }
-                      }}
-                    >
-                      <option value="" disabled>Select a policy...</option>
-                      {PREDEFINED_POLICIES.map(p => (
-                        <option key={p.slug} value={p.slug}>{p.title}</option>
-                      ))}
-                    </select>
-                  </AdminField>
-                  <AdminField label="Policy Content" required>
-                    <AdminTextarea value={policyForm.content} onChange={(e) => setPolicyForm({ ...policyForm, content: e.target.value })} rows={10} placeholder="Write your policy here…" />
-                  </AdminField>
-                  <div className="flex justify-end gap-3 border-t border-[#4A1D11]/12 pt-4">
-                    <AdminBtn variant="ghost" onClick={() => setShowPolicyForm(false)}>Cancel</AdminBtn>
-                    <AdminBtn onClick={savePolicy}>{editingPolicyId ? "Save Changes" : "Create Policy"}</AdminBtn>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* FAQ Form Modal */}
-          {showFaqForm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A1D11]/30 backdrop-blur-sm p-4">
-              <div className="w-full max-w-md bg-white">
-                <div className="flex items-center justify-between border-b border-[#4A1D11]/15 px-6 py-4">
-                  <h3 className="text-[10px] uppercase tracking-[0.22em] text-[#4A1D11]">{editingFaqId ? "Edit FAQ" : "New FAQ"}</h3>
-                  <button onClick={() => setShowFaqForm(false)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiX size={18} /></button>
-                </div>
-                <div className="space-y-4 p-6">
-                  <AdminField label="Question" required>
-                    <AdminInput value={faqForm.question} onChange={(e) => setFaqForm({ ...faqForm, question: e.target.value })} placeholder="e.g. What sizes do you carry?" />
-                  </AdminField>
-                  <AdminField label="Answer" required>
-                    <AdminTextarea value={faqForm.answer} onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })} rows={5} placeholder="Write your answer here…" />
-                  </AdminField>
-                  <div className="flex justify-end gap-3 border-t border-[#4A1D11]/12 pt-4">
-                    <AdminBtn variant="ghost" onClick={() => setShowFaqForm(false)}>Cancel</AdminBtn>
-                    <AdminBtn onClick={saveFaq}>{editingFaqId ? "Save Changes" : "Add FAQ"}</AdminBtn>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-          <ConfirmModal />
+        <div className="flex border-b-2 border-black">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              onClick={() => setActiveTab(t)}
+              className={`px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
+                activeTab === t ? 'border-b-2 border-black bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
+              }`}
+              style={activeTab === t ? { marginBottom: '-2px' } : {}}
+            >
+              {t}
+            </button>
+          ))}
         </div>
-      
+
+        {/* ---------------- Policies ---------------- */}
+        {activeTab === 'policies' && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-[200px_1fr]">
+            <div className="space-y-1">
+              {policies.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => setActivePolicyId(p.id)}
+                  className={`flex w-full items-center justify-between border-2 px-3 py-2.5 text-left text-[12px] font-bold transition ${
+                    activePolicyId === p.id ? 'border-black bg-black text-white' : 'border-black/15 text-black hover:border-black'
+                  }`}
+                >
+                  {p.title}
+                </button>
+              ))}
+            </div>
+
+            {activePolicy && (
+              <AdminCard className="space-y-5">
+                <div className="flex items-center justify-between">
+                  <SectionTitle>{activePolicy.title}</SectionTitle>
+                  <a href={activePolicy.route} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black/50 hover:text-black">
+                    View Live <ExternalLink size={11} strokeWidth={1.75} />
+                  </a>
+                </div>
+                <p className="text-[11px] text-black/40">Last updated: {activePolicy.lastUpdated}</p>
+                <AdminField label="Content">
+                  <AdminTextarea value={activePolicy.content} onChange={(e) => updateActivePolicy('content', e.target.value)} rows={12} />
+                </AdminField>
+                <div className="flex justify-end border-t-2 border-black/10 pt-4">
+                  <AdminBtn onClick={handleSavePolicy}><Save size={13} strokeWidth={1.75} /> Save Policy</AdminBtn>
+                </div>
+              </AdminCard>
+            )}
+          </div>
+        )}
+
+        {/* ---------------- FAQs ---------------- */}
+        {activeTab === 'faqs' && (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between">
+              <p className="text-[12px] text-black/50">{faqs.filter((f) => f.isActive).length} of {faqs.length} active</p>
+              <AdminBtn onClick={openNewFaq}><Plus size={13} strokeWidth={2} /> Add FAQ</AdminBtn>
+            </div>
+
+            <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center py-3">
+              <div className="flex-1"><AdminSearch value={faqSearch} onChange={(e) => setFaqSearch(e.target.value)} placeholder="Search FAQs…" /></div>
+              <select value={faqCategoryFilter} onChange={(e) => setFaqCategoryFilter(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
+                <option value="all">All Categories</option>
+                {FAQ_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </AdminCard>
+
+            {filteredFaqs.length === 0 ? (
+              <EmptyState message="No FAQ entries found." />
+            ) : (
+              <div className="space-y-3">
+                {filteredFaqs.map((f, i) => (
+                  <AdminCard key={f.id} className={`flex items-start justify-between gap-4 ${!f.isActive ? 'opacity-50' : ''}`}>
+                    <div className="flex-1">
+                      <div className="mb-1.5 flex items-center gap-2">
+                        <span className="border border-black/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-black/50">{f.category}</span>
+                        {!f.isActive && <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-black/30">Inactive</span>}
+                      </div>
+                      <p className="font-bold text-black">{f.question}</p>
+                      <p className="mt-1 text-[12px] text-black/60">{f.answer}</p>
+                    </div>
+                    <div className="flex flex-shrink-0 items-center gap-2.5">
+                      <button onClick={() => moveFaq(f.id, 'up')} disabled={i === 0} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowUp size={13} /></button>
+                      <button onClick={() => moveFaq(f.id, 'down')} disabled={i === filteredFaqs.length - 1} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowDown size={13} /></button>
+                      <button onClick={() => toggleFaqActive(f.id)} className="text-[10px] font-bold uppercase tracking-[0.1em] text-black/50 underline hover:text-black">
+                        {f.isActive ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button onClick={() => openEditFaq(f)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
+                      <button onClick={() => handleDeleteFaq(f.id)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                    </div>
+                  </AdminCard>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ---------------- About ---------------- */}
+        {activeTab === 'about' && (
+          <AdminCard className="space-y-5">
+            <SectionTitle>About Page Content</SectionTitle>
+            <AdminField label="Title"><AdminInput value={about.title} onChange={(e) => setAbout({ ...about, title: e.target.value })} /></AdminField>
+            <AdminField label="Subtitle"><AdminInput value={about.subtitle} onChange={(e) => setAbout({ ...about, subtitle: e.target.value })} /></AdminField>
+            <AdminField label="Body"><AdminTextarea value={about.body} onChange={(e) => setAbout({ ...about, body: e.target.value })} rows={4} /></AdminField>
+            <AdminField label="Mission Statement"><AdminTextarea value={about.missionStatement} onChange={(e) => setAbout({ ...about, missionStatement: e.target.value })} rows={2} /></AdminField>
+            <div className="flex justify-end border-t-2 border-black/10 pt-4">
+              <AdminBtn onClick={handleSaveAbout}><Save size={13} strokeWidth={1.75} /> Save About Page</AdminBtn>
+            </div>
+          </AdminCard>
+        )}
+
+        {/* FAQ Form Modal */}
+        {showFaqForm && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-md bg-white border-2 border-black">
+              <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingFaqId ? 'Edit FAQ' : 'New FAQ'}</h3>
+                <button onClick={() => setShowFaqForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
+              </div>
+              <div className="space-y-4 p-6">
+                <AdminField label="Question" required>
+                  <AdminInput value={faqForm.question} onChange={(e) => setFaqForm({ ...faqForm, question: e.target.value })} placeholder="e.g. How long does delivery take?" />
+                </AdminField>
+                <AdminField label="Answer" required>
+                  <AdminTextarea value={faqForm.answer} onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })} rows={4} />
+                </AdminField>
+                <AdminField label="Category">
+                  <select value={faqForm.category} onChange={(e) => setFaqForm({ ...faqForm, category: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                    {FAQ_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </AdminField>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input type="checkbox" checked={faqForm.isActive} onChange={(e) => setFaqForm({ ...faqForm, isActive: e.target.checked })} className="accent-black" />
+                  <span className="text-[11px] uppercase tracking-[0.1em] text-black">Active (visible on FAQ page)</span>
+                </label>
+                <div className="flex justify-end gap-3 border-t-2 border-black/10 pt-4">
+                  <AdminBtn variant="ghost" onClick={() => setShowFaqForm(false)}>Cancel</AdminBtn>
+                  <AdminBtn onClick={handleSaveFaq}>{editingFaqId ? 'Save Changes' : 'Create FAQ'}</AdminBtn>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
-
-import AdminLayout from "@/components/admin/AdminLayout";
-import RequireAdmin from "@/components/admin/RequireAdmin";
-
-PoliciesPage.getLayout = function getLayout(page) {
+PoliciesAdminPage.getLayout = function getLayout(page) {
   return (
     <RequireAdmin>
       <AdminLayout>{page}</AdminLayout>

@@ -196,8 +196,8 @@ export default function BrandsPage() {
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white border-2 border-black">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
+          <div className="my-10 w-full max-w-md bg-white border-2 border-black shadow-xl">
             <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
               <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">
                 {editingId ? 'Edit Brand' : 'New Brand'}

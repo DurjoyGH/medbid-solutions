@@ -273,7 +273,7 @@ export default function ProductsPage() {
         <AdminSelect
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="sm:w-44"
+          className="w-full sm:w-44"
           options={[
             { value: 'all', label: 'All Statuses' },
             { value: 'Active', label: 'Active' },
@@ -359,7 +359,7 @@ export default function ProductsPage() {
                     />
                   </AdminField>
                   <AdminField label="Auto-generated Slug">
-                    <div className="flex h-[42px] items-center overflow-hidden whitespace-nowrap border-2 border-black/15 bg-black/[0.02] px-3 font-mono text-[13px] text-black/60">
+                    <div className="flex h-[42px] items-center overflow-x-auto whitespace-nowrap border-2 border-black/15 bg-black/[0.02] px-3 font-mono text-[13px] text-black/60 theme-scrollbar">
                       {form.slug || 'auto-generated-slug'}
                     </div>
                   </AdminField>
@@ -381,16 +381,16 @@ export default function ProductsPage() {
                     </select>
                   </AdminField>
                   <AdminField label="Stock Status (auto-calculated)">
-                    <div className={`flex h-[42px] items-center border-2 border-black/15 bg-black/[0.02] px-3 text-[13px] font-bold ${
+                    <div className={`flex h-[42px] min-w-0 items-center border-2 border-black/15 bg-black/[0.02] px-3 text-[13px] font-bold ${
                       currentStockStatus === 'out-of-stock' ? 'text-[#B3261E]' : currentStockStatus === 'low-stock' ? 'text-[#8A6B00]' : 'text-[#2E6B34]'
                     }`}>
-                      {currentStockStatus === 'in-stock' ? 'In Stock' : currentStockStatus === 'low-stock' ? 'Low Stock' : 'Out of Stock'}
-                      <span className="ml-2 font-normal text-black/40">— based on size quantities below</span>
+                      <span className="shrink-0">{currentStockStatus === 'in-stock' ? 'In Stock' : currentStockStatus === 'low-stock' ? 'Low Stock' : 'Out of Stock'}</span>
+                      <span className="ml-2 truncate font-normal text-black/40">— based on size quantities below</span>
                     </div>
                   </AdminField>
                 </div>
 
-                <div className="mt-4 flex gap-4">
+                <div className="mt-4 flex flex-wrap gap-4">
                   <label className="flex cursor-pointer items-center gap-2">
                     <input type="checkbox" checked={form.isNew} onChange={(e) => setForm({ ...form, isNew: e.target.checked })} className="accent-black" />
                     <span className="text-[11px] uppercase tracking-[0.1em] text-black">New Arrival</span>
@@ -567,7 +567,7 @@ export default function ProductsPage() {
                     </div>
                   </div>
 
-                  <div className="mb-4 mt-2 flex gap-4">
+                  <div className="mb-4 mt-2 flex flex-wrap gap-3 sm:gap-4">
                     <AdminBtn type="button" variant="ghost" onClick={addSgRow}><Plus size={12} strokeWidth={2} /> Add Row</AdminBtn>
                     <AdminBtn type="button" variant="ghost" onClick={addSgColumn}><Plus size={12} strokeWidth={2} /> Add Column</AdminBtn>
                   </div>
@@ -693,36 +693,36 @@ function ProductDetailsDrawer({ product, onClose }) {
             Mock stats — Step 1 has no historical Order data yet. Real figures will aggregate actual order line items in Step 2/3.
           </p>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="border-2 border-black/15 p-4 text-center">
-              <p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Total Added</p>
-              <p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{stats.totalAdded}</p>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="border-2 border-black/15 p-3 sm:p-4 text-center">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-black/60">Total Added</p>
+              <p className="mt-1 font-['Archivo'] font-extrabold text-xl sm:text-2xl text-black">{stats.totalAdded}</p>
             </div>
-            <div className="border-2 border-black/15 p-4 text-center">
-              <p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Total Sold</p>
-              <p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{stats.totalSold}</p>
+            <div className="border-2 border-black/15 p-3 sm:p-4 text-center">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-black/60">Total Sold</p>
+              <p className="mt-1 font-['Archivo'] font-extrabold text-xl sm:text-2xl text-black">{stats.totalSold}</p>
             </div>
-            <div className="border-2 border-black/15 p-4 text-center">
-              <p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Current Stock</p>
-              <p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{stats.currentStock}</p>
+            <div className="border-2 border-black/15 p-3 sm:p-4 text-center">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-black/60">Current Stock</p>
+              <p className="mt-1 font-['Archivo'] font-extrabold text-xl sm:text-2xl text-black">{stats.currentStock}</p>
             </div>
-            <div className="border-2 border-black/15 p-4 text-center">
-              <p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Revenue Gen.</p>
-              <p className="mt-1 text-xl font-bold text-black">৳{stats.totalRevenue.toLocaleString()}</p>
+            <div className="border-2 border-black/15 p-3 sm:p-4 text-center">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-black/60">Revenue Gen.</p>
+              <p className="mt-1 text-lg sm:text-xl font-bold text-black">৳{stats.totalRevenue.toLocaleString()}</p>
             </div>
           </div>
 
           <div className="border-2 border-black/15">
-            <div className="border-b-2 border-black/15 bg-black/[0.03] px-4 py-2">
+            <div className="border-b-2 border-black/15 bg-black/[0.03] px-3 py-2 sm:px-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black">Size / Variant Breakdown</p>
             </div>
-            <div className="space-y-3 p-4">
+            <div className="space-y-3 p-3 sm:p-4">
               {stats.sizesStats.map((s) => (
-                <div key={s.size} className="flex items-center justify-between text-[12px] text-black">
-                  <span className="w-1/4 font-bold">{s.size}</span>
-                  <span className="w-1/4 text-center text-black/60">Added: {s.initialAdded}</span>
-                  <span className="w-1/4 text-center text-black/60">Sold: {s.sold}</span>
-                  <span className="w-1/4 text-right font-bold">Left: {s.currentStock}</span>
+                <div key={s.size} className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-black sm:flex-nowrap sm:text-[12px]">
+                  <span className="w-full font-bold sm:w-1/4">{s.size}</span>
+                  <span className="w-[30%] text-black/60 sm:w-1/4 sm:text-center">Added: {s.initialAdded}</span>
+                  <span className="w-[30%] text-black/60 sm:w-1/4 sm:text-center">Sold: {s.sold}</span>
+                  <span className="w-[30%] text-right font-bold sm:w-1/4">Left: {s.currentStock}</span>
                 </div>
               ))}
             </div>

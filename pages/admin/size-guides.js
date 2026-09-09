@@ -105,7 +105,7 @@ export default function SizeGuideTemplatesPage() {
           ) : (
             templates.map((t) => (
               <AdminCard key={t.id} className="!p-0 overflow-hidden">
-                <div className="flex items-center justify-between px-5 py-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4">
                   <button
                     onClick={() => setExpandedId(expandedId === t.id ? null : t.id)}
                     className="flex flex-1 items-center gap-3 text-left"
@@ -115,7 +115,7 @@ export default function SizeGuideTemplatesPage() {
                       {t.tag && <p className="text-[10px] uppercase tracking-[0.15em] text-black/50">{t.tag}</p>}
                     </div>
                   </button>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
                     <button onClick={() => handleCopyJson(t)} className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-black/50 hover:text-black">
                       <Copy size={13} strokeWidth={1.75} /> Copy JSON
                     </button>
@@ -164,8 +164,8 @@ export default function SizeGuideTemplatesPage() {
 
         {/* Form Modal */}
         {showForm && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-8">
-            <div className="w-full max-w-3xl bg-white border-2 border-black mb-10">
+          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
+            <div className="w-full max-w-3xl bg-white border-2 border-black my-10">
               <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">
                   {editingId ? 'Edit Template' : 'New Template'}
@@ -221,7 +221,7 @@ export default function SizeGuideTemplatesPage() {
                   </div>
                 </div>
 
-                <div className="flex gap-4">
+                <div className="flex flex-wrap gap-3 sm:gap-4">
                   <AdminBtn variant="ghost" onClick={addRow}><Plus size={12} strokeWidth={2} /> Add Row</AdminBtn>
                   <AdminBtn variant="ghost" onClick={addColumn}><Plus size={12} strokeWidth={2} /> Add Column</AdminBtn>
                 </div>

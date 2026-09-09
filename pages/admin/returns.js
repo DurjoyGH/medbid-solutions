@@ -200,19 +200,19 @@ export default function ReturnsPage() {
                   <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Order & Customer</p>
                   <p className="font-mono text-[13px] font-bold text-black">{viewing.orderId}</p>
                   <p className="text-[13px] text-black">{viewing.customerName}</p>
-                  <p className="text-[12px] text-black/60">{viewing.customerEmail}</p>
+                  <p className="break-all text-[12px] text-black/60">{viewing.customerEmail}</p>
                   <p className="text-[12px] text-black/60">Original payment: {viewing.originalPaymentMethod}</p>
                 </div>
 
                 <div className="border-2 border-black/12 p-4 space-y-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Items in Question</p>
                   {viewing.items.map((item, i) => (
-                    <div key={i} className="flex items-center justify-between text-[13px]">
-                      <div>
-                        <p className="font-bold text-black">{item.name}</p>
-                        <p className="text-[11px] text-black/50">{item.color} · {item.size} · Qty {item.quantity}</p>
+                    <div key={i} className="flex items-center justify-between gap-2 text-[13px]">
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-black">{item.name}</p>
+                        <p className="truncate text-[11px] text-black/50">{item.color} · {item.size} · Qty {item.quantity}</p>
                       </div>
-                      <p className="font-mono text-black">৳{(item.price * item.quantity).toLocaleString()}</p>
+                      <p className="shrink-0 font-mono text-black">৳{(item.price * item.quantity).toLocaleString()}</p>
                     </div>
                   ))}
                 </div>
@@ -227,7 +227,7 @@ export default function ReturnsPage() {
                 {viewing.status === 'Pending Review' && (
                   <div className="space-y-3">
                     {!showApprove && !showReject && (
-                      <div className="flex gap-3">
+                      <div className="flex flex-col gap-3 sm:flex-row">
                         <AdminBtn onClick={openApprove} className="flex-1 justify-center">
                           <CheckCircle2 size={13} strokeWidth={1.75} /> Approve
                         </AdminBtn>
@@ -256,7 +256,7 @@ export default function ReturnsPage() {
                             <option key={m} value={m}>{m}</option>
                           ))}
                         </select>
-                        <div className="flex gap-2 pt-1">
+                        <div className="flex flex-col gap-2 pt-1 sm:flex-row">
                           <AdminBtn variant="ghost" onClick={() => setShowApprove(false)} className="flex-1 justify-center">Cancel</AdminBtn>
                           <AdminBtn onClick={handleApproveSubmit} className="flex-1 justify-center">Confirm Approval</AdminBtn>
                         </div>
@@ -273,7 +273,7 @@ export default function ReturnsPage() {
                           placeholder="Explain why this request doesn't qualify…"
                           className="w-full border-2 border-black bg-white px-3 py-2 text-[13px] focus:outline-none resize-none"
                         />
-                        <div className="flex gap-2 pt-1">
+                        <div className="flex flex-col gap-2 pt-1 sm:flex-row">
                           <AdminBtn variant="ghost" onClick={() => setShowReject(false)} className="flex-1 justify-center">Cancel</AdminBtn>
                           <AdminBtn variant="danger" onClick={handleRejectSubmit} className="flex-1 justify-center">Confirm Rejection</AdminBtn>
                         </div>

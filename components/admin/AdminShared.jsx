@@ -44,12 +44,12 @@ export function AdminCard({ children, className = "" }) {
 /** Stat card */
 export function StatCard({ label, value, icon: Icon, delta }) {
   return (
-    <AdminCard className="flex items-center justify-between">
-      <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-black/50">{label}</p>
-        <p className="mt-1 font-['Archivo'] font-extrabold text-3xl text-black">{value}</p>
+    <AdminCard className="flex items-center justify-between gap-4">
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-mono text-[10px] uppercase tracking-[0.2em] text-black/50" title={label}>{label}</p>
+        <p className="mt-1 truncate font-['Archivo'] font-extrabold text-3xl text-black" title={value}>{value}</p>
         {delta && (
-          <p className={`mt-1 text-[10px] font-bold ${delta.startsWith("+") ? "text-[#2E6B34]" : "text-[#B3261E]"}`}>
+          <p className={`mt-1 truncate text-[10px] font-bold ${delta.startsWith("+") ? "text-[#2E6B34]" : "text-[#B3261E]"}`}>
             {delta} vs last month
           </p>
         )}

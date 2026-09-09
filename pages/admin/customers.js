@@ -70,7 +70,7 @@ export default function CustomersPage() {
           <select
             value={filterVerified}
             onChange={(e) => setFilterVerified(e.target.value)}
-            className="border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-40"
+            className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-40"
           >
             <option value="all">All Accounts</option>
             <option value="verified">Verified</option>
@@ -79,7 +79,7 @@ export default function CustomersPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-44"
+            className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-44"
           >
             <option value="newest">Newest First</option>
             <option value="orders">Most Orders</option>
@@ -133,12 +133,12 @@ export default function CustomersPage() {
 
               <div className="flex-1 space-y-6 p-6">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden border-2 border-black bg-black text-xl font-bold uppercase text-white">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border-2 border-black bg-black text-xl font-bold uppercase text-white">
                     {viewing.image ? <img src={viewing.image} alt={viewing.name} className="h-full w-full object-cover" /> : viewing.name.charAt(0)}
                   </div>
-                  <div>
-                    <p className="font-bold text-black">{viewing.name}</p>
-                    <p className="text-[12px] text-black/60">{viewing.email}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold text-black">{viewing.name}</p>
+                    <p className="break-all text-[12px] text-black/60">{viewing.email}</p>
                     <p className="text-[12px] text-black/60">{viewing.phone}</p>
                   </div>
                 </div>
@@ -149,7 +149,7 @@ export default function CustomersPage() {
                     <StatusBadge status={viewing.isVerified ? 'Verified' : 'Pending'} />
                   </div>
                   {!viewing.isVerified && (
-                    <div className="mt-2 flex gap-2">
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                       <AdminBtn variant="ghost" onClick={() => handleResendVerification(viewing)} className="flex-1 justify-center !py-2">
                         <Mail size={12} strokeWidth={1.75} /> Resend Email
                       </AdminBtn>
@@ -204,13 +204,13 @@ export default function CustomersPage() {
                   ) : (
                     <div className="space-y-3">
                       {viewing.orders.map((o) => (
-                        <div key={o.orderId} className="flex items-center justify-between border-2 border-black/12 p-3">
-                          <div>
-                            <p className="font-mono text-[11px] font-bold text-black">{o.orderId}</p>
-                            <p className="text-[11px] text-black/60">{o.product}</p>
+                        <div key={o.orderId} className="flex items-center justify-between gap-2 border-2 border-black/12 p-3">
+                          <div className="min-w-0">
+                            <p className="truncate font-mono text-[11px] font-bold text-black">{o.orderId}</p>
+                            <p className="truncate text-[11px] text-black/60">{o.product}</p>
                             <p className="text-[10px] text-black/40">{new Date(o.date).toLocaleDateString()}</p>
                           </div>
-                          <div className="text-right">
+                          <div className="shrink-0 text-right">
                             <p className="text-[12px] font-bold text-black">৳{o.amount.toLocaleString()}</p>
                             <div className="mt-1"><StatusBadge status={o.status} /></div>
                           </div>

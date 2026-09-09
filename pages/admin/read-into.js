@@ -124,11 +124,11 @@ export default function BlogAdminPage() {
 
           <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search posts…" /></div>
-            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
+            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
               <option value="all">All Categories</option>
               {blogCategories.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-40">
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-40">
               <option value="all">All Statuses</option>
               <option value="Published">Published</option>
               <option value="Draft">Draft</option>
@@ -181,13 +181,13 @@ export default function BlogAdminPage() {
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex items-center justify-between border-b-2 border-black pb-5">
-          <button onClick={() => setView('list')} className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black/60 hover:text-black">
+        <div className="flex flex-col gap-4 border-b-2 border-black pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <button onClick={() => setView('list')} className="flex w-fit items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black/60 hover:text-black">
             <ArrowLeft size={13} strokeWidth={1.75} /> Back to Blog
           </button>
           <div className="flex gap-3">
-            <AdminBtn variant="ghost" onClick={() => handleSave(false)}>Save as Draft</AdminBtn>
-            <AdminBtn onClick={() => handleSave(true)}>Publish</AdminBtn>
+            <AdminBtn variant="ghost" onClick={() => handleSave(false)} className="flex-1 justify-center sm:flex-none">Save as Draft</AdminBtn>
+            <AdminBtn onClick={() => handleSave(true)} className="flex-1 justify-center sm:flex-none">Publish</AdminBtn>
           </div>
         </div>
 
@@ -308,10 +308,10 @@ export default function BlogAdminPage() {
           </AdminField>
         </AdminCard>
 
-        <div className="flex justify-end gap-3 border-t-2 border-black pt-5">
-          <AdminBtn variant="ghost" onClick={() => setView('list')}>Cancel</AdminBtn>
-          <AdminBtn variant="ghost" onClick={() => handleSave(false)}>Save as Draft</AdminBtn>
-          <AdminBtn onClick={() => handleSave(true)}>Publish</AdminBtn>
+        <div className="flex flex-col gap-3 border-t-2 border-black pt-5 sm:flex-row sm:justify-end">
+          <AdminBtn variant="ghost" onClick={() => setView('list')} className="justify-center">Cancel</AdminBtn>
+          <AdminBtn variant="ghost" onClick={() => handleSave(false)} className="justify-center">Save as Draft</AdminBtn>
+          <AdminBtn onClick={() => handleSave(true)} className="justify-center">Publish</AdminBtn>
         </div>
       </div>
     </>

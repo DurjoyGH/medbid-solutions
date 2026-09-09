@@ -117,8 +117,8 @@ export default function DiscountsPage() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {Object.entries(counts).map(([label, value]) => (
             <AdminCard key={label} className="text-center">
-              <p className="font-['Archivo'] font-extrabold text-2xl text-black">{value}</p>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-black/50">{label}</p>
+              <p className="font-['Archivo'] font-extrabold text-xl text-black sm:text-2xl">{value}</p>
+              <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-black/50 sm:text-[9px] sm:tracking-[0.2em]">{label}</p>
             </AdminCard>
           ))}
         </div>
@@ -175,8 +175,8 @@ export default function DiscountsPage() {
         )}
 
         {showForm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md bg-white border-2 border-black">
+          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
+            <div className="my-10 w-full max-w-md bg-white border-2 border-black shadow-xl">
               <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">
                   {editingId ? 'Edit Coupon' : 'Create Coupon'}
@@ -188,7 +188,7 @@ export default function DiscountsPage() {
                   <AdminInput value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="e.g. LAUNCH20" />
                 </AdminField>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <AdminField label="Discount Type">
                     <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none">
                       <option>Percentage</option>
@@ -204,7 +204,7 @@ export default function DiscountsPage() {
                   <AdminInput type="number" value={form.minOrder} onChange={(e) => setForm({ ...form, minOrder: e.target.value })} placeholder="0 = no minimum" />
                 </AdminField>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <AdminField label="Total Usage Limit">
                     <AdminInput type="number" value={form.usageLimit} onChange={(e) => setForm({ ...form, usageLimit: e.target.value })} placeholder="0 = unlimited" />
                   </AdminField>
@@ -213,7 +213,7 @@ export default function DiscountsPage() {
                   </AdminField>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <AdminField label="Valid From">
                     <AdminInput type="date" value={form.validFrom} onChange={(e) => setForm({ ...form, validFrom: e.target.value })} />
                   </AdminField>

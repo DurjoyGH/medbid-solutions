@@ -168,19 +168,19 @@ export default function OrdersPage() {
         {/* Filters — FR-020: filterable by status, date, payment method */}
         <AdminCard className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by order ID or customer name…" /></div>
-          <select value={filterPayment} onChange={(e) => setFilterPayment(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none">
+          <select value={filterPayment} onChange={(e) => setFilterPayment(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none lg:w-auto">
             <option value="all">All Payment Methods</option>
             {PAYMENT_METHODS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
-          <div className="flex items-center gap-2">
-            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="border-2 border-black bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none" />
-            <span className="text-black/40 text-[11px]">to</span>
-            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="border-2 border-black bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none" />
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none sm:w-auto" />
+            <span className="hidden text-[11px] text-black/40 sm:inline">to</span>
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none sm:w-auto" />
             {(dateFrom || dateTo) && (
               <button onClick={clearDateFilters} className="text-[11px] text-black/50 underline hover:text-black">Clear</button>
             )}
           </div>
-          <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none">
+          <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none lg:w-auto">
             <option value="newest">Newest First</option>
             <option value="older">Oldest First</option>
           </select>
@@ -240,11 +240,11 @@ export default function OrdersPage() {
             </AdminTable>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t-2 border-black/10 bg-white px-4 py-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-black/10 bg-white px-4 py-3">
                 <p className="text-[11px] text-black/60">
                   Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)} of {filtered.length}
                 </p>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                     <button
                       key={page}

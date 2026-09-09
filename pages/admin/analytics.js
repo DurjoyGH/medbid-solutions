@@ -82,7 +82,7 @@ export default function AnalyticsPage() {
       <AdminPageHeader title="Analytics & Reports" subtitle="Sales, customers, inventory, and payment performance" />
 
       {/* Top-level KPIs */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={`Revenue (${period})`} value={`৳${totalRevenue.toLocaleString()}`} icon={TrendingUp} />
         <StatCard label={`Orders (${period})`} value={totalOrders} icon={ShoppingCart} />
         <StatCard label="New Customers" value={totalCustomersThisPeriod} icon={Users} />
@@ -91,10 +91,10 @@ export default function AnalyticsPage() {
 
       {/* Sales Overview — FR-021 daily/monthly/yearly sales */}
       <div className="mt-8">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <SectionTitle>Sales Overview</SectionTitle>
-          <div className="mb-4 flex items-center gap-2">
-            <div className="flex border-2 border-black">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap border-2 border-black">
               {PERIODS.map((p) => (
                 <button
                   key={p.id}
@@ -153,9 +153,9 @@ export default function AnalyticsPage() {
             <div className="space-y-4">
               {topClickedProducts.map((t) => (
                 <div key={t.name}>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <p className="max-w-[160px] truncate text-[12px] text-black" title={t.name}>{t.name}</p>
-                    <p className="text-[11px] text-black/50">{t.clicks.toLocaleString()} clicks</p>
+                  <div className="mb-1.5 flex items-start justify-between gap-2 sm:items-center">
+                    <p className="flex-1 truncate text-[12px] text-black" title={t.name}>{t.name}</p>
+                    <p className="shrink-0 text-[11px] text-black/50">{t.clicks.toLocaleString()} clicks</p>
                   </div>
                   <div className="h-1.5 w-full bg-black/8">
                     <div className="h-full bg-black" style={{ width: `${t.percent}%` }} />
@@ -172,15 +172,15 @@ export default function AnalyticsPage() {
             <div className="space-y-4">
               {topProductsByRevenue.map((p, i) => (
                 <div key={p.name}>
-                  <div className="mb-1 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-['Archivo'] text-base text-black/25">0{i + 1}</span>
-                      <div>
-                        <p className="max-w-[170px] truncate text-[12px] font-bold text-black" title={p.name}>{p.name}</p>
+                  <div className="mb-1 flex items-start justify-between gap-2 sm:items-center">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="shrink-0 font-['Archivo'] text-base text-black/25">0{i + 1}</span>
+                      <div className="min-w-0">
+                        <p className="truncate text-[12px] font-bold text-black" title={p.name}>{p.name}</p>
                         <p className="text-[10px] text-black/50">{p.units} units sold</p>
                       </div>
                     </div>
-                    <p className="text-[12px] font-bold text-black">৳{p.revenue.toLocaleString()}</p>
+                    <p className="shrink-0 text-[12px] font-bold text-black">৳{p.revenue.toLocaleString()}</p>
                   </div>
                   <div className="h-1 w-full bg-black/8">
                     <div className="h-full bg-[#FFD400] border-t border-black/20" style={{ width: `${p.percent}%` }} />
@@ -194,13 +194,15 @@ export default function AnalyticsPage() {
 
       {/* Top Customers + Customer Growth — previously entirely missing */}
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div>
-          <div className="mb-4 flex items-center justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <SectionTitle>Top Customers</SectionTitle>
-            <ExportButton
-              filename="novamart-top-customers"
-              rows={topCustomers.map((c) => ({ Name: c.name, Email: c.email, Orders: c.orders, 'Total Spent': c.totalSpent }))}
-            />
+            <div className="mb-4">
+              <ExportButton
+                filename="novamart-top-customers"
+                rows={topCustomers.map((c) => ({ Name: c.name, Email: c.email, Orders: c.orders, 'Total Spent': c.totalSpent }))}
+              />
+            </div>
           </div>
           <AdminTable headers={['Customer', 'Orders', 'Total Spent']}>
             {topCustomers.map((c) => (
@@ -216,7 +218,7 @@ export default function AnalyticsPage() {
           </AdminTable>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <SectionTitle>Customer Growth</SectionTitle>
           <AdminCard>
             <div className="h-[220px] w-full">
@@ -241,21 +243,23 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Payment Reports — previously entirely missing */}
-      <div className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="mt-8 overflow-hidden">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SectionTitle>Payment Method Breakdown</SectionTitle>
-          <ExportButton
-            filename="novamart-payment-breakdown"
-            rows={paymentBreakdown.map((p) => ({ Method: p.method, Orders: p.orders, Revenue: p.revenue }))}
-          />
+          <div className="mb-4">
+            <ExportButton
+              filename="novamart-payment-breakdown"
+              rows={paymentBreakdown.map((p) => ({ Method: p.method, Orders: p.orders, Revenue: p.revenue }))}
+            />
+          </div>
         </div>
         <AdminCard>
           <div className="space-y-4">
             {paymentBreakdown.map((p) => (
               <div key={p.method}>
-                <div className="mb-1.5 flex items-center justify-between">
+                <div className="mb-1.5 flex items-start justify-between gap-2 sm:items-center">
                   <p className="text-[12px] font-bold text-black">{p.method}</p>
-                  <p className="text-[11px] text-black/50">{p.orders} orders · ৳{p.revenue.toLocaleString()}</p>
+                  <p className="text-[11px] text-black/50 text-right">{p.orders} orders · ৳{p.revenue.toLocaleString()}</p>
                 </div>
                 <div className="h-2 w-full bg-black/8">
                   <div className="h-full bg-black" style={{ width: `${p.percent}%` }} />
@@ -267,13 +271,15 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Coupon Usage — previously entirely missing */}
-      <div className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="mt-8 overflow-hidden">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SectionTitle>Coupon Usage</SectionTitle>
-          <ExportButton
-            filename="novamart-coupon-usage"
-            rows={couponUsage.map((c) => ({ Code: c.code, Type: c.type, 'Times Used': c.timesUsed, 'Total Discount': c.totalDiscount, Status: c.status }))}
-          />
+          <div className="mb-4">
+            <ExportButton
+              filename="novamart-coupon-usage"
+              rows={couponUsage.map((c) => ({ Code: c.code, Type: c.type, 'Times Used': c.timesUsed, 'Total Discount': c.totalDiscount, Status: c.status }))}
+            />
+          </div>
         </div>
         <AdminTable headers={['Code', 'Discount', 'Times Used', 'Total Discount Given', 'Status']}>
           {couponUsage.map((c) => (
@@ -289,9 +295,9 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Order Status Breakdown (pending/cancelled/etc.) */}
-      <div className="mt-8">
+      <div className="mt-8 overflow-hidden">
         <SectionTitle>Order Status Breakdown</SectionTitle>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {Object.entries(orderStatusBreakdown).map(([status, count]) => (
             <AdminCard key={status} className="text-center">
               <p className="font-['Archivo'] font-extrabold text-2xl text-black">{count}</p>
@@ -302,13 +308,15 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Refund Report — previously entirely missing */}
-      <div className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="mt-8 overflow-hidden">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SectionTitle>Refund Report</SectionTitle>
-          <ExportButton
-            filename="novamart-refunds"
-            rows={refundReport.map((r) => ({ 'Order ID': r.orderId, Customer: r.customer, Amount: r.amount, Method: r.method, Reason: r.reason, Status: r.status, Date: r.date }))}
-          />
+          <div className="mb-4">
+            <ExportButton
+              filename="novamart-refunds"
+              rows={refundReport.map((r) => ({ 'Order ID': r.orderId, Customer: r.customer, Amount: r.amount, Method: r.method, Reason: r.reason, Status: r.status, Date: r.date }))}
+            />
+          </div>
         </div>
         <AdminTable headers={['Order ID', 'Customer', 'Amount', 'Method', 'Reason', 'Status', 'Date']}>
           {refundReport.map((r) => (
@@ -326,15 +334,17 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Inventory Report — previously entirely missing */}
-      <div className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="mt-8 overflow-hidden">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SectionTitle>Inventory Report</SectionTitle>
-          <ExportButton
-            filename="novamart-inventory"
-            rows={lowStockInventory.map((i) => ({ Product: i.name, SKU: i.sku, Quantity: i.quantity, Threshold: i.threshold, Status: i.status }))}
-          />
+          <div className="mb-4">
+            <ExportButton
+              filename="novamart-inventory"
+              rows={lowStockInventory.map((i) => ({ Product: i.name, SKU: i.sku, Quantity: i.quantity, Threshold: i.threshold, Status: i.status }))}
+            />
+          </div>
         </div>
-        <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Total SKUs" value={inventorySummary.totalSkus} />
           <StatCard label="Total Units in Stock" value={inventorySummary.totalUnits.toLocaleString()} />
           <StatCard label="Low Stock" value={inventorySummary.lowStockCount} />
@@ -358,16 +368,16 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Recent Activity */}
-      <div className="mt-8">
+      <div className="mt-8 overflow-hidden">
         <SectionTitle>Recent Activity</SectionTitle>
         <AdminCard className="!p-0 divide-y divide-black/10">
           {recentActivity.map((a, i) => (
-            <div key={i} className="flex items-start justify-between px-5 py-3.5">
+            <div key={i} className="flex flex-col items-start justify-between gap-2 px-5 py-3.5 sm:flex-row sm:items-center">
               <div>
                 <p className="text-[12px] font-bold text-black">{a.event}</p>
                 <p className="text-[11px] text-black/50">{a.detail}</p>
               </div>
-              <p className="ml-4 shrink-0 text-[10px] text-black/40">{a.time}</p>
+              <p className="shrink-0 text-[10px] text-black/40 sm:ml-4">{a.time}</p>
             </div>
           ))}
         </AdminCard>

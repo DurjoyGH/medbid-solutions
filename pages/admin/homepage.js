@@ -131,11 +131,13 @@ export default function HomepageAdminPage() {
             </AdminCard>
 
             <AdminCard className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <SectionTitle>Quick Category Links</SectionTitle>
-                <AdminBtn variant="ghost" onClick={() => setQuickLinks([...quickLinks, { label: 'New Link', href: '/shop' }])}>
-                  <Plus size={12} strokeWidth={2} /> Add Link
-                </AdminBtn>
+                <div className="mb-4">
+                  <AdminBtn variant="ghost" onClick={() => setQuickLinks([...quickLinks, { label: 'New Link', href: '/shop' }])}>
+                    <Plus size={12} strokeWidth={2} /> Add Link
+                  </AdminBtn>
+                </div>
               </div>
               {quickLinks.map((link, i) => (
                 <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_32px]">
@@ -149,11 +151,13 @@ export default function HomepageAdminPage() {
             </AdminCard>
 
             <AdminCard className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <SectionTitle>Trust Stats (right-hand stat grid)</SectionTitle>
-                <AdminBtn variant="ghost" onClick={() => setHeroStats([...heroStats, { label: 'New Stat', value: '0' }])}>
-                  <Plus size={12} strokeWidth={2} /> Add Stat
-                </AdminBtn>
+                <div className="mb-4">
+                  <AdminBtn variant="ghost" onClick={() => setHeroStats([...heroStats, { label: 'New Stat', value: '0' }])}>
+                    <Plus size={12} strokeWidth={2} /> Add Stat
+                  </AdminBtn>
+                </div>
               </div>
               {heroStats.map((stat, i) => (
                 <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_32px]">
@@ -185,7 +189,7 @@ export default function HomepageAdminPage() {
 
             <div className="space-y-4">
               {categories.map((cat, idx) => (
-                <div key={cat.id} className="flex gap-5 border-2 border-black/12 bg-white p-4">
+                <div key={cat.id} className="flex gap-4 border-2 border-black/12 bg-white p-4 sm:gap-5">
                   <div className="group relative aspect-[3/4] w-28 shrink-0 overflow-hidden border-2 border-black bg-[#F5F5F5]">
                     {cat.image && <img src={cat.image} alt={cat.title} className="h-full w-full object-cover" />}
                     <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
@@ -196,11 +200,11 @@ export default function HomepageAdminPage() {
                     </div>
                   </div>
 
-                  <div className="flex-1 space-y-3">
+                  <div className="flex-1 space-y-3 min-w-0">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Category</p>
-                      <p className="font-bold text-black">{cat.title}</p>
-                      <p className="font-mono text-[11px] text-black/40">{cat.href}</p>
+                      <p className="font-bold text-black truncate">{cat.title}</p>
+                      <p className="font-mono text-[11px] text-black/40 truncate">{cat.href}</p>
                     </div>
                     <label className="flex w-fit cursor-pointer items-center gap-2">
                       <input
@@ -268,11 +272,11 @@ export default function HomepageAdminPage() {
               {trustBadges.map((badge, idx) => {
                 const IconComp = ICON_OPTIONS.find((o) => o.id === badge.icon)?.icon || ShieldCheck;
                 return (
-                  <div key={badge.id} className="flex gap-4 border-2 border-black/12 bg-white p-4">
+                  <div key={badge.id} className="flex gap-3 border-2 border-black/12 bg-white p-4 sm:gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-black">
                       <IconComp size={20} strokeWidth={1.75} />
                     </div>
-                    <div className="flex-1 space-y-3">
+                    <div className="flex-1 space-y-3 min-w-0">
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[140px_1fr]">
                         <select
                           value={badge.icon}
@@ -306,11 +310,13 @@ export default function HomepageAdminPage() {
             </div>
 
             <AdminCard>
-              <div className="mb-4 flex items-center justify-between">
-                <SectionTitle>Best Sellers <span className="ml-2 font-normal text-black/40">(from Product &quot;Best Seller&quot; flag)</span></SectionTitle>
-                <a href="/admin/products" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#B58900]">
-                  Manage in Products <ArrowRight size={12} strokeWidth={2} />
-                </a>
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <SectionTitle>Best Sellers <span className="block font-normal text-black/40 sm:inline sm:ml-2">(from Product &quot;Best Seller&quot; flag)</span></SectionTitle>
+                <div className="mb-4">
+                  <a href="/admin/products" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#B58900]">
+                    Manage in Products <ArrowRight size={12} strokeWidth={2} />
+                  </a>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {bestSellers.map((p) => (
@@ -323,11 +329,13 @@ export default function HomepageAdminPage() {
             </AdminCard>
 
             <AdminCard>
-              <div className="mb-4 flex items-center justify-between">
-                <SectionTitle>New Arrivals <span className="ml-2 font-normal text-black/40">(from Product &quot;New Arrival&quot; flag)</span></SectionTitle>
-                <a href="/admin/products" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#B58900]">
-                  Manage in Products <ArrowRight size={12} strokeWidth={2} />
-                </a>
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <SectionTitle>New Arrivals <span className="block font-normal text-black/40 sm:inline sm:ml-2">(from Product &quot;New Arrival&quot; flag)</span></SectionTitle>
+                <div className="mb-4">
+                  <a href="/admin/products" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#B58900]">
+                    Manage in Products <ArrowRight size={12} strokeWidth={2} />
+                  </a>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {newArrivals.map((p) => (
@@ -340,11 +348,13 @@ export default function HomepageAdminPage() {
             </AdminCard>
 
             <AdminCard>
-              <div className="mb-4 flex items-center justify-between">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <SectionTitle>Shop by Brand Strip</SectionTitle>
-                <a href="/admin/brands" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#B58900]">
-                  Manage in Brands <ArrowRight size={12} strokeWidth={2} />
-                </a>
+                <div className="mb-4">
+                  <a href="/admin/brands" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#B58900]">
+                    Manage in Brands <ArrowRight size={12} strokeWidth={2} />
+                  </a>
+                </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 {seedBrands.map((b) => (
@@ -354,11 +364,13 @@ export default function HomepageAdminPage() {
             </AdminCard>
 
             <AdminCard>
-              <div className="mb-4 flex items-center justify-between">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <SectionTitle>Guides & Specs (Blog Teaser)</SectionTitle>
-                <a href="/admin/read-into" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#B58900]">
-                  Manage in Blog <ArrowRight size={12} strokeWidth={2} />
-                </a>
+                <div className="mb-4">
+                  <a href="/admin/read-into" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#B58900]">
+                    Manage in Blog <ArrowRight size={12} strokeWidth={2} />
+                  </a>
+                </div>
               </div>
               <div className="space-y-2">
                 {latestPosts.map((post) => (

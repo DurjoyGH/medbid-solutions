@@ -106,12 +106,12 @@ export default function PoliciesAdminPage() {
       <div className="mx-auto max-w-4xl space-y-6">
         <AdminPageHeader title="Policies & FAQs" subtitle="Legal content, FAQ entries, and the About page" />
 
-        <div className="flex border-b-2 border-black">
+        <div className="flex gap-0 overflow-x-auto border-b-2 border-black">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
-              className={`px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
+              className={`whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
                 activeTab === t ? 'border-b-2 border-black bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
               }`}
               style={activeTab === t ? { marginBottom: '-2px' } : {}}
@@ -140,11 +140,13 @@ export default function PoliciesAdminPage() {
 
             {activePolicy && (
               <AdminCard className="space-y-5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <SectionTitle>{activePolicy.title}</SectionTitle>
-                  <a href={activePolicy.route} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black/50 hover:text-black">
-                    View Live <ExternalLink size={11} strokeWidth={1.75} />
-                  </a>
+                  <div className="mb-4">
+                    <a href={activePolicy.route} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black/50 hover:text-black">
+                      View Live <ExternalLink size={11} strokeWidth={1.75} />
+                    </a>
+                  </div>
                 </div>
                 <p className="text-[11px] text-black/40">Last updated: {activePolicy.lastUpdated}</p>
                 <AdminField label="Content">
@@ -161,7 +163,7 @@ export default function PoliciesAdminPage() {
         {/* ---------------- FAQs ---------------- */}
         {activeTab === 'faqs' && (
           <div className="space-y-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[12px] text-black/50">{faqs.filter((f) => f.isActive).length} of {faqs.length} active</p>
               <AdminBtn onClick={openNewFaq}><Plus size={13} strokeWidth={2} /> Add FAQ</AdminBtn>
             </div>
@@ -179,16 +181,16 @@ export default function PoliciesAdminPage() {
             ) : (
               <div className="space-y-3">
                 {filteredFaqs.map((f, i) => (
-                  <AdminCard key={f.id} className={`flex items-start justify-between gap-4 ${!f.isActive ? 'opacity-50' : ''}`}>
-                    <div className="flex-1">
-                      <div className="mb-1.5 flex items-center gap-2">
+                  <AdminCard key={f.id} className={`flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between ${!f.isActive ? 'opacity-50' : ''}`}>
+                    <div className="flex-1 min-w-0">
+                      <div className="mb-1.5 flex flex-wrap items-center gap-2">
                         <span className="border border-black/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-black/50">{f.category}</span>
                         {!f.isActive && <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-black/30">Inactive</span>}
                       </div>
                       <p className="font-bold text-black">{f.question}</p>
                       <p className="mt-1 text-[12px] text-black/60">{f.answer}</p>
                     </div>
-                    <div className="flex flex-shrink-0 items-center gap-2.5">
+                    <div className="flex flex-wrap flex-shrink-0 items-center gap-3 sm:gap-2.5">
                       <button onClick={() => moveFaq(f.id, 'up')} disabled={i === 0} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowUp size={13} /></button>
                       <button onClick={() => moveFaq(f.id, 'down')} disabled={i === filteredFaqs.length - 1} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowDown size={13} /></button>
                       <button onClick={() => toggleFaqActive(f.id)} className="text-[10px] font-bold uppercase tracking-[0.1em] text-black/50 underline hover:text-black">

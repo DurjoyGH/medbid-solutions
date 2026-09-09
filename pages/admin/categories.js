@@ -232,8 +232,9 @@ export default function CategoriesPage() {
         {filtered.length === 0 ? (
           <EmptyState message="No categories found." />
         ) : (
-          <div className="border-2 border-black">
-            <div className="grid grid-cols-[32px_28px_2fr_1.2fr_1fr_100px_110px] items-center gap-2 bg-black px-4 py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-white">
+          <div className="overflow-x-auto border-2 border-black">
+            <div className="min-w-[800px]">
+              <div className="grid grid-cols-[32px_28px_2fr_1.2fr_1fr_100px_110px] items-center gap-2 bg-black px-4 py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-white">
               <span />
               <span />
               <span>Name</span>
@@ -289,7 +290,7 @@ export default function CategoriesPage() {
                           const subCount = getSubcategoryProductCount(cat.slug, sub.name);
                           return (
                             <div key={sub.id} className="grid grid-cols-[1fr_100px_90px] items-center gap-2 border-t border-black/10 py-2.5">
-                              <span className="text-[13px] text-black">{sub.name}</span>
+                              <span className="truncate text-[13px] text-black" title={sub.name}>{sub.name}</span>
                               <span className="text-[12px] text-black/60">{subCount} products</span>
                               <div className="flex items-center justify-end gap-2.5">
                                 <button onClick={() => moveSubcategory(cat.id, sub.id, 'up')} disabled={i === 0} className="text-black/30 hover:text-black disabled:opacity-20">
@@ -310,6 +311,7 @@ export default function CategoriesPage() {
                 </div>
               );
             })}
+            </div>
           </div>
         )}
       </div>

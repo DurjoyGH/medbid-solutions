@@ -92,7 +92,7 @@ export default function ContactInquiriesPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <AdminPageHeader title="Contact Inquiries" subtitle={`${counts.Open} open`} />
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {INQUIRY_STATUSES.map((s) => (
             <AdminCard key={s} className="text-center">
               <p className="font-['Archivo'] font-extrabold text-2xl text-black">{counts[s]}</p>
@@ -103,7 +103,7 @@ export default function ContactInquiriesPage() {
 
         <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email, or subject…" /></div>
-          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-44">
+          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-44">
             <option value="all">All Statuses</option>
             {INQUIRY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>

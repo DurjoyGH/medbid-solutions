@@ -66,12 +66,12 @@ export default function AuditLogsPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <AdminPageHeader title="Audit Logs" subtitle={`${initialActionLogs.length} recorded actions, ${failedLoginCount} failed login attempts`} />
 
-        <div className="flex border-b-2 border-black">
+        <div className="flex gap-0 overflow-x-auto border-b-2 border-black">
           {['login', 'actions'].map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
-              className={`px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
+              className={`whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
                 activeTab === t ? 'border-b-2 border-black bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
               }`}
               style={activeTab === t ? { marginBottom: '-2px' } : {}}
@@ -86,7 +86,7 @@ export default function AuditLogsPage() {
           <div className="space-y-5">
             <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="flex-1"><AdminSearch value={loginSearch} onChange={(e) => setLoginSearch(e.target.value)} placeholder="Search by email…" /></div>
-              <select value={loginResultFilter} onChange={(e) => setLoginResultFilter(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-44">
+              <select value={loginResultFilter} onChange={(e) => setLoginResultFilter(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-44">
                 <option value="all">All Attempts</option>
                 <option value="success">Successful</option>
                 <option value="failed">Failed</option>
@@ -123,14 +123,14 @@ export default function AuditLogsPage() {
           <div className="space-y-5">
             <AdminCard className="flex flex-col gap-3 lg:flex-row lg:items-center">
               <div className="flex-1"><AdminSearch value={actionSearch} onChange={(e) => setActionSearch(e.target.value)} placeholder="Search by admin, action, or target ID…" /></div>
-              <select value={actionCategoryFilter} onChange={(e) => setActionCategoryFilter(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-44">
+              <select value={actionCategoryFilter} onChange={(e) => setActionCategoryFilter(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none lg:w-44">
                 <option value="all">All Categories</option>
                 {ACTION_CATEGORIES.map((c) => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
               </select>
-              <div className="flex items-center gap-2">
-                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="border-2 border-black bg-white px-2 py-2.5 text-[12px] focus:outline-none" />
-                <span className="text-[11px] text-black/40">to</span>
-                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="border-2 border-black bg-white px-2 py-2.5 text-[12px] focus:outline-none" />
+              <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
+                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-2.5 text-[12px] focus:outline-none sm:w-auto" />
+                <span className="hidden text-[11px] text-black/40 sm:inline">to</span>
+                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-2.5 text-[12px] focus:outline-none sm:w-auto" />
               </div>
             </AdminCard>
 

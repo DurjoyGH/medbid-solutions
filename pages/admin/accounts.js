@@ -138,12 +138,12 @@ export default function AdminAccountsPage() {
       <div className="mx-auto max-w-5xl space-y-6">
         <AdminPageHeader title="Admin Accounts & Roles" subtitle={`${accounts.length} admin accounts, ${roles.length} roles`} />
 
-        <div className="flex border-b-2 border-black">
+        <div className="flex gap-0 overflow-x-auto border-b-2 border-black">
           {['accounts', 'roles'].map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
-              className={`px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
+              className={`whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
                 activeTab === t ? 'border-b-2 border-black bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
               }`}
               style={activeTab === t ? { marginBottom: '-2px' } : {}}
@@ -207,9 +207,9 @@ export default function AdminAccountsPage() {
             <div className="space-y-4">
               {roles.map((r) => (
                 <AdminCard key={r.id}>
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <p className="font-bold text-black">{r.name}</p>
                         {r.isSystemRole && (
                           <span className="flex items-center gap-1 border border-black px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-black">
@@ -220,7 +220,7 @@ export default function AdminAccountsPage() {
                       <p className="mt-1 text-[12px] text-black/60">{r.description}</p>
                       <p className="mt-1 text-[11px] text-black/40">{accounts.filter((a) => a.role === r.id).length} account(s) using this role</p>
                     </div>
-                    <div className="flex flex-shrink-0 items-center gap-3">
+                    <div className="flex flex-wrap flex-shrink-0 items-center gap-3">
                       <button onClick={() => openEditRole(r)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
                       {!r.isSystemRole && (
                         <button onClick={() => handleDeleteRole(r)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
@@ -295,7 +295,7 @@ export default function AdminAccountsPage() {
                     {PERMISSION_GROUPS.map((g) => (
                       <div key={g.group}>
                         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">{g.group}</p>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {g.items.map((item) => (
                             <label key={item} className="flex cursor-pointer items-center gap-2 text-[12px]">
                               <input type="checkbox" checked={roleForm.permissions.includes(item)} onChange={() => togglePermission(item)} className="accent-black" />

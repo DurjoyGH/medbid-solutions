@@ -1,83 +1,58 @@
-import dbConnect from "@/lib/dbConnect";
-import User from "@/models/User";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
-import { sendAdminInvitationEmail } from "@/lib/email/emails";
+// pages/api/admin/accounts/index.js
+import crypto from 'crypto';
+import dbConnect from '@/lib/mongodb';
+import AdminUser from '@/models/AdminUser';
+import Role from '@/models/Role';
+import AuditLog from '@/models/AuditLog';
+import { requireAdmin } from '@/lib/auth/rbac';
+import { sendAdminInvitationEmail } from '@/lib/email/emails';
 
 export default async function handler(req, res) {
+  const session = await requireAdmin(req, res, 'Admin Accounts & Roles');
+  if (!session) return;
+
   await dbConnect();
-  const session = await getServerSession(req, res, authOptions);
 
-  if (!session || session.user.role !== "admin" || session.user.subRole !== "super_admin") {
-    return res.status(403).json({ message: "Forbidden" });
+  if (req.method === 'GET') {
+    const accounts = await AdminUser.find().populate('role', 'name').sort({ createdAt: -1 });
+    return res.status(200).json(accounts);
   }
 
-  if (req.method === "GET") {
-    try {
-      const accounts = await User.find({ role: "admin" }).select("-password");
-
-      const formattedAccounts = accounts.map((a) => ({
-        id: a._id.toString(),
-        name: a.name,
-        email: a.email,
-        subRole: a.subRole || "super_admin",
-        status: a.status || (a.approved !== false ? "Active" : "Inactive"),
-        lastLogin: a.lastLogin ? new Date(a.lastLogin).toLocaleDateString() : "Never",
-      }));
-
-      return res.status(200).json(formattedAccounts);
-    } catch (error) {
-      return res.status(500).json({ message: "Error fetching accounts" });
+  if (req.method === 'POST') {
+    const { name, email, roleId } = req.body;
+    if (!name?.trim() || !email?.trim() || !roleId) {
+      return res.status(400).json({ error: 'Name, email, and role are required.' });
     }
-  }
 
-  if (req.method === "POST") {
-    const { name, email, subRole, status, password } = req.body;
-
-    if (!name || !email || !subRole) {
-      return res.status(400).json({ message: "Missing required fields" });
+    const normalizedEmail = email.toLowerCase().trim();
+    if (await AdminUser.findOne({ email: normalizedEmail })) {
+      return res.status(409).json({ error: 'An admin account with this email already exists.' });
     }
+
+    const role = await Role.findById(roleId);
+    if (!role) return res.status(400).json({ error: 'Invalid role.' });
+
+    const tempPassword = crypto.randomBytes(9).toString('base64url');
+    const account = await AdminUser.create({ name: name.trim(), email: normalizedEmail, password: tempPassword, role: role._id });
 
     try {
-      const existingUser = await User.findOne({ email });
-      if (existingUser) {
-        return res.status(400).json({ message: "User with this email already exists" });
-      }
-
-      const rawPassword = password || (Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-4).toUpperCase());
-      
-      const newUser = new User({
-        name,
-        email,
-        password: rawPassword,
-        role: "admin",
-        subRole,
-        status,
-        approved: status === "Active",
-        isVerified: true,
-      });
-
-      await newUser.save();
-
-      try {
-        await sendAdminInvitationEmail(email, rawPassword, subRole, name);
-      } catch (err) {
-        console.error("Failed to send admin invitation email", err);
-      }
-
-      return res.status(201).json({
-        id: newUser._id.toString(),
-        name: newUser.name,
-        email: newUser.email,
-        subRole: newUser.subRole,
-        status: newUser.status || "Active",
-        lastLogin: "Never",
-      });
-    } catch (error) {
-      console.error(error);
-      return res.status(500).json({ message: "Error creating account" });
+      await sendAdminInvitationEmail(account.email, tempPassword, role.name, account.name);
+    } catch (err) {
+      console.error('Failed to send admin invitation email:', err);
     }
+
+    await AuditLog.create({
+      adminUser: session.user.id,
+      action: 'admin_account.created',
+      targetEntity: 'AdminUser',
+      targetId: account._id.toString(),
+      previousValue: null,
+      newValue: { email: account.email, role: role.name },
+    });
+
+    const { password, ...safeAccount } = account.toObject();
+    return res.status(201).json(safeAccount);
   }
 
-  return res.status(405).json({ message: "Method not allowed" });
+  return res.status(405).json({ error: 'Method not allowed' });
 }

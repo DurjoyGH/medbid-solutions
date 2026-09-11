@@ -1,7 +1,7 @@
 import dbConnect from "@/lib/dbConnect";
 import Category from "@/models/Category";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 
 export default async function handler(req, res) {
   if (req.method !== "PUT") return res.status(405).end();

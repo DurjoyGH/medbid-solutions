@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 import AuthLayout from '@/components/auth/AuthLayout';
 import AuthHeader from '@/components/auth/AuthHeader';
 import LoginForm from '@/components/auth/LoginForm';
@@ -28,7 +28,7 @@ export async function getServerSideProps(context) {
   if (session) {
     return {
       redirect: {
-        destination: '/account',
+        destination: session.user?.accountType === 'admin' ? '/admin' : '/account',
         permanent: false,
       },
     };

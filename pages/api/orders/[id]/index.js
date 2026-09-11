@@ -1,7 +1,7 @@
 //pages/api/orders/[id]/index.js
 
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 import dbConnect from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Product from "@/models/Product";

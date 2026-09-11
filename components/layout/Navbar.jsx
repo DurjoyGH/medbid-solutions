@@ -23,7 +23,7 @@ export default function Navbar() {
   const scrollY = useScrollPosition();
   const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu } = useNavbar();
   const { data: session } = useSession();
-  const isAdmin = session?.user?.role === 'admin';
+
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchInputRef = useRef(null);
@@ -82,15 +82,7 @@ export default function Navbar() {
 
             <nav className="hidden items-center gap-7 xl:flex">
 
-              {isAdmin && (
-                <Link
-                  href="/admin"
-                  className={`flex items-center gap-1.5 whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.18em] transition-colors hover:text-[#B58900] ${textColor}`}
-                >
-                  <LayoutDashboard size={13} strokeWidth={1.75} />
-                  Admin
-                </Link>
-              )}
+
 
               {navLinks.map((link) => (
                 <div

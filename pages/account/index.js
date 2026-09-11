@@ -1,8 +1,8 @@
 import Head from 'next/head';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Pencil, Check, X, Loader2 } from 'lucide-react';
-import { useSession } from 'next-auth/react';
+import { Pencil, Check, X, Loader2, LogOut } from 'lucide-react';
+import { useSession, signOut } from 'next-auth/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import Image from 'next/image';
@@ -24,6 +24,10 @@ export default function AccountDashboard() {
     email: '',
     phone: '',
   });
+
+  const handleLogout = async () => {
+    await signOut({ callbackUrl: '/auth/login' });
+  };
 
   useEffect(() => {
     if (status === 'unauthenticated') {

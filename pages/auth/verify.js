@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { toast } from 'sonner';
 import { signIn } from 'next-auth/react';
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 import AuthLayout from '@/components/auth/AuthLayout';
 import AuthHeader from '@/components/auth/AuthHeader';
 import AuthInput from '@/components/auth/AuthInput';
@@ -162,7 +162,7 @@ export async function getServerSideProps(context) {
   if (session) {
     return {
       redirect: {
-        destination: '/account',
+        destination: session.user?.accountType === 'admin' ? '/admin' : '/account',
         permanent: false,
       },
     };

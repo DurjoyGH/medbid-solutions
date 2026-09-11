@@ -2,7 +2,7 @@ import dbConnect from '@/lib/mongodb';
 import Review from '@/models/Review';
 import User from '@/models/User';
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();

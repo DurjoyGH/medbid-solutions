@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { toast } from 'sonner';
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 import AuthLayout from '@/components/auth/AuthLayout';
 import AuthHeader from '@/components/auth/AuthHeader';
 import AuthInput from '@/components/auth/AuthInput';
@@ -175,7 +175,7 @@ export default function ResetPasswordPage() {
 export async function getServerSideProps(context) {
   const session = await getServerSession(context.req, context.res, authOptions);
   if (session) {
-    return { redirect: { destination: '/account', permanent: false } };
+    return { redirect: { destination: session.user?.accountType === 'admin' ? '/admin' : '/account', permanent: false } };
   }
   return { props: {} };
 }

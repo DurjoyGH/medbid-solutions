@@ -4,12 +4,10 @@ import mongoose from 'mongoose';
 const RoleSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, unique: true },
+    slug: { type: String, required: true, unique: true }, // e.g. "super_admin" — stable identifier, independent of display name
     description: { type: String, default: '' },
-    // Array of Permission.code strings — the Mongo-idiomatic equivalent of
-    // DB Design's role_permissions join table (no join needed for an
-    // embedded array on the owning side).
     permissions: [{ type: String, ref: 'Permission' }],
-    isSystemRole: { type: Boolean, default: false }, // protects super_admin/editor/order_manager/viewer from deletion
+    isSystemRole: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

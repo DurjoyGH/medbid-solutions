@@ -1,23 +1,27 @@
-import { NextResponse } from "next/server";
-import { withAuth } from "next-auth/middleware";
+import { NextResponse } from 'next/server';
+import { withAuth } from 'next-auth/middleware';
 
-const PERMISSIONS = {
-  super_admin: [
-    "/admin/analytics", "/admin/categories", "/admin/brands", "/admin/products", "/admin/bulk",
-    "/admin/orders", "/admin/returns", "/admin/customers", "/admin/discounts", "/admin/homepage",
-    "/admin/policies", "/admin/size-guides", "/admin/accounts", "/admin/audit-logs", "/admin/settings",
-    "/admin/read-into", "/admin/contact"
-  ],
-  editor: [
-    "/admin/analytics", "/admin/categories", "/admin/brands", "/admin/products", "/admin/homepage",
-    "/admin/policies", "/admin/size-guides", "/admin/read-into", "/admin/contact"
-  ],
-  order_manager: [
-    "/admin/analytics", "/admin/orders", "/admin/returns", "/admin/customers"
-  ],
-  viewer: [
-    "/admin/analytics"
-  ],
+// Maps each protected path to the exact permission label stored on Role.permissions
+// (matching AdminLayout's nav item names 1:1). Single source of truth is now
+// the database (via seed-rbac.js) — this map only translates URL -> label.
+const PATH_TO_PERMISSION = {
+  '/admin/analytics': 'Analytics & Reports',
+  '/admin/categories': 'Categories',
+  '/admin/brands': 'Brands',
+  '/admin/products': 'Products',
+  '/admin/bulk': 'Bulk Import',
+  '/admin/orders': 'Orders',
+  '/admin/returns': 'Returns & Refunds',
+  '/admin/customers': 'Customers',
+  '/admin/discounts': 'Coupons & Discounts',
+  '/admin/homepage': 'Homepage & Banners',
+  '/admin/read-into': 'Blog',
+  '/admin/policies': 'Policies & FAQs',
+  '/admin/size-guides': 'Size Guide Templates',
+  '/admin/accounts': 'Admin Accounts & Roles',
+  '/admin/audit-logs': 'Audit Logs',
+  '/admin/settings': 'Settings',
+  '/admin/contact': 'Contact Inquiries',
 };
 
 export default withAuth(
@@ -25,17 +29,13 @@ export default withAuth(
     const path = req.nextUrl.pathname;
     const token = req.nextauth.token;
 
-    if (path.startsWith("/admin") && path !== "/admin") {
-      const subRole = token?.subRole || "viewer";
-      const allowedPaths = PERMISSIONS[subRole] || [];
+    if (path.startsWith('/admin') && path !== '/admin') {
+      const permissions = token?.permissions || [];
+      const matched = Object.entries(PATH_TO_PERMISSION).find(([p]) => path === p || path.startsWith(p + '/'));
+      const requiredPermission = matched?.[1];
 
-      const isAllowed = allowedPaths.some(allowed =>
-        path === allowed || path.startsWith(allowed + "/")
-      );
-
-      if (!isAllowed) {
-        // TEMPORARY BYPASS FOR UI DEV
-        // return NextResponse.redirect(new URL("/admin", req.url));
+      if (requiredPermission && !permissions.includes(requiredPermission)) {
+        return NextResponse.redirect(new URL('/admin', req.url));
       }
     }
   },
@@ -43,17 +43,15 @@ export default withAuth(
     callbacks: {
       authorized: ({ req, token }) => {
         const path = req.nextUrl.pathname;
-        if (path.startsWith("/admin")) return true; // TEMPORARY BYPASS FOR UI DEV: token?.role === "admin";
-        if (path.startsWith("/account")) return !!token;
+        if (path.startsWith('/admin')) return token?.accountType === 'admin';
+        if (path.startsWith('/account')) return token?.accountType === 'customer';
         return true;
       },
     },
-    pages: {
-      signIn: "/auth/login",
-    },
+    pages: { signIn: '/auth/login' },
   }
 );
 
 export const config = {
-  matcher: ["/admin/:path*", "/account/:path*"],
+  matcher: ['/admin/:path*', '/account/:path*'],
 };

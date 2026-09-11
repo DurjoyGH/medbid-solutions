@@ -9,7 +9,7 @@ import AuthInput from '@/components/auth/AuthInput';
 import CheckoutSelect from '@/components/checkout/CheckoutSelect';
 import { BD_CITIES } from '@/constants/checkout';
 
-const EMPTY_ADDR = { label: '', fullName: '', phone: '', address: '', city: '', zone: 'Inside Dhaka' };
+const EMPTY_ADDR = { label: '', recipientName: '', phone: '', addressLine1: '', city: '' };
 
 export default function ManageAddressPage() {
   const { data: session, status } = useSession();
@@ -50,7 +50,7 @@ export default function ManageAddressPage() {
   };
 
   const handleSave = async () => {
-    if (!form.fullName || !form.phone || !form.address || !form.city) {
+    if (!form.recipientName || !form.phone || !form.addressLine1 || !form.city) {
       toast.error('Please fill all required fields.');
       return;
     }
@@ -60,7 +60,7 @@ export default function ManageAddressPage() {
         setAddresses(res.data);
         toast.success('Address added.');
       } else {
-        const res = await axios.put('/api/users/addresses', { ...form, addressId: editing });
+        const res = await axios.put(`/api/users/addresses/${editing}`, form);
         setAddresses(res.data);
         toast.success('Address updated.');
       }
@@ -73,7 +73,7 @@ export default function ManageAddressPage() {
 
   const handleDelete = async (id) => {
     try {
-      const res = await axios.delete('/api/users/addresses', { data: { addressId: id } });
+      const res = await axios.delete(`/api/users/addresses/${id}`);
       setAddresses(res.data);
       toast.success('Address removed.');
     } catch (err) {
@@ -83,7 +83,7 @@ export default function ManageAddressPage() {
 
   const setDefault = async (id) => {
     try {
-      const res = await axios.put('/api/users/addresses', { addressId: id, isDefault: true });
+      const res = await axios.put(`/api/users/addresses/${id}`, { isDefault: true });
       setAddresses(res.data);
       toast.success('Default address updated.');
     } catch (err) {
@@ -132,8 +132,8 @@ export default function ManageAddressPage() {
                 />
                 <AuthInput
                   label={<>Full Name <span className="text-[#B3261E]">*</span></>}
-                  value={form.fullName}
-                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                  value={form.recipientName}
+                  onChange={(e) => setForm({ ...form, recipientName: e.target.value })}
                   placeholder="Your name"
                 />
               </div>
@@ -149,14 +149,14 @@ export default function ManageAddressPage() {
                   label={<>City / District <span className="text-[#B3261E]">*</span></>}
                   value={form.city}
                   onChange={(val) => setForm({ ...form, city: val })}
-                  options={BD_CITIES}
+                  options={BD_CITIES.map(c => ({ value: c, label: c }))}
                   placeholder="Select city"
                 />
               </div>
               <AuthInput
                 label={<>Detailed Address <span className="text-[#B3261E]">*</span></>}
-                value={form.address}
-                onChange={(e) => setForm({ ...form, address: e.target.value })}
+                value={form.addressLine1}
+                onChange={(e) => setForm({ ...form, addressLine1: e.target.value })}
                 placeholder="House, Road, Area"
               />
               <div className="flex items-center gap-4">
@@ -200,8 +200,8 @@ export default function ManageAddressPage() {
                 {addr.label && (
                   <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-black/50">{addr.label}</p>
                 )}
-                <p className="text-sm text-black font-bold">{addr.fullName}</p>
-                <p className="mt-1 text-sm text-black/70">{addr.address}</p>
+                <p className="text-sm text-black font-bold">{addr.recipientName}</p>
+                <p className="mt-1 text-sm text-black/70">{addr.addressLine1}</p>
                 <p className="text-sm text-black/70">{addr.city}</p>
                 <p className="text-sm text-black/70">{addr.phone}</p>
 

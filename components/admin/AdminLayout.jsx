@@ -77,23 +77,7 @@ const menuGroups = [
   },
 ];
 
-const PERMISSIONS = {
-  super_admin: [
-    "Dashboard", "Analytics & Reports", "Products", "Bulk Import", "Categories", "Brands", "Size Guide Templates",
-    "Orders", "Returns & Refunds", "Customers", "Coupons & Discounts", "Homepage & Banners", "Blog",
-    "Policies & FAQs", "Contact Inquiries", "Admin Accounts & Roles", "Audit Logs", "Settings"
-  ],
-  editor: [
-    "Dashboard", "Analytics & Reports", "Products", "Categories", "Brands", "Size Guide Templates",
-    "Homepage & Banners", "Blog", "Policies & FAQs", "Contact Inquiries"
-  ],
-  order_manager: [
-    "Dashboard", "Analytics & Reports", "Orders", "Returns & Refunds", "Customers"
-  ],
-  viewer: [
-    "Dashboard", "Analytics & Reports"
-  ],
-};
+
 
 function SidebarContent({ onClose, session, unreadOrdersCount }) {
   const router = useRouter();
@@ -134,10 +118,8 @@ function SidebarContent({ onClose, session, unreadOrdersCount }) {
 
       <nav ref={navRef} onScroll={handleScroll} className="flex flex-1 flex-col overflow-y-auto py-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {menuGroups.map((group) => {
-          const subRole = session?.user?.subRole || "super_admin";
-          const allowedItems = group.items.filter(item =>
-            PERMISSIONS[subRole]?.includes(item.name)
-          );
+          const permissions = session?.user?.permissions || [];
+          const allowedItems = group.items.filter((item) => permissions.includes(item.name));
           if (allowedItems.length === 0) return null;
 
           const isGroupCollapsed = collapsed[group.group];

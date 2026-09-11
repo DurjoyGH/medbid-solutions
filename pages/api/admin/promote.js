@@ -3,7 +3,7 @@
 // Only existing admins can call this endpoint.
 
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
 

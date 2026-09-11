@@ -1,7 +1,7 @@
 import dbConnect from "@/lib/dbConnect";
 import LoginActivity from "@/models/LoginActivity";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 
 export default async function handler(req, res) {
   await dbConnect();

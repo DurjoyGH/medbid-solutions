@@ -13,7 +13,7 @@ import { products } from '@/data/products/productsData';
 import { getRelatedProducts } from '@/data/products/relatedProductsData';
 import { getReviewsForProduct, getReviewsSummary } from '@/data/products/reviewsData';
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 
 // NOTE (MVP Step 1 — Frontend): Product, related-products, and reviews data
 // all come from local mock files instead of MongoDB (Product/Review models).

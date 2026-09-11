@@ -2,7 +2,7 @@ import dbConnect from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/authOptions";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).end();

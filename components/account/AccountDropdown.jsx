@@ -58,7 +58,12 @@ export default function AccountDropdown() {
   };
 
   const firstName = session?.user?.name ? session.user.name.split(' ')[0] : '';
-  const items = isSignedIn ? SIGNED_IN_ITEMS : SIGNED_OUT_ITEMS;
+  
+  const items = !isSignedIn 
+    ? SIGNED_OUT_ITEMS 
+    : session?.user?.accountType === 'admin'
+      ? [{ label: 'Admin Dashboard', href: '/admin', icon: LayoutDashboard }]
+      : SIGNED_IN_ITEMS;
 
   const getAccountHref = () => {
     if (!isSignedIn) return '/auth/login';

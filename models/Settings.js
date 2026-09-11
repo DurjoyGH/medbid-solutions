@@ -1,25 +1,47 @@
-import mongoose from "mongoose";
+// models/Settings.js
+import mongoose from 'mongoose';
 
-const settingsSchema = new mongoose.Schema({
-  general: {
-    siteName: { type: String, default: "64/4 Ateliers" },
-    tagline: { type: String, default: "The Essence of Purposeful Design" },
-    supportEmail: { type: String, default: "support@64ateliers.com" },
-    phone: { type: String, default: "+880 1711-234567" },
-    address: { type: String, default: "House 12, Road 7, Banani, Dhaka 1213, Bangladesh" },
-    currency: { type: String, default: "BDT" },
-    timezone: { type: String, default: "Asia/Dhaka" },
-    maintenanceMode: { type: Boolean, default: false },
+const SettingsSchema = new mongoose.Schema(
+  {
+    general: {
+      storeName: { type: String, default: 'NovaMart' },
+      supportEmail: { type: String, default: '' },
+      supportPhone: { type: String, default: '' },
+      address: { type: String, default: '' },
+    },
+    taxCurrency: {
+      currencyCode: { type: String, default: 'BDT' },
+      currencySymbol: { type: String, default: '৳' },
+      taxName: { type: String, default: 'VAT' },
+      taxRate: { type: Number, default: 0 },
+      pricesIncludeTax: { type: Boolean, default: true },
+    },
+    ordersShipping: {
+      cancellationWindowHours: { type: Number, default: 12 }, // FR-010 — currently hardcoded in the API route; Step 3 should read this instead
+      freeShippingThreshold: { type: Number, default: 2000 },
+      lowStockThreshold: { type: Number, default: 15 },
+      returnWindowDays: { type: Number, default: 7 },
+    },
+    notifications: {
+      newOrderAlerts: { type: Boolean, default: true },
+      refundAlerts: { type: Boolean, default: true },
+      lowStockAlerts: { type: Boolean, default: true },
+      newCustomerAlerts: { type: Boolean, default: false },
+      alertRecipients: { type: String, default: '' },
+    },
+    maintenance: {
+      maintenanceMode: { type: Boolean, default: false }, // already has a real consumer: AnnouncementBar.jsx
+    },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminUser', default: null },
   },
-  shipping: {
-    standardDays: { type: String, default: "3–5 business days" },
-    insideDhakaCityCost: { type: Number, default: 0 },
-    outsideDhakaCityCost: { type: Number, default: 0 },
-    outsideDhakaDivisionCost: { type: Number, default: 0 }
-  }
-}, { timestamps: true });
+  { timestamps: true }
+);
 
-if (mongoose.models.Settings) {
-  delete mongoose.models.Settings;
-}
-export default mongoose.model("Settings", settingsSchema);
+// Singleton accessor — Settings should only ever have one document.
+SettingsSchema.statics.getSingleton = async function () {
+  let doc = await this.findOne();
+  if (!doc) doc = await this.create({});
+  return doc;
+};
+
+export default mongoose.models.Settings || mongoose.model('Settings', SettingsSchema);

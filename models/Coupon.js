@@ -1,18 +1,29 @@
-import mongoose from "mongoose";
+// models/Coupon.js
+import mongoose from 'mongoose';
+import { money, MONEY_SCHEMA_OPTIONS } from './shared/money.js';
 
 const CouponSchema = new mongoose.Schema(
   {
     code: { type: String, required: true, unique: true, uppercase: true, trim: true },
-    type: { type: String, enum: ["Percentage", "Fixed"], required: true },
-    value: { type: Number, required: true },
-    minOrder: { type: Number, default: 0 },
-    usageLimit: { type: Number, default: 0 },
-    used: { type: Number, default: 0 },
-    expiry: { type: String }, // Stored as YYYY-MM-DD to easily bind to type="date"
-    description: { type: String, default: "" },
-    status: { type: String, enum: ["Active", "Inactive", "Expired"], default: "Active" },
+    discountType: { type: String, enum: ['percentage', 'fixed'], required: true },
+    discountValue: money({ required: true }),
+    minOrderValue: money({ default: 0 }),
+    maxUsageTotal: { type: Number, default: null }, // null = unlimited
+    maxUsagePerCustomer: { type: Number, default: null }, // FR-015's explicit "per customer" limit — was entirely missing before
+    validFrom: { type: Date, required: true }, // was optional before — DB Design requires both bounds
+    validUntil: { type: Date, required: true },
+    isActive: { type: Boolean, default: true },
+    description: { type: String, default: '' },
   },
-  { timestamps: true }
+  MONEY_SCHEMA_OPTIONS
 );
 
-export default mongoose.models.Coupon || mongoose.model("Coupon", CouponSchema);
+CouponSchema.index({ isActive: 1, validFrom: 1, validUntil: 1 });
+CouponSchema.pre('validate', function (next) {
+  if (this.validFrom && this.validUntil && this.validFrom >= this.validUntil) {
+    return next(new Error('validFrom must be before validUntil.'));
+  }
+  next();
+});
+
+export default mongoose.models.Coupon || mongoose.model('Coupon', CouponSchema);

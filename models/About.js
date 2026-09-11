@@ -1,10 +1,14 @@
-import mongoose from "mongoose";
+// models/About.js
+import mongoose from 'mongoose';
 
 const AboutSchema = new mongoose.Schema(
   {
-    content: { type: String, required: true },
+    title: { type: String, default: 'About NovaMart' },
+    subtitle: { type: String, default: '' },
+    body: { type: String, default: '' },
+    missionStatement: { type: String, default: '' },
   },
   { timestamps: true }
 );
 
-export default mongoose.models.About || mongoose.model("About", AboutSchema);
+export default mongoose.models.About || mongoose.model('About', AboutSchema);

@@ -1,18 +1,26 @@
-import mongoose from "mongoose";
-
-const CartItemSchema = new mongoose.Schema({
-  product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
-  quantity: { type: Number, required: true, min: 1, default: 1 },
-  size: { type: String, default: "" },
-  color: { type: String, default: "" }
-});
+// models/Cart.js
+import mongoose from 'mongoose';
+import { money, MONEY_SCHEMA_OPTIONS } from './shared/money.js';
 
 const CartSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
-    items: [CartItemSchema],
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
+    currency: { type: String, default: 'BDT' },
+    items: [
+      {
+        product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+        variant: { type: mongoose.Schema.Types.ObjectId, ref: 'ProductVariant', required: true },
+        sku: { type: String, required: true },
+        quantity: { type: Number, required: true, min: 1 },
+        unitPriceSnapshot: money({ required: true }), // price at add-to-cart time, never retroactively changes
+        colorSnapshot: { type: String, default: '' },
+        sizeSnapshot: { type: String, default: '' },
+        addedAt: { type: Date, default: Date.now },
+        _id: false,
+      },
+    ],
   },
-  { timestamps: true }
+  MONEY_SCHEMA_OPTIONS
 );
 
-export default mongoose.models.Cart || mongoose.model("Cart", CartSchema);
+export default mongoose.models.Cart || mongoose.model('Cart', CartSchema);

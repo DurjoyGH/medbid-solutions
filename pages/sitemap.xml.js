@@ -1,14 +1,13 @@
 import dbConnect from '@/lib/dbConnect';
 import Product from '@/models/Product';
-import Collection from '@/models/Collection';
-import Archive from '@/models/Archive';
+import Category from '@/models/Category';
+import BlogPost from '@/models/BlogPost';
 
 const SITE_URL = 'https://64by4ateliers.com';
 
-function generateSiteMap(products, collections, archives) {
+function generateSiteMap(products, categories, blogPosts) {
   const staticPages = [
-    '', 'shop', 'archive', 'read-into', 'read-into/philosophy',
-    'read-into/craftsmanship', 'faqs', 'contact', 'shipping',
+    '', 'shop', 'read-into', 'faqs', 'contact', 'shipping',
     'size-guide', 'returns', 'privacy-policy', 'terms-of-service'
   ];
 
@@ -31,18 +30,18 @@ function generateSiteMap(products, collections, archives) {
       <priority>0.9</priority>
     </url>`)
     .join('')}
-  ${collections
+  ${categories
     .map((c) => `
     <url>
-      <loc>${SITE_URL}/shop?collection=${c.slug}</loc>
+      <loc>${SITE_URL}/shop?category=${c.slug}</loc>
       <changefreq>weekly</changefreq>
       <priority>0.6</priority>
     </url>`)
     .join('')}
-  ${archives
-    .map((a) => `
+  ${blogPosts
+    .map((b) => `
     <url>
-      <loc>${SITE_URL}/archive/${a.slug}</loc>
+      <loc>${SITE_URL}/read-into/${b.slug}</loc>
       <changefreq>monthly</changefreq>
       <priority>0.5</priority>
     </url>`)
@@ -54,10 +53,10 @@ export async function getServerSideProps({ res }) {
   await dbConnect();
 
   const products = await Product.find({ status: 'Active' }, 'slug updatedAt').lean();
-  const collections = await Collection.find({ status: 'Published' }, 'slug').lean();
-  const archives = await Archive.find({}, 'slug').lean();
+  const categories = await Category.find({ isActive: true }, 'slug').lean();
+  const blogPosts = await BlogPost.find({ status: 'Published' }, 'slug').lean();
 
-  const sitemap = generateSiteMap(products, collections, archives);
+  const sitemap = generateSiteMap(products, categories, blogPosts);
 
   res.setHeader('Content-Type', 'text/xml');
   res.write(sitemap);

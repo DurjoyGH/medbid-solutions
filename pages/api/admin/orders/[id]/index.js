@@ -7,7 +7,6 @@ import Order from "@/models/Order";
 import User from "@/models/User";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
-import Collection from "@/models/Collection";
 import { sendOrderStatusUpdateEmail } from "@/lib/email/emails";
 
 export default async function handler(req, res) {
@@ -58,7 +57,7 @@ export default async function handler(req, res) {
         path: 'items.product',
         populate: [
           { path: 'category', select: 'name' },
-          { path: 'collection', select: 'name' }
+          { path: 'rootCategory', select: 'name' }
         ]
       });
     if (!order) return res.status(404).json({ error: "Order not found" });

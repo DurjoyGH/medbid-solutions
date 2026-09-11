@@ -2,7 +2,6 @@ import dbConnect from "@/lib/dbConnect";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import User from "@/models/User";
-import Schedule from "@/models/Schedule";
 
 export default async function handler(req, res) {
   await dbConnect();
@@ -79,16 +78,7 @@ export default async function handler(req, res) {
       }));
 
     // 4. Upcoming Launches
-    const todayStr = new Date().toISOString().split('T')[0];
-    const upcomingSchedules = await Schedule.find({
-      productStatus: "Coming Soon",
-      launchDate: { $gte: todayStr }
-    }).sort({ launchDate: 1 }).limit(4).lean();
-
-    const upcomingLaunches = upcomingSchedules.map(s => ({
-      name: s.name,
-      date: new Date(s.launchDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-    }));
+    const upcomingLaunches = [];
 
     res.status(200).json({
       stats: {

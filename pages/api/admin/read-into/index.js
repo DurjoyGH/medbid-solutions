@@ -1,5 +1,5 @@
 import dbConnect from "@/lib/dbConnect";
-import ReadInto from "@/models/ReadInto";
+import BlogPost from "@/models/BlogPost";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
 
@@ -9,13 +9,13 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     // Ensure defaults exist
     const defaults = [
-      { slug: "philosophy", title: "Our Philosophy" },
-      { slug: "craftsmanship", title: "Craftsmanship" }
+      { slug: "philosophy", title: "Our Philosophy", content: "...", author: "Admin", status: "Published" },
+      { slug: "craftsmanship", title: "Craftsmanship", content: "...", author: "Admin", status: "Published" }
     ];
     for (const d of defaults) {
-      await ReadInto.findOneAndUpdate({ slug: d.slug }, { $setOnInsert: d }, { upsert: true });
+      await BlogPost.findOneAndUpdate({ slug: d.slug }, { $setOnInsert: d }, { upsert: true });
     }
-    const items = await ReadInto.find().sort({ slug: -1 }); // philosophy then craftsmanship
+    const items = await BlogPost.find().sort({ slug: -1 }); // philosophy then craftsmanship
     return res.status(200).json(items);
   }
 
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: "Unauthorized" });
     }
     const { slug, ...updateData } = req.body;
-    const item = await ReadInto.findOneAndUpdate({ slug }, updateData, { new: true });
+    const item = await BlogPost.findOneAndUpdate({ slug }, updateData, { new: true });
     return res.status(200).json(item);
   }
 

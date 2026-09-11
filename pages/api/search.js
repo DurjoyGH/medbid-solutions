@@ -1,7 +1,6 @@
 import connectDB from "@/lib/mongodb";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
-import Collection from "@/models/Collection";
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -19,25 +18,22 @@ export default async function handler(req, res) {
     // Perform case-insensitive regex search
     const regex = new RegExp(q.trim(), 'i');
 
-    // Find matching categories and collections to cross-reference their IDs
+    // Find matching categories to cross-reference their IDs
     const matchingCategories = await Category.find({ name: regex }).select('_id');
     const categoryIds = matchingCategories.map(c => c._id);
 
-    const matchingCollections = await Collection.find({ name: regex }).select('_id');
-    const collectionIds = matchingCollections.map(c => c._id);
-
-    // Search for active products where the name matches OR the category/collection matches
+    // Search for active products where the name matches OR the category matches
     const products = await Product.find({
       status: 'Active',
       $or: [
         { name: regex },
         { type: regex },
         { category: { $in: categoryIds } },
-        { collection: { $in: collectionIds } }
+        { rootCategory: { $in: categoryIds } }
       ]
     })
       .populate('category', 'name slug')
-      .populate('collection', 'name slug')
+      .populate('rootCategory', 'name slug')
       .lean();
 
     res.status(200).json(products);

@@ -24,7 +24,7 @@ export default function WishlistCard({ item, onRemove }) {
     }
 
     try {
-      await addItem({ productId: item.id, quantity: 1, size: sizeLabel, color: firstColor });
+      await addItem({ productId: item.id, product: item, quantity: 1, size: sizeLabel, color: firstColor });
       toast.success(`${item.name} moved to bag.`);
       onRemove(item.id);
     } catch (error) {

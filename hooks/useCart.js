@@ -24,34 +24,28 @@ function writeGuestCart(lines) {
 }
 
 function hydrateGuestLine(line) {
-  const product = mockProducts.find((p) => (p._id || p.id) === line.productId);
-  if (!product) return null;
-
-  const sizeEntry = product.sizes?.find((s) => {
-    const sizeName = typeof s === 'string' ? s : s.size;
-    return sizeName?.toLowerCase() === line.size?.toLowerCase();
-  });
+  const mockProduct = mockProducts.find((p) => (p._id || p.id) === line.productId) || {};
 
   return {
     id: line.localId,
     productId: line.productId,
-    slug: product.slug,
-    name: product.name,
-    image: product.images?.[0] || '/placeholder.png',
-    brand: product.brand?.name ?? product.brand ?? '',
+    slug: line.slug || mockProduct.slug,
+    name: line.name || mockProduct.name,
+    image: line.image || mockProduct.images?.[0] || '/placeholder.png',
+    brand: line.brand || mockProduct.brand?.name || mockProduct.brand || '',
     colorHex: getHex(line.color) || '#0A0A0A',
     colorLabel: line.color || '',
     sizeLabel: line.size || '',
     quantity: line.quantity,
-    maxQuantity: sizeEntry ? (typeof sizeEntry === 'string' ? 10 : sizeEntry.quantity) : 10,
-    price: product.price,
-    salePrice: product.salePrice,
+    maxQuantity: 10,
+    price: line.price !== undefined ? line.price : mockProduct.price,
+    salePrice: line.salePrice !== undefined ? line.salePrice : mockProduct.salePrice,
   };
 }
 
 function hydrateAuthItem(item) {
   const product = item.product || {};
-  const sizeEntry = product.sizes?.find((s) => s.size === item.size);
+  const sizeEntry = product.sizes?.find((s) => s.size === item.sizeSnapshot);
 
   return {
     id: item._id,
@@ -60,9 +54,9 @@ function hydrateAuthItem(item) {
     name: product.name,
     image: product.images?.[0] || '/placeholder.png',
     brand: product.brand?.name ?? product.brand ?? product.type ?? '',
-    colorHex: getHex(item.color) || '#0A0A0A',
-    colorLabel: item.color || '',
-    sizeLabel: item.size || '',
+    colorHex: getHex(item.colorSnapshot) || '#0A0A0A',
+    colorLabel: item.colorSnapshot || '',
+    sizeLabel: item.sizeSnapshot || '',
     quantity: item.quantity,
     maxQuantity: sizeEntry?.quantity || 10,
     price: product.price,
@@ -123,7 +117,7 @@ export default function useCart() {
     return () => window.removeEventListener('cartUpdated', refresh);
   }, [refresh]);
 
-  const addItem = useCallback(async ({ productId, quantity = 1, size, color }) => {
+  const addItem = useCallback(async ({ productId, product, quantity = 1, size, color }) => {
     if (session) {
       await axios.post('/api/cart', { productId, quantity, size, color });
       window.dispatchEvent(new Event('cartUpdated'));
@@ -144,6 +138,12 @@ export default function useCart() {
         quantity,
         size,
         color,
+        name: product?.name,
+        slug: product?.slug,
+        image: product?.images?.[0] || product?.image || '/placeholder.png',
+        brand: product?.brand?.name ?? product?.brand ?? product?.type ?? '',
+        price: product?.price,
+        salePrice: product?.salePrice,
       });
     }
 

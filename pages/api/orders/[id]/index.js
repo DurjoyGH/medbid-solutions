@@ -1,102 +1,51 @@
-//pages/api/orders/[id]/index.js
+// pages/api/orders/[id]/index.js
+import dbConnect from '@/lib/mongodb';
+import { ORDER_TRANSITIONS } from '@/models/Order';
+import Order from '@/models/Order';
+import { getAuthSession } from '@/lib/auth/rbac';
+import { serializeOrder, restoreOrderStock } from '@/lib/services/orderService';
+import { sendOrderCancellationEmail } from '@/lib/email/emails';
 
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
-import dbConnect from "@/lib/mongodb";
-import Order from "@/models/Order";
-import Product from "@/models/Product";
-import { sendAdminRefundAlert, sendOrderCancellationEmail } from "@/lib/email/emails";
-
-const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000; // FR-010: 12 hours
+// FR-010 — Step 4 (Settings-wiring) should read this from
+// Settings.ordersShipping.cancellationWindowHours instead of a constant.
+const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000;
 
 export default async function handler(req, res) {
-  const session = await getServerSession(req, res, authOptions);
-  if (!session) return res.status(401).json({ error: "Unauthorized" });
-
+  const session = await getAuthSession(req, res);
+  if (!session || session.user.accountType !== 'customer') return res.status(401).json({ error: 'Unauthorized' });
   await dbConnect();
+
   const { id } = req.query;
+  const order = await Order.findOne({ orderId: id, user: session.user.id });
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
 
-  if (req.method === "GET") {
-    try {
-      const order = await Order.findOne({ orderId: id, user: session.user.id });
-      if (!order) return res.status(404).json({ error: "Order not found" });
+  if (req.method === 'GET') return res.status(200).json(serializeOrder(order));
 
-      return res.status(200).json(order);
-    } catch (error) {
-      return res.status(500).json({ error: error.message });
+  if (req.method === 'PATCH') {
+    const { status } = req.body;
+    if (status !== 'cancelled') return res.status(400).json({ error: 'Customers can only cancel an order.' });
+
+    const allowed = ORDER_TRANSITIONS[order.status] || [];
+    if (!allowed.includes('cancelled')) {
+      return res.status(400).json({ error: `This order can no longer be cancelled — it is already ${order.status}.` });
     }
+
+    const orderAgeMs = Date.now() - new Date(order.placedAt).getTime();
+    if (orderAgeMs > CANCELLATION_WINDOW_MS) {
+      return res.status(400).json({ error: "This order can no longer be cancelled — the 12-hour cancellation window has passed. Please use the returns process instead once it's delivered." });
+    }
+
+    await restoreOrderStock(order);
+
+    order.status = 'cancelled';
+    order.cancelledAt = new Date();
+    order.statusHistory.push({ status: 'cancelled', changedBy: 'Customer', note: 'Cancelled within 12-hour window', at: new Date() });
+    await order.save();
+
+    try { await sendOrderCancellationEmail(session.user.email, order); } catch (err) { console.error('Cancellation email failed:', err); }
+
+    return res.status(200).json(serializeOrder(order));
   }
 
-  if (req.method === "PATCH") {
-    try {
-      const { status } = req.body;
-      if (status !== 'Cancelled') {
-        return res.status(400).json({ error: "Invalid status update" });
-      }
-
-      const oldOrder = await Order.findOne({ orderId: id, user: session.user.id, status: 'Processing' });
-      if (!oldOrder) return res.status(404).json({ error: "Order not found or cannot be cancelled" });
-
-      // FR-010: "Customers can cancel an order within 12 hours of placing
-      // it, provided the order has not yet been dispatched." The status
-      // check above covers "not dispatched" (still Processing); this covers
-      // the 12-hour window.
-      const orderAgeMs = Date.now() - new Date(oldOrder.createdAt).getTime();
-      if (orderAgeMs > CANCELLATION_WINDOW_MS) {
-        return res.status(400).json({
-          error: "This order can no longer be cancelled — the 12-hour cancellation window has passed. Please use the returns process instead once it's delivered.",
-        });
-      }
-
-      if (!oldOrder.inventoryRestored) {
-        for (const item of oldOrder.items) {
-          if (!item.product) continue;
-          const product = await Product.findById(item.product);
-          if (product) {
-            const sizeObj = product.sizes.find(s => s.size === item.size);
-            if (sizeObj) {
-              sizeObj.quantity += item.quantity;
-            } else {
-              product.sizes.push({ size: item.size, quantity: item.quantity });
-            }
-            await product.save();
-          }
-        }
-      }
-
-      const order = await Order.findOneAndUpdate(
-        { _id: oldOrder._id },
-        { status: 'Cancelled', isRead: false, inventoryRestored: true },
-        { new: true }
-      ).populate({
-        path: 'items.product',
-        populate: [
-          { path: 'category', select: 'name' },
-          { path: 'collection', select: 'name' }
-        ]
-      });
-
-      if (!order) return res.status(404).json({ error: "Order not found or cannot be cancelled" });
-
-      try {
-        await sendAdminRefundAlert(order);
-      } catch (emailError) {
-        console.error("Failed to send admin cancellation alert:", emailError);
-      }
-
-      try {
-        if (session.user?.email) {
-          await sendOrderCancellationEmail(session.user.email, order);
-        }
-      } catch (emailError) {
-        console.error("Failed to send cancellation email to user:", emailError);
-      }
-
-      return res.status(200).json(order);
-    } catch (error) {
-      return res.status(500).json({ error: error.message });
-    }
-  }
-
-  return res.status(405).json({ error: "Method not allowed" });
+  return res.status(405).json({ error: 'Method not allowed' });
 }

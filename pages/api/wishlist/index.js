@@ -1,56 +1,48 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
-import dbConnect from "@/lib/mongodb";
-import Wishlist from "@/models/Wishlist";
-import Product from "@/models/Product"; // ensure registered
+// pages/api/wishlist/index.js
+import dbConnect from '@/lib/mongodb';
+import Wishlist from '@/models/Wishlist';
+import Brand from '@/models/Brand';
+import { requireCustomer } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
-  const session = await getServerSession(req, res, authOptions);
-  if (!session) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-
+  const session = await requireCustomer(req, res);
+  if (!session) return;
   await dbConnect();
-  const userId = session.user.id;
 
-  if (req.method === "GET") {
-    try {
-      let wishlist = await Wishlist.findOne({ user: userId }).populate("items");
-      if (!wishlist) {
-        wishlist = await Wishlist.create({ user: userId, items: [] });
+  if (req.method === 'GET') {
+    const wishlist = await Wishlist.findOne({ user: session.user.id })
+      .populate({ path: 'items.product', populate: [{ path: 'brand', select: 'name' }] })
+      .lean();
+      
+    const formattedItems = (wishlist?.items || []).map((i) => {
+      if (i.product) {
+        if (i.product.price != null) i.product.price = parseFloat(i.product.price.toString());
+        if (i.product.salePrice != null) i.product.salePrice = parseFloat(i.product.salePrice.toString());
+        if (i.product.images && Array.isArray(i.product.images)) {
+          i.product.images = i.product.images.map(img => typeof img === 'object' ? img.url : img);
+        }
       }
-      return res.status(200).json(wishlist);
-    } catch (error) {
-      return res.status(500).json({ error: error.message });
-    }
+      return i.product;
+    }).filter(Boolean);
+
+    return res.status(200).json({ items: formattedItems });
   }
 
-  if (req.method === "POST") {
-    try {
-      const { productId } = req.body;
-      let wishlist = await Wishlist.findOne({ user: userId });
-      if (!wishlist) {
-        wishlist = await Wishlist.create({ user: userId, items: [] });
-      }
+  if (req.method === 'POST') {
+    const { productId } = req.body;
+    if (!productId) return res.status(400).json({ error: 'productId is required.' });
 
-      const itemIndex = wishlist.items.findIndex(
-        (item) => item.toString() === productId
-      );
+    let wishlist = await Wishlist.findOne({ user: session.user.id });
+    if (!wishlist) wishlist = await Wishlist.create({ user: session.user.id, items: [] });
 
-      if (itemIndex > -1) {
-        // Remove if exists
-        wishlist.items.splice(itemIndex, 1);
-      } else {
-        // Add if not exists
-        wishlist.items.push(productId);
-      }
+    const exists = wishlist.items.some((i) => i.product.toString() === productId);
+    wishlist.items = exists
+      ? wishlist.items.filter((i) => i.product.toString() !== productId)
+      : [...wishlist.items, { product: productId, variant: null }];
 
-      await wishlist.save();
-      return res.status(200).json(wishlist);
-    } catch (error) {
-      return res.status(500).json({ error: error.message });
-    }
+    await wishlist.save();
+    return res.status(200).json({ success: true, added: !exists });
   }
 
-  return res.status(405).json({ error: "Method not allowed" });
+  return res.status(405).json({ error: 'Method not allowed' });
 }

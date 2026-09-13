@@ -18,19 +18,19 @@ InventorySchema.index({ availableQuantity: 1, reorderThreshold: 1 }); // low-sto
 // doc's "row-level SELECT FOR UPDATE lock inside a transaction." A single
 // findOneAndUpdate with a query-level quantity check is atomic in MongoDB:
 // two concurrent requests for the last unit cannot both succeed.
-InventorySchema.statics.reserve = async function (sku, quantity) {
+InventorySchema.statics.reserve = async function (sku, quantity, options = {}) {
   return this.findOneAndUpdate(
     { sku, availableQuantity: { $gte: quantity } },
     { $inc: { availableQuantity: -quantity, reservedQuantity: quantity } },
-    { new: true }
+    { new: true, session: options.session }
   );
 };
 
-InventorySchema.statics.release = async function (sku, quantity) {
+InventorySchema.statics.release = async function (sku, quantity, options = {}) {
   return this.findOneAndUpdate(
     { sku },
     { $inc: { availableQuantity: quantity, reservedQuantity: -quantity } },
-    { new: true }
+    { new: true, session: options.session }
   );
 };
 

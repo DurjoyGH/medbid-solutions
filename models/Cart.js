@@ -16,7 +16,6 @@ const CartSchema = new mongoose.Schema(
         colorSnapshot: { type: String, default: '' },
         sizeSnapshot: { type: String, default: '' },
         addedAt: { type: Date, default: Date.now },
-        _id: false,
       },
     ],
   },

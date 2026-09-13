@@ -35,21 +35,21 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
               {item.name}
             </Link>
 
-            <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-black/60">
+            <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-black/60 leading-none">
               {item.colorLabel && (
                 <span className="flex items-center gap-1.5">
                   <span
                     className="inline-block h-[10px] w-[10px] shrink-0 rounded-full border border-black/30"
                     style={{ backgroundColor: item.colorHex }}
                   />
-                  <span className="mt-[1px]">{item.colorLabel}</span>
+                  <span className="translate-y-[2px]">{item.colorLabel}</span>
                 </span>
               )}
               {item.colorLabel && item.sizeLabel && (
-                <span className="mt-[1px]">&middot;</span>
+                <span className="translate-y-[2px]">&middot;</span>
               )}
               {item.sizeLabel && (
-                <span className="mt-[1px]">{item.sizeLabel}</span>
+                <span className="translate-y-[2px]">{item.sizeLabel}</span>
               )}
             </div>
           </div>

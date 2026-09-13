@@ -40,6 +40,7 @@ export default function ProductQuickView({ product, onClose }) {
     try {
       await addItem({
         productId: product._id || product.id,
+        product,
         quantity: 1,
         size: selectedSize,
         color: selectedColor || '',

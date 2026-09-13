@@ -27,6 +27,7 @@ export default function AddToCartSection({ product, selection }) {
     try {
       await addItem({
         productId: product._id || product.id,
+        product,
         quantity: selection.quantity || 1,
         size: selection.selectedSize,
         color: selection.selectedColor || '',

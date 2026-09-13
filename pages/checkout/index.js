@@ -265,45 +265,29 @@ export default function CheckoutPage() {
     }));
 
     try {
-      if (session) {
-        // Registered customer — real order, persisted via /api/orders.
-        const orderData = {
-          items: orderItems,
-          shippingAddress: {
-            fullName: form.fullName,
-            phone: form.phone,
-            city: location.cityName,
-            zone: location.zoneName,
-            area: location.areaName,
-            address: form.address,
-            cityId: location.cityId,
-            zoneId: location.zoneId,
-            areaId: location.areaId,
-          },
-          billingAddress,
-          whatsapp: form.whatsapp,
-          note: form.note,
-          paymentMethod,
-          shippingMethod,
-          ...orderSummary,
-        };
-        const res = await axios.post('/api/orders', orderData);
-        setOrderNumber(res.data?.orderId || '');
-      } else {
-        // Guest — mocked order (see NOTE at top of file). No account created,
-        // matching FR-008's "without creating an account" requirement.
-        const mockOrderNumber = 'ORD-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 1000);
-        setOrderNumber(mockOrderNumber);
-        if (typeof window !== 'undefined') {
-          window.localStorage.removeItem('novamart_guest_cart');
-        }
-      }
+      const res = await axios.post('/api/orders', {
+        items: session ? undefined : items.map((item) => ({
+          productId: item.productId, size: item.sizeLabel, color: item.colorLabel, quantity: item.quantity,
+        })),
+        guestInfo: session ? undefined : { name: form.fullName, phone: form.phone, whatsapp: form.whatsapp, email: form.email },
+        shippingAddress: {
+          fullName: form.fullName, phone: form.phone, city: location.cityName, zone: location.zoneName, area: location.areaName,
+          address: form.address, cityId: location.cityId, zoneId: location.zoneId, areaId: location.areaId,
+        },
+        billingAddress,
+        paymentMethod: paymentMethod === 'cod' ? 'Cash on Delivery' : paymentMethod,
+        shippingMethod,
+        couponCode: orderSummary.couponCode,
+      });
+      setOrderNumber(res.data.orderId);
+      if (!session && typeof window !== 'undefined') window.localStorage.removeItem('novamart_guest_cart');
 
       setOrderPlaced(true);
       window.dispatchEvent(new Event('cartUpdated'));
       toast.success('Order placed successfully!');
     } catch (err) {
-      toast.error('Failed to place order.');
+      const errorMsg = err.response?.data?.error || 'Failed to place order. Please try again.';
+      toast.error(errorMsg);
     } finally {
       setIsSubmitting(false);
     }

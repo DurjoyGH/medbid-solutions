@@ -55,7 +55,7 @@ const ProductSchema = new mongoose.Schema(
       },
     ],
 
-    status: { type: String, enum: ['Draft', 'Active', 'Coming Soon', 'Sold Out'], default: 'Draft' },
+    status: { type: String, enum: ['Draft', 'Active', 'Coming Soon', 'Sold Out', 'Archived'], default: 'Draft' },
     isNew: { type: Boolean, default: false },
     isBestSeller: { type: Boolean, default: false },
 

@@ -1,61 +1,113 @@
-//pages/api/admin/products/[id].js
-
-import dbConnect from "@/lib/dbConnect";
-import Product from "@/models/Product";
-import User from "@/models/User";
-import { deleteFromCloudinary } from "@/lib/cloudinary";
-import { sendNewArrivalEmail } from "@/lib/email/emails";
+// pages/api/admin/products/[id].js
+import dbConnect from '@/lib/mongodb';
+import Product from '@/models/Product';
+import ProductVariant from '@/models/ProductVariant';
+import Inventory from '@/models/Inventory';
+import StockAdjustmentLog from '@/models/StockAdjustmentLog';
+import Category from '@/models/Category';
+import Order from '@/models/Order';
+import AuditLog from '@/models/AuditLog';
+import { requireAdmin } from '@/lib/auth/rbac';
+import { slugify } from '@/lib/utils/slugify';
 
 export default async function handler(req, res) {
+  const session = await requireAdmin(req, res, 'Products');
+  if (!session) return;
   await dbConnect();
   const { id } = req.query;
 
-  if (req.method === "GET") {
-    const product = await Product.findById(id).populate("category").populate("collection");
-    if (!product) return res.status(404).json({ error: "Product not found." });
-    return res.status(200).json(product);
+  const product = await Product.findById(id);
+  if (!product) return res.status(404).json({ error: 'Product not found.' });
+
+  if (req.method === 'GET') {
+    const variants = await ProductVariant.find({ product: id }).lean();
+    const inventories = await Inventory.find({ variant: { $in: variants.map((v) => v._id) } }).lean();
+    const invByVariant = Object.fromEntries(inventories.map((i) => [i.variant.toString(), i]));
+    const sizes = variants.map((v) => ({ _id: v._id, size: v.size, quantity: invByVariant[v._id.toString()]?.availableQuantity ?? 0 }));
+    return res.status(200).json({ ...product.toObject(), sizes });
   }
 
-  if (req.method === "PUT") {
-    try {
-      const body = req.body;
-      if (body.status === "Active" && (!body.images || body.images.length === 0)) {
-        return res.status(400).json({ error: "Add at least one image before making this product Active." });
-      }
-      
-      const oldProduct = await Product.findById(id);
-      const product = await Product.findByIdAndUpdate(id, body, { new: true, runValidators: true });
-      if (!product) return res.status(404).json({ error: "Product not found." });
+  if (req.method === 'PUT') {
+    const body = req.body;
+    const previousValue = { name: product.name, price: product.price, status: product.status };
 
-      if (oldProduct?.status !== "Active" && product.status === "Active") {
-        try {
-          const populatedProduct = await Product.findById(product._id).populate("collection", "name");
-          const subscribedUsers = await User.find({ "notifications.newArrivals": true }).select("email");
-          if (subscribedUsers.length > 0) {
-            await Promise.all(
-              subscribedUsers.map(user => sendNewArrivalEmail(user.email, populatedProduct).catch(() => {}))
-            );
-          }
-        } catch (emailError) {
-          console.error("Failed to process new arrival emails on update", emailError);
+    if (body.categoryId) {
+      const category = await Category.findById(body.categoryId);
+      if (!category) return res.status(400).json({ error: 'Invalid category.' });
+      product.category = category._id;
+      product.rootCategory = category.parentCategory || category._id;
+    }
+    if (body.brandId) product.brand = body.brandId;
+    if (body.name) { product.name = body.name.trim(); if (!body.slug) product.slug = slugify(body.name); }
+    if (body.slug) product.slug = body.slug;
+
+    ['price', 'salePrice', 'weight', 'description', 'shortDescription', 'materials', 'care', 'specifications',
+      'sizeGuide', 'estimatedDelivery', 'shippingNotice', 'returnPolicy', 'colors', 'status', 'isNew', 'isBestSeller']
+      .forEach((f) => { if (body[f] !== undefined) product[f] = body[f]; });
+
+    if (body.images) product.images = body.images.map((url, i) => ({ url, displayOrder: i }));
+
+    await product.save();
+
+    if (Array.isArray(body.sizes)) {
+      const existingVariants = await ProductVariant.find({ product: product._id });
+      const incomingSizeNames = body.sizes.map((s) => (typeof s === 'string' ? s : s.size));
+
+      for (const variant of existingVariants) {
+        if (!incomingSizeNames.includes(variant.size)) {
+          await Inventory.deleteOne({ variant: variant._id });
+          await variant.deleteOne();
         }
       }
 
-      return res.status(200).json(product);
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
+      for (const s of body.sizes) {
+        const sizeName = typeof s === 'string' ? s : s.size;
+        const quantity = typeof s === 'string' ? 0 : Number(s.quantity) || 0;
+        let variant = existingVariants.find((v) => v.size === sizeName);
+        if (!variant) {
+          const variantSku = `${product.sku}-${slugify(sizeName).toUpperCase()}`;
+          variant = await ProductVariant.create({ product: product._id, sku: variantSku, size: sizeName, color: null });
+          await Inventory.create({ variant: variant._id, sku: variantSku, availableQuantity: quantity });
+        } else {
+          const inv = await Inventory.findOne({ variant: variant._id });
+          if (inv && inv.availableQuantity !== quantity) {
+            const previousQty = inv.availableQuantity;
+            inv.availableQuantity = quantity;
+            await inv.save();
+            await StockAdjustmentLog.create({ sku: variant.sku, delta: quantity - previousQty, reason: 'manual_adjustment', actor: session.user.id, previousQty, newQty: quantity });
+          }
+        }
+      }
     }
+
+    await AuditLog.create({
+      adminUser: session.user.id, action: 'product.updated', targetEntity: 'Product', targetId: product.sku,
+      previousValue, newValue: { name: product.name, price: product.price, status: product.status },
+    });
+
+    return res.status(200).json(product);
   }
 
- if (req.method === "DELETE") {
-    const product = await Product.findById(id);
-    if (product?.images?.length) {
-      await Promise.all(product.images.map((url) => deleteFromCloudinary(url)));
+  if (req.method === 'DELETE') {
+    // DB Design's delete strategy: anything referenced by historical data
+    // is soft-deleted, never physically removed. A product with order
+    // history gets archived instead of deleted.
+    const hasOrders = await Order.exists({ 'items.product': product._id });
+    if (hasOrders) {
+      product.status = 'Archived';
+      await product.save();
+      await AuditLog.create({ adminUser: session.user.id, action: 'product.archived', targetEntity: 'Product', targetId: product.sku, previousValue: null, newValue: { status: 'Archived' } });
+      return res.status(200).json({ success: true, archived: true, message: 'Product has order history — archived instead of deleted.' });
     }
-    await Product.findByIdAndDelete(id);
-    return res.status(200).json({ success: true });
+
+    const variants = await ProductVariant.find({ product: product._id });
+    await Inventory.deleteMany({ variant: { $in: variants.map((v) => v._id) } });
+    await ProductVariant.deleteMany({ product: product._id });
+    await product.deleteOne();
+
+    await AuditLog.create({ adminUser: session.user.id, action: 'product.deleted', targetEntity: 'Product', targetId: product.sku, previousValue: { name: product.name }, newValue: null });
+    return res.status(200).json({ success: true, archived: false });
   }
 
-  res.setHeader("Allow", ["GET", "PUT", "DELETE"]);
-  return res.status(405).end();
+  return res.status(405).json({ error: 'Method not allowed' });
 }

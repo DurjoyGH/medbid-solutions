@@ -1,32 +1,19 @@
-import dbConnect from "@/lib/dbConnect";
-import Category from "@/models/Category";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+// pages/api/admin/categories/reorder.js
+import dbConnect from '@/lib/mongodb';
+import Category from '@/models/Category';
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
-  if (req.method !== "PUT") return res.status(405).end();
-  
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  const session = await requireAdmin(req, res, 'Categories');
+  if (!session) return;
   await dbConnect();
-  const session = await getServerSession(req, res, authOptions);
 
-  if (!session || !["super_admin", "editor", "order_manager"].includes(session.user.subRole)) {
-    return res.status(401).json({ error: "Unauthorized" });
+  const { orderedIds } = req.body;
+  if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+    return res.status(400).json({ error: 'orderedIds[] is required.' });
   }
 
-  try {
-    const { orderedIds } = req.body;
-    if (!orderedIds || !Array.isArray(orderedIds)) return res.status(400).json({ error: "Invalid data" });
-
-    const bulkOps = orderedIds.map((id, index) => ({
-      updateOne: {
-        filter: { _id: id },
-        update: { order: index }
-      }
-    }));
-
-    await Category.bulkWrite(bulkOps);
-    res.status(200).json({ success: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  await Promise.all(orderedIds.map((id, index) => Category.updateOne({ _id: id }, { displayOrder: index })));
+  return res.status(200).json({ success: true });
 }

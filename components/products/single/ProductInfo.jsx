@@ -24,10 +24,11 @@ export default function ProductInfo({ product }) {
       ? 'Low Stock — Order Soon'
       : 'In Stock';
 
-  const categoryName = product.category?.name ?? '';
+  const rootCategoryName = product.rootCategory?.name ?? '';
+  const typeName = product.category?.name ?? product.type ?? '';
   const brandName = product.brand?.name ?? product.brand ?? '';
 
-  const tags = [brandName, categoryName, product.type].filter(Boolean);
+  const tags = [brandName, rootCategoryName, typeName].filter(Boolean);
 
   const handleShare = () => {
     if (typeof window !== 'undefined') {
@@ -104,11 +105,11 @@ export default function ProductInfo({ product }) {
         </div>
         <div className="flex justify-between gap-4">
           <dt>Category</dt>
-          <dd>{categoryName || '—'}</dd>
+          <dd>{rootCategoryName || '—'}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>Product Type</dt>
-          <dd>{product.type || '—'}</dd>
+          <dd>{typeName || '—'}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>Tags</dt>

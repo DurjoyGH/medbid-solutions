@@ -1,21 +1,28 @@
 // hooks/useProducts.js
 import { useState, useEffect } from 'react';
-import { products as mockProducts } from '@/data/products/productsData';
+import axios from 'axios';
 
-// NOTE (MVP Step 1 — Frontend): Returns local mock data instead of calling
-// /api/products, so the Shop page's loading/error UI states stay wired up
-// but no longer depend on the database. Real DB-backed querying (with
-// category/brand/price filters applied server-side) returns in Step 2
-// (Database) / Step 3 (Backend).
-export default function useProducts() {
-  const [products, setProducts] = useState([]);
+export default function useProducts({ filters = {}, sort = 'most-relevant', page = 1, limit = 12 } = {}) {
+  const [data, setData] = useState({ products: [], total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
-  const [error] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    setProducts(mockProducts);
-    setLoading(false);
-  }, []);
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (!value || (Array.isArray(value) && value.length === 0)) return;
+      (Array.isArray(value) ? value : [value]).forEach((v) => params.append(key, v));
+    });
+    params.set('sort', sort);
+    params.set('page', page);
+    params.set('limit', limit);
 
-  return { products, loading, error };
+    setLoading(true);
+    axios.get(`/api/products?${params.toString()}`)
+      .then((res) => { setData(res.data); setError(null); })
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
+  }, [JSON.stringify(filters), sort, page, limit]);
+
+  return { ...data, loading, error };
 }

@@ -1,26 +1,22 @@
 // pages/api/products/[slug].js
-
-import dbConnect from '@/lib/dbConnect';
-import Product from '@/models/Product';
+import { getProductBySlug, getRelatedProducts } from '@/lib/services/productService';
+import Review from '@/models/Review';
 
 export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', ['GET']);
-    return res.status(405).end();
-  }
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { slug } = req.query;
+  const product = await getProductBySlug(req.query.slug);
+  if (!product) return res.status(404).json({ error: 'Product not found.' });
 
-  await dbConnect();
+  const [relatedProducts, reviews] = await Promise.all([
+    getRelatedProducts(product, 8),
+    Review.find({ product: product.id, status: 'Approved' }).populate('user', 'name').sort({ createdAt: -1 }).lean(),
+  ]);
 
-  const product = await Product.findOne({ slug, status: 'Active' })
-    .populate('category', 'name slug')
-    .populate('collection', 'name slug')
-    .lean();
-
-  if (!product) {
-    return res.status(404).json({ error: 'Product not found.' });
-  }
-
-  return res.status(200).json(product);
+  return res.status(200).json({
+    product,
+    relatedProducts,
+    reviews,
+    reviewsSummary: { average: product.averageRating, total: product.reviewCount },
+  });
 }

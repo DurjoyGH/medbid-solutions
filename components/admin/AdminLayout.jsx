@@ -204,11 +204,18 @@ export default function AdminLayout({ children }) {
   const { data: session } = useSession();
 
   useEffect(() => {
-    if (session?.user?.role === 'admin' || session?.user?.subRole) {
-      axios.get('/api/admin/orders/unread-count')
-        .then(res => setUnreadOrdersCount(res.data.count))
-        .catch(err => console.error(err));
-    }
+    const fetchCount = () => {
+      if (session?.user?.role === 'admin' || session?.user?.subRole) {
+        axios.get('/api/admin/orders/unread-count')
+          .then(res => setUnreadOrdersCount(res.data.count))
+          .catch(err => console.error(err));
+      }
+    };
+    
+    fetchCount();
+    
+    window.addEventListener('adminUnreadCountChanged', fetchCount);
+    return () => window.removeEventListener('adminUnreadCountChanged', fetchCount);
   }, [session, router.pathname]);
 
   const getPageTitle = () => {

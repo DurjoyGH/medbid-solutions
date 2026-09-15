@@ -1,15 +1,13 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
 import dbConnect from "@/lib/mongodb";
 import Order from "@/models/Order";
+import { requireAdmin } from '@/lib/auth/rbac';
+import { serializeOrder } from '@/lib/services/orderService';
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  if (req.method !== "PATCH" && req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   
-  const session = await getServerSession(req, res, authOptions);
-  if (!session || !["admin", "super_admin", "editor", "order_manager"].includes(session.user.role === 'admin' ? session.user.subRole : session.user.role)) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  const session = await requireAdmin(req, res, 'Orders');
+  if (!session) return;
 
   await dbConnect();
   try {
@@ -19,9 +17,12 @@ export default async function handler(req, res) {
       { orderId: id },
       { isRead: isRead },
       { new: true }
-    );
+    )
+    .populate('items.product', 'slug images')
+    .populate('user', 'name email');
+    
     if (!order) return res.status(404).json({ error: "Order not found" });
-    return res.status(200).json(order);
+    return res.status(200).json(serializeOrder(order));
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }

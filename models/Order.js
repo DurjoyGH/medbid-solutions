@@ -86,6 +86,7 @@ const OrderSchema = new mongoose.Schema(
     placedAt: { type: Date, default: Date.now },
     cancelledAt: { type: Date, default: null },
     inventoryRestored: { type: Boolean, default: false },
+    isRead: { type: Boolean, default: false },
   },
   MONEY_SCHEMA_OPTIONS
 );
@@ -115,4 +116,7 @@ export const ORDER_TRANSITIONS = {
   returned: [],
 };
 
-export default mongoose.models.Order || mongoose.model('Order', OrderSchema);
+if (mongoose.models.Order) {
+  delete mongoose.models.Order;
+}
+export default mongoose.model('Order', OrderSchema);

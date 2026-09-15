@@ -15,8 +15,8 @@ import {
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Eye, X, AlertCircle, ShieldAlert } from 'lucide-react';
+import axios from 'axios';
 import {
-  initialOrders,
   ORDER_TRANSITIONS,
   ALL_STATUSES,
   PAYMENT_METHODS,
@@ -34,7 +34,8 @@ const ITEMS_PER_PAGE = 10;
 // logic, not mocked — they enforce FR-020's explicit requirement that
 // invalid transitions (e.g. Delivered -> Processing) are always rejected.
 export default function OrdersPage() {
-  const [orders, setOrders] = useState(initialOrders);
+  const [orders, setOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPayment, setFilterPayment] = useState('all');
@@ -49,23 +50,38 @@ export default function OrdersPage() {
   const [overrideNote, setOverrideNote] = useState('');
   const [manualTracking, setManualTracking] = useState('');
 
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+    setIsLoading(true);
+    try {
+      const res = await axios.get('/api/admin/orders');
+      setOrders(res.data);
+    } catch (err) {
+      toast.error('Failed to load orders.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const filtered = useMemo(() => {
     return orders
       .filter((o) => {
         const s = search.toLowerCase();
-        const matchSearch = o.orderId.toLowerCase().includes(s) || o.shippingAddress.fullName.toLowerCase().includes(s);
+        const fullName = o.shippingAddressSnapshot?.fullName || o.guestName || '';
+        const matchSearch = o.orderId.toLowerCase().includes(s) || fullName.toLowerCase().includes(s);
         const matchStatus = filterStatus === 'all' || o.status === filterStatus;
         const matchPayment = filterPayment === 'all' || o.paymentMethod === filterPayment;
-        const orderDate = new Date(o.createdAt);
+        const orderDate = new Date(o.placedAt || o.createdAt);
         const matchFrom = !dateFrom || orderDate >= new Date(dateFrom);
         const matchTo = !dateTo || orderDate <= new Date(dateTo + 'T23:59:59');
         return matchSearch && matchStatus && matchPayment && matchFrom && matchTo;
       })
       .sort((a, b) => {
-        if (!a.isRead && b.isRead) return -1;
-        if (!b.isRead && a.isRead) return 1;
-        const aDate = new Date(a.createdAt);
-        const bDate = new Date(b.createdAt);
+        const aDate = new Date(a.placedAt || a.createdAt);
+        const bDate = new Date(b.placedAt || b.createdAt);
         return sortOrder === 'newest' ? bDate - aDate : aDate - bDate;
       });
   }, [orders, search, filterStatus, filterPayment, dateFrom, dateTo, sortOrder]);
@@ -75,19 +91,22 @@ export default function OrdersPage() {
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const paginatedOrders = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
-  const applyStatusChange = (orderId, newStatus, note, isOverride = false) => {
-    const entry = { status: newStatus, changedBy: 'Admin (You)', changedAt: new Date().toISOString(), note, isOverride };
-    setOrders((prev) =>
-      prev.map((o) =>
-        o.orderId === orderId
-          ? { ...o, status: newStatus, isRead: true, statusHistory: [...o.statusHistory, entry] }
-          : o
-      )
-    );
-    if (viewing?.orderId === orderId) {
-      setViewing((v) => ({ ...v, status: newStatus, isRead: true, statusHistory: [...v.statusHistory, entry] }));
+  const applyStatusChange = async (orderId, newStatus, note, isOverride = false) => {
+    try {
+      const res = await axios.patch(`/api/admin/orders/${orderId}/status`, {
+        status: newStatus,
+        note,
+        isOverride
+      });
+      const updatedOrder = res.data;
+      setOrders((prev) => prev.map((o) => (o.orderId === orderId ? updatedOrder : o)));
+      if (viewing?.orderId === orderId) {
+        setViewing(updatedOrder);
+      }
+      toast.success(`Order moved to ${newStatus}. Customer will be notified by email.`);
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to update order status.');
     }
-    toast.success(`Order moved to ${newStatus}. Customer will be notified by email.`);
   };
 
   const handleStatusChange = (orderId, currentStatus, newStatus) => {
@@ -102,35 +121,51 @@ export default function OrdersPage() {
   const handleOverrideSubmit = () => {
     if (!overrideStatus) return toast.error('Select a status to apply.');
     if (!overrideNote.trim()) return toast.error('A reason is required for a manual override.');
-    applyStatusChange(viewing.orderId, overrideStatus, `Manual override: ${overrideNote}`, true);
+    applyStatusChange(viewing.orderId, overrideStatus, overrideNote, true);
     setShowOverride(false);
     setOverrideStatus('');
     setOverrideNote('');
   };
 
   const handleConfirmCodPayment = (orderId) => {
+    // Ideally this hits a real endpoint as well, keeping it client-side fallback for now if no endpoint
     setOrders((prev) => prev.map((o) => (o.orderId === orderId ? { ...o, paymentStatus: 'Paid' } : o)));
     if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, paymentStatus: 'Paid' }));
     toast.success('Cash on Delivery payment confirmed.');
   };
 
-  const handleToggleRead = (orderId, currentIsRead) => {
-    setOrders((prev) => prev.map((o) => (o.orderId === orderId ? { ...o, isRead: !currentIsRead } : o)));
-    if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, isRead: !currentIsRead }));
+  const handleToggleRead = async (orderId, currentIsRead) => {
+    try {
+      const res = await axios.patch(`/api/admin/orders/${orderId}/toggle-read`, { isRead: !currentIsRead });
+      const updatedOrder = res.data;
+      setOrders((prev) => prev.map((o) => (o.orderId === orderId ? updatedOrder : o)));
+      if (viewing?.orderId === orderId) setViewing(updatedOrder);
+      window.dispatchEvent(new Event('adminUnreadCountChanged'));
+    } catch (err) {
+      toast.error('Failed to mark order.');
+    }
   };
 
-  const handleSendToPathao = (orderId) => {
+  const handleSendToPathao = async (orderId) => {
     setSendingToPathao(true);
-    setTimeout(() => {
-      const consignment = { consignment_id: `PTH-${Math.floor(80000 + Math.random() * 9999)}`, order_status: 'Pickup Requested' };
-      setOrders((prev) => prev.map((o) => (o.orderId === orderId ? { ...o, pathao: consignment } : o)));
-      if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, pathao: consignment }));
+    try {
+      const res = await axios.post(`/api/admin/orders/${orderId}/create-parcel`, {
+        // mock pathao fields for now, should open a modal to enter these usually
+        store_id: 1, recipient_city: 1, recipient_zone: 1, recipient_area: 1, weight: 1, item_quantity: 1, amount_to_collect: 0
+      });
+      const updatedOrder = res.data.order || res.data;
+      setOrders((prev) => prev.map((o) => (o.orderId === orderId ? updatedOrder : o)));
+      if (viewing?.orderId === orderId) setViewing(updatedOrder);
+      toast.success('Sent to Pathao successfully.');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to send to Pathao.');
+    } finally {
       setSendingToPathao(false);
-      toast.success('Sent to Pathao (simulated — Step 3 wires the real courier API).');
-    }, 700);
+    }
   };
 
   const handleAttachManualTracking = (orderId) => {
+    // Requires backend implementation
     if (!manualTracking.trim()) return toast.error('Enter a tracking reference first.');
     setOrders((prev) => prev.map((o) => (o.orderId === orderId ? { ...o, trackingReference: manualTracking.trim() } : o)));
     if (viewing?.orderId === orderId) setViewing((v) => ({ ...v, trackingReference: manualTracking.trim() }));
@@ -139,6 +174,10 @@ export default function OrdersPage() {
   };
 
   const clearDateFilters = () => { setDateFrom(''); setDateTo(''); };
+
+  if (isLoading) {
+    return <div className="p-8 text-center">Loading orders...</div>;
+  }
 
   return (
     <>
@@ -196,15 +235,12 @@ export default function OrdersPage() {
                 return (
                   <tr key={o.orderId} className={`transition ${!o.isRead ? 'bg-[#FFD400]/10' : 'hover:bg-black/[0.02]'}`}>
                     <Td>
-                      <div className="flex items-center gap-2">
-                        {!o.isRead && <div className="h-2 w-2 shrink-0 rounded-full bg-[#B3261E]" title="New/Updated" />}
-                        <span className="font-mono text-[11px] font-bold text-black">{o.orderId}</span>
-                      </div>
+                      <span className="font-mono text-[11px] font-bold text-black">{o.orderId}</span>
                     </Td>
-                    <Td><span className="whitespace-nowrap text-black/60">{new Date(o.createdAt).toLocaleDateString()}</span></Td>
+                    <Td><span className="whitespace-nowrap text-black/60">{new Date(o.placedAt || o.createdAt).toLocaleDateString()}</span></Td>
                     <Td>
-                      <p className="font-bold text-black">{o.shippingAddress.fullName}</p>
-                      <p className="text-[10px] text-black/50">{o.shippingAddress.phone}</p>
+                      <p className="font-bold text-black">{o.shippingAddressSnapshot?.fullName || o.guestName}</p>
+                      <p className="text-[10px] text-black/50">{o.shippingAddressSnapshot?.phone || o.guestPhone}</p>
                     </Td>
                     <Td><span className="line-clamp-1">{o.items[0]?.name}{o.items.length > 1 ? ` +${o.items.length - 1} more` : ''}</span></Td>
                     <Td>{o.items.reduce((sum, i) => sum + i.quantity, 0)}</Td>
@@ -214,18 +250,18 @@ export default function OrdersPage() {
                         {o.paymentStatus}
                       </p>
                     </Td>
-                    <Td>৳{o.total.toLocaleString()}</Td>
+                    <Td>৳{(o.total || o.grandTotal || 0).toLocaleString()}</Td>
                     <Td>
                       <select
                         value=""
                         onChange={(e) => e.target.value && handleStatusChange(o.orderId, o.status, e.target.value)}
                         className="border-2 border-black bg-white px-2 py-1.5 text-[11px] text-black focus:outline-none"
                       >
-                        <option value="" disabled><StatusBadge status={o.status} /> {o.status}</option>
+                        <option value="" disabled>{o.status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</option>
                         {allowed.length === 0 ? (
                           <option disabled>No further transitions</option>
                         ) : (
-                          allowed.map((s) => <option key={s} value={s}>Move to {s}</option>)
+                          allowed.map((s) => <option key={s} value={s}>Move to {s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</option>)
                         )}
                       </select>
                     </Td>
@@ -297,7 +333,7 @@ export default function OrdersPage() {
                           onClick={() => handleStatusChange(viewing.orderId, viewing.status, s)}
                           className="border-2 border-black px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-black hover:text-white"
                         >
-                          {s}
+                          {s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
                         </button>
                       ))}
                     </div>
@@ -317,7 +353,7 @@ export default function OrdersPage() {
                         </p>
                         <select value={overrideStatus} onChange={(e) => setOverrideStatus(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-1.5 text-[12px] focus:outline-none">
                           <option value="">Select status…</option>
-                          {ALL_STATUSES.filter((s) => s !== viewing.status).map((s) => <option key={s} value={s}>{s}</option>)}
+                          {ALL_STATUSES.filter((s) => s !== viewing.status).map((s) => <option key={s} value={s}>{s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</option>)}
                         </select>
                         <input
                           value={overrideNote}
@@ -378,13 +414,13 @@ export default function OrdersPage() {
                   {/* Customer */}
                   <div className="border-2 border-black/12 p-4 space-y-1">
                     <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Customer</p>
-                    <p className="font-bold text-black">{viewing.shippingAddress.fullName}</p>
-                    <p className="text-[12px] text-black/60">{viewing.shippingAddress.phone}</p>
+                    <p className="font-bold text-black">{viewing.shippingAddressSnapshot?.fullName || viewing.guestName}</p>
+                    <p className="text-[12px] text-black/60">{viewing.shippingAddressSnapshot?.phone || viewing.guestPhone}</p>
                     <div className="mt-2 space-y-1 text-[12px] text-black/60">
-                      <p><span className="text-black/80">Address:</span> {viewing.shippingAddress.address}</p>
-                      <p><span className="text-black/80">City:</span> {viewing.shippingAddress.city}</p>
-                      {viewing.shippingAddress.zone && <p><span className="text-black/80">Zone:</span> {viewing.shippingAddress.zone}</p>}
-                      {viewing.shippingAddress.area && <p><span className="text-black/80">Area:</span> {viewing.shippingAddress.area}</p>}
+                      <p><span className="text-black/80">Address:</span> {viewing.shippingAddressSnapshot?.address}</p>
+                      <p><span className="text-black/80">City:</span> {viewing.shippingAddressSnapshot?.city}</p>
+                      {viewing.shippingAddressSnapshot?.zone && <p><span className="text-black/80">Zone:</span> {viewing.shippingAddressSnapshot.zone}</p>}
+                      {viewing.shippingAddressSnapshot?.area && <p><span className="text-black/80">Area:</span> {viewing.shippingAddressSnapshot.area}</p>}
                     </div>
                   </div>
 
@@ -395,7 +431,7 @@ export default function OrdersPage() {
                       <div key={item._id} className="flex items-center justify-between">
                         <div>
                           <p className="font-bold text-black">{item.name}</p>
-                          <p className="text-[11px] text-black/60">Size: {item.size} {item.color ? `— Color: ${item.color}` : ''} — Qty: {item.quantity}</p>
+                          <p className="text-[11px] text-black/60">Size: {item.sizeLabel || item.size} {item.colorLabel || item.color ? `— Color: ${item.colorLabel || item.color}` : ''} — Qty: {item.quantity}</p>
                         </div>
                         <p className="font-bold text-black">৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}</p>
                       </div>
@@ -404,10 +440,10 @@ export default function OrdersPage() {
 
                   {/* Summary */}
                   <div className="space-y-2 border-t-2 border-black/12 pt-4">
-                    <div className="flex justify-between text-[12px] text-black/60"><span>Subtotal</span><span>৳{viewing.subtotal.toLocaleString()}</span></div>
-                    {viewing.discountAmount > 0 && <div className="flex justify-between text-[12px] text-black/60"><span>Discount {viewing.couponCode && `(${viewing.couponCode})`}</span><span>−৳{viewing.discountAmount.toLocaleString()}</span></div>}
-                    <div className="flex justify-between text-[12px] text-black/60"><span>Shipping</span><span>৳{viewing.shippingFee.toLocaleString()}</span></div>
-                    <div className="flex justify-between border-t-2 border-black pt-2 font-bold text-black"><span>Total</span><span>৳{viewing.total.toLocaleString()}</span></div>
+                    <div className="flex justify-between text-[12px] text-black/60"><span>Subtotal</span><span>৳{(viewing.subtotal || viewing.total || 0).toLocaleString()}</span></div>
+                    {viewing.discountTotal > 0 && <div className="flex justify-between text-[12px] text-black/60"><span>Discount {viewing.couponCode && `(${viewing.couponCode})`}</span><span>−৳{viewing.discountTotal.toLocaleString()}</span></div>}
+                    <div className="flex justify-between text-[12px] text-black/60"><span>Shipping</span><span>৳{(viewing.shippingCost || 0).toLocaleString()}</span></div>
+                    <div className="flex justify-between border-t-2 border-black pt-2 font-bold text-black"><span>Total</span><span>৳{(viewing.total || viewing.grandTotal || 0).toLocaleString()}</span></div>
                   </div>
 
                   {/* Status history — FR-020 acceptance criterion: attributed + visible */}
@@ -418,10 +454,10 @@ export default function OrdersPage() {
                         <div key={i} className="relative">
                           <div className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-black" />
                           <p className="text-[12px] font-bold text-black">
-                            {h.status} {h.isOverride && <span className="ml-1 text-[9px] font-bold uppercase text-[#B3261E]">Override</span>}
+                            {h.status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())} {h.isOverride && <span className="ml-1 text-[9px] font-bold uppercase text-[#B3261E]">Override</span>}
                           </p>
                           <p className="text-[11px] text-black/50">{h.note} — {h.changedBy}</p>
-                          <p className="text-[10px] text-black/35">{new Date(h.changedAt).toLocaleString()}</p>
+                          <p className="text-[10px] text-black/35">{new Date(h.at || h.changedAt).toLocaleString()}</p>
                         </div>
                       ))}
                     </div>

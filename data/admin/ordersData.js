@@ -176,12 +176,19 @@ export const initialOrders = [
 // Matches FR-011's rule that status never moves backward except through an
 // explicit, audit-logged administrative override (see ORDER_OVERRIDE below).
 export const ORDER_TRANSITIONS = {
-  Processing: ['Shipped', 'Cancelled'],
-  Shipped: ['Delivered'],
-  Delivered: ['Returned'],
-  Cancelled: [],
-  Returned: [],
+  pending_payment: ['placed', 'cancelled'],
+  placed: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['out_for_delivery'],
+  out_for_delivery: ['delivered'],
+  delivered: ['returned'],
+  cancelled: [],
+  returned: [],
 };
 
-export const ALL_STATUSES = ['Processing', 'Shipped', 'Delivered', 'Cancelled', 'Returned'];
+export const ALL_STATUSES = [
+  'pending_payment', 'placed', 'confirmed', 'processing',
+  'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'returned'
+];
 export const PAYMENT_METHODS = ['Cash on Delivery', 'bKash', 'Nagad', 'Rocket', 'Card', 'SSLCommerz', 'Bank Transfer'];

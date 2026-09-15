@@ -1,26 +1,26 @@
-//pages/api/admin/orders/index.js
-
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+// pages/api/admin/orders/index.js
 import dbConnect from "@/lib/mongodb";
 import Order from "@/models/Order";
+import { requireAdmin } from '@/lib/auth/rbac';
+import { serializeOrder } from '@/lib/services/orderService';
 
 export default async function handler(req, res) {
-  const session = await getServerSession(req, res, authOptions);
-  if (!session || session.user.role !== "admin") {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+  
+  const session = await requireAdmin(req, res, 'Orders');
+  if (!session) return;
+  
   await dbConnect();
 
-  if (req.method === "GET") {
-    try {
-      const orders = await Order.find({}).sort({ createdAt: -1 });
-      return res.status(200).json(orders);
-    } catch (error) {
-      return res.status(500).json({ error: error.message });
-    }
+  try {
+    const orders = await Order.find({})
+      .populate('items.product', 'slug images')
+      .populate('user', 'name email')
+      .sort({ createdAt: -1 })
+      .lean();
+      
+    return res.status(200).json(orders.map(serializeOrder));
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
-
-  return res.status(405).json({ error: "Method not allowed" });
 }

@@ -29,20 +29,26 @@
 @layer utilities {
   .theme-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(10, 10, 10, 0.4) rgba(10, 10, 10, 0.05);
+    scrollbar-color: #0a0a0a #f5f5f5;
   }
   .theme-scrollbar::-webkit-scrollbar {
-    width: 6px;
+    width: 10px;
   }
   .theme-scrollbar::-webkit-scrollbar-track {
-    background: rgba(10, 10, 10, 0.05);
+    background: #f5f5f5;
+    border-left: 2px solid #0a0a0a;
   }
   .theme-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(10, 10, 10, 0.4);
-    border-radius: 4px;
+    background: #0a0a0a;
   }
   .theme-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(10, 10, 10, 0.6);
+    background: repeating-linear-gradient(
+      -45deg,
+      #ffd400,
+      #ffd400 4px,
+      #0a0a0a 4px,
+      #0a0a0a 8px
+    );
   }
 
   /* Hazard corner tick — the NovaMart signature mark */

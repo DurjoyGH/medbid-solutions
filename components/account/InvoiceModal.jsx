@@ -67,10 +67,10 @@ export default function InvoiceModal({ order, onClose }) {
           <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
             <div>
               <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/50">Billed To</h3>
-              <p className="text-base font-bold">{order.shippingAddress?.fullName}</p>
-              <p className="mt-1 text-sm text-black/70">{order.shippingAddress?.address}</p>
-              <p className="text-sm text-black/70">{order.shippingAddress?.city}</p>
-              <p className="mt-2 text-sm text-black/70">Phone: {order.shippingAddress?.phone}</p>
+              <p className="text-base font-bold">{order.shippingAddressSnapshot?.fullName || order.guestName}</p>
+              <p className="mt-1 text-sm text-black/70">{order.shippingAddressSnapshot?.address}</p>
+              <p className="text-sm text-black/70">{order.shippingAddressSnapshot?.city}</p>
+              <p className="mt-2 text-sm text-black/70">Phone: {order.shippingAddressSnapshot?.phone || order.guestPhone}</p>
             </div>
             <div className="sm:text-right">
               <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/50">Payment Method</h3>
@@ -92,7 +92,7 @@ export default function InvoiceModal({ order, onClose }) {
                   <div>
                     <p className="font-bold text-black font-sans">{item.name}</p>
                     <p className="text-xs text-black/50">
-                      {item.color ? `${item.color} · ${item.size}` : item.size}
+                      {item.colorLabel ? `${item.colorLabel} · ${item.sizeLabel}` : item.sizeLabel}
                     </p>
                   </div>
                   <div className="text-center">{item.quantity}</div>
@@ -108,15 +108,15 @@ export default function InvoiceModal({ order, onClose }) {
                 <span className="text-black/60 font-sans">Subtotal</span>
                 <span>৳{(order.subtotal || order.total).toLocaleString()}</span>
               </div>
-              {order.discountAmount > 0 && (
+              {order.discountTotal > 0 && (
                 <div className="flex justify-between text-[#2E6B34]">
                   <span className="font-sans">Discount {order.couponCode ? `(${order.couponCode})` : ''}</span>
-                  <span>-৳{order.discountAmount.toLocaleString()}</span>
+                  <span>-৳{order.discountTotal.toLocaleString()}</span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span className="text-black/60 font-sans">Shipping</span>
-                <span>৳{(order.shippingFee || 0).toLocaleString()}</span>
+                <span>৳{(order.shippingCost || 0).toLocaleString()}</span>
               </div>
               <div className="mt-4 flex justify-between border-t-2 border-black pt-4">
                 <span className="font-['Archivo'] font-bold text-xl font-sans">Total</span>

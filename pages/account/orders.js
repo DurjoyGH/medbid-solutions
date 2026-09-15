@@ -98,7 +98,7 @@ function OrderRow({ order}) {
                       {item.name}
                     </Link>
                     <p className="mt-0.5 text-[11px] text-black/50">
-                      {item.color ? `${item.color} · ${item.size}` : item.size} · Qty: {item.quantity}
+                      {item.colorLabel ? `${item.colorLabel} · ${item.sizeLabel}` : item.sizeLabel} · Qty: {item.quantity}
                     </p>
                   </div>
                   <p className="text-sm font-mono text-black">

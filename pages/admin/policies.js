@@ -1,5 +1,5 @@
 // pages/admin/policies.js
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import {
@@ -16,7 +16,9 @@ import {
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Save, Plus, Pencil, Trash2, X, ArrowUp, ArrowDown, ExternalLink } from 'lucide-react';
-import { initialPolicies, initialFaqs, initialAbout, FAQ_CATEGORIES } from '@/data/admin/policiesData';
+import axios from 'axios';
+import { FAQ_CATEGORIES } from '@/data/admin/policiesData';
+import useConfirm from '@/hooks/useConfirm';
 
 const TABS = ['policies', 'faqs', 'about'];
 const emptyFaq = { question: '', answer: '', category: FAQ_CATEGORIES[0], isActive: true };
@@ -26,28 +28,59 @@ const emptyFaq = { question: '', answer: '', category: FAQ_CATEGORIES[0], isActi
 // Design doc's faq_entries table for FAQs, plus a Policy/About content
 // model) is Step 2 (Database) / Step 3 (Backend).
 export default function PoliciesAdminPage() {
+  const { confirmDelete, ConfirmModal } = useConfirm();
   const [activeTab, setActiveTab] = useState('policies');
+  const [isLoading, setIsLoading] = useState(true);
 
-  const [policies, setPolicies] = useState(initialPolicies);
-  const [activePolicyId, setActivePolicyId] = useState(initialPolicies[0].id);
-  const activePolicy = policies.find((p) => p.id === activePolicyId);
+  const [policies, setPolicies] = useState([]);
+  const [activePolicyId, setActivePolicyId] = useState(null);
 
-  const [faqs, setFaqs] = useState(initialFaqs);
+  const [faqs, setFaqs] = useState([]);
   const [faqSearch, setFaqSearch] = useState('');
   const [faqCategoryFilter, setFaqCategoryFilter] = useState('all');
   const [showFaqForm, setShowFaqForm] = useState(false);
   const [editingFaqId, setEditingFaqId] = useState(null);
   const [faqForm, setFaqForm] = useState(emptyFaq);
 
-  const [about, setAbout] = useState(initialAbout);
+  const [about, setAbout] = useState({ title: '', subtitle: '', body: '', missionStatement: '' });
+
+  const activePolicy = policies.find((p) => p.id === activePolicyId) || null;
+
+  const fetchContent = async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.get('/api/admin/policies');
+      setPolicies(res.data.policies || []);
+      if (res.data.policies?.length > 0 && !activePolicyId) {
+        setActivePolicyId(res.data.policies[0].id);
+      }
+      setFaqs(res.data.faqs || []);
+      if (res.data.about) setAbout(res.data.about);
+    } catch (err) {
+      toast.error('Failed to load content.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchContent();
+  }, []);
 
   const updateActivePolicy = (field, value) => {
     setPolicies((prev) => prev.map((p) => (p.id === activePolicyId ? { ...p, [field]: value } : p)));
   };
 
-  const handleSavePolicy = () => {
-    setPolicies((prev) => prev.map((p) => (p.id === activePolicyId ? { ...p, lastUpdated: new Date().toISOString().slice(0, 10) } : p)));
-    toast.success('Policy saved (local only — not yet persisted).');
+  const handleSavePolicy = async () => {
+    if (!activePolicy) return;
+    const toastId = toast.loading('Saving policy...');
+    try {
+      await axios.put('/api/admin/policies', { type: 'policy', data: activePolicy });
+      setPolicies((prev) => prev.map((p) => (p.id === activePolicyId ? { ...p, lastUpdated: new Date().toISOString().slice(0, 10) } : p)));
+      toast.success('Policy saved successfully.', { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save policy.', { id: toastId });
+    }
   };
 
   const filteredFaqs = faqs
@@ -62,41 +95,79 @@ export default function PoliciesAdminPage() {
   const openNewFaq = () => { setFaqForm(emptyFaq); setEditingFaqId(null); setShowFaqForm(true); };
   const openEditFaq = (f) => { setFaqForm({ question: f.question, answer: f.answer, category: f.category, isActive: f.isActive }); setEditingFaqId(f.id); setShowFaqForm(true); };
 
-  const handleDeleteFaq = (id) => {
-    if (!confirm('Delete this FAQ entry?')) return;
-    setFaqs((prev) => prev.filter((f) => f.id !== id));
-    toast.success('FAQ deleted (local only — not yet persisted).');
-  };
-
-  const handleSaveFaq = () => {
-    if (!faqForm.question.trim() || !faqForm.answer.trim()) return toast.error('Question and answer are required.');
-
-    if (editingFaqId) {
-      setFaqs((prev) => prev.map((f) => (f.id === editingFaqId ? { ...f, ...faqForm } : f)));
-    } else {
-      setFaqs((prev) => [...prev, { ...faqForm, id: `faq${Date.now()}`, order: prev.length }]);
-    }
-    setShowFaqForm(false);
-    toast.success(`FAQ ${editingFaqId ? 'updated' : 'created'} (local only — not yet persisted).`);
-  };
-
-  const toggleFaqActive = (id) => {
-    setFaqs((prev) => prev.map((f) => (f.id === id ? { ...f, isActive: !f.isActive } : f)));
-  };
-
-  const moveFaq = (id, direction) => {
-    setFaqs((prev) => {
-      const sorted = [...prev].sort((a, b) => a.order - b.order);
-      const idx = sorted.findIndex((f) => f.id === id);
-      const swapWith = direction === 'up' ? idx - 1 : idx + 1;
-      if (swapWith < 0 || swapWith >= sorted.length) return prev;
-      [sorted[idx].order, sorted[swapWith].order] = [sorted[swapWith].order, sorted[idx].order];
-      return sorted.map((f) => ({ ...f }));
+  const handleDeleteFaq = async (id) => {
+    confirmDelete(async () => {
+      const toastId = toast.loading('Deleting FAQ...');
+      try {
+        await axios.delete(`/api/admin/faqs/${id}`);
+        setFaqs((prev) => prev.filter((f) => f.id !== id));
+        toast.success('FAQ deleted.', { id: toastId });
+      } catch (err) {
+        toast.error(err.response?.data?.message || 'Failed to delete FAQ.', { id: toastId });
+      }
     });
   };
 
-  const handleSaveAbout = () => {
-    toast.success('About page saved (local only — not yet persisted).');
+  const handleSaveFaq = async () => {
+    if (!faqForm.question.trim() || !faqForm.answer.trim()) return toast.error('Question and answer are required.');
+
+    const toastId = toast.loading('Saving FAQ...');
+    try {
+      if (editingFaqId) {
+        const res = await axios.put(`/api/admin/faqs/${editingFaqId}`, faqForm);
+        setFaqs((prev) => prev.map((f) => (f.id === editingFaqId ? res.data : f)));
+      } else {
+        const payload = { ...faqForm, order: faqs.length };
+        const res = await axios.post('/api/admin/faqs', payload);
+        setFaqs((prev) => [...prev, res.data]);
+      }
+      setShowFaqForm(false);
+      toast.success(`FAQ ${editingFaqId ? 'updated' : 'created'} successfully.`, { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save FAQ.', { id: toastId });
+    }
+  };
+
+  const toggleFaqActive = async (id) => {
+    const faq = faqs.find((f) => f.id === id);
+    if (!faq) return;
+    
+    const toastId = toast.loading('Updating FAQ status...');
+    try {
+      const res = await axios.put(`/api/admin/faqs/${id}`, { ...faq, isActive: !faq.isActive });
+      setFaqs((prev) => prev.map((f) => (f.id === id ? res.data : f)));
+      toast.success(`FAQ ${!faq.isActive ? 'activated' : 'deactivated'}.`, { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update FAQ status.', { id: toastId });
+    }
+  };
+
+  const moveFaq = async (id, direction) => {
+    const sorted = [...faqs].sort((a, b) => a.order - b.order);
+    const idx = sorted.findIndex((f) => f.id === id);
+    const swapWith = direction === 'up' ? idx - 1 : idx + 1;
+    if (swapWith < 0 || swapWith >= sorted.length) return;
+    
+    [sorted[idx].order, sorted[swapWith].order] = [sorted[swapWith].order, sorted[idx].order];
+    const newFaqs = sorted.map((f) => ({ ...f }));
+    setFaqs(newFaqs); // optimistic update
+
+    try {
+      await axios.put('/api/admin/faqs', { orderedIds: newFaqs.sort((a,b) => a.order - b.order).map(f => f.id) });
+    } catch (err) {
+      toast.error('Failed to save new order.');
+      fetchContent();
+    }
+  };
+
+  const handleSaveAbout = async () => {
+    const toastId = toast.loading('Saving About page...');
+    try {
+      await axios.put('/api/admin/policies', { type: 'about', data: about });
+      toast.success('About page saved successfully.', { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save About page.', { id: toastId });
+    }
   };
 
   return (
@@ -252,6 +323,7 @@ export default function PoliciesAdminPage() {
             </div>
           </div>
         )}
+        <ConfirmModal />
       </div>
     </>
   );

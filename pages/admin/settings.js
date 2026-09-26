@@ -1,5 +1,5 @@
 // pages/admin/settings.js
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import {
@@ -14,6 +14,7 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Save, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { initialSettings, integrationStatus } from '@/data/admin/settingsData';
+import axios from 'axios';
 
 const TABS = ['general', 'tax-currency', 'orders-shipping', 'notifications', 'integrations', 'maintenance'];
 const TAB_LABELS = {
@@ -37,14 +38,49 @@ const TAB_LABELS = {
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('general');
   const [settings, setSettings] = useState(initialSettings);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        setIsLoading(true);
+        const res = await axios.get('/api/admin/settings');
+        // Merge with initialSettings to ensure all nested keys exist
+        setSettings((prev) => ({
+          ...prev,
+          general: { ...prev.general, ...res.data.general },
+          taxCurrency: { ...prev.taxCurrency, ...res.data.taxCurrency },
+          ordersShipping: { ...prev.ordersShipping, ...res.data.ordersShipping },
+          notifications: { ...prev.notifications, ...res.data.notifications },
+          maintenance: { ...prev.maintenance, ...res.data.maintenance },
+        }));
+      } catch (err) {
+        toast.error('Failed to load settings.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchSettings();
+  }, []);
 
   const updateSection = (section, field, value) => {
     setSettings((prev) => ({ ...prev, [section]: { ...prev[section], [field]: value } }));
   };
 
-  const handleSave = (section, label) => {
-    toast.success(`${label} settings saved (local only — not yet persisted).`);
+  const handleSave = async (section, label) => {
+    const toastId = toast.loading(`Saving ${label} settings...`);
+    try {
+      await axios.put('/api/admin/settings', {
+        section,
+        data: settings[section]
+      });
+      toast.success(`${label} settings saved successfully.`, { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || `Failed to save ${label} settings.`, { id: toastId });
+    }
   };
+
+  if (isLoading) return null;
 
   return (
     <>
@@ -143,12 +179,9 @@ export default function SettingsPage() {
                 onChange={(e) => updateSection('ordersShipping', 'cancellationWindowHours', Number(e.target.value))}
               />
             </AdminField>
-            <div className="flex items-start gap-2 border-2 border-dashed border-black/20 bg-white p-3 text-[10px] leading-relaxed text-black/50">
-              <AlertTriangle size={12} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
-              FR-010 currently enforces this as a hardcoded 12-hour constant in
-              <span className="mx-1 font-mono break-all">pages/api/orders/[id]/index.js</span> and the customer Orders page —
-              changing the value here won&apos;t affect real behavior until Step 3 reads it from persisted settings instead.
-            </div>
+            <p className="text-[10px] text-black/40 mt-2">
+              This controls the window of time after purchase during which a customer can cancel their order.
+            </p>
 
             <AdminField label="Return Window (days)">
               <AdminInput
@@ -167,7 +200,7 @@ export default function SettingsPage() {
               />
             </AdminField>
             <p className="text-[10px] text-black/40">
-              Currently hardcoded as ৳2,000 in the announcement bar and product shipping notices — same Step 3 wiring note as above applies.
+              Orders above this amount will automatically qualify for free shipping.
             </p>
 
             <AdminField label="Low Stock Threshold (units)">
@@ -213,8 +246,7 @@ export default function SettingsPage() {
               />
             </AdminField>
             <p className="text-[10px] text-black/40 break-words">
-              <span className="font-mono break-all">lib/email/emails.js</span> already has real <span className="font-mono break-all">sendAdminNewOrderAlert() / sendAdminRefundAlert()</span> functions — these
-              toggles are designed to gate those calls once wired up in Step 3.
+              These toggles control which alerts are sent out to the provided recipients list above.
             </p>
 
             <div className="flex justify-end border-t-2 border-black/10 pt-4">
@@ -251,10 +283,7 @@ export default function SettingsPage() {
             <SectionTitle>Maintenance Mode</SectionTitle>
             <div className="flex items-start gap-2.5 border-2 border-dashed border-black/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
               <AlertTriangle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
-              Unlike everything else on this page, this toggle already has a real consumer:
-              <span className="mx-1 font-mono break-all">components/layout/AnnouncementBar.jsx</span>
-              fetches <span className="mx-1 font-mono break-all">/api/settings</span> and shows a maintenance banner site-wide when
-              this is true. This is the single highest-value field to persist first in Step 2/3.
+              Maintenance mode immediately triggers a site-wide banner and informs customers that the store is temporarily unavailable.
             </div>
 
             <label className="flex cursor-pointer items-center gap-3 border-2 border-black p-4">

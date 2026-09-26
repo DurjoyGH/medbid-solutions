@@ -1,5 +1,5 @@
 // pages/admin/contact.js
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import {
@@ -15,7 +15,8 @@ import {
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Eye, X, Mail, Phone, Send, UserCheck } from 'lucide-react';
-import { initialInquiries, INQUIRY_STATUSES } from '@/data/admin/inquiriesData';
+import { INQUIRY_STATUSES } from '@/data/admin/inquiriesData';
+import axios from 'axios';
 
 // NOTE (MVP Step 1 — Frontend): Local state only, seeded with mock inquiries
 // — nothing persists across a refresh, and "Send Reply" is simulated. Real
@@ -25,7 +26,8 @@ import { initialInquiries, INQUIRY_STATUSES } from '@/data/admin/inquiriesData';
 // into lib/email/emails.js's existing sendContactReplyEmail() function,
 // which is already built for exactly this but currently unused.
 export default function ContactInquiriesPage() {
-  const [inquiries, setInquiries] = useState(initialInquiries);
+  const [inquiries, setInquiries] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [viewing, setViewing] = useState(null);
@@ -49,40 +51,64 @@ export default function ContactInquiriesPage() {
     Resolved: inquiries.filter((i) => i.status === 'Resolved').length,
   };
 
+  const fetchInquiries = async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.get('/api/admin/contact');
+      setInquiries(res.data);
+    } catch (err) {
+      toast.error('Failed to load inquiries.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchInquiries();
+  }, []);
+
   const openView = (inquiry) => { setViewing(inquiry); setReplyText(''); };
 
-  const handleAssignToSelf = (inquiry) => {
-    const updated = { ...inquiry, assignedTo: 'Admin (You)', status: inquiry.status === 'Open' ? 'In Progress' : inquiry.status };
-    setInquiries((prev) => prev.map((i) => (i.id === inquiry.id ? updated : i)));
-    setViewing(updated);
-    toast.success('Assigned to you.');
+  const handleAssignToSelf = async (inquiry) => {
+    const toastId = toast.loading('Assigning...');
+    try {
+      const res = await axios.put(`/api/admin/contact/${inquiry.id}`, { assignToMe: true });
+      setInquiries((prev) => prev.map((i) => (i.id === inquiry.id ? res.data : i)));
+      setViewing(res.data);
+      toast.success('Assigned to you.', { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to assign.', { id: toastId });
+    }
   };
 
-  const handleStatusChange = (inquiry, newStatus) => {
-    const updated = { ...inquiry, status: newStatus };
-    setInquiries((prev) => prev.map((i) => (i.id === inquiry.id ? updated : i)));
-    setViewing(updated);
-    toast.success(`Marked as ${newStatus}.`);
+  const handleStatusChange = async (inquiry, newStatus) => {
+    const toastId = toast.loading(`Marking as ${newStatus}...`);
+    try {
+      const res = await axios.put(`/api/admin/contact/${inquiry.id}`, { status: newStatus });
+      setInquiries((prev) => prev.map((i) => (i.id === inquiry.id ? res.data : i)));
+      setViewing(res.data);
+      toast.success(`Marked as ${newStatus}.`, { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update status.', { id: toastId });
+    }
   };
 
-  const handleSendReply = () => {
+  const handleSendReply = async () => {
     if (!replyText.trim()) return toast.error('Write a reply first.');
 
     setIsSending(true);
-    setTimeout(() => {
-      const reply = { by: 'Admin (You)', message: replyText.trim(), at: new Date().toISOString() };
-      const updated = {
-        ...viewing,
-        replies: [...viewing.replies, reply],
-        status: viewing.status === 'Open' ? 'In Progress' : viewing.status,
-        assignedTo: viewing.assignedTo || 'Admin (You)',
-      };
-      setInquiries((prev) => prev.map((i) => (i.id === viewing.id ? updated : i)));
-      setViewing(updated);
+    const toastId = toast.loading('Sending reply...');
+    try {
+      const res = await axios.post('/api/admin/contact/reply', { id: viewing.id, message: replyText.trim() });
+      setInquiries((prev) => prev.map((i) => (i.id === viewing.id ? res.data : i)));
+      setViewing(res.data);
       setReplyText('');
+      toast.success(`Reply sent to ${viewing.email}.`, { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to send reply.', { id: toastId });
+    } finally {
       setIsSending(false);
-      toast.success(`Reply sent to ${viewing.email} (simulated — Step 3 wires this to sendContactReplyEmail()).`);
-    }, 500);
+    }
   };
 
   return (

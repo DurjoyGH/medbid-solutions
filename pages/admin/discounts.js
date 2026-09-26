@@ -1,5 +1,5 @@
 // pages/admin/discounts.js
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import useConfirm from '@/hooks/useConfirm';
@@ -19,7 +19,8 @@ import {
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Plus, Pencil, Trash2, X, Tag, Percent } from 'lucide-react';
-import { initialCoupons, getEffectiveStatus } from '@/data/admin/couponsData';
+import { getEffectiveStatus } from '@/data/admin/couponsData';
+import axios from 'axios';
 
 const emptyForm = {
   code: '', type: 'Percentage', value: '', minOrder: '', usageLimit: '', maxUsagePerCustomer: '',
@@ -32,11 +33,29 @@ const emptyForm = {
 // customer/order) is Step 2 (Database) / Step 3 (Backend).
 export default function DiscountsPage() {
   const { confirmDelete, ConfirmModal } = useConfirm();
-  const [coupons, setCoupons] = useState(initialCoupons);
+  const [coupons, setCoupons] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    fetchCoupons();
+  }, []);
+
+  const fetchCoupons = async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.get('/api/admin/coupons');
+      setCoupons(res.data);
+    } catch (error) {
+      console.error('Error fetching coupons:', error);
+      toast.error('Failed to load coupons.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const withStatus = useMemo(
     () => coupons.map((c) => ({ ...c, effectiveStatus: getEffectiveStatus(c) })),
@@ -68,13 +87,19 @@ export default function DiscountsPage() {
   };
 
   const handleDelete = (id) => {
-    confirmDelete(() => {
-      setCoupons((prev) => prev.filter((d) => d.id !== id));
-      toast.success('Coupon deleted (local only — not yet persisted).');
+    confirmDelete(async () => {
+      try {
+        await axios.delete(`/api/admin/coupons/${id}`);
+        setCoupons((prev) => prev.filter((d) => d.id !== id));
+        toast.success('Coupon deleted.');
+      } catch (error) {
+        console.error('Error deleting coupon:', error);
+        toast.error('Failed to delete coupon.');
+      }
     });
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!form.code.trim() || !form.value) return toast.error('Code and value are required.');
     if (!form.validUntil) return toast.error('An expiry date ("Valid Until") is required.');
     if (form.validFrom && form.validUntil && form.validFrom > form.validUntil) {
@@ -90,17 +115,21 @@ export default function DiscountsPage() {
       maxUsagePerCustomer: Number(form.maxUsagePerCustomer) || 0,
     };
 
-    if (editingId) {
-      setCoupons((prev) => prev.map((d) => (d.id === editingId ? { ...d, ...payload } : d)));
-    } else {
-      if (coupons.some((c) => c.code === payload.code)) {
-        return toast.error('A coupon with this code already exists.');
+    try {
+      if (editingId) {
+        await axios.put(`/api/admin/coupons/${editingId}`, payload);
+        setCoupons((prev) => prev.map((d) => (d.id === editingId ? { ...d, ...payload } : d)));
+      } else {
+        const res = await axios.post('/api/admin/coupons', payload);
+        const newCoupon = { ...payload, id: res.data._id || `cp${Date.now()}`, used: 0 };
+        setCoupons((prev) => [newCoupon, ...prev]);
       }
-      setCoupons((prev) => [{ ...payload, id: `cp${Date.now()}`, used: 0 }, ...prev]);
+      setShowForm(false);
+      toast.success(`Coupon ${editingId ? 'updated' : 'created'}.`);
+    } catch (error) {
+      console.error('Error saving coupon:', error);
+      toast.error(error.response?.data?.message || 'Failed to save coupon.');
     }
-
-    setShowForm(false);
-    toast.success(`Coupon ${editingId ? 'updated' : 'created'} (local only — not yet persisted).`);
   };
 
   return (
@@ -127,7 +156,11 @@ export default function DiscountsPage() {
           <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search coupons…" />
         </AdminCard>
 
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="flex h-32 items-center justify-center">
+            <span className="text-sm text-black/50">Loading coupons...</span>
+          </div>
+        ) : filtered.length === 0 ? (
           <EmptyState message="No coupons found." />
         ) : (
           <AdminTable headers={['Code', 'Type', 'Value', 'Min. Order', 'Used / Limit', 'Per Customer', 'Valid Until', 'Status', '']}>

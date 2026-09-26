@@ -1,5 +1,5 @@
 // pages/admin/read-into.js
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -19,7 +19,8 @@ import {
   EmptyState,
 } from '@/components/admin/AdminShared';
 import { Plus, Pencil, Trash2, X, Upload, Eye, ArrowLeft } from 'lucide-react';
-import { blogPosts as seedPosts, blogCategories } from '@/data/blog/blogData';
+import axios from 'axios';
+import { blogCategories } from '@/data/blog/blogData';
 
 const autoSlug = (title) => title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
@@ -37,7 +38,8 @@ const emptyPost = {
 // Real persistence (a proper Blog model/API, matching FR-026's create/edit/
 // publish/unpublish requirement) is Step 2/3.
 export default function BlogAdminPage() {
-  const [posts, setPosts] = useState(seedPosts);
+  const [posts, setPosts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
@@ -45,6 +47,22 @@ export default function BlogAdminPage() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyPost);
   const [uploading, setUploading] = useState(false);
+
+  const fetchPosts = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.get('/api/admin/read-into');
+      setPosts(res.data);
+    } catch (err) {
+      toast.error('Failed to load posts.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
 
   const filtered = posts.filter((p) => {
     const s = search.toLowerCase();
@@ -57,16 +75,28 @@ export default function BlogAdminPage() {
   const openNew = () => { setForm(emptyPost); setEditingId(null); setView('editor'); };
   const openEdit = (post) => { setForm({ ...post, sections: post.sections.map((s) => ({ ...s })) }); setEditingId(post.id); setView('editor'); };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (!confirm('Delete this post? This cannot be undone.')) return;
-    setPosts((prev) => prev.filter((p) => p.id !== id));
-    toast.success('Post deleted (local only — not yet persisted).');
+    const toastId = toast.loading('Deleting post...');
+    try {
+      await axios.delete(`/api/admin/read-into/${id}`);
+      toast.success('Post deleted.', { id: toastId });
+      fetchPosts();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete post.', { id: toastId });
+    }
   };
 
-  const handleTogglePublish = (post) => {
+  const handleTogglePublish = async (post) => {
     const newStatus = post.status === 'Published' ? 'Draft' : 'Published';
-    setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, status: newStatus } : p)));
-    toast.success(newStatus === 'Published' ? 'Post published.' : 'Post unpublished — no longer visible on the live blog.');
+    const toastId = toast.loading(newStatus === 'Published' ? 'Publishing...' : 'Unpublishing...');
+    try {
+      await axios.put(`/api/admin/read-into/${post.id}`, { ...post, status: newStatus });
+      toast.success(newStatus === 'Published' ? 'Post published.' : 'Post unpublished — no longer visible on the live blog.', { id: toastId });
+      fetchPosts();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update status.', { id: toastId });
+    }
   };
 
   const handleImageUpload = async (e, callback) => {
@@ -92,22 +122,26 @@ export default function BlogAdminPage() {
   const removeSection = (i) => setForm((f) => ({ ...f, sections: f.sections.filter((_, idx) => idx !== i) }));
   const updateSection = (i, field, value) => setForm((f) => ({ ...f, sections: f.sections.map((s, idx) => (idx === i ? { ...s, [field]: value } : s)) }));
 
-  const handleSave = (publish) => {
+  const handleSave = async (publish) => {
     if (!form.title.trim()) return toast.error('Title is required.');
     if (!form.excerpt.trim()) return toast.error('Excerpt is required (shown on cards and used as a fallback SEO description).');
     if (!form.coverImage) return toast.error('Cover image is required.');
 
     const payload = { ...form, slug: form.slug || autoSlug(form.title), status: publish ? 'Published' : form.status };
 
-    if (editingId) {
-      setPosts((prev) => prev.map((p) => (p.id === editingId ? { ...p, ...payload } : p)));
-    } else {
-      if (posts.some((p) => p.slug === payload.slug)) return toast.error('A post with this title/slug already exists.');
-      setPosts((prev) => [{ ...payload, id: `b${Date.now()}` }, ...prev]);
+    const toastId = toast.loading('Saving post...');
+    try {
+      if (editingId) {
+        await axios.put(`/api/admin/read-into/${editingId}`, payload);
+      } else {
+        await axios.post('/api/admin/read-into', payload);
+      }
+      toast.success(`Post ${editingId ? 'updated' : 'created'} successfully.`, { id: toastId });
+      setView('list');
+      fetchPosts();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save post.', { id: toastId });
     }
-
-    setView('list');
-    toast.success(`Post ${editingId ? 'updated' : 'created'}${publish ? ' and published' : ' as draft'} (local only — not yet persisted).`);
   };
 
   // ---------------- List View ----------------

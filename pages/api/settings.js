@@ -10,7 +10,12 @@ export default async function handler(req, res) {
       if (!settings) {
         settings = await Settings.create({});
       }
-      return res.status(200).json(settings.general || {});
+      return res.status(200).json({
+        ...(settings.general || {}),
+        ...(settings.taxCurrency || {}),
+        ...(settings.ordersShipping || {}),
+        ...(settings.maintenance || {}),
+      });
     } catch (err) {
       return res.status(500).json({ error: err.message });
     }

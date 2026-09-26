@@ -1,5 +1,5 @@
 // pages/admin/customers.js
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import {
@@ -15,7 +15,7 @@ import {
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Eye, X, Mail, MapPin, CheckCircle2 } from 'lucide-react';
-import { customers as seedCustomers } from '@/data/admin/customersData';
+import axios from 'axios';
 
 // NOTE (MVP Step 1 — Frontend): Customer list is mock data, cross-referenced
 // with the mock Orders dataset (#8) so order history/totals here are
@@ -25,11 +25,29 @@ import { customers as seedCustomers } from '@/data/admin/customersData';
 // scoped to the logged-in user's own session, not an admin acting on
 // someone else's account). Real persistence is Step 2/3.
 export default function CustomersPage() {
-  const [customers, setCustomers] = useState(seedCustomers);
+  const [customers, setCustomers] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterVerified, setFilterVerified] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
   const [viewing, setViewing] = useState(null);
+
+  useEffect(() => {
+    fetchCustomers();
+  }, []);
+
+  const fetchCustomers = async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.get('/api/admin/customers');
+      setCustomers(res.data);
+    } catch (error) {
+      console.error('Error fetching customers:', error);
+      toast.error('Failed to load customers.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     return customers
@@ -46,14 +64,26 @@ export default function CustomersPage() {
       });
   }, [customers, search, filterVerified, sortBy]);
 
-  const handleResendVerification = (customer) => {
-    toast.success(`Verification email resent to ${customer.email} (simulated).`);
+  const handleResendVerification = async (customer) => {
+    try {
+      await axios.post(`/api/admin/customers/${customer.id}/resend-verification`);
+      toast.success(`Verification email resent to ${customer.email}.`);
+    } catch (error) {
+      console.error('Error resending email:', error);
+      toast.error(error.response?.data?.message || 'Failed to resend verification email.');
+    }
   };
 
-  const handleMarkVerified = (customer) => {
-    setCustomers((prev) => prev.map((c) => (c.id === customer.id ? { ...c, isVerified: true } : c)));
-    if (viewing?.id === customer.id) setViewing((v) => ({ ...v, isVerified: true }));
-    toast.success(`${customer.name} marked as verified (simulated).`);
+  const handleMarkVerified = async (customer) => {
+    try {
+      await axios.put(`/api/admin/customers/${customer.id}/verify`);
+      setCustomers((prev) => prev.map((c) => (c.id === customer.id ? { ...c, isVerified: true } : c)));
+      if (viewing?.id === customer.id) setViewing((v) => ({ ...v, isVerified: true }));
+      toast.success(`${customer.name} marked as verified.`);
+    } catch (error) {
+      console.error('Error marking as verified:', error);
+      toast.error('Failed to verify customer.');
+    }
   };
 
   return (
@@ -87,7 +117,11 @@ export default function CustomersPage() {
           </select>
         </AdminCard>
 
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="flex h-32 items-center justify-center">
+            <span className="text-sm text-black/50">Loading customers...</span>
+          </div>
+        ) : filtered.length === 0 ? (
           <EmptyState message="No customers found." />
         ) : (
           <AdminTable headers={['Customer', 'Phone', 'Joined', 'Orders', 'Total Spent', 'Account', '']}>

@@ -1,5 +1,5 @@
 // pages/admin/returns.js
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import {
@@ -15,7 +15,8 @@ import {
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Eye, X, AlertCircle, CheckCircle2, XCircle, Wallet } from 'lucide-react';
-import { initialReturns, getAllowedRefundMethods } from '@/data/admin/returnsData';
+import { getAllowedRefundMethods } from '@/data/admin/returnsData';
+import axios from 'axios';
 
 const STATUS_FILTERS = ['Pending Review', 'Approved', 'Rejected', 'Refunded', 'Store Credit Issued'];
 
@@ -27,7 +28,8 @@ const STATUS_FILTERS = ['Pending Review', 'Approved', 'Rejected', 'Refunded', 'S
 // workflow and the COD refund-method restriction below ARE real logic,
 // directly enforcing FR-012's stated flow and alt-flow rule.
 export default function ReturnsPage() {
-  const [returns, setReturns] = useState(initialReturns);
+  const [returns, setReturns] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [viewing, setViewing] = useState(null);
@@ -36,6 +38,23 @@ export default function ReturnsPage() {
   const [refundMethod, setRefundMethod] = useState('');
   const [showReject, setShowReject] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
+
+  useEffect(() => {
+    fetchReturns();
+  }, []);
+
+  const fetchReturns = async () => {
+    try {
+      setIsLoading(true);
+      const res = await axios.get('/api/admin/returns');
+      setReturns(res.data);
+    } catch (error) {
+      console.error('Error fetching returns:', error);
+      toast.error('Failed to load return requests.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     return returns.filter((r) => {
@@ -67,57 +86,95 @@ export default function ReturnsPage() {
     setShowApprove(false);
   };
 
-  const handleApproveSubmit = () => {
+  const handleApproveSubmit = async () => {
     if (!refundMethod) return toast.error('Select a refund method.');
 
     const isStoreCredit = refundMethod === 'Store Credit';
-    const now = new Date().toISOString();
     const amount = viewing.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
-    updateReturn(
-      viewing.id,
-      {
+    const actionText = isStoreCredit ? 'Store Credit Issued' : 'Approved';
+    const noteText = isStoreCredit
+      ? `Approved — ৳${amount.toLocaleString()} issued as store credit`
+      : `Approved — refund method: ${refundMethod}`;
+
+    try {
+      await axios.put(`/api/admin/returns/${viewing.id}`, {
         status: isStoreCredit ? 'Store Credit Issued' : 'Approved',
         refundMethod,
         refundAmount: amount,
-        reviewedBy: 'Admin (You)',
-        resolvedAt: isStoreCredit ? now : viewing.resolvedAt,
-      },
-      {
-        action: isStoreCredit ? 'Store Credit Issued' : 'Approved',
-        by: 'Admin (You)',
-        at: now,
-        note: isStoreCredit
-          ? `Approved — ৳${amount.toLocaleString()} issued as store credit`
-          : `Approved — refund method: ${refundMethod}`,
-      }
-    );
+        action: actionText,
+        note: noteText,
+      });
 
-    setShowApprove(false);
-    toast.success(isStoreCredit ? 'Store credit issued.' : 'Return approved — refund pending completion.');
+      updateReturn(
+        viewing.id,
+        {
+          status: isStoreCredit ? 'Store Credit Issued' : 'Approved',
+          refundMethod,
+          refundAmount: amount,
+          reviewedBy: 'Admin (You)',
+          resolvedAt: isStoreCredit ? new Date().toISOString() : viewing.resolvedAt,
+        },
+        {
+          action: actionText,
+          by: 'Admin (You)',
+          at: new Date().toISOString(),
+          note: noteText,
+        }
+      );
+
+      setShowApprove(false);
+      toast.success(isStoreCredit ? 'Store credit issued.' : 'Return approved — refund pending completion.');
+    } catch (error) {
+      console.error('Error approving return:', error);
+      toast.error('Failed to approve return.');
+    }
   };
 
-  const handleRejectSubmit = () => {
+  const handleRejectSubmit = async () => {
     if (!rejectReason.trim()) return toast.error('A reason is required to reject a return.');
 
-    updateReturn(
-      viewing.id,
-      { status: 'Rejected', reviewedBy: 'Admin (You)', resolvedAt: new Date().toISOString() },
-      { action: 'Rejected', by: 'Admin (You)', at: new Date().toISOString(), note: rejectReason.trim() }
-    );
+    try {
+      await axios.put(`/api/admin/returns/${viewing.id}`, {
+        status: 'Rejected',
+        action: 'Rejected',
+        note: rejectReason.trim(),
+      });
 
-    setShowReject(false);
-    toast.success('Return rejected.');
+      updateReturn(
+        viewing.id,
+        { status: 'Rejected', reviewedBy: 'Admin (You)', resolvedAt: new Date().toISOString() },
+        { action: 'Rejected', by: 'Admin (You)', at: new Date().toISOString(), note: rejectReason.trim() }
+      );
+
+      setShowReject(false);
+      toast.success('Return rejected.');
+    } catch (error) {
+      console.error('Error rejecting return:', error);
+      toast.error('Failed to reject return.');
+    }
   };
 
-  const handleMarkRefunded = () => {
-    const now = new Date().toISOString();
-    updateReturn(
-      viewing.id,
-      { status: 'Refunded', resolvedAt: now },
-      { action: 'Refunded', by: 'Admin (You)', at: now, note: `Refund of ৳${viewing.refundAmount.toLocaleString()} completed via ${viewing.refundMethod}` }
-    );
-    toast.success('Refund marked as completed.');
+  const handleMarkRefunded = async () => {
+    const noteText = `Refund of ৳${viewing.refundAmount.toLocaleString()} completed via ${viewing.refundMethod}`;
+    
+    try {
+      await axios.put(`/api/admin/returns/${viewing.id}`, {
+        status: 'Refunded',
+        action: 'Refunded',
+        note: noteText,
+      });
+
+      updateReturn(
+        viewing.id,
+        { status: 'Refunded', resolvedAt: new Date().toISOString() },
+        { action: 'Refunded', by: 'Admin (You)', at: new Date().toISOString(), note: noteText }
+      );
+      toast.success('Refund marked as completed.');
+    } catch (error) {
+      console.error('Error marking as refunded:', error);
+      toast.error('Failed to mark as refunded.');
+    }
   };
 
   const isTerminal = (status) => ['Rejected', 'Refunded', 'Store Credit Issued'].includes(status);
@@ -153,7 +210,11 @@ export default function ReturnsPage() {
           <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by order ID or customer name…" />
         </AdminCard>
 
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="flex h-32 items-center justify-center">
+            <span className="text-sm text-black/50">Loading returns...</span>
+          </div>
+        ) : filtered.length === 0 ? (
           <EmptyState message="No return requests match your filters." />
         ) : (
           <AdminTable headers={['Request ID', 'Order ID', 'Customer', 'Reason', 'Amount', 'Status', 'Requested', '']}>

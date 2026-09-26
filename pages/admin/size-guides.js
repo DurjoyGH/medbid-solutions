@@ -1,5 +1,5 @@
 // pages/admin/size-guides.js
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import useConfirm from '@/hooks/useConfirm';
@@ -17,27 +17,36 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Plus, Pencil, Trash2, X, Copy, AlertCircle } from 'lucide-react';
 import { CATEGORY_TAXONOMY } from '@/data/admin/catalogTaxonomy';
-import { initialTemplates } from '@/data/admin/sizeGuideTemplates';
+import axios from 'axios';
 
 const emptyTemplate = {
-  name: '', tag: '', description: '', tips: '',
+  name: '', category: '', description: '', tips: '',
   headers: ['Option', 'Details'],
   rows: [['', '']],
 };
-
-// NOTE (MVP Step 1 — Frontend): Local state only, seeded with mock starter
-// templates — nothing persists across a refresh yet. Real persistence
-// (a SizeGuideTemplate collection admins can maintain over time) is
-// Step 2/3 work. "Copy JSON" is genuinely functional (real clipboard write)
-// even without a backend, since applying it means pasting into a product's
-// own Size / Spec Guide field on the Products page.
 export default function SizeGuideTemplatesPage() {
   const { confirmDelete, ConfirmModal } = useConfirm();
-  const [templates, setTemplates] = useState(initialTemplates);
+  const [templates, setTemplates] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyTemplate);
-  const [expandedId, setExpandedId] = useState(initialTemplates[0]?.id || null);
+  const [expandedId, setExpandedId] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTemplates = async () => {
+      try {
+        setIsLoading(true);
+        const res = await axios.get('/api/admin/size-guides');
+        setTemplates(res.data);
+      } catch (err) {
+        toast.error('Failed to load size guide templates.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchTemplates();
+  }, []);
 
   const openNew = () => { setForm(emptyTemplate); setEditingId(null); setShowForm(true); };
   const openEdit = (t) => {
@@ -47,9 +56,15 @@ export default function SizeGuideTemplatesPage() {
   };
 
   const handleDelete = (id) => {
-    confirmDelete(() => {
-      setTemplates((prev) => prev.filter((t) => t.id !== id));
-      toast.success('Template deleted (local only — not yet persisted).');
+    confirmDelete(async () => {
+      const toastId = toast.loading('Deleting template...');
+      try {
+        await axios.delete(`/api/admin/size-guides/${id}`);
+        setTemplates((prev) => prev.filter((t) => t.id !== id));
+        toast.success('Template deleted successfully.', { id: toastId });
+      } catch (err) {
+        toast.error(err.response?.data?.message || 'Failed to delete template.', { id: toastId });
+      }
     });
   };
 
@@ -66,16 +81,24 @@ export default function SizeGuideTemplatesPage() {
   const updateCell = (ri, ci, val) => setForm((f) => ({ ...f, rows: f.rows.map((r, ri2) => (ri2 === ri ? r.map((c, ci2) => (ci2 === ci ? val : c)) : r)) }));
   const updateHeader = (ci, val) => setForm((f) => ({ ...f, headers: f.headers.map((h, i) => (i === ci ? val : h)) }));
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!form.name.trim()) return toast.error('Template name is required.');
 
-    if (editingId) {
-      setTemplates((prev) => prev.map((t) => (t.id === editingId ? { ...t, ...form } : t)));
-    } else {
-      setTemplates((prev) => [{ ...form, id: `tpl-${Date.now()}` }, ...prev]);
+    const toastId = toast.loading('Saving template...');
+    try {
+      if (editingId) {
+        const res = await axios.put(`/api/admin/size-guides/${editingId}`, form);
+        setTemplates((prev) => prev.map((t) => (t.id === editingId ? res.data : t)));
+        toast.success('Template updated successfully.', { id: toastId });
+      } else {
+        const res = await axios.post('/api/admin/size-guides', form);
+        setTemplates((prev) => [res.data, ...prev]);
+        toast.success('Template created successfully.', { id: toastId });
+      }
+      setShowForm(false);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save template.', { id: toastId });
     }
-    setShowForm(false);
-    toast.success(`Template ${editingId ? 'updated' : 'created'} (local only — not yet persisted).`);
   };
 
   return (
@@ -92,10 +115,8 @@ export default function SizeGuideTemplatesPage() {
         <div className="flex items-start gap-2.5 border-2 border-dashed border-black/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
           <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
           <p>
-            Every product now has its <strong>own</strong> Size / Spec Guide, editable directly on the Products page —
-            since a laptop's storage comparison and a jacket's size chart share nothing in common. Templates here are
-            just reusable starting points: use <strong>Copy JSON</strong> on a template, then paste it into a
-            product's Size / Spec Guide field when creating or editing it.
+            Templates are reusable starting points. Click <strong>Copy JSON</strong> on a template, then paste it into a
+            product's Size / Spec Guide field when creating or editing it on the Products page.
           </p>
         </div>
 
@@ -112,7 +133,7 @@ export default function SizeGuideTemplatesPage() {
                   >
                     <div>
                       <p className="font-bold text-black">{t.name}</p>
-                      {t.tag && <p className="text-[10px] uppercase tracking-[0.15em] text-black/50">{t.tag}</p>}
+                      {t.category && <p className="text-[10px] uppercase tracking-[0.15em] text-black/50">{t.category}</p>}
                     </div>
                   </button>
                   <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
@@ -178,8 +199,8 @@ export default function SizeGuideTemplatesPage() {
                   <AdminField label="Template Name" required>
                     <AdminInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Storage Capacity Comparison" />
                   </AdminField>
-                  <AdminField label="Tag (optional, for organizing the library only)">
-                    <select value={form.tag} onChange={(e) => setForm({ ...form, tag: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none">
+                  <AdminField label="Category Tag (optional)">
+                    <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none">
                       <option value="">No tag</option>
                       {CATEGORY_TAXONOMY.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}
                     </select>

@@ -1,5 +1,5 @@
 // pages/admin/accounts.js
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import {
@@ -19,7 +19,9 @@ import {
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { Plus, Pencil, Trash2, X, Lock, Unlock, ShieldAlert, AlertCircle } from 'lucide-react';
-import { initialRoles, initialAdminAccounts, PERMISSION_GROUPS } from '@/data/admin/rolesData';
+import { PERMISSION_GROUPS } from '@/data/admin/rolesData';
+import axios from 'axios';
+import useConfirm from '@/hooks/useConfirm';
 
 const emptyAccountForm = { name: '', email: '', role: 'viewer' };
 const emptyRoleForm = { name: '', description: '', permissions: [] };
@@ -33,11 +35,33 @@ const emptyRoleForm = { name: '', description: '', permissions: [] };
 // sendAdminInvitationEmail(to, password, role, name) function built for
 // exactly this — Step 3 should wire "Create Account" directly to it.
 export default function AdminAccountsPage() {
+  const { confirmDelete, ConfirmModal } = useConfirm();
   const [activeTab, setActiveTab] = useState('accounts');
+  const [isLoading, setIsLoading] = useState(true);
 
-  const [accounts, setAccounts] = useState(initialAdminAccounts);
-  const [roles, setRoles] = useState(initialRoles);
+  const [accounts, setAccounts] = useState([]);
+  const [roles, setRoles] = useState([]);
   const [search, setSearch] = useState('');
+
+  const fetchData = async () => {
+    try {
+      setIsLoading(true);
+      const [rRes, uRes] = await Promise.all([
+        axios.get('/api/admin/accounts/roles'),
+        axios.get('/api/admin/accounts/users')
+      ]);
+      setRoles(rRes.data);
+      setAccounts(uRes.data);
+    } catch (err) {
+      toast.error('Failed to load accounts and roles.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const [showAccountForm, setShowAccountForm] = useState(false);
   const [editingAccountId, setEditingAccountId] = useState(null);
@@ -57,44 +81,56 @@ export default function AdminAccountsPage() {
   const openNewAccount = () => { setAccountForm(emptyAccountForm); setEditingAccountId(null); setShowAccountForm(true); };
   const openEditAccount = (a) => { setAccountForm({ name: a.name, email: a.email, role: a.role }); setEditingAccountId(a.id); setShowAccountForm(true); };
 
-  const handleSaveAccount = () => {
+  const handleSaveAccount = async () => {
     if (!accountForm.name.trim() || !accountForm.email.trim()) return toast.error('Name and email are required.');
 
-    if (editingAccountId) {
-      setAccounts((prev) => prev.map((a) => (a.id === editingAccountId ? { ...a, ...accountForm } : a)));
-      toast.success('Account updated (local only — not yet persisted).');
-    } else {
-      const tempPassword = Math.random().toString(36).slice(-10);
-      setAccounts((prev) => [
-        ...prev,
-        { ...accountForm, id: `a${Date.now()}`, status: 'Active', lastLogin: null, createdAt: new Date().toISOString().slice(0, 10) },
-      ]);
-      toast.success(`Account created — invitation email simulated (temp password: ${tempPassword}).`);
+    const toastId = toast.loading('Saving account...');
+    try {
+      if (editingAccountId) {
+        const res = await axios.put(`/api/admin/accounts/users/${editingAccountId}`, accountForm);
+        setAccounts((prev) => prev.map((a) => (a.id === editingAccountId ? res.data : a)));
+        toast.success('Account updated successfully.', { id: toastId });
+      } else {
+        const res = await axios.post('/api/admin/accounts/users', accountForm);
+        setAccounts((prev) => [...prev, res.data]);
+        toast.success(`Account created — an invitation email was sent to ${res.data.email}.`, { id: toastId });
+      }
+      setShowAccountForm(false);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save account.', { id: toastId });
     }
-    setShowAccountForm(false);
   };
 
-  const toggleAccountLock = (a) => {
+  const toggleAccountLock = async (a) => {
     const newStatus = a.status === 'Active' ? 'Locked' : 'Active';
-    setAccounts((prev) => prev.map((x) => (x.id === a.id ? { ...x, status: newStatus } : x)));
-    toast.success(newStatus === 'Locked' ? `${a.name}'s access has been locked.` : `${a.name}'s access has been restored.`);
+    const toastId = toast.loading('Updating account status...');
+    try {
+      const res = await axios.put(`/api/admin/accounts/users/${a.id}`, { status: newStatus });
+      setAccounts((prev) => prev.map((x) => (x.id === a.id ? res.data : x)));
+      toast.success(newStatus === 'Locked' ? `${a.name}'s access has been locked.` : `${a.name}'s access has been restored.`, { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update account status.', { id: toastId });
+    }
   };
 
   const handleDeleteAccount = (a) => {
-    if (a.role === 'super_admin' && accounts.filter((x) => x.role === 'super_admin').length === 1) {
-      toast.error('Cannot remove the last Super Admin account.');
-      return;
-    }
-    if (!confirm(`Remove ${a.name}'s admin access?`)) return;
-    setAccounts((prev) => prev.filter((x) => x.id !== a.id));
-    toast.success('Account removed (local only — not yet persisted).');
+    confirmDelete(async () => {
+      const toastId = toast.loading('Deleting account...');
+      try {
+        await axios.delete(`/api/admin/accounts/users/${a.id}`);
+        setAccounts((prev) => prev.filter((x) => x.id !== a.id));
+        toast.success('Account removed successfully.', { id: toastId });
+      } catch (err) {
+        toast.error(err.response?.data?.message || 'Failed to delete account.', { id: toastId });
+      }
+    });
   };
 
   // ---------------- Roles ----------------
   const openNewRole = () => { setRoleForm(emptyRoleForm); setEditingRoleId(null); setShowRoleForm(true); };
   const openEditRole = (r) => {
     if (r.isSystemRole) {
-      toast.error(`"${r.name}" is a system role wired into real RBAC (middleware.js) — renaming it here would desync from the real permission check. Create a new custom role instead.`);
+      toast.error(`"${r.name}" is a core system role and cannot be modified. If you need different permissions, please create a new custom role instead.`);
       return;
     }
     setRoleForm({ name: r.name, description: r.description, permissions: [...r.permissions] });
@@ -109,26 +145,39 @@ export default function AdminAccountsPage() {
     }));
   };
 
-  const handleSaveRole = () => {
+  const handleSaveRole = async () => {
     if (!roleForm.name.trim()) return toast.error('Role name is required.');
 
-    if (editingRoleId) {
-      setRoles((prev) => prev.map((r) => (r.id === editingRoleId ? { ...r, ...roleForm } : r)));
-    } else {
-      const id = roleForm.name.toLowerCase().replace(/\s+/g, '_');
-      if (roles.some((r) => r.id === id)) return toast.error('A role with this name already exists.');
-      setRoles((prev) => [...prev, { ...roleForm, id, isSystemRole: false }]);
+    const toastId = toast.loading('Saving role...');
+    try {
+      if (editingRoleId) {
+        const res = await axios.put(`/api/admin/accounts/roles/${editingRoleId}`, roleForm);
+        setRoles((prev) => prev.map((r) => (r.id === editingRoleId ? res.data : r)));
+        toast.success('Role updated successfully.', { id: toastId });
+      } else {
+        const res = await axios.post('/api/admin/accounts/roles', roleForm);
+        setRoles((prev) => [...prev, res.data]);
+        toast.success('Role created successfully.', { id: toastId });
+      }
+      setShowRoleForm(false);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save role.', { id: toastId });
     }
-    setShowRoleForm(false);
-    toast.success(`Role ${editingRoleId ? 'updated' : 'created'} — preview only until Step 3 makes RBAC dynamic.`);
   };
 
   const handleDeleteRole = (r) => {
     if (r.isSystemRole) return toast.error(`"${r.name}" is a system role and cannot be deleted.`);
-    if (accounts.some((a) => a.role === r.id)) return toast.error('Reassign accounts using this role before deleting it.');
-    if (!confirm(`Delete the "${r.name}" role?`)) return;
-    setRoles((prev) => prev.filter((x) => x.id !== r.id));
-    toast.success('Role deleted (local only — not yet persisted).');
+    
+    confirmDelete(async () => {
+      const toastId = toast.loading('Deleting role...');
+      try {
+        await axios.delete(`/api/admin/accounts/roles/${r.id}`);
+        setRoles((prev) => prev.filter((x) => x.id !== r.id));
+        toast.success('Role deleted successfully.', { id: toastId });
+      } catch (err) {
+        toast.error(err.response?.data?.message || 'Failed to delete role.', { id: toastId });
+      }
+    });
   };
 
   return (
@@ -194,9 +243,8 @@ export default function AdminAccountsPage() {
             <div className="flex items-start gap-2.5 border-2 border-dashed border-black/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
               <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
               <p>
-                The four roles marked <strong>System</strong> are the ones actually enforced by the real backend
-                (<span className="font-mono">middleware.js</span>) — they can&apos;t be renamed or deleted here. Custom roles you
-                create are a preview of the target system; they won&apos;t restrict real access until Step 3 makes RBAC dynamic.
+                Roles marked as <strong>System</strong> are core to the platform and cannot be renamed or deleted. 
+                If you need a role with different permissions, you can create a custom role and assign it to your staff.
               </p>
             </div>
 
@@ -316,6 +364,7 @@ export default function AdminAccountsPage() {
             </div>
           </div>
         )}
+        <ConfirmModal />
       </div>
     </>
   );

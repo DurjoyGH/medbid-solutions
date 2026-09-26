@@ -1,5 +1,5 @@
 // pages/admin/audit-logs.js
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Head from 'next/head';
 import {
   AdminPageHeader,
@@ -13,7 +13,9 @@ import {
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import { CheckCircle2, XCircle, X } from 'lucide-react';
-import { initialLoginActivity, initialActionLogs, ACTION_CATEGORIES } from '@/data/admin/auditLogsData';
+import { ACTION_CATEGORIES } from '@/data/admin/auditLogsData';
+import axios from 'axios';
+import { toast } from 'sonner';
 
 // NOTE (MVP Step 1 — Frontend): Login Activity is mock data shaped exactly
 // like the real models/LoginActivity schema, which already gets populated
@@ -23,6 +25,9 @@ import { initialLoginActivity, initialActionLogs, ACTION_CATEGORIES } from '@/da
 // that's the DB Design doc's admin_audit_logs table, Step 2/3 work.
 export default function AuditLogsPage() {
   const [activeTab, setActiveTab] = useState('login');
+  const [loginActivity, setLoginActivity] = useState([]);
+  const [actionLogs, setActionLogs] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [loginSearch, setLoginSearch] = useState('');
   const [loginResultFilter, setLoginResultFilter] = useState('all');
@@ -33,18 +38,34 @@ export default function AuditLogsPage() {
   const [dateTo, setDateTo] = useState('');
   const [viewing, setViewing] = useState(null);
 
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        const res = await axios.get('/api/admin/audit-logs');
+        setLoginActivity(res.data.loginActivity);
+        setActionLogs(res.data.actionLogs);
+      } catch (err) {
+        toast.error('Failed to load audit logs.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
   const filteredLogins = useMemo(() => {
-    return initialLoginActivity
+    return loginActivity
       .filter((l) => {
         const matchSearch = l.email.toLowerCase().includes(loginSearch.toLowerCase());
         const matchResult = loginResultFilter === 'all' || (loginResultFilter === 'success' ? l.success : !l.success);
         return matchSearch && matchResult;
       })
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  }, [loginSearch, loginResultFilter]);
+  }, [loginActivity, loginSearch, loginResultFilter]);
 
   const filteredActions = useMemo(() => {
-    return initialActionLogs
+    return actionLogs
       .filter((a) => {
         const s = actionSearch.toLowerCase();
         const matchSearch = a.adminName.toLowerCase().includes(s) || a.targetId.toLowerCase().includes(s) || a.action.toLowerCase().includes(s);
@@ -55,16 +76,16 @@ export default function AuditLogsPage() {
         return matchSearch && matchCategory && matchFrom && matchTo;
       })
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  }, [actionSearch, actionCategoryFilter, dateFrom, dateTo]);
+  }, [actionLogs, actionSearch, actionCategoryFilter, dateFrom, dateTo]);
 
-  const failedLoginCount = initialLoginActivity.filter((l) => !l.success).length;
+  const failedLoginCount = loginActivity.filter((l) => !l.success).length;
 
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
 
       <div className="mx-auto max-w-6xl space-y-6">
-        <AdminPageHeader title="Audit Logs" subtitle={`${initialActionLogs.length} recorded actions, ${failedLoginCount} failed login attempts`} />
+        <AdminPageHeader title="Audit Logs" subtitle={`${actionLogs.length} recorded actions, ${failedLoginCount} failed login attempts`} />
 
         <div className="flex gap-0 overflow-x-auto border-b-2 border-black">
           {['login', 'actions'].map((t) => (

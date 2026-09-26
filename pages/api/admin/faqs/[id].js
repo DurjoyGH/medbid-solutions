@@ -1,45 +1,41 @@
-import dbConnect from "@/lib/dbConnect";
+import dbConnect from "@/lib/mongodb";
 import Faq from "@/models/Faq";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth/authOptions";
 
 export default async function handler(req, res) {
-  const { id } = req.query;
+  if (req.method !== "PUT" && req.method !== "DELETE") {
+    return res.status(405).json({ message: "Method Not Allowed" });
+  }
+
   await dbConnect();
 
-  if (req.method === "GET") {
-    try {
-      const faq = await Faq.findById(id);
-      if (!faq) return res.status(404).json({ error: "FAQ not found." });
-      return res.status(200).json(faq);
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
+  try {
+    const session = await getServerSession(req, res, authOptions);
+    if (!session || session.user?.accountType !== "admin") {
+      return res.status(403).json({ message: "Forbidden" });
     }
-  }
 
-  if (req.method === "PUT") {
-    try {
-      const { question, answer } = req.body;
+    const { id } = req.query;
+
+    if (req.method === "PUT") {
+      const { question, answer, category, isActive } = req.body;
       const faq = await Faq.findByIdAndUpdate(
         id,
-        { question, answer },
-        { new: true, runValidators: true }
+        { question, answer, category, isActive },
+        { new: true }
       );
-      if (!faq) return res.status(404).json({ error: "FAQ not found." });
-      return res.status(200).json(faq);
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
+      if (!faq) return res.status(404).json({ message: "FAQ not found." });
+      return res.status(200).json({ id: faq._id.toString(), question: faq.question, answer: faq.answer, category: faq.category, order: faq.displayOrder, isActive: faq.isActive });
     }
-  }
 
-  if (req.method === "DELETE") {
-    try {
-      const deleted = await Faq.findByIdAndDelete(id);
-      if (!deleted) return res.status(404).json({ error: "FAQ not found." });
+    if (req.method === "DELETE") {
+      const faq = await Faq.findByIdAndDelete(id);
+      if (!faq) return res.status(404).json({ message: "FAQ not found." });
       return res.status(200).json({ message: "FAQ deleted successfully." });
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
     }
+  } catch (err) {
+    console.error("FAQ API Error:", err);
+    return res.status(500).json({ message: "Internal Server Error", error: err.message });
   }
-
-  res.setHeader("Allow", ["GET", "PUT", "DELETE"]);
-  return res.status(405).end();
 }

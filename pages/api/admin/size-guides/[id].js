@@ -1,45 +1,60 @@
-import dbConnect from "@/lib/dbConnect";
+import dbConnect from "@/lib/mongodb";
 import SizeGuide from "@/models/SizeGuide";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth/authOptions";
 
 export default async function handler(req, res) {
   const { id } = req.query;
+
+  if (req.method !== "PUT" && req.method !== "DELETE") {
+    return res.status(405).json({ message: "Method Not Allowed" });
+  }
+
   await dbConnect();
 
-  if (req.method === "GET") {
-    try {
-      const sizeGuide = await SizeGuide.findById(id);
-      if (!sizeGuide) return res.status(404).json({ error: "Size guide not found." });
-      return res.status(200).json(sizeGuide);
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
+  try {
+    const session = await getServerSession(req, res, authOptions);
+    if (!session || session.user?.accountType !== "admin") {
+      return res.status(403).json({ message: "Forbidden" });
     }
-  }
 
-  if (req.method === "PUT") {
-    try {
-      const { name, category, description, tips, headers, rows } = req.body;
-      const sizeGuide = await SizeGuide.findByIdAndUpdate(
+    if (req.method === "PUT") {
+      const { name, category, description, headers, rows, tips } = req.body;
+      if (!name || !category) {
+        return res.status(400).json({ message: "Name and category are required." });
+      }
+
+      const updatedGuide = await SizeGuide.findByIdAndUpdate(
         id,
-        { name, category, description, tips, headers, rows },
-        { new: true, runValidators: true }
+        { name, category, description, headers, rows, tips },
+        { new: true }
       );
-      if (!sizeGuide) return res.status(404).json({ error: "Size guide not found." });
-      return res.status(200).json(sizeGuide);
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
-    }
-  }
 
-  if (req.method === "DELETE") {
-    try {
-      const deleted = await SizeGuide.findByIdAndDelete(id);
-      if (!deleted) return res.status(404).json({ error: "Size guide not found." });
-      return res.status(200).json({ message: "Size guide deleted successfully." });
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
-    }
-  }
+      if (!updatedGuide) {
+        return res.status(404).json({ message: "Size Guide not found." });
+      }
 
-  res.setHeader("Allow", ["GET", "PUT", "DELETE"]);
-  return res.status(405).end();
+      return res.status(200).json({
+        id: updatedGuide._id.toString(),
+        name: updatedGuide.name,
+        category: updatedGuide.category,
+        description: updatedGuide.description,
+        headers: updatedGuide.headers,
+        rows: updatedGuide.rows,
+        tips: updatedGuide.tips
+      });
+    }
+
+    if (req.method === "DELETE") {
+      const deletedGuide = await SizeGuide.findByIdAndDelete(id);
+      if (!deletedGuide) {
+        return res.status(404).json({ message: "Size Guide not found." });
+      }
+
+      return res.status(200).json({ message: "Size Guide deleted successfully." });
+    }
+  } catch (err) {
+    console.error("Size Guide API Error:", err);
+    return res.status(500).json({ message: "Internal Server Error", error: err.message });
+  }
 }

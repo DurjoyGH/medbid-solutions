@@ -27,12 +27,12 @@ export default function ProductReviews({ reviews = [], summary, productId, isAdm
     }
     setIsSubmitting(true);
     try {
-      await axios.post(`/api/products/${productId}/reviews`, form);
-      toast.success('Review submitted successfully');
+      const res = await axios.post(`/api/products/${productId}/reviews`, form);
+      toast.success(res.data.message || 'Review submitted successfully');
       setForm({ rating: 0, text: '' });
       router.replace(router.asPath);
     } catch (err) {
-      toast.error('Failed to submit review');
+      toast.error(err.response?.data?.message || 'Failed to submit review');
     } finally {
       setIsSubmitting(false);
     }

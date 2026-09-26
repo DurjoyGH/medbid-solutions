@@ -24,7 +24,7 @@ const ReviewSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-ReviewSchema.index({ user: 1, product: 1 }, { unique: true }); // one review per customer per product
+ReviewSchema.index({ user: 1, product: 1 }); // Removed { unique: true } so users can post multiple reviews
 ReviewSchema.index({ product: 1, status: 1 });
 
 // Keeps Product.averageRating/reviewCount in sync — avoids a live

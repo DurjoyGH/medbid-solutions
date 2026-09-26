@@ -15,11 +15,30 @@ export async function getServerSideProps({ params, req, res }) {
   const product = await getProductBySlug(params.id);
   if (!product) return { notFound: true };
 
-  const [relatedProducts, reviews, session] = await Promise.all([
+  const session = await getServerSession(req, res, authOptions);
+  const isAdmin = session?.user?.accountType === 'admin';
+
+  const [relatedProducts, rawReviews] = await Promise.all([
     getRelatedProducts(product, 8),
-    Review.find({ product: product.id, status: 'Approved' }).populate('user', 'name').sort({ createdAt: -1 }).lean(),
-    getServerSession(req, res, authOptions),
+    Review.find({ product: product.id, ...(isAdmin ? {} : { status: 'Approved' }) }).populate('user', 'name').sort({ createdAt: -1 }).lean(),
   ]);
+
+  const reviews = rawReviews.map(r => {
+    const name = r.user?.name || 'Guest User';
+    const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    return {
+      ...r,
+      id: r._id.toString(),
+      user: r.user ? { ...r.user, id: r.user._id.toString() } : null,
+      name,
+      initials,
+      date: new Date(r.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+      text: r.reviewText,
+      verified: !!r.order,
+      city: r.user?.address?.city || '',
+      country: r.user?.address?.country || 'Bangladesh'
+    };
+  });
 
   return {
     props: {
@@ -27,7 +46,7 @@ export async function getServerSideProps({ params, req, res }) {
       relatedProducts: JSON.parse(JSON.stringify(relatedProducts)),
       reviews: JSON.parse(JSON.stringify(reviews)),
       reviewsSummary: { average: product.averageRating, total: product.reviewCount },
-      isAdmin: session?.user?.accountType === 'admin',
+      isAdmin: isAdmin,
     },
   };
 }

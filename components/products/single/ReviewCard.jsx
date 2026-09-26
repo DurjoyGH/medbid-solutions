@@ -8,11 +8,11 @@ import { useState, useEffect } from 'react';
 export default function ReviewCard({ review, isAdmin }) {
   const router = useRouter();
   const [isToggling, setIsToggling] = useState(false);
-  const [isHidden, setIsHidden] = useState(review.isHidden);
+  const [isHidden, setIsHidden] = useState(review.status !== 'Approved');
 
   useEffect(() => {
-    setIsHidden(review.isHidden);
-  }, [review.isHidden]);
+    setIsHidden(review.status !== 'Approved');
+  }, [review.status]);
 
   const handleToggleVisibility = async () => {
     const newStatus = !isHidden;
@@ -71,9 +71,9 @@ export default function ReviewCard({ review, isAdmin }) {
       <div className="mt-3 flex items-center gap-2">
         <RatingStars rating={review.rating} />
         <span className="mt-[1.5px] font-mono text-[11px] leading-none tracking-wide text-black/50">{review.date}</span>
-        {isHidden && isAdmin && (
-          <span className="ml-2 border border-black/20 bg-black/10 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-black">
-            Hidden
+        {review.status && review.status !== 'Approved' && (
+          <span className="ml-2 border border-black/20 bg-[#FFD400]/20 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-black">
+            {review.status}
           </span>
         )}
       </div>

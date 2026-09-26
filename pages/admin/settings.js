@@ -9,6 +9,7 @@ import {
   AdminField,
   AdminInput,
   SectionTitle,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -80,7 +81,7 @@ export default function SettingsPage() {
     }
   };
 
-  if (isLoading) return null;
+  if (isLoading) return <AdminLoading />;
 
   return (
     <>

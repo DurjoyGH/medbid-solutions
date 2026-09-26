@@ -15,6 +15,7 @@ import {
   AdminInput,
   AdminTextarea,
   EmptyState,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -156,13 +157,7 @@ export default function DiscountsPage() {
           <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search coupons…" />
         </AdminCard>
 
-        {isLoading ? (
-          <div className="flex h-32 items-center justify-center">
-            <span className="text-sm text-black/50">Loading coupons...</span>
-          </div>
-        ) : filtered.length === 0 ? (
-          <EmptyState message="No coupons found." />
-        ) : (
+        {isLoading ? <AdminLoading /> : (
           <AdminTable headers={['Code', 'Type', 'Value', 'Min. Order', 'Used / Limit', 'Per Customer', 'Valid Until', 'Status', '']}>
             {filtered.map((d) => (
               <tr key={d.id} className="hover:bg-black/[0.02] transition">

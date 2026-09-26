@@ -212,10 +212,27 @@ export function SectionTitle({ children }) {
   );
 }
 
-export function AdminLoading() {
+export function AdminLoading({ text = "Loading..." }) {
   return (
-    <div className="flex h-[60vh] items-center justify-center">
-      <Loader2 size={32} strokeWidth={1.75} className="animate-spin text-black" />
+    <div className="flex h-[60vh] w-full flex-col items-center justify-center gap-4">
+      {/* Top Shape */}
+      <div className="relative flex h-16 w-16 items-center justify-center">
+        <div className="absolute inset-0 animate-[spin_3s_linear_infinite] border-4 border-black" />
+        <div className="absolute inset-2 animate-[spin_1.5s_linear_reverse_infinite] border-4 border-[#FFD400] bg-black" />
+        <div className="absolute h-2 w-2 animate-pulse bg-[#FFD400]" />
+      </div>
+      
+      {/* Middle Text (pl-[0.3em] compensates for tracking offset) */}
+      <p className="animate-pulse pl-[0.3em] font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-black">
+        {text}
+      </p>
+      
+      {/* Bottom Shape */}
+      <div className="flex gap-1.5">
+        <div className="h-1.5 w-1.5 animate-bounce bg-black" style={{ animationDelay: '0ms' }} />
+        <div className="h-1.5 w-1.5 animate-bounce bg-black" style={{ animationDelay: '150ms' }} />
+        <div className="h-1.5 w-1.5 animate-bounce bg-black" style={{ animationDelay: '300ms' }} />
+      </div>
     </div>
   );
 }

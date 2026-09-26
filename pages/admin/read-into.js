@@ -17,6 +17,7 @@ import {
   AdminTextarea,
   SectionTitle,
   EmptyState,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import { Plus, Pencil, Trash2, X, Upload, Eye, ArrowLeft } from 'lucide-react';
 import axios from 'axios';
@@ -211,6 +212,8 @@ export default function BlogAdminPage() {
   }
 
   // ---------------- Editor View ----------------
+  if (isLoading) return <AdminLoading />;
+
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>

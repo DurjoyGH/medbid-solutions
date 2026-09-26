@@ -11,6 +11,7 @@ import {
   StatusBadge,
   EmptyState,
   AdminBtn,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -175,9 +176,7 @@ export default function OrdersPage() {
 
   const clearDateFilters = () => { setDateFrom(''); setDateTo(''); };
 
-  if (isLoading) {
-    return <div className="p-8 text-center">Loading orders...</div>;
-  }
+  if (isLoading) return <AdminLoading />;
 
   return (
     <>

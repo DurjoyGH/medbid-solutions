@@ -12,6 +12,7 @@ import {
   AdminTextarea,
   SectionTitle,
   EmptyState,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -100,6 +101,8 @@ export default function SizeGuideTemplatesPage() {
       toast.error(err.response?.data?.message || 'Failed to save template.', { id: toastId });
     }
   };
+
+  if (isLoading) return <AdminLoading />;
 
   return (
     <>

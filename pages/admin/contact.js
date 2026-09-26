@@ -11,6 +11,7 @@ import {
   StatusBadge,
   EmptyState,
   AdminBtn,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -110,6 +111,8 @@ export default function ContactInquiriesPage() {
       setIsSending(false);
     }
   };
+
+  if (isLoading) return <AdminLoading />;
 
   return (
     <>

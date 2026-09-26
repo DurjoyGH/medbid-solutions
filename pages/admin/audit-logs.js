@@ -9,6 +9,7 @@ import {
   Td,
   StatusBadge,
   EmptyState,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -79,6 +80,8 @@ export default function AuditLogsPage() {
   }, [actionLogs, actionSearch, actionCategoryFilter, dateFrom, dateTo]);
 
   const failedLoginCount = loginActivity.filter((l) => !l.success).length;
+
+  if (isLoading) return <AdminLoading />;
 
   return (
     <>

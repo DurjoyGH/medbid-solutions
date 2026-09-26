@@ -11,6 +11,7 @@ import {
   StatusBadge,
   EmptyState,
   AdminBtn,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -210,13 +211,7 @@ export default function ReturnsPage() {
           <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by order ID or customer name…" />
         </AdminCard>
 
-        {isLoading ? (
-          <div className="flex h-32 items-center justify-center">
-            <span className="text-sm text-black/50">Loading returns...</span>
-          </div>
-        ) : filtered.length === 0 ? (
-          <EmptyState message="No return requests match your filters." />
-        ) : (
+        {isLoading ? <AdminLoading /> : (
           <AdminTable headers={['Request ID', 'Order ID', 'Customer', 'Reason', 'Amount', 'Status', 'Requested', '']}>
             {filtered.map((r) => (
               <tr key={r.id} className="transition hover:bg-black/[0.02]">

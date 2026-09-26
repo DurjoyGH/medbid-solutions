@@ -15,6 +15,7 @@ import {
   AdminTextarea,
   SectionTitle,
   EmptyState,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -179,6 +180,8 @@ export default function AdminAccountsPage() {
       }
     });
   };
+
+  if (isLoading) return <AdminLoading />;
 
   return (
     <>

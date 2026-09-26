@@ -11,6 +11,7 @@ import {
   Td,
   StatusBadge,
   EmptyState,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -117,13 +118,7 @@ export default function CustomersPage() {
           </select>
         </AdminCard>
 
-        {isLoading ? (
-          <div className="flex h-32 items-center justify-center">
-            <span className="text-sm text-black/50">Loading customers...</span>
-          </div>
-        ) : filtered.length === 0 ? (
-          <EmptyState message="No customers found." />
-        ) : (
+        {isLoading ? <AdminLoading /> : (
           <AdminTable headers={['Customer', 'Phone', 'Joined', 'Orders', 'Total Spent', 'Account', '']}>
             {filtered.map((c) => (
               <tr key={c.id} className="transition hover:bg-black/[0.02]">

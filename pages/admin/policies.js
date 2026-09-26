@@ -12,6 +12,7 @@ import {
   AdminTextarea,
   SectionTitle,
   EmptyState,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -169,6 +170,8 @@ export default function PoliciesAdminPage() {
       toast.error(err.response?.data?.message || 'Failed to save About page.', { id: toastId });
     }
   };
+
+  if (isLoading) return <AdminLoading />;
 
   return (
     <>

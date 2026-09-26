@@ -10,6 +10,7 @@ import {
   AdminInput,
   AdminTextarea,
   SectionTitle,
+  AdminLoading
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -94,6 +95,8 @@ export default function HomepageAdminPage() {
       toast.error(err.response?.data?.message || `Failed to save ${section}.`, { id: toastId });
     }
   };
+
+  if (isLoading) return <AdminLoading />;
 
   return (
     <>

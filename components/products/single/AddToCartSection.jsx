@@ -13,12 +13,12 @@ export default function AddToCartSection({ product, selection }) {
   const isDisabled = isOutOfStock || isComingSoon || isAdding;
 
   const handleAddToCart = async () => {
-    if (!selection.selectedSize) {
+    if (selection.hasSizes && !selection.selectedSize) {
       toast.error('Please select a size.');
       return;
     }
 
-    if (!selection.selectedColor && product?.colors?.length > 0) {
+    if (selection.hasColors && !selection.selectedColor) {
       toast.error('Please select a color.');
       return;
     }
@@ -29,7 +29,7 @@ export default function AddToCartSection({ product, selection }) {
         productId: product._id || product.id,
         product,
         quantity: selection.quantity || 1,
-        size: selection.selectedSize,
+        size: selection.selectedSize || 'No Size',
         color: selection.selectedColor || '',
       });
       toast.success(`${product.name} added to your bag.`);

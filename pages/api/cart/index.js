@@ -40,12 +40,14 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     const { productId, quantity = 1, size, color } = req.body;
-    if (!productId || !size) return res.status(400).json({ error: 'productId and size are required.' });
+    if (!productId) return res.status(400).json({ error: 'productId is required.' });
+
+    const searchSize = (size === 'No Size' || !size) ? null : size;
 
     const product = await Product.findById(productId);
     if (!product || product.status !== 'Active') return res.status(404).json({ error: 'Product not available.' });
 
-    const variant = await ProductVariant.findOne({ product: productId, size });
+    const variant = await ProductVariant.findOne({ product: productId, size: searchSize });
     if (!variant) return res.status(404).json({ error: 'Selected size is not available for this product.' });
 
     const inventory = await Inventory.findOne({ variant: variant._id });
@@ -62,7 +64,7 @@ export default async function handler(req, res) {
       if (Number(quantity) > inventory.availableQuantity) return res.status(409).json({ error: `Only ${inventory.availableQuantity} left in stock.` });
       cart.items.push({
         product: product._id, variant: variant._id, sku: variant.sku, quantity: Number(quantity),
-        unitPriceSnapshot: product.salePrice ?? product.price, colorSnapshot: color || '', sizeSnapshot: size,
+        unitPriceSnapshot: product.salePrice ?? product.price, colorSnapshot: color || '', sizeSnapshot: searchSize || 'No Size',
       });
     }
 

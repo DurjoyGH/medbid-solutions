@@ -43,7 +43,7 @@ export default function WishlistCard({ item, onRemove }) {
                 alt={item.name}
                 fill
                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                className="object-contain transition-transform duration-500 group-hover:scale-105"
               />
             </div>
           </Link>
@@ -55,7 +55,7 @@ export default function WishlistCard({ item, onRemove }) {
                 alt={item.name}
                 fill
                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                className="object-contain transition-transform duration-500 group-hover:scale-105"
               />
             </div>
           </div>

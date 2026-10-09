@@ -35,7 +35,7 @@ function hydrateGuestLine(line) {
     brand: line.brand || mockProduct.brand?.name || mockProduct.brand || '',
     colorHex: getHex(line.color) || '#0A0A0A',
     colorLabel: line.color || '',
-    sizeLabel: line.size || '',
+    sizeLabel: line.size === 'No Size' ? '' : (line.size || ''),
     quantity: line.quantity,
     maxQuantity: 10,
     price: line.price !== undefined ? line.price : mockProduct.price,
@@ -56,7 +56,7 @@ function hydrateAuthItem(item) {
     brand: product.brand?.name ?? product.brand ?? product.type ?? '',
     colorHex: getHex(item.colorSnapshot) || '#0A0A0A',
     colorLabel: item.colorSnapshot || '',
-    sizeLabel: item.sizeSnapshot || '',
+    sizeLabel: item.sizeSnapshot === 'No Size' ? '' : (item.sizeSnapshot || ''),
     quantity: item.quantity,
     maxQuantity: sizeEntry?.quantity || 10,
     price: product.price,
@@ -153,9 +153,18 @@ export default function useCart() {
   const updateQuantity = useCallback(async (itemId, quantity) => {
     if (quantity < 1) return;
 
+    setItems((prev) =>
+      prev.map((item) => (item.id === itemId ? { ...item, quantity } : item))
+    );
+
     if (session) {
-      await axios.put('/api/cart', { itemId, quantity });
-      window.dispatchEvent(new Event('cartUpdated'));
+      try {
+        await axios.put('/api/cart', { itemId, quantity });
+        window.dispatchEvent(new Event('cartUpdated'));
+      } catch (error) {
+        refresh();
+        throw error;
+      }
       return;
     }
 
@@ -163,18 +172,25 @@ export default function useCart() {
       line.localId === itemId ? { ...line, quantity } : line
     );
     writeGuestCart(lines);
-  }, [session]);
+  }, [session, refresh]);
 
   const removeItem = useCallback(async (itemId) => {
+    setItems((prev) => prev.filter((item) => item.id !== itemId));
+
     if (session) {
-      await axios.delete('/api/cart', { data: { itemId } });
-      window.dispatchEvent(new Event('cartUpdated'));
+      try {
+        await axios.delete('/api/cart', { data: { itemId } });
+        window.dispatchEvent(new Event('cartUpdated'));
+      } catch (error) {
+        refresh();
+        throw error;
+      }
       return;
     }
 
     const lines = readGuestCart().filter((line) => line.localId !== itemId);
     writeGuestCart(lines);
-  }, [session]);
+  }, [session, refresh]);
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 

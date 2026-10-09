@@ -1,16 +1,18 @@
 // components/products/filters/BrandFilter.jsx
 import { useMemo } from 'react';
-import { brands as brandDirectory } from '@/data/home/brandsData';
-
 export default function BrandFilter({ products, selectedBrands, onToggleBrand }) {
   const brands = useMemo(() => {
-    const present = new Set();
+    const brandMap = new Map();
     products.forEach((product) => {
-      const slug = product.brand?.slug ?? product.brand;
-      if (slug) present.add(slug);
+      if (product.brand && product.brand.slug && product.brand.name) {
+        brandMap.set(product.brand.slug, {
+          id: product.brand.slug,
+          name: product.brand.name
+        });
+      }
     });
 
-    return brandDirectory.filter((b) => present.has(b.id));
+    return Array.from(brandMap.values()).sort((a, b) => a.name.localeCompare(b.name));
   }, [products]);
 
   if (brands.length === 0) return null;

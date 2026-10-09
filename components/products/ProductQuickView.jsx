@@ -12,11 +12,20 @@ export default function ProductQuickView({ product, onClose }) {
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
 
+  const validColors = product?.colors?.filter(c => c && c.trim() !== '') || [];
+  const hasColors = validColors.length > 0;
+  
+  const validSizes = product?.sizes?.filter(s => {
+    const sizeName = typeof s === 'string' ? s : s.size;
+    return sizeName && sizeName !== 'No Size';
+  }) || [];
+  const hasSizes = validSizes.length > 0;
+
   useEffect(() => {
     if (product) {
-      setSelectedColor(product.colors?.length === 1 ? product.colors[0] : null);
-      if (product.sizes?.length > 0) {
-        const first = product.sizes[0];
+      setSelectedColor(validColors.length === 1 ? validColors[0] : null);
+      if (hasSizes) {
+        const first = validSizes[0];
         setSelectedSize(typeof first === 'string' ? first : first.size);
       } else {
         setSelectedSize(null);
@@ -26,12 +35,12 @@ export default function ProductQuickView({ product, onClose }) {
   const [isAdding, setIsAdding] = useState(false);
 
   const handleAddToCart = async () => {
-    if (!selectedSize) {
+    if (hasSizes && !selectedSize) {
       toast.error('Please select a size.');
       return;
     }
 
-    if (!selectedColor && product?.colors?.length > 0) {
+    if (hasColors && !selectedColor) {
       toast.error('Please select a color.');
       return;
     }
@@ -42,7 +51,7 @@ export default function ProductQuickView({ product, onClose }) {
         productId: product._id || product.id,
         product,
         quantity: 1,
-        size: selectedSize,
+        size: selectedSize || 'No Size',
         color: selectedColor || '',
       });
       toast.success(`${product.name} added to your bag.`);
@@ -87,7 +96,7 @@ export default function ProductQuickView({ product, onClose }) {
                 alt={product.name}
                 fill
                 sizes="50vw"
-                className="object-cover"
+                className="object-contain"
               />
             </div>
 
@@ -120,48 +129,52 @@ export default function ProductQuickView({ product, onClose }) {
                 )}
               </div>
 
-              <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">Color</p>
-                <ProductColorSelector
-                  colors={product.colors}
-                  selectedColor={selectedColor}
-                  onSelect={setSelectedColor}
-                  size="lg"
-                />
-              </div>
-
-              <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">Size</p>
-                <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((item) => {
-                    const sizeName = typeof item === 'string' ? item : item.size;
-                    const isOut = typeof item === 'object' && item.quantity === 0;
-
-                    if (!sizeName) return null;
-
-                    const isActive =
-                      selectedSize != null &&
-                      selectedSize.toLowerCase() === sizeName.toLowerCase();
-
-                    return (
-                      <button
-                        key={sizeName}
-                        type="button"
-                        disabled={isOut}
-                        onClick={() => !isOut && setSelectedSize(sizeName)}
-                        className={`border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition ${
-                          isOut ? 'border-black/10 text-black/30 cursor-not-allowed bg-transparent' :
-                          isActive
-                            ? 'border-black bg-black text-[#FFD400]'
-                            : 'border-black/30 text-black hover:border-black'
-                        }`}
-                      >
-                        <span className="uppercase">{sizeName}</span> {isOut && <span className="normal-case tracking-normal">(Out of stock)</span>}
-                      </button>
-                    );
-                  })}
+              {hasColors && (
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">Color</p>
+                  <ProductColorSelector
+                    colors={validColors}
+                    selectedColor={selectedColor}
+                    onSelect={setSelectedColor}
+                    size="lg"
+                  />
                 </div>
-              </div>
+              )}
+
+              {hasSizes && (
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">Size</p>
+                  <div className="flex flex-wrap gap-2">
+                    {validSizes.map((item) => {
+                      const sizeName = typeof item === 'string' ? item : item.size;
+                      const isOut = typeof item === 'object' && item.quantity === 0;
+
+                      if (!sizeName) return null;
+
+                      const isActive =
+                        selectedSize != null &&
+                        selectedSize.toLowerCase() === sizeName.toLowerCase();
+
+                      return (
+                        <button
+                          key={sizeName}
+                          type="button"
+                          disabled={isOut}
+                          onClick={() => !isOut && setSelectedSize(sizeName)}
+                          className={`border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition ${
+                            isOut ? 'border-black/10 text-black/30 cursor-not-allowed bg-transparent' :
+                            isActive
+                              ? 'border-black bg-black text-[#FFD400]'
+                              : 'border-black/30 text-black hover:border-black'
+                          }`}
+                        >
+                          <span className="uppercase">{sizeName}</span> {isOut && <span className="normal-case tracking-normal">(Out of stock)</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <button
                 type="button"

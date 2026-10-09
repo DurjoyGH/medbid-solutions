@@ -75,24 +75,28 @@ export default function ProductInfo({ product }) {
         )}
       </div>
 
-      <div className="mt-6">
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
-          Color {colorLabel && <span className="text-black">— {colorLabel}</span>}
-        </p>
-        <ProductColorSelector
-          colors={product.colors}
-          selectedColor={selection.selectedColor}
-          onSelect={selection.setSelectedColor}
-        />
-      </div>
+      {selection.hasColors && (
+        <div className="mt-6">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
+            Color {colorLabel && <span className="text-black">— {colorLabel}</span>}
+          </p>
+          <ProductColorSelector
+            colors={selection.validColors}
+            selectedColor={selection.selectedColor}
+            onSelect={selection.setSelectedColor}
+          />
+        </div>
+      )}
 
-      <div className="mt-6">
-        <ProductSizeSelector
-          sizes={product.sizes}
-          selectedSize={selection.selectedSize}
-          onSelect={selection.setSelectedSize}
-        />
-      </div>
+      {selection.hasSizes && (
+        <div className="mt-6">
+          <ProductSizeSelector
+            sizes={selection.validSizes}
+            selectedSize={selection.selectedSize}
+            onSelect={selection.setSelectedSize}
+          />
+        </div>
+      )}
 
       <div className="mt-6">
         <QuantitySelector

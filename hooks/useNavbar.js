@@ -29,5 +29,14 @@ export default function useNavbar() {
     };
   }, [isMobileMenuOpen]);
 
-  return { isMobileMenuOpen, toggleMobileMenu, openMobileMenu, closeMobileMenu };
+  const [navData, setNavData] = useState({ categories: [], brands: [] });
+
+  useEffect(() => {
+    fetch('/api/nav/menu')
+      .then((res) => res.json())
+      .then((data) => setNavData(data))
+      .catch((err) => console.error('Failed to load nav data', err));
+  }, []);
+
+  return { isMobileMenuOpen, toggleMobileMenu, openMobileMenu, closeMobileMenu, navData };
 }

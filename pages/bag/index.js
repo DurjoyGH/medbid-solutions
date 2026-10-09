@@ -58,7 +58,7 @@ export default function BagPage() {
           <ProductBreadcrumb items={breadcrumbItems} />
 
           <div className="mt-10">
-            {isLoading ? (
+            {isLoading && items.length === 0 ? (
               <p className="py-24 text-center text-sm text-black/60">Loading your bag…</p>
             ) : isEmpty ? (
               <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-black/20">

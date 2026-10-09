@@ -10,7 +10,7 @@ export default function ProductThumbnail({ src, alt, isActive, onClick }) {
         isActive ? 'border-black' : 'border-black/15 hover:border-black/50'
       }`}
     >
-      <Image src={src} alt={alt} fill sizes="64px" className="object-cover" />
+      <Image src={src} alt={alt} fill sizes="64px" className="object-contain" />
     </button>
   );
 }

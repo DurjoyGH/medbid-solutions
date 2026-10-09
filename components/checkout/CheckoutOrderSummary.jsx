@@ -95,7 +95,7 @@ export default function CheckoutOrderSummary({
                     alt={item.name}
                     fill
                     sizes="54px"
-                    className="object-cover"
+                    className="object-contain"
                   />
                   {item.quantity > 1 && (
                     <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black text-[9px] font-bold text-[#FFD400]">

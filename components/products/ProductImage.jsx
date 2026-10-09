@@ -11,7 +11,7 @@ export default function ProductImage({ images = [], alt }) {
           alt={alt}
           fill
           sizes="(min-width: 1024px) 25vw, 50vw"
-          className={`object-cover transition duration-500 ${
+          className={`object-contain transition duration-500 ${
             secondary ? 'group-hover:opacity-0' : 'group-hover:scale-105'
           }`}
         />
@@ -22,7 +22,7 @@ export default function ProductImage({ images = [], alt }) {
           alt={alt}
           fill
           sizes="(min-width: 1024px) 25vw, 50vw"
-          className="object-cover opacity-0 transition duration-500 group-hover:opacity-100"
+          className="object-contain opacity-0 transition duration-500 group-hover:opacity-100"
         />
       )}
     </div>

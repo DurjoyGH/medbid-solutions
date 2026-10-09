@@ -1,6 +1,6 @@
 // components/layout/Navbar.jsx
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Search, Heart, ShoppingBag, Menu, X, LayoutDashboard } from 'lucide-react';
@@ -21,7 +21,7 @@ const SOLID_BG_THRESHOLD = 480;
 export default function Navbar() {
   const router = useRouter();
   const scrollY = useScrollPosition();
-  const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu } = useNavbar();
+  const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu, navData } = useNavbar();
   const { data: session } = useSession();
 
 
@@ -29,6 +29,47 @@ export default function Navbar() {
   const searchInputRef = useRef(null);
   const [hoveredMenu, setHoveredMenu] = useState(null);
   const [openCategoryAccordion, setOpenCategoryAccordion] = useState(null);
+
+  const dynamicNavLinks = useMemo(() => {
+    if (!navData?.categories?.length && !navData?.brands?.length) return navLinks;
+    
+    return navLinks.map(link => {
+      if (link.label === 'Shop' && link.megaMenu) {
+        const megaMenu = link.megaMenu.map(column => {
+          if (column.title === 'Shop by Category' && navData.categories?.length) {
+            return {
+              ...column,
+              links: navData.categories.map(cat => ({
+                label: cat.name,
+                href: `/shop?category=${cat.slug}`,
+                isAccordion: cat.subcategories?.length > 0,
+                id: `cat-${cat.slug}`,
+                subLinks: cat.subcategories?.map(sub => ({
+                  label: sub.name,
+                  href: `/shop?category=${cat.slug}&type=${encodeURIComponent(sub.name)}`
+                }))
+              }))
+            };
+          }
+          if (column.title === 'Shop by Brand' && navData.brands?.length) {
+            return {
+              ...column,
+              links: [
+                ...navData.brands.slice(0, 6).map(b => ({
+                  label: b.name,
+                  href: `/shop?brand=${b.slug}`
+                })),
+                { label: 'Show More...', href: '/shop' }
+              ]
+            };
+          }
+          return column;
+        });
+        return { ...link, megaMenu };
+      }
+      return link;
+    });
+  }, [navData]);
 
   // Cart badge — works for guests (localStorage cart) and signed-in users
   // (/api/cart) alike, see hooks/useCart.js.
@@ -84,7 +125,7 @@ export default function Navbar() {
 
 
 
-              {navLinks.map((link) => (
+              {dynamicNavLinks.map((link) => (
                 <div
                   key={link.label}
                   className="flex items-center py-8 -my-8"
@@ -241,7 +282,7 @@ export default function Navbar() {
         </div>
       </header>
 
-      <MobileMenu isOpen={isMobileMenuOpen} onClose={closeMobileMenu} navLinks={navLinks} />
+      <MobileMenu isOpen={isMobileMenuOpen} onClose={closeMobileMenu} navLinks={dynamicNavLinks} />
 
       {/* Mobile Search Modal */}
       <AnimatePresence>

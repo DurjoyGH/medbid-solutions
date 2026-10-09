@@ -18,7 +18,7 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
           alt={item.name}
           fill
           sizes="110px"
-          className="object-cover transition-transform duration-500 hover:scale-105"
+          className="object-contain transition-transform duration-500 hover:scale-105"
         />
       </Link>
 

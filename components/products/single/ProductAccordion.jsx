@@ -1,10 +1,24 @@
 import ProductAccordionItem from './ProductAccordionItem';
 
 export default function ProductAccordion({ product }) {
+  const hasDeliveryAndReturns = Boolean(product.estimatedDelivery || product.shippingNotice || product.returnPolicy);
+  const hasCareInstructions = Array.isArray(product.care) && product.care.length > 0;
+  const hasMaterials = Array.isArray(product.materials) ? product.materials.length > 0 : Boolean(product.materials);
+  const hasSizeGuide = product.sizeGuide && (
+    (product.sizeGuide.headers?.length > 0 && product.sizeGuide.rows?.some(row => row.some(cell => cell?.trim() !== ''))) ||
+    Boolean(product.sizeGuide.tips?.trim())
+  );
+
   return (
     <div id="size-guide" className="mt-16 border-t-2 border-black">
       <ProductAccordionItem title="Product Details" defaultOpen>
-        <p>{product.description}</p>
+        {Array.isArray(product.description) ? (
+          <ul className="list-disc space-y-1 pl-5">
+            {product.description.map((line, i) => <li key={i}>{line}</li>)}
+          </ul>
+        ) : (
+          <p>{product.description}</p>
+        )}
         {product.specifications?.length > 0 && (
           <ul className="mt-3 list-disc space-y-1 pl-5">
             {product.specifications.map((spec) => (
@@ -14,26 +28,39 @@ export default function ProductAccordion({ product }) {
         )}
       </ProductAccordionItem>
 
-      <ProductAccordionItem title="Delivery & Returns">
-        <p>{product.estimatedDelivery}. {product.shippingNotice}</p>
-        <p className="mt-2">
-          {product.returnPolicy}
-        </p>
-      </ProductAccordionItem>
+      {hasDeliveryAndReturns && (
+        <ProductAccordionItem title="Delivery & Returns">
+          <ul className="list-disc space-y-2 pl-5">
+            {product.estimatedDelivery && <li>{product.estimatedDelivery}</li>}
+            {product.shippingNotice && <li>{product.shippingNotice}</li>}
+            {product.returnPolicy && <li>{product.returnPolicy}</li>}
+          </ul>
+        </ProductAccordionItem>
+      )}
 
-      <ProductAccordionItem title="Care Instructions">
-        <ul className="list-disc space-y-1 pl-5">
-          {(product.care ?? []).map((instruction) => (
-            <li key={instruction}>{instruction}</li>
-          ))}
-        </ul>
-      </ProductAccordionItem>
+      {hasCareInstructions && (
+        <ProductAccordionItem title="Care Instructions">
+          <ul className="list-disc space-y-1 pl-5">
+            {product.care.map((instruction) => (
+              <li key={instruction}>{instruction}</li>
+            ))}
+          </ul>
+        </ProductAccordionItem>
+      )}
 
-      <ProductAccordionItem title="Materials">
-        <p>{product.materials}</p>
-      </ProductAccordionItem>
+      {hasMaterials && (
+        <ProductAccordionItem title="Materials">
+          {Array.isArray(product.materials) ? (
+            <ul className="list-disc space-y-1 pl-5">
+              {product.materials.map((line, i) => <li key={i}>{line}</li>)}
+            </ul>
+          ) : (
+            <p>{product.materials}</p>
+          )}
+        </ProductAccordionItem>
+      )}
 
-      {product.sizeGuide && product.sizeGuide.headers && product.sizeGuide.headers.length > 0 && (
+      {hasSizeGuide && (
         <ProductAccordionItem title="Size / Spec Guide">
           <div className="overflow-x-auto pb-2 theme-scrollbar">
             <table className="w-full text-left min-w-[300px]">

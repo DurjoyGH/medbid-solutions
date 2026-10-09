@@ -57,9 +57,13 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
   const price = product.salePrice || product.price;
   const availabilityMap = { 'in-stock': 'https://schema.org/InStock', 'low-stock': 'https://schema.org/LimitedAvailability', 'out-of-stock': 'https://schema.org/OutOfStock' };
 
+  const shortDescStr = Array.isArray(product.shortDescription) ? product.shortDescription.join(' ') : (product.shortDescription || '');
+  const descStr = Array.isArray(product.description) ? product.description.join(' ') : (product.description || '');
+  const metaDesc = shortDescStr || descStr;
+
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', name: product.name,
-    description: product.shortDescription || product.description, image: product.images, sku: product.sku,
+    description: metaDesc, image: product.images, sku: product.sku,
     brand: { '@type': 'Brand', name: product.brand?.name ?? 'NovaMart' },
     offers: { '@type': 'Offer', url: productUrl, priceCurrency: 'BDT', price, availability: availabilityMap[product.stock] || 'https://schema.org/InStock' },
     ...(reviewsSummary.total > 0 && { aggregateRating: { '@type': 'AggregateRating', ratingValue: reviewsSummary.average.toFixed(1), reviewCount: reviewsSummary.total } }),
@@ -75,7 +79,7 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
     <>
       <Head>
         <title>{product.name} | NovaMart</title>
-        <meta name="description" content={(product.shortDescription || product.description).slice(0, 160)} />
+        <meta name="description" content={metaDesc.slice(0, 160)} />
         <link rel="canonical" href={productUrl} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </Head>

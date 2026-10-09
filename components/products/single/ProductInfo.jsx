@@ -65,7 +65,15 @@ export default function ProductInfo({ product }) {
         {stockLabel}
       </p>
 
-      <p className="mt-5 text-sm leading-relaxed text-black/70">{product.shortDescription}</p>
+      <div className="mt-5 text-sm leading-relaxed text-black/70">
+        {Array.isArray(product.shortDescription) ? (
+          <ul className="list-disc space-y-1 pl-4">
+            {product.shortDescription.map((line, i) => <li key={i}>{line}</li>)}
+          </ul>
+        ) : (
+          <p>{product.shortDescription}</p>
+        )}
+      </div>
 
       <div className="mt-6">
         <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">

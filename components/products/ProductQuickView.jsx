@@ -110,7 +110,15 @@ export default function ProductQuickView({ product, onClose }) {
                 )}
               </div>
 
-              <p className="text-sm leading-relaxed text-black/70">{product.description}</p>
+              <div className="text-sm leading-relaxed text-black/70">
+                {Array.isArray(product.description) ? (
+                  <ul className="list-disc space-y-1 pl-4">
+                    {product.description.map((line, i) => <li key={i}>{line}</li>)}
+                  </ul>
+                ) : (
+                  <p>{product.description}</p>
+                )}
+              </div>
 
               <div>
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">Color</p>

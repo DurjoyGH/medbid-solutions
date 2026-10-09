@@ -73,8 +73,8 @@ export default async function handler(req, res) {
       name: body.name.trim(), slug, sku,
       category: category._id, rootCategory: rootCategoryId, brand: brand._id,
       price: body.price, salePrice: body.salePrice || null, weight: body.weight || null,
-      description: body.description || '', shortDescription: body.shortDescription || '',
-      materials: body.materials || '', care: body.care || [], specifications: body.specifications || [],
+      description: body.description || [], shortDescription: body.shortDescription || [],
+      materials: body.materials || [], care: body.care || [], specifications: body.specifications || [],
       sizeGuide: body.sizeGuide || { headers: [], rows: [], tips: '' },
       estimatedDelivery: body.estimatedDelivery || '', shippingNotice: body.shippingNotice || '', returnPolicy: body.returnPolicy || '',
       colors: body.colors || [],
@@ -87,9 +87,10 @@ export default async function handler(req, res) {
     for (const s of body.sizes || []) {
       const sizeName = typeof s === 'string' ? s : s.size;
       const quantity = typeof s === 'string' ? 0 : Number(s.quantity) || 0;
-      if (!sizeName) continue;
-      const variantSku = `${sku}-${slugify(sizeName).toUpperCase()}`;
-      const variant = await ProductVariant.create({ product: product._id, sku: variantSku, size: sizeName, color: null });
+      
+      const isBase = !sizeName || sizeName === 'No Size';
+      const variantSku = isBase ? sku : `${sku}-${slugify(sizeName).toUpperCase()}`;
+      const variant = await ProductVariant.create({ product: product._id, sku: variantSku, size: isBase ? null : sizeName, color: null });
       await Inventory.create({ variant: variant._id, sku: variantSku, availableQuantity: quantity });
     }
 

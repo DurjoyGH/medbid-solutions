@@ -23,9 +23,9 @@ const ProductSchema = new mongoose.Schema(
     currency: { type: String, default: 'BDT' },
     weight: { type: Number, default: null }, // kg — used for shipping cost calculation
 
-    description: { type: String, default: '' },
-    shortDescription: { type: String, default: '' },
-    materials: { type: String, default: '' },
+    description: [{ type: String }],
+    shortDescription: [{ type: String }],
+    materials: [{ type: String }],
     care: [{ type: String }],
     specifications: [{ type: String }],
 

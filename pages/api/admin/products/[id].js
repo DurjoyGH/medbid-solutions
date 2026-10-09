@@ -54,7 +54,10 @@ export default async function handler(req, res) {
       const incomingSizeNames = body.sizes.map((s) => (typeof s === 'string' ? s : s.size));
 
       for (const variant of existingVariants) {
-        if (!incomingSizeNames.includes(variant.size)) {
+        // incomingSizeNames could have null for 'No Size'
+        const isIncomingBase = incomingSizeNames.includes(null) || incomingSizeNames.includes('No Size') || incomingSizeNames.includes(undefined) || incomingSizeNames.includes('');
+        const shouldKeep = variant.size === null ? isIncomingBase : incomingSizeNames.includes(variant.size);
+        if (!shouldKeep) {
           await Inventory.deleteOne({ variant: variant._id });
           await variant.deleteOne();
         }
@@ -63,10 +66,12 @@ export default async function handler(req, res) {
       for (const s of body.sizes) {
         const sizeName = typeof s === 'string' ? s : s.size;
         const quantity = typeof s === 'string' ? 0 : Number(s.quantity) || 0;
-        let variant = existingVariants.find((v) => v.size === sizeName);
+        const isBase = !sizeName || sizeName === 'No Size';
+        
+        let variant = existingVariants.find((v) => isBase ? (v.size === null || v.size === 'No Size') : v.size === sizeName);
         if (!variant) {
-          const variantSku = `${product.sku}-${slugify(sizeName).toUpperCase()}`;
-          variant = await ProductVariant.create({ product: product._id, sku: variantSku, size: sizeName, color: null });
+          const variantSku = isBase ? product.sku : `${product.sku}-${slugify(sizeName).toUpperCase()}`;
+          variant = await ProductVariant.create({ product: product._id, sku: variantSku, size: isBase ? null : sizeName, color: null });
           await Inventory.create({ variant: variant._id, sku: variantSku, availableQuantity: quantity });
         } else {
           const inv = await Inventory.findOne({ variant: variant._id });

@@ -13,8 +13,8 @@ export const CATEGORY_TAXONOMY = [
 ];
 
 export const DEFAULT_ESTIMATED_DELIVERY = 'Delivered in 3–5 business days within Dhaka, 5–7 days nationwide.';
-export const DEFAULT_SHIPPING_NOTICE = 'Free delivery on orders over ৳2,000. Cash on Delivery available.';
-export const DEFAULT_RETURN_POLICY = 'Eligible for return within 7 days of delivery if unused and in original packaging. See our Returns & Exchanges policy for details.';
+export const DEFAULT_SHIPPING_NOTICE = 'Fast Shipping, 48-72 Hours';
+export const DEFAULT_RETURN_POLICY = 'Return within 7 days';
 
 export function getMockProductStats(product) {
   const currentStock = product.sizes.reduce((sum, s) => sum + (s.quantity || 0), 0);

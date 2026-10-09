@@ -28,7 +28,7 @@ const emptyForm = {
   description: '', shortDescription: '', materials: '', care: '', specifications: '',
   sizeGuide: { headers: ['Option', 'Details'], rows: [['', '']], tips: '' },
   estimatedDelivery: DEFAULT_ESTIMATED_DELIVERY, shippingNotice: DEFAULT_SHIPPING_NOTICE, returnPolicy: DEFAULT_RETURN_POLICY,
-  status: 'Active', colors: [], sizes: [], images: [], isNew: false, isBestSeller: false,
+  status: 'Active', colors: [], sizes: [], hasSizes: true, baseQuantity: 0, images: [], isNew: false, isBestSeller: false,
 };
 
 // NOTE: `categoryId` sent to the backend is always the LEAF/subcategory's
@@ -102,14 +102,22 @@ export default function ProductsPage() {
     try {
       const res = await axios.get(`/api/admin/products/${p._id}`);
       const product = res.data;
+      const hasSizes = product.sizes && product.sizes.some(s => s.size && s.size !== 'No Size');
+      const baseQuantity = !hasSizes && product.sizes?.length > 0 ? product.sizes[0].quantity : 0;
       const leafCategory = categories.flatMap((c) => c.subcategories).find((s) => s._id === product.category);
+
       setForm({
         ...product,
         rootCategoryId: leafCategory?.parentCategory || '',
         categoryId: product.category,
         brandId: product.brand,
         price: String(product.price), salePrice: product.salePrice ? String(product.salePrice) : '',
-        sizes: (product.sizes || []).map((s) => ({ size: s.size, quantity: s.quantity, _id: s._id })),
+        sizes: (product.sizes || []).filter(s => s.size && s.size !== 'No Size').map((s) => ({ size: s.size, quantity: s.quantity, _id: s._id })),
+        hasSizes: product.sizes?.length === 0 ? true : hasSizes,
+        baseQuantity,
+        description: Array.isArray(product.description) ? product.description.join('\n') : (product.description || ''),
+        shortDescription: Array.isArray(product.shortDescription) ? product.shortDescription.join('\n') : (product.shortDescription || ''),
+        materials: Array.isArray(product.materials) ? product.materials.join('\n') : (product.materials || ''),
         care: Array.isArray(product.care) ? product.care.join('\n') : '',
         specifications: Array.isArray(product.specifications) ? product.specifications.join('\n') : '',
         images: (product.images || []).map((img) => (typeof img === 'string' ? img : img.url)),
@@ -117,7 +125,8 @@ export default function ProductsPage() {
       });
       setEditingId(product._id);
       setShowForm(true);
-    } catch {
+    } catch (err) {
+      console.error(err);
       toast.error('Failed to load product for editing.');
     }
   };
@@ -143,12 +152,14 @@ export default function ProductsPage() {
     const payload = {
       name: form.name, sku: form.sku, categoryId: form.categoryId, brandId: form.brandId,
       price: Number(form.price), salePrice: form.salePrice ? Number(form.salePrice) : null,
-      description: form.description, shortDescription: form.shortDescription, materials: form.materials,
+      description: typeof form.description === 'string' ? form.description.split('\n').filter(Boolean) : form.description,
+      shortDescription: typeof form.shortDescription === 'string' ? form.shortDescription.split('\n').filter(Boolean) : form.shortDescription,
+      materials: typeof form.materials === 'string' ? form.materials.split('\n').filter(Boolean) : form.materials,
       care: typeof form.care === 'string' ? form.care.split('\n').filter(Boolean) : form.care,
       specifications: typeof form.specifications === 'string' ? form.specifications.split('\n').filter(Boolean) : form.specifications,
       sizeGuide: form.sizeGuide, estimatedDelivery: form.estimatedDelivery, shippingNotice: form.shippingNotice, returnPolicy: form.returnPolicy,
       colors: form.colors, images: form.images, status: form.status, isNew: form.isNew, isBestSeller: form.isBestSeller,
-      sizes: form.sizes,
+      sizes: form.hasSizes ? form.sizes : [{ size: 'No Size', quantity: form.baseQuantity }],
     };
 
     try {
@@ -226,7 +237,7 @@ export default function ProductsPage() {
   const updateSgCell = (ri, ci, val) => setForm((f) => ({ ...f, sizeGuide: { ...f.sizeGuide, rows: f.sizeGuide.rows.map((r, ri2) => (ri2 === ri ? r.map((c, ci2) => (ci2 === ci ? val : c)) : r)) } }));
   const updateSgHeader = (ci, val) => setForm((f) => ({ ...f, sizeGuide: { ...f.sizeGuide, headers: f.sizeGuide.headers.map((h, i) => (i === ci ? val : h)) } }));
 
-  const currentStockStatus = computeStockStatus(form.sizes);
+  const currentStockStatus = computeStockStatus(form.hasSizes ? form.sizes : [{ quantity: form.baseQuantity }]);
 
   return (
     <>
@@ -383,20 +394,40 @@ export default function ProductsPage() {
 
                   <AdminField label="Sizes / Variants & Quantities">
                     <div className="flex flex-col gap-3">
-                      <div className="flex flex-wrap gap-2">
-                        {['Standard', 'Small', 'Medium', 'Large', 'XL'].map((s) => (
-                          <button key={s} type="button" onClick={() => toggleSize(s)} className={`border-2 px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition ${form.sizes.some((x) => x.size === s) ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-black'}`}>{s}</button>
-                        ))}
+                      <div className="flex gap-4 mb-2">
+                        <label className="flex cursor-pointer items-center gap-2">
+                          <input type="radio" checked={form.hasSizes} onChange={() => setForm({ ...form, hasSizes: true })} className="accent-black" />
+                          <span className="text-[12px] text-black">Size-wise Quantities</span>
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-2">
+                          <input type="radio" checked={!form.hasSizes} onChange={() => setForm({ ...form, hasSizes: false })} className="accent-black" />
+                          <span className="text-[12px] text-black">Just Quantity</span>
+                        </label>
                       </div>
-                      {form.sizes.length > 0 && (
-                        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                          {form.sizes.map((obj) => (
-                            <div key={obj.size} className="flex items-center gap-2 border-2 border-black/15 bg-white px-3 py-2">
-                              <span className="w-16 truncate text-[11px] font-bold uppercase tracking-[0.05em] text-black">{obj.size}</span>
-                              <input type="number" value={obj.quantity} onChange={(e) => updateSizeQuantity(obj.size, e.target.value)} className="w-full text-[13px] text-black focus:outline-none" min="0" />
-                            </div>
-                          ))}
+
+                      {!form.hasSizes ? (
+                        <div className="flex items-center gap-2 border-2 border-black/15 bg-white px-3 py-2 w-full sm:w-1/2">
+                          <span className="w-20 text-[11px] font-bold uppercase tracking-[0.05em] text-black">Quantity</span>
+                          <input type="number" value={form.baseQuantity} onChange={(e) => setForm({ ...form, baseQuantity: parseInt(e.target.value) || 0 })} className="w-full text-[13px] text-black focus:outline-none" min="0" />
                         </div>
+                      ) : (
+                        <>
+                          <div className="flex flex-wrap gap-2">
+                            {['Standard', 'Small', 'Medium', 'Large', 'XL'].map((s) => (
+                              <button key={s} type="button" onClick={() => toggleSize(s)} className={`border-2 px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition ${form.sizes.some((x) => x.size === s) ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-black'}`}>{s}</button>
+                            ))}
+                          </div>
+                          {form.sizes.length > 0 && (
+                            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                              {form.sizes.map((obj) => (
+                                <div key={obj.size} className="flex items-center gap-2 border-2 border-black/15 bg-white px-3 py-2">
+                                  <span className="w-16 truncate text-[11px] font-bold uppercase tracking-[0.05em] text-black">{obj.size}</span>
+                                  <input type="number" value={obj.quantity} onChange={(e) => updateSizeQuantity(obj.size, e.target.value)} className="w-full text-[13px] text-black focus:outline-none" min="0" />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
                   </AdminField>
@@ -406,9 +437,9 @@ export default function ProductsPage() {
               <div>
                 <SectionTitle>Product Details</SectionTitle>
                 <div className="mt-4 space-y-4">
-                  <AdminField label="Short Description"><AdminTextarea value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} rows={2} /></AdminField>
-                  <AdminField label="Full Description"><AdminTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} /></AdminField>
-                  <AdminField label="Materials"><AdminTextarea value={form.materials} onChange={(e) => setForm({ ...form, materials: e.target.value })} rows={2} /></AdminField>
+                  <AdminField label="Short Description (one per line)"><AdminTextarea value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} rows={2} /></AdminField>
+                  <AdminField label="Full Description (one per line)"><AdminTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} /></AdminField>
+                  <AdminField label="Materials (one per line)"><AdminTextarea value={form.materials} onChange={(e) => setForm({ ...form, materials: e.target.value })} rows={2} /></AdminField>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <AdminField label="Specifications (one per line)"><AdminTextarea value={form.specifications} onChange={(e) => setForm({ ...form, specifications: e.target.value })} rows={3} /></AdminField>
                     <AdminField label="Care Instructions (one per line)"><AdminTextarea value={form.care} onChange={(e) => setForm({ ...form, care: e.target.value })} rows={3} /></AdminField>
@@ -515,7 +546,7 @@ export default function ProductsPage() {
                     <div className="space-y-3 p-4">
                       {viewingStats.sizesStats.map((s) => (
                         <div key={s.size} className="flex items-center justify-between text-[12px] text-black">
-                          <span className="w-1/4 font-bold">{s.size}</span><span className="w-1/4 text-center text-black/60">Added: {s.initialAdded}</span>
+                          <span className="w-1/4 font-bold">{s.size || 'Quantity'}</span><span className="w-1/4 text-center text-black/60">Added: {s.initialAdded}</span>
                           <span className="w-1/4 text-center text-black/60">Sold: {s.sold}</span><span className="w-1/4 text-right font-bold">Left: {s.currentStock}</span>
                         </div>
                       ))}

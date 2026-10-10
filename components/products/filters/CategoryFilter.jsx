@@ -14,18 +14,21 @@ export default function CategoryFilter({
     const map = new Map();
 
     products.forEach((product) => {
-      const cat = product.category;
-      if (!cat) return;
+      // Top level is rootCategory, represented as 'category' in URL state
+      const rootCat = product.rootCategory;
+      if (!rootCat) return;
 
-      const slug = cat.slug ?? cat;
-      const name = cat.name ?? cat;
+      const slug = rootCat.slug ?? rootCat;
+      const name = rootCat.name ?? rootCat;
 
       if (!map.has(slug)) {
         map.set(slug, { id: slug, label: name, types: new Set() });
       }
 
-      if (product.type) {
-        map.get(slug).types.add(product.type);
+      // Subcategory is product.category, represented as 'type' in URL state
+      const leafCat = product.category;
+      if (leafCat && leafCat.name) {
+        map.get(slug).types.add(leafCat.name);
       }
     });
 

@@ -119,7 +119,7 @@ export async function getServerSideProps() {
       .populate('brand')
       .populate('category')
       .limit(4).lean(),
-    Brand.find({ isActive: true }).select('name logo').lean(),
+    Brand.find({ isActive: true }).select('name slug logo').lean(),
     BlogPost.find({ status: 'Published' }).sort({ publishedAt: -1 }).limit(4).lean()
   ]);
 
@@ -147,7 +147,7 @@ export async function getServerSideProps() {
     categories: mergedCategories,
     bestSellers: bestSellers.map(formatProduct),
     newArrivals: newArrivals.map(formatProduct),
-    brands: brandsList.map(b => ({ id: b._id.toString(), name: b.name, logo: b.logo || '' })),
+    brands: brandsList.map(b => ({ id: b._id.toString(), slug: b.slug, name: b.name, logo: b.logo || '' })),
     latestPosts: latestPosts.map(bp => ({ 
       id: bp._id.toString(), 
       title: bp.title, 

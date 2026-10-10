@@ -17,11 +17,23 @@ export default function useProducts({ filters = {}, sort = 'most-relevant', page
     params.set('page', page);
     params.set('limit', limit);
 
+    const controller = new AbortController();
     setLoading(true);
-    axios.get(`/api/products?${params.toString()}`)
+    
+    axios.get(`/api/products?${params.toString()}`, { signal: controller.signal })
       .then((res) => { setData(res.data); setError(null); })
-      .catch((err) => setError(err))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (!axios.isCancel(err)) {
+          setError(err);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
   }, [JSON.stringify(filters), sort, page, limit]);
 
   return { ...data, loading, error };

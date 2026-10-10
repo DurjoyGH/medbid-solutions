@@ -6,8 +6,13 @@ import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import SectionTitle from '../shared/SectionTitle';
 export default function BrandsSection({ brands = [] }) {
-  const ticker = [...brands, ...brands];
   if (!brands.length) return null;
+
+  // Ensure the ticker is wide enough to fill the screen to prevent animation snapping
+  const multiplier = Math.max(1, Math.ceil(12 / brands.length));
+  const baseArray = Array(multiplier).fill(brands).flat();
+  const ticker = [...baseArray, ...baseArray];
+
   return (
     <section className="bg-white py-16 border-b-2 border-black overflow-hidden">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
@@ -36,12 +41,16 @@ export default function BrandsSection({ brands = [] }) {
           {ticker.map((brand, i) => (
             <Link
               key={`${brand.id}-${i}`}
-              href={`/shop?brand=${brand.id}`}
+              href={`/shop?brand=${brand.slug}`}
               className="group flex h-20 w-[180px] flex-shrink-0 items-center justify-center border-2 border-black/10 px-6 transition-colors duration-200 hover:border-[#FFD400] hover:bg-[#FFD400]/5"
             >
-              <span className="font-['Archivo'] font-extrabold text-sm tracking-[0.08em] text-black/50 transition-colors duration-200 group-hover:text-black">
-                {brand.name}
-              </span>
+              {brand.logo ? (
+                <img src={brand.logo} alt={brand.name} className="h-full w-full object-contain p-2 grayscale opacity-50 transition-all duration-200 group-hover:grayscale-0 group-hover:opacity-100" />
+              ) : (
+                <span className="font-['Archivo'] font-extrabold text-sm tracking-[0.08em] text-black/50 transition-colors duration-200 group-hover:text-black text-center">
+                  {brand.name}
+                </span>
+              )}
             </Link>
           ))}
         </motion.div>

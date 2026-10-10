@@ -1,4 +1,3 @@
-// pages/index.js
 import Head from 'next/head';
 import Layout from '@/components/layout/Layout';
 import HeroSection from '@/components/home/Hero/HeroSection';
@@ -10,18 +9,12 @@ import BestSellersSection from '@/components/home/BestSellers/BestSellersSection
 import NewArrivalsSection from '@/components/home/NewArrivals/NewArrivalsSection';
 import BrandsSection from '@/components/home/Brands/BrandsSection';
 import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
-
-import { categories } from '@/data/home/collectionData';
-import { dealsPromo } from '@/data/home/promoData';
-import { bestSellerProducts } from '@/data/home/featuredProductsData';
-import { newArrivalProducts } from '@/data/home/newArrivalsData';
-
-// NOTE (MVP Step 1 — Frontend): This page currently uses local mock data for
-// every section instead of the Homepage Mongoose model / getServerSideProps.
-// Admin-editable CMS wiring (Homepage model, /api/admin/homepage) will be
-// reconnected in Step 2 (Database) and Step 3 (Backend), per SRS FR-029.
-// The old "Archive" (seasonal) section has been dropped — it has no
-// equivalent in the SRS — and replaced with a generic "New Arrivals" section.
+import dbConnect from "@/lib/mongodb";
+import Homepage from "@/models/Homepage";
+import Category from "@/models/Category";
+import Product from "@/models/Product";
+import Brand from "@/models/Brand";
+import BlogPost from "@/models/BlogPost";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -50,7 +43,7 @@ const organizationJsonLd = {
   ]
 };
 
-export default function Home() {
+export default function Home({ homepageData }) {
   return (
     <>
       <Head>
@@ -81,16 +74,94 @@ export default function Home() {
         />
       </Head>
       <Layout>
-        <HeroSection />
+        <HeroSection data={homepageData} />
         <ManifestoSection />
-        <CollectionSection collections={categories} />
-        <TrustBadgesSection />
-        <ReadyToWearSection data={dealsPromo} />
-        <BestSellersSection products={bestSellerProducts} />
-        <NewArrivalsSection products={newArrivalProducts} />
-        <BrandsSection />
-        <ReadIntoSection />
+        <CollectionSection collections={homepageData.categories} />
+        <TrustBadgesSection data={homepageData.trustBadges} />
+        <ReadyToWearSection data={homepageData.dealsPromo} />
+        <BestSellersSection products={homepageData.bestSellers} />
+        <NewArrivalsSection products={homepageData.newArrivals} />
+        <BrandsSection brands={homepageData.brands} />
+        <ReadIntoSection posts={homepageData.latestPosts} />
       </Layout>
     </>
   );
+}
+
+export async function getServerSideProps() {
+  await dbConnect();
+  const hp = await Homepage.getSingleton();
+  
+  const allCategories = await Category.find({ isActive: true }).sort({ displayOrder: 1 }).lean();
+  
+  const mergedCategories = hp.categorySelection
+    .filter(sel => sel.visible)
+    .map(sel => {
+      const cat = allCategories.find(c => c._id.toString() === sel.category.toString());
+      if (!cat) return null;
+      return {
+        id: cat._id.toString(),
+        title: cat.name,
+        href: `/shop?category=${cat.slug}`,
+        image: sel.image || '',
+        order: sel.order || 0
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.order - b.order);
+
+  const [bestSellers, newArrivals, brandsList, latestPosts] = await Promise.all([
+    Product.find({ isBestSeller: true, status: 'Active' })
+      .populate('brand')
+      .populate('category')
+      .limit(4).lean(),
+    Product.find({ isNew: true, status: 'Active' })
+      .populate('brand')
+      .populate('category')
+      .limit(4).lean(),
+    Brand.find({ isActive: true }).select('name logo').lean(),
+    BlogPost.find({ status: 'Published' }).sort({ publishedAt: -1 }).limit(4).lean()
+  ]);
+
+  const formatProduct = p => ({
+    id: p._id.toString(),
+    slug: p.slug,
+    name: p.name,
+    brand: typeof p.brand === 'object' && p.brand ? p.brand.name : (p.brand || ''),
+    price: p.price,
+    salePrice: p.salePrice || null,
+    isNew: p.isNew || false,
+    isBestSeller: p.isBestSeller || false,
+    colors: p.colors || [],
+    images: p.images?.map(i => typeof i === 'object' ? i.url : i) || [],
+    status: p.status,
+  });
+
+  const homepageData = {
+    announcement: hp.announcement || null,
+    hero: hp.hero || null,
+    heroQuickLinks: hp.heroQuickLinks || [],
+    heroStats: hp.heroStats || [],
+    dealsPromo: hp.dealsPromo || null,
+    trustBadges: hp.trustBadges || [],
+    categories: mergedCategories,
+    bestSellers: bestSellers.map(formatProduct),
+    newArrivals: newArrivals.map(formatProduct),
+    brands: brandsList.map(b => ({ id: b._id.toString(), name: b.name, logo: b.logo || '' })),
+    latestPosts: latestPosts.map(bp => ({ 
+      id: bp._id.toString(), 
+      title: bp.title, 
+      slug: bp.slug, 
+      category: bp.category,
+      coverImage: bp.coverImage || '',
+      publishedAt: bp.publishedAt ? bp.publishedAt.toISOString() : null,
+      author: bp.author || 'NovaMart',
+    }))
+  };
+
+  return {
+    props: {
+      homepageData: JSON.parse(JSON.stringify(homepageData))
+    }
+  };
 }

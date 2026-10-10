@@ -11,7 +11,7 @@ import ProductColorSelector from './ProductColorSelector';
 
 export default function ProductCard({ product, onQuickView }) {
   const { data: session } = useSession();
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || null);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -26,7 +26,7 @@ export default function ProductCard({ product, onQuickView }) {
   }, [session, product]);
 
   const hasSale = Boolean(product.salePrice);
-  const totalQuantity = product.sizes?.reduce((acc, s) => acc + (s.quantity || 0), 0) || 0;
+  const totalQuantity = product.sizes ? product.sizes.reduce((acc, s) => acc + (s.quantity || 0), 0) : null;
   const isSoldOut = product.status === 'Sold Out' || totalQuantity === 0;
 
   const handleToggleWishlist = async () => {

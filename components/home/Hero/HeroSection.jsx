@@ -3,13 +3,17 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { Search, ArrowRight, Zap, Package, MapPin, Star } from 'lucide-react';
-import { heroContent, heroQuickLinks, heroStats } from '@/data/home/heroData';
+
 
 const STAT_ICONS = [Zap, Package, MapPin, Star];
 
-export default function HeroSection() {
+export default function HeroSection({ data }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
+  
+  const heroContent = data?.hero || {};
+  const heroQuickLinks = data?.heroQuickLinks || [];
+  const heroStats = data?.heroStats || [];
 
   const handleSubmit = (e) => {
     e.preventDefault();

@@ -11,11 +11,13 @@ import { blogPosts } from '@/data/blog/blogData';
 // the same mock blog data used by the full /read-into blog pages, so this
 // teaser strip (shared across Home, Product, Bag, Checkout, Wishlist, Auth
 // and Account pages) always reflects the same posts as the blog itself.
-export default function ReadIntoSection() {
+export default function ReadIntoSection({ posts }) {
   const scrollerRef = useRef(null);
   const router = useRouter();
 
-  const stories = blogPosts.filter((post) => post.status === 'Published').slice(0, 8).map((post) => ({
+  const sourceData = posts || blogPosts.filter((post) => post.status === 'Published').slice(0, 8);
+
+  const stories = sourceData.map((post) => ({
     id: post.id,
     title: post.title,
     date: post.publishedAt,

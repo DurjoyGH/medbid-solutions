@@ -5,12 +5,9 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import SectionTitle from '../shared/SectionTitle';
-import { brands } from '@/data/home/brandsData';
-
-// Duplicate the list so the loop feels seamless
-const ticker = [...brands, ...brands];
-
-export default function BrandsSection() {
+export default function BrandsSection({ brands = [] }) {
+  const ticker = [...brands, ...brands];
+  if (!brands.length) return null;
   return (
     <section className="bg-white py-16 border-b-2 border-black overflow-hidden">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-10">

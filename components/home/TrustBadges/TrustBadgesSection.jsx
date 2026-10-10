@@ -1,10 +1,9 @@
 // components/home/TrustBadges/TrustBadgesSection.jsx
 import { Truck, CreditCard, RotateCcw, ShieldCheck } from 'lucide-react';
-import { trustBadges } from '@/data/home/trustBadgesData';
-
 const ICONS = { Truck, CreditCard, RotateCcw, ShieldCheck };
 
-export default function TrustBadgesSection() {
+export default function TrustBadgesSection({ data = [] }) {
+  const trustBadges = data || [];
   return (
     <section className="bg-black px-6 py-14 lg:px-10 border-b-2 border-black">
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">

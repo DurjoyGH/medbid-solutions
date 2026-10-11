@@ -1,6 +1,6 @@
 // pages/api/cron/sync-pathao-locations.js
 import dbConnect from "@/lib/dbConnect";
-import { pathaoFetch } from "@/lib/pathao";
+import { pathaoFetch, fetchPathaoCities } from "@/lib/pathao";
 import { PathaoCity, PathaoZone, PathaoArea } from "@/models/PathaoLocation";
 
 function sleep(ms) {
@@ -32,8 +32,7 @@ export default async function handler(req, res) {
   try {
     await dbConnect();
 
-    const citiesRes = await pathaoFetchWithRetry("/aladdin/api/v1/countries/1/city-list");
-    const cities = citiesRes.data.data;
+    const cities = await fetchPathaoCities(); // tries /city-list, falls back to /countries/1/city-list
 
     let zoneCount = 0;
     let areaCount = 0;

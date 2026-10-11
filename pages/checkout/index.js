@@ -1,7 +1,7 @@
 // pages/checkout/index.js
 
 import Head from 'next/head';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { useSession } from 'next-auth/react';
@@ -73,6 +73,8 @@ export default function CheckoutPage() {
     subtotal: 0, discountAmount: 0, couponCode: '', shippingFee: 0, total: 0
   });
   const [cities, setCities] = useState([]);
+  const [loadingCities, setLoadingCities] = useState(true);
+  const [citiesError, setCitiesError] = useState('');
   const [zones, setZones] = useState([]);
   const [areas, setAreas] = useState([]);
   const [loadingZones, setLoadingZones] = useState(false);
@@ -85,14 +87,19 @@ export default function CheckoutPage() {
     areaId: null, areaName: '',
   });
 
-  useEffect(() => {
+  const loadCities = useCallback(() => {
+    setLoadingCities(true);
+    setCitiesError('');
     axios.get('/api/delivery/cities')
       .then((res) => setCities(Array.isArray(res.data) ? res.data : []))
-      .catch(() => {
-        toast.error('Could not load cities. Please refresh the page.');
+      .catch((err) => {
         setCities([]);
-      });
+        setCitiesError(err.response?.data?.error || 'Could not load cities.');
+      })
+      .finally(() => setLoadingCities(false));
   }, []);
+
+  useEffect(() => { loadCities(); }, [loadCities]);
 
   // Prefill from the customer's saved profile — registered customers only
   // (FR-009). Guests simply fill the form themselves (FR-008).
@@ -132,8 +139,8 @@ export default function CheckoutPage() {
     setLoadingZones(true);
     axios.get(`/api/delivery/zones?city_id=${cityId}`)
       .then((res) => setZones(Array.isArray(res.data) ? res.data : []))
-      .catch(() => {
-        toast.error('Could not load zones. Please try again.');
+      .catch((err) => {
+        toast.error(err.response?.data?.error || 'Could not load zones. Please try again.');
         setZones([]);
       })
       .finally(() => setLoadingZones(false));
@@ -148,8 +155,8 @@ export default function CheckoutPage() {
     setLoadingAreas(true);
     axios.get(`/api/delivery/areas?zone_id=${zoneId}`)
       .then((res) => setAreas(Array.isArray(res.data) ? res.data : []))
-      .catch(() => {
-        toast.error('Could not load areas. Please try again.');
+      .catch((err) => {
+        toast.error(err.response?.data?.error || 'Could not load areas. Please try again.');
         setAreas([]);
       })
       .finally(() => setLoadingAreas(false));
@@ -371,6 +378,9 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   isGuest={isGuest}
                   cities={cities}
+                  loadingCities={loadingCities}
+                  citiesError={citiesError}
+                  onRetryCities={loadCities}
                   zones={zones}
                   areas={areas}
                   location={location}

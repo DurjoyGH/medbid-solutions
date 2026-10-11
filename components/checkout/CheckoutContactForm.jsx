@@ -6,7 +6,8 @@ import CheckoutSelect from './CheckoutSelect';
 
 export default function CheckoutContactForm({
   form, errors, onChange, isGuest,
-  cities, zones, areas, location,
+  cities, loadingCities, citiesError, onRetryCities,
+  zones, areas, location,
   onCityChange, onZoneChange, onAreaChange,
   loadingZones, loadingAreas,
   billingSameAsShipping, onBillingToggle,
@@ -115,10 +116,20 @@ export default function CheckoutContactForm({
               value={location.cityId || ''}
               onChange={onCityChange}
               options={Array.isArray(cities) ? cities.map((c) => ({ value: c.city_id, label: c.city_name })) : []}
-              placeholder="Select City"
-              error={errors.city}
+              placeholder={loadingCities ? 'Loading cities...' : 'Select City'}
+              disabled={loadingCities || !!citiesError}
+              error={errors.city || citiesError}
             />
-            {errors.city && <p className="mt-1 text-[11px] text-[#B3261E]">{errors.city}</p>}
+            {citiesError ? (
+              <p className="mt-1 text-[11px] text-[#B3261E]">
+                {citiesError}{' '}
+                <button type="button" onClick={onRetryCities} className="font-bold underline">
+                  Retry
+                </button>
+              </p>
+            ) : (
+              errors.city && <p className="mt-1 text-[11px] text-[#B3261E]">{errors.city}</p>
+            )}
           </div>
           <div>
             <AuthInput

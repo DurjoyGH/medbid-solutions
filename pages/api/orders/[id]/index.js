@@ -16,7 +16,10 @@ export default async function handler(req, res) {
   await dbConnect();
 
   const { id } = req.query;
-  const order = await Order.findOne({ orderId: id, user: session.user.id });
+  const order = await Order.findOne({
+    orderId: new RegExp(`^${id}$`, 'i'),
+    user: session.user.id,
+  }).populate('items.product', 'name slug images');
   if (!order) return res.status(404).json({ error: 'Order not found.' });
 
   if (req.method === 'GET') return res.status(200).json(serializeOrder(order));

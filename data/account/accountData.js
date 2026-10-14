@@ -19,11 +19,22 @@ export const mockOrders = [];
 // Now keyed to match models/Order.js's real status enum exactly, including
 // 'Returned' which had no styling (or timeline handling) before.
 export const STATUS_STYLES = {
-  Processing: 'bg-amber-100 text-amber-800',
-  Shipped: 'bg-blue-100 text-blue-800',
-  Delivered: 'bg-green-100 text-green-800',
-  Cancelled: 'bg-red-100 text-red-800',
-  Returned: 'bg-purple-100 text-purple-800',
+  placed: 'bg-yellow-100 text-yellow-900 border border-yellow-300',
+  Placed: 'bg-yellow-100 text-yellow-900 border border-yellow-300',
+  confirmed: 'bg-blue-100 text-blue-900 border border-blue-300',
+  Confirmed: 'bg-blue-100 text-blue-900 border border-blue-300',
+  processing: 'bg-amber-100 text-amber-900 border border-amber-300',
+  Processing: 'bg-amber-100 text-amber-900 border border-amber-300',
+  shipped: 'bg-indigo-100 text-indigo-900 border border-indigo-300',
+  Shipped: 'bg-indigo-100 text-indigo-900 border border-indigo-300',
+  out_for_delivery: 'bg-purple-100 text-purple-900 border border-purple-300',
+  'Out for Delivery': 'bg-purple-100 text-purple-900 border border-purple-300',
+  delivered: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
+  Delivered: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
+  cancelled: 'bg-rose-100 text-rose-900 border border-rose-300',
+  Cancelled: 'bg-rose-100 text-rose-900 border border-rose-300',
+  returned: 'bg-slate-100 text-slate-900 border border-slate-300',
+  Returned: 'bg-slate-100 text-slate-900 border border-slate-300',
 };
 
 // SRS FR-011 lists the full order lifecycle as: Placed, Confirmed,

@@ -18,12 +18,17 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       });
-      
-      const data = await res.json();
-      
-      if (!res.ok) throw new Error(data.error || 'Failed to send message');
-      
-      toast.success('Message sent! We will get back to you soon.');
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
+
+      if (!res.ok) throw new Error(data.error || data.message || 'Failed to send message');
+
+      toast.success(data.message || 'Message sent! We will get back to you soon.');
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (error) {
       toast.error(error.message);

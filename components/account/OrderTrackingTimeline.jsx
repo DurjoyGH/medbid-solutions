@@ -4,14 +4,23 @@ import { STATUS_STYLES } from '@/data/account/accountData';
 
 const TRACK_STEPS = [
   { id: 'placed', label: 'Order Placed', icon: Clock },
-  { id: 'processing', label: 'Processing', icon: Package },
-  { id: 'shipped', label: 'Out for Delivery', icon: Truck },
+  { id: 'confirmed', label: 'Confirmed', icon: Package },
+  { id: 'shipped', label: 'Shipped', icon: Truck },
   { id: 'delivered', label: 'Delivered', icon: CheckCircle },
 ];
 
 const STATUS_STEP_MAP = {
+  placed: 0,
+  Placed: 0,
+  confirmed: 1,
+  Confirmed: 1,
+  processing: 1,
   Processing: 1,
+  shipped: 2,
   Shipped: 2,
+  out_for_delivery: 2,
+  'Out for Delivery': 2,
+  delivered: 3,
   Delivered: 3,
 };
 

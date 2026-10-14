@@ -34,6 +34,10 @@ export default async function handler(req, res) {
         paymentMethod: req.body.paymentMethod,
         shippingMethod: req.body.shippingMethod,
         couponCode: req.body.couponCode,
+        note: req.body.note,
+        altPhone: req.body.altPhone,
+        whatsapp: req.body.whatsapp,
+        email: req.body.email,
       });
       return res.status(201).json({ orderId: order.orderId, grandTotal: order.grandTotal });
     } catch (err) {

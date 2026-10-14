@@ -69,6 +69,8 @@ export function StatusBadge({ status }) {
     active:       "text-[#2E6B34] border-[#2E6B34]",
     inactive:     "text-black/40 border-black/25",
     pending:      "text-[#8A6B00] border-[#FFD400]",
+    placed:       "text-[#8A6B00] border-[#FFD400]",
+    confirmed:    "text-[#0284C7] border-[#0284C7]",
     delivered:    "text-[#2E6B34] border-[#2E6B34]",
     shipped:      "text-[#1D4ED8] border-[#1D4ED8]",
     processing:   "bg-[#FFD400] text-black border-black",

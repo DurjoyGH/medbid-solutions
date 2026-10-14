@@ -42,13 +42,26 @@ export default async function handler(req, res) {
     const { productId, quantity = 1, size, color } = req.body;
     if (!productId) return res.status(400).json({ error: 'productId is required.' });
 
-    const searchSize = (size === 'No Size' || !size) ? null : size;
+    const rawSize = typeof size === 'string' ? size.trim() : size;
+    const searchSize = (rawSize === 'No Size' || !rawSize) ? null : rawSize;
 
     const product = await Product.findById(productId);
     if (!product || product.status !== 'Active') return res.status(404).json({ error: 'Product not available.' });
 
-    const variant = await ProductVariant.findOne({ product: productId, size: searchSize });
-    if (!variant) return res.status(404).json({ error: 'Selected size is not available for this product.' });
+    let variant = null;
+    if (searchSize) {
+      variant = await ProductVariant.findOne({ product: productId, size: searchSize });
+    }
+    if (!variant) {
+      variant = await ProductVariant.findOne({ product: productId, size: { $in: [null, 'No Size', ''] } });
+    }
+    if (!variant) {
+      const allVariants = await ProductVariant.find({ product: productId });
+      if (allVariants.length === 1) {
+        variant = allVariants[0];
+      }
+    }
+    if (!variant) return res.status(404).json({ error: searchSize ? 'Selected size is not available for this product.' : 'Product is not available.' });
 
     const inventory = await Inventory.findOne({ variant: variant._id });
     if (!inventory || inventory.availableQuantity < 1) return res.status(409).json({ error: 'This item is out of stock.' });

@@ -87,6 +87,11 @@ export default function CheckoutPage() {
     areaId: null, areaName: '',
   });
 
+  /*
+  // =========================================================================
+  // PATHAO COURIER CODE (Commented out - API timeout issues)
+  // Kept for future use when Pathao integration is re-enabled.
+  // =========================================================================
   const loadCities = useCallback(() => {
     setLoadingCities(true);
     setCitiesError('');
@@ -100,33 +105,6 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => { loadCities(); }, [loadCities]);
-
-  // Prefill from the customer's saved profile — registered customers only
-  // (FR-009). Guests simply fill the form themselves (FR-008).
-  useEffect(() => {
-    if (status === 'authenticated' && session) {
-      setIsProfileLoading(true);
-      axios.get('/api/users/profile').then((profRes) => {
-        const profile = profRes.data;
-        if (profile?.addresses?.length > 0) {
-          const defaultAddr = profile.addresses.find(a => a.isDefault) || profile.addresses[0];
-          setForm(prev => ({
-            ...prev,
-            fullName: defaultAddr.fullName || profile.name || '',
-            phone: defaultAddr.phone || profile.phone || '',
-            email: profile.email || '',
-            address: defaultAddr.address || '',
-          }));
-        } else {
-          setForm(prev => ({ ...prev, fullName: profile.name || '', email: profile.email || '', phone: profile.phone || '' }));
-        }
-      }).catch(() => {
-        toast.error('Failed to load your profile. Please refresh the page.');
-      }).finally(() => {
-        setIsProfileLoading(false);
-      });
-    }
-  }, [session, status]);
 
   const handleCityChange = (cityId) => {
     const city = cities.find((c) => String(c.city_id) === String(cityId));
@@ -178,6 +156,117 @@ export default function CheckoutPage() {
       .catch(() => setShippingFee(null))
       .finally(() => setLoadingFee(false));
   }, [location.cityId, location.zoneId, shippingMethod]);
+  // =========================================================================
+  */
+
+  // =========================================================================
+  // BDAPIS GEO LOCATION CODE (https://bdapis.pro.bd/)
+  // Districts (City / District) -> Upazilas (Zone) -> Unions (Area)
+  // =========================================================================
+  const loadDistricts = useCallback(() => {
+    setLoadingCities(true);
+    setCitiesError('');
+    axios.get('https://bdapis.pro.bd/geo/v2.0/districts')
+      .then((res) => {
+        const list = Array.isArray(res.data?.data) ? res.data.data : [];
+        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        setCities(list);
+      })
+      .catch((err) => {
+        console.error('Failed to load districts from bdapis:', err);
+        setCities([]);
+        setCitiesError('Could not load districts. Please try again.');
+      })
+      .finally(() => setLoadingCities(false));
+  }, []);
+
+  useEffect(() => {
+    loadDistricts();
+  }, [loadDistricts]);
+
+  // Keep loadCities pointing to loadDistricts for retry compatibility
+  const loadCities = loadDistricts;
+
+  // Prefill from the customer's saved profile — registered customers only
+  // (FR-009). Guests simply fill the form themselves (FR-008).
+  useEffect(() => {
+    if (status === 'authenticated' && session) {
+      setIsProfileLoading(true);
+      axios.get('/api/users/profile').then((profRes) => {
+        const profile = profRes.data;
+        if (profile?.addresses?.length > 0) {
+          const defaultAddr = profile.addresses.find(a => a.isDefault) || profile.addresses[0];
+          setForm(prev => ({
+            ...prev,
+            fullName: defaultAddr.fullName || profile.name || '',
+            phone: defaultAddr.phone || profile.phone || '',
+            email: profile.email || '',
+            address: defaultAddr.address || '',
+          }));
+        } else {
+          setForm(prev => ({ ...prev, fullName: profile.name || '', email: profile.email || '', phone: profile.phone || '' }));
+        }
+      }).catch(() => {
+        toast.error('Failed to load your profile. Please refresh the page.');
+      }).finally(() => {
+        setIsProfileLoading(false);
+      });
+    }
+  }, [session, status]);
+
+  const handleCityChange = (cityId) => {
+    const city = cities.find((c) => String(c.id ?? c.city_id) === String(cityId));
+    const cityName = city?.name || city?.city_name || '';
+    setLocation({ cityId, cityName, zoneId: null, zoneName: '', areaId: null, areaName: '' });
+    setZones([]);
+    setAreas([]);
+    if (errors.city) setErrors((prev) => ({ ...prev, city: '' }));
+
+    // Standard courier rate: ৳60 inside Dhaka, ৳120 outside Dhaka
+    const isDhaka = cityName.toLowerCase().includes('dhaka');
+    setShippingFee(isDhaka ? 60 : 120);
+
+    setLoadingZones(true);
+    axios.get(`https://bdapis.pro.bd/geo/v2.0/upazilas/${cityId}`)
+      .then((res) => {
+        const list = Array.isArray(res.data?.data) ? res.data.data : [];
+        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        setZones(list);
+      })
+      .catch((err) => {
+        console.error('Failed to load upazilas from bdapis:', err);
+        toast.error('Could not load zones / upazilas. Please try again.');
+        setZones([]);
+      })
+      .finally(() => setLoadingZones(false));
+  };
+
+  const handleZoneChange = (zoneId) => {
+    const zone = zones.find((z) => String(z.id ?? z.zone_id) === String(zoneId));
+    const zoneName = zone?.name || zone?.zone_name || '';
+    setLocation((prev) => ({ ...prev, zoneId, zoneName, areaId: null, areaName: '' }));
+    setAreas([]);
+    if (errors.zone) setErrors((prev) => ({ ...prev, zone: '' }));
+
+    setLoadingAreas(true);
+    axios.get(`https://bdapis.pro.bd/geo/v2.0/unions/${zoneId}`)
+      .then((res) => {
+        const list = Array.isArray(res.data?.data) ? res.data.data : [];
+        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        setAreas(list);
+      })
+      .catch(() => {
+        // Some urban zones or upazilas may not have unions; this is expected
+        setAreas([]);
+      })
+      .finally(() => setLoadingAreas(false));
+  };
+
+  const handleAreaChange = (areaId) => {
+    const area = areas.find((a) => String(a.id ?? a.area_id) === String(areaId));
+    const areaName = area?.name || area?.area_name || '';
+    setLocation((prev) => ({ ...prev, areaId, areaName }));
+  };
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -216,7 +305,7 @@ export default function CheckoutPage() {
       valid = false;
     }
     if (!location.cityId) {
-      newErrors.city = 'Please select a city.';
+      newErrors.city = 'Please select a city / district.';
       valid = false;
     }
     if (!location.zoneId) {
@@ -280,8 +369,16 @@ export default function CheckoutPage() {
         shippingAddress: {
           fullName: form.fullName, phone: form.phone, city: location.cityName, zone: location.zoneName, area: location.areaName,
           address: form.address, cityId: location.cityId, zoneId: location.zoneId, areaId: location.areaId,
+          altPhone: form.altPhone || '',
+          whatsapp: form.whatsapp || '',
+          email: form.email || session?.user?.email || '',
+          note: form.note || '',
         },
         billingAddress,
+        note: form.note || '',
+        altPhone: form.altPhone || '',
+        whatsapp: form.whatsapp || '',
+        email: form.email || session?.user?.email || '',
         paymentMethod: paymentMethod === 'cod' ? 'Cash on Delivery' : paymentMethod,
         shippingMethod,
         couponCode: orderSummary.couponCode,

@@ -11,14 +11,15 @@ export default function WishlistCard({ item, onRemove }) {
 
   const handleMoveToCart = async () => {
     const firstColor = item.colors?.[0] || '';
+    const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
     const firstAvailableSize = item.sizes?.find((s) =>
       typeof s === 'string' ? true : s.quantity > 0
     );
-    const sizeLabel = firstAvailableSize
-      ? (typeof firstAvailableSize === 'string' ? firstAvailableSize : firstAvailableSize.size)
-      : '';
+    const sizeLabel = hasSizes
+      ? (firstAvailableSize ? (typeof firstAvailableSize === 'string' ? firstAvailableSize : firstAvailableSize.size) : '')
+      : 'No Size';
 
-    if (!sizeLabel) {
+    if (hasSizes && !sizeLabel) {
       toast.error('This item is currently out of stock.');
       return;
     }

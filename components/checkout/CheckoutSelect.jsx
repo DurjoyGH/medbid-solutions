@@ -3,17 +3,25 @@ import { ChevronDown } from 'lucide-react';
 
 export default function CheckoutSelect({ label, value, onChange, options, placeholder, error, disabled }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const ref = useRef(null);
 
   useEffect(() => {
     const handleClick = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setIsOpen(false);
+      if (ref.current && !ref.current.contains(e.target)) {
+        setIsOpen(false);
+        setSearch('');
+      }
     };
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
   const selectedOption = options.find((opt) => String(opt.value) === String(value));
+
+  const filteredOptions = search.trim()
+    ? options.filter((opt) => opt.label.toLowerCase().includes(search.toLowerCase()))
+    : options;
 
   return (
     <div className="w-full" ref={ref}>
@@ -26,14 +34,19 @@ export default function CheckoutSelect({ label, value, onChange, options, placeh
         <button
           type="button"
           disabled={disabled}
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => {
+            if (!disabled) {
+              setIsOpen(!isOpen);
+              setSearch('');
+            }
+          }}
           className={`flex w-full items-center justify-between border-2 ${
             error ? 'border-[#B3261E]' : 'border-black'
           } bg-transparent px-4 py-3 text-left text-sm transition focus:outline-none ${
             disabled ? 'opacity-50 cursor-not-allowed' : ''
           }`}
         >
-          <span className={selectedOption ? 'text-black' : 'text-black/40'}>
+          <span className={selectedOption ? 'text-black font-medium' : 'text-black/40'}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           <ChevronDown
@@ -44,21 +57,46 @@ export default function CheckoutSelect({ label, value, onChange, options, placeh
         </button>
 
         {isOpen && !disabled && (
-          <div className="absolute top-full left-0 z-50 mt-1 flex max-h-60 w-full flex-col overflow-y-auto border-2 border-black bg-white shadow-lg theme-scrollbar">
-            {options.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => { onChange(option.value); setIsOpen(false); }}
-                className={`block w-full px-4 py-3 text-left text-sm transition-colors ${
-                  String(value) === String(option.value)
-                    ? 'bg-black text-[#FFD400]'
-                    : 'text-black hover:bg-black hover:text-[#FFD400]'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
+          <div className="absolute top-full left-0 z-50 mt-1 flex max-h-64 w-full flex-col overflow-hidden border-2 border-black bg-white shadow-lg">
+            {options.length > 8 && (
+              <div className="border-b-2 border-black/10 p-2 bg-[#F9F9F9]">
+                <input
+                  type="text"
+                  placeholder="Type to search..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full border border-black/30 bg-white px-3 py-1.5 text-xs text-black placeholder:text-black/40 focus:border-black focus:outline-none"
+                  autoFocus
+                />
+              </div>
+            )}
+            <div className="overflow-y-auto max-h-52 theme-scrollbar">
+              {filteredOptions.length > 0 ? (
+                filteredOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => {
+                      onChange(option.value);
+                      setIsOpen(false);
+                      setSearch('');
+                    }}
+                    className={`block w-full px-4 py-2.5 text-left text-sm transition-colors ${
+                      String(value) === String(option.value)
+                        ? 'bg-black text-[#FFD400]'
+                        : 'text-black hover:bg-black hover:text-[#FFD400]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))
+              ) : (
+                <div className="px-4 py-3 text-xs text-black/50 text-center">
+                  No matches found
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

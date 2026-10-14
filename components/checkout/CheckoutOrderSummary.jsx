@@ -107,7 +107,7 @@ export default function CheckoutOrderSummary({
                   <div>
                     <p className="text-sm leading-snug text-black">{item.name}</p>
                     <p className="mt-1 font-mono text-[11px] text-black/50">
-                      {item.sizeLabel} · Qty: {item.quantity}
+                      {item.sizeLabel ? `${item.sizeLabel} · ` : ''}Qty: {item.quantity}
                     </p>
                   </div>
                   <div className="text-right flex-shrink-0 font-mono">

@@ -42,6 +42,10 @@ const OrderSchema = new mongoose.Schema(
     guestPhone: { type: String, default: null },
     guestWhatsapp: { type: String, default: null },
     guestEmail: { type: String, default: null },
+    customerEmail: { type: String, default: null },
+    whatsapp: { type: String, default: null },
+    altPhone: { type: String, default: null },
+    note: { type: String, default: null },
 
     status: { type: String, enum: ORDER_STATUSES, default: 'placed' },
 
@@ -102,17 +106,18 @@ OrderSchema.pre('validate', function (next) {
   next();
 });
 
-// FR-020: allowed status transitions — server-side enforcement, matching
-// the real state machine already built into the Orders admin page.
+// FR-020: allowed status transitions — server-side enforcement
+// Normal flow: placed -> confirmed -> shipped -> delivered, with cancelled available at each step.
 export const ORDER_TRANSITIONS = {
-  pending_payment: ['placed', 'cancelled'],
   placed: ['confirmed', 'cancelled'],
-  confirmed: ['processing', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
-  shipped: ['out_for_delivery'],
-  out_for_delivery: ['delivered'],
-  delivered: ['returned'],
+  confirmed: ['shipped', 'cancelled'],
+  shipped: ['delivered', 'cancelled'],
+  delivered: [],
   cancelled: [],
+  // Fallback for legacy / intermediate statuses:
+  pending_payment: ['placed', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  out_for_delivery: ['delivered', 'cancelled'],
   returned: [],
 };
 

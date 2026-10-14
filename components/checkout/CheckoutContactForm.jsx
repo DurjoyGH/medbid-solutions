@@ -110,65 +110,86 @@ export default function CheckoutContactForm({
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <CheckoutSelect
-              label={<>City / District <span className="text-[#B3261E]">*</span></>}
-              value={location.cityId || ''}
-              onChange={onCityChange}
-              options={Array.isArray(cities) ? cities.map((c) => ({ value: c.city_id, label: c.city_name })) : []}
-              placeholder={loadingCities ? 'Loading cities...' : 'Select City'}
-              disabled={loadingCities || !!citiesError}
-              error={errors.city || citiesError}
-            />
-            {citiesError ? (
-              <p className="mt-1 text-[11px] text-[#B3261E]">
-                {citiesError}{' '}
-                <button type="button" onClick={onRetryCities} className="font-bold underline">
-                  Retry
-                </button>
-              </p>
-            ) : (
-              errors.city && <p className="mt-1 text-[11px] text-[#B3261E]">{errors.city}</p>
-            )}
-          </div>
-          <div>
-            <AuthInput
-              label="Alt. Phone"
-              type="tel"
-              placeholder="01XXXXXXXXX (optional)"
-              value={form.altPhone}
-              onChange={(e) => onChange('altPhone', e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <CheckoutSelect
-              label={<>Zone <span className="text-[#B3261E]">*</span></>}
-              value={location.zoneId || ''}
-              onChange={onZoneChange}
-              options={Array.isArray(zones) ? zones.map((z) => ({ value: z.zone_id, label: z.zone_name })) : []}
-              placeholder={loadingZones ? 'Loading zones...' : location.cityId ? 'Select Zone' : 'Select a city first'}
-              disabled={!location.cityId || loadingZones}
-              error={errors.zone}
-            />
-            {errors.zone && <p className="mt-1 text-[11px] text-[#B3261E]">{errors.zone}</p>}
-          </div>
-
-          {areas.length > 0 && (
             <div>
               <CheckoutSelect
-                label="Area"
-                value={location.areaId || ''}
-                onChange={onAreaChange}
-                options={Array.isArray(areas) ? areas.map((a) => ({ value: a.area_id, label: a.area_name })) : []}
-                placeholder={loadingAreas ? 'Loading areas...' : 'Select Area'}
-                disabled={loadingAreas}
+                label={<>City / District <span className="text-[#B3261E]">*</span></>}
+                value={location.cityId || ''}
+                onChange={onCityChange}
+                options={
+                  Array.isArray(cities)
+                    ? cities.map((c) => ({
+                        value: c.id ?? c.city_id,
+                        label: c.bn_name ? `${c.name || c.city_name} (${c.bn_name})` : (c.name || c.city_name),
+                      }))
+                    : []
+                }
+                placeholder={loadingCities ? 'Loading districts...' : 'Select City / District'}
+                disabled={loadingCities || !!citiesError}
+                error={errors.city || citiesError}
+              />
+              {citiesError ? (
+                <p className="mt-1 text-[11px] text-[#B3261E]">
+                  {citiesError}{' '}
+                  <button type="button" onClick={onRetryCities} className="font-bold underline">
+                    Retry
+                  </button>
+                </p>
+              ) : (
+                errors.city && <p className="mt-1 text-[11px] text-[#B3261E]">{errors.city}</p>
+              )}
+            </div>
+            <div>
+              <AuthInput
+                label="Alt. Phone"
+                type="tel"
+                placeholder="01XXXXXXXXX (optional)"
+                value={form.altPhone}
+                onChange={(e) => onChange('altPhone', e.target.value)}
               />
             </div>
-          )}
-        </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <CheckoutSelect
+                label={<>Zone <span className="text-[#B3261E]">*</span></>}
+                value={location.zoneId || ''}
+                onChange={onZoneChange}
+                options={
+                  Array.isArray(zones)
+                    ? zones.map((z) => ({
+                        value: z.id ?? z.zone_id,
+                        label: z.bn_name ? `${z.name || z.zone_name} (${z.bn_name})` : (z.name || z.zone_name),
+                      }))
+                    : []
+                }
+                placeholder={loadingZones ? 'Loading zones...' : location.cityId ? 'Select Zone' : 'Select a district first'}
+                disabled={!location.cityId || loadingZones}
+                error={errors.zone}
+              />
+              {errors.zone && <p className="mt-1 text-[11px] text-[#B3261E]">{errors.zone}</p>}
+            </div>
+
+            {(loadingAreas || areas.length > 0) && (
+              <div>
+                <CheckoutSelect
+                  label="Unions (Area)"
+                  value={location.areaId || ''}
+                  onChange={onAreaChange}
+                  options={
+                    Array.isArray(areas)
+                      ? areas.map((a) => ({
+                          value: a.id ?? a.area_id,
+                          label: a.bn_name ? `${a.name || a.area_name} (${a.bn_name})` : (a.name || a.area_name),
+                        }))
+                      : []
+                  }
+                  placeholder={loadingAreas ? 'Loading unions...' : 'Select Union (Area)'}
+                  disabled={loadingAreas}
+                />
+              </div>
+            )}
+          </div>
 
           <div>
             <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">

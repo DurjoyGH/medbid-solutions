@@ -173,22 +173,22 @@ export const initialOrders = [
 ];
 
 // FR-020: state machine — governs which status an order can move to next.
-// Matches FR-011's rule that status never moves backward except through an
-// explicit, audit-logged administrative override (see ORDER_OVERRIDE below).
+// Normal flow: placed -> confirmed -> shipped -> delivered, with cancelled available.
 export const ORDER_TRANSITIONS = {
-  pending_payment: ['placed', 'cancelled'],
   placed: ['confirmed', 'cancelled'],
-  confirmed: ['processing', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
-  shipped: ['out_for_delivery'],
-  out_for_delivery: ['delivered'],
-  delivered: ['returned'],
+  confirmed: ['shipped', 'cancelled'],
+  shipped: ['delivered', 'cancelled'],
+  delivered: [],
   cancelled: [],
+  // Fallback for legacy / intermediate statuses:
+  pending_payment: ['placed', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  out_for_delivery: ['delivered', 'cancelled'],
   returned: [],
 };
 
 export const ALL_STATUSES = [
-  'pending_payment', 'placed', 'confirmed', 'processing',
-  'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'returned'
+  'placed', 'confirmed', 'shipped', 'delivered', 'cancelled',
+  'pending_payment', 'processing', 'out_for_delivery', 'returned'
 ];
 export const PAYMENT_METHODS = ['Cash on Delivery', 'bKash', 'Nagad', 'Rocket', 'Card', 'SSLCommerz', 'Bank Transfer'];

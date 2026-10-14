@@ -411,30 +411,100 @@ export default function OrdersPage() {
                   </div>
 
                   {/* Customer */}
-                  <div className="border-2 border-black/12 p-4 space-y-1">
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Customer</p>
-                    <p className="font-bold text-black">{viewing.shippingAddressSnapshot?.fullName || viewing.guestName}</p>
-                    <p className="text-[12px] text-black/60">{viewing.shippingAddressSnapshot?.phone || viewing.guestPhone}</p>
-                    <div className="mt-2 space-y-1 text-[12px] text-black/60">
-                      <p><span className="text-black/80">Address:</span> {viewing.shippingAddressSnapshot?.address}</p>
-                      <p><span className="text-black/80">City:</span> {viewing.shippingAddressSnapshot?.city}</p>
-                      {viewing.shippingAddressSnapshot?.zone && <p><span className="text-black/80">Zone:</span> {viewing.shippingAddressSnapshot.zone}</p>}
-                      {viewing.shippingAddressSnapshot?.area && <p><span className="text-black/80">Area:</span> {viewing.shippingAddressSnapshot.area}</p>}
-                    </div>
-                  </div>
+                  {(() => {
+                    const shipping = viewing.shippingAddressSnapshot || {};
+                    const customerName = (shipping.fullName || viewing.guestName || viewing.user?.name || '').trim();
+                    const phone = (shipping.phone || viewing.guestPhone || '').trim();
+                    const altPhone = (viewing.customerAltPhone || viewing.altPhone || shipping.altPhone || '').trim();
+                    const whatsapp = (viewing.customerWhatsapp || viewing.whatsapp || viewing.guestWhatsapp || shipping.whatsapp || '').trim();
+                    const email = (viewing.customerEmail || viewing.guestEmail || shipping.email || viewing.user?.email || '').trim();
+                    const address = (shipping.address || '').trim();
+                    const city = (shipping.city || '').trim();
+                    const zone = (shipping.zone || '').trim();
+                    const area = (shipping.area || '').trim();
+                    const note = (viewing.note || viewing.customerNote || shipping.note || '').trim();
+
+                    const billing = viewing.billingAddressSnapshot || {};
+                    const billingName = (billing.fullName || '').trim();
+                    const billingPhone = (billing.phone || '').trim();
+                    const billingAddress = (billing.address || '').trim();
+                    const billingCity = (billing.city || '').trim();
+                    const hasBilling = Boolean(billingName || billingPhone || billingAddress || billingCity);
+
+                    return (
+                      <div className="border-2 border-black/12 p-4 space-y-2">
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Customer</p>
+
+                        {customerName && <p className="font-bold text-black">{customerName}</p>}
+
+                        <div className="space-y-1 text-[12px] text-black/70">
+                          {phone && (
+                            <p><span className="text-black/50 font-medium">Phone:</span> <span className="font-mono text-black">{phone}</span></p>
+                          )}
+                          {altPhone && (
+                            <p><span className="text-black/50 font-medium">Alt. Phone:</span> <span className="font-mono text-black">{altPhone}</span></p>
+                          )}
+                          {whatsapp && (
+                            <p><span className="text-black/50 font-medium">WhatsApp:</span> <span className="font-mono text-black">{whatsapp}</span></p>
+                          )}
+                          {email && (
+                            <p><span className="text-black/50 font-medium">Email:</span> <span className="text-black">{email}</span></p>
+                          )}
+                        </div>
+
+                        {(address || city || zone || area) && (
+                          <div className="mt-2.5 border-t border-black/10 pt-2 space-y-1 text-[12px] text-black/70">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-black/50">Shipping Address</p>
+                            {address && <p><span className="text-black/50 font-medium">Address:</span> {address}</p>}
+                            {city && <p><span className="text-black/50 font-medium">City:</span> {city}</p>}
+                            {zone && <p><span className="text-black/50 font-medium">Zone:</span> {zone}</p>}
+                            {area && <p><span className="text-black/50 font-medium">Area / Union:</span> {area}</p>}
+                          </div>
+                        )}
+
+                        {hasBilling && (
+                          <div className="mt-2.5 border-t border-black/10 pt-2 space-y-1 text-[12px] text-black/70">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-black/50">Billing Address</p>
+                            {billingName && <p className="font-medium text-black">{billingName}</p>}
+                            {billingPhone && <p><span className="text-black/50 font-medium">Phone:</span> <span className="font-mono text-black">{billingPhone}</span></p>}
+                            {billingAddress && <p><span className="text-black/50 font-medium">Address:</span> {billingAddress}</p>}
+                            {billingCity && <p><span className="text-black/50 font-medium">City:</span> {billingCity}</p>}
+                          </div>
+                        )}
+
+                        {note && (
+                          <div className="mt-2.5 rounded border border-black/15 bg-black/[0.02] p-2.5 text-[12px]">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-black/50">Note for Delivery</p>
+                            <p className="mt-1 text-black/80 italic whitespace-pre-wrap">{note}</p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Items */}
                   <div className="border-2 border-black/12 p-4 space-y-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Order Items</p>
-                    {viewing.items.map((item) => (
-                      <div key={item._id} className="flex items-center justify-between">
-                        <div>
-                          <p className="font-bold text-black">{item.name}</p>
-                          <p className="text-[11px] text-black/60">Size: {item.sizeLabel || item.size} {item.colorLabel || item.color ? `— Color: ${item.colorLabel || item.color}` : ''} — Qty: {item.quantity}</p>
+                    {viewing.items.map((item) => {
+                      const sizeVal = item.sizeLabel || item.size;
+                      const hasSize = Boolean(sizeVal && sizeVal !== 'No Size' && sizeVal.trim() !== '');
+                      const colorVal = item.colorLabel || item.color;
+                      const hasColor = Boolean(colorVal && colorVal.trim() !== '');
+
+                      return (
+                        <div key={item._id} className="flex items-center justify-between">
+                          <div>
+                            <p className="font-bold text-black">{item.name}</p>
+                            <p className="text-[11px] text-black/60">
+                              {hasSize && <span>Size: {sizeVal} </span>}
+                              {hasColor && <span>{hasSize ? '— ' : ''}Color: {colorVal} </span>}
+                              <span>{(hasSize || hasColor) ? '— ' : ''}Qty: {item.quantity}</span>
+                            </p>
+                          </div>
+                          <p className="font-bold text-black">৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}</p>
                         </div>
-                        <p className="font-bold text-black">৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}</p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Summary */}

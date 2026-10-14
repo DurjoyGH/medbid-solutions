@@ -82,6 +82,8 @@ export function StatusBadge({ status }) {
     scheduled:    "text-[#6B46C1] border-[#6B46C1]",
     exhausted:    "text-black/50 border-black/30 bg-black/5",
     published:    "text-[#2E6B34] border-[#2E6B34]",
+    guest:        "text-[#6B46C1] border-[#6B46C1] bg-purple-50",
+    verified:     "text-[#2E6B34] border-[#2E6B34] bg-emerald-50",
   };
   const cls = map[status?.toLowerCase()] || "text-black/40 border-black/25";
   return (

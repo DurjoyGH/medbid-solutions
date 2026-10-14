@@ -10,6 +10,7 @@ import {
   AdminTable,
   Td,
   SectionTitle,
+  AdminLoading,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -22,7 +23,9 @@ import {
   Percent,
   Image as ImageIcon,
 } from 'lucide-react';
-import { dashboardKpis, recentOrders, bestSellingProducts, lowStockProducts } from '@/data/admin/dashboardData';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { dashboardKpis as initialKpis, recentOrders as initialOrders, bestSellingProducts as initialBestSellers, lowStockProducts as initialLowStock } from '@/data/admin/dashboardData';
 
 const quickLinks = [
   { label: 'Add Product', href: '/admin/products?action=new', icon: Plus },
@@ -32,10 +35,36 @@ const quickLinks = [
 ];
 
 function formatDate(iso) {
+  if (!iso) return '-';
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 export default function AdminDashboard() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [dashboardKpis, setDashboardKpis] = useState(initialKpis);
+  const [recentOrders, setRecentOrders] = useState(initialOrders);
+  const [bestSellingProducts, setBestSellingProducts] = useState(initialBestSellers);
+  const [lowStockProducts, setLowStockProducts] = useState(initialLowStock);
+
+  useEffect(() => {
+    let isMounted = true;
+    axios.get('/api/admin/dashboard')
+      .then((res) => {
+        if (!isMounted || !res.data) return;
+        if (res.data.dashboardKpis) setDashboardKpis(res.data.dashboardKpis);
+        if (res.data.recentOrders) setRecentOrders(res.data.recentOrders);
+        if (res.data.bestSellingProducts) setBestSellingProducts(res.data.bestSellingProducts);
+        if (res.data.lowStockProducts) setLowStockProducts(res.data.lowStockProducts);
+      })
+      .catch((err) => console.error('Dashboard data fetch error:', err))
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => { isMounted = false; };
+  }, []);
+
+  if (isLoading) return <AdminLoading />;
   return (
     <>
       <Head>

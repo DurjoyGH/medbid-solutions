@@ -1,6 +1,6 @@
-// pages/admin/analytics.js
 import Head from 'next/head';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import {
   AdminPageHeader,
   AdminCard,
@@ -10,6 +10,7 @@ import {
   Td,
   SectionTitle,
   AdminBtn,
+  AdminLoading,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -34,18 +35,18 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import {
-  salesByPeriod,
-  topClickedProducts,
-  topProductsByRevenue,
-  topCustomers,
-  customerGrowth,
-  paymentBreakdown,
-  couponUsage,
-  refundReport,
-  orderStatusBreakdown,
-  inventorySummary,
-  lowStockInventory,
-  recentActivity,
+  salesByPeriod as initialSalesByPeriod,
+  topClickedProducts as initialTopClickedProducts,
+  topProductsByRevenue as initialTopProductsByRevenue,
+  topCustomers as initialTopCustomers,
+  customerGrowth as initialCustomerGrowth,
+  paymentBreakdown as initialPaymentBreakdown,
+  couponUsage as initialCouponUsage,
+  refundReport as initialRefundReport,
+  orderStatusBreakdown as initialOrderStatusBreakdown,
+  inventorySummary as initialInventorySummary,
+  lowStockInventory as initialLowStockInventory,
+  recentActivity as initialRecentActivity,
 } from '@/data/admin/analyticsData';
 import { exportToCSV } from '@/utils/exportCSV';
 
@@ -65,13 +66,55 @@ function ExportButton({ filename, rows }) {
 }
 
 export default function AnalyticsPage() {
+  const [isLoading, setIsLoading] = useState(true);
   const [period, setPeriod] = useState('monthly');
-  const salesData = salesByPeriod[period];
+  const [salesByPeriod, setSalesByPeriod] = useState(initialSalesByPeriod);
+  const [topClickedProducts, setTopClickedProducts] = useState(initialTopClickedProducts);
+  const [topProductsByRevenue, setTopProductsByRevenue] = useState(initialTopProductsByRevenue);
+  const [topCustomers, setTopCustomers] = useState(initialTopCustomers);
+  const [customerGrowth, setCustomerGrowth] = useState(initialCustomerGrowth);
+  const [paymentBreakdown, setPaymentBreakdown] = useState(initialPaymentBreakdown);
+  const [couponUsage, setCouponUsage] = useState(initialCouponUsage);
+  const [refundReport, setRefundReport] = useState(initialRefundReport);
+  const [orderStatusBreakdown, setOrderStatusBreakdown] = useState(initialOrderStatusBreakdown);
+  const [inventorySummary, setInventorySummary] = useState(initialInventorySummary);
+  const [lowStockInventory, setLowStockInventory] = useState(initialLowStockInventory);
+  const [recentActivity, setRecentActivity] = useState(initialRecentActivity);
 
-  const totalRevenue = salesData.reduce((sum, d) => sum + d.revenue, 0);
-  const totalOrders = salesData.reduce((sum, d) => sum + d.orders, 0);
-  const totalCustomersThisPeriod = customerGrowth.reduce((s, d) => s + d.newCustomers, 0);
-  const totalCouponSavings = couponUsage.reduce((s, c) => s + c.totalDiscount, 0);
+  useEffect(() => {
+    let isMounted = true;
+    axios.get('/api/admin/analytics')
+      .then((res) => {
+        if (!isMounted || !res.data) return;
+        if (res.data.salesByPeriod) setSalesByPeriod(res.data.salesByPeriod);
+        if (res.data.topClickedProducts) setTopClickedProducts(res.data.topClickedProducts);
+        if (res.data.topProductsByRevenue) setTopProductsByRevenue(res.data.topProductsByRevenue);
+        if (res.data.topCustomers) setTopCustomers(res.data.topCustomers);
+        if (res.data.customerGrowth) setCustomerGrowth(res.data.customerGrowth);
+        if (res.data.paymentBreakdown) setPaymentBreakdown(res.data.paymentBreakdown);
+        if (res.data.couponUsage) setCouponUsage(res.data.couponUsage);
+        if (res.data.refundReport) setRefundReport(res.data.refundReport);
+        if (res.data.orderStatusBreakdown) setOrderStatusBreakdown(res.data.orderStatusBreakdown);
+        if (res.data.inventorySummary) setInventorySummary(res.data.inventorySummary);
+        if (res.data.lowStockInventory) setLowStockInventory(res.data.lowStockInventory);
+        if (res.data.recentActivity) setRecentActivity(res.data.recentActivity);
+      })
+      .catch((err) => console.error('Analytics data fetch error:', err))
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => { isMounted = false; };
+  }, []);
+
+  if (isLoading) return <AdminLoading />;
+
+  const salesData = salesByPeriod[period] || [];
+
+  const totalRevenue = salesData.reduce((sum, d) => sum + (d.revenue || 0), 0);
+  const totalOrders = salesData.reduce((sum, d) => sum + (d.orders || 0), 0);
+  const totalCustomersThisPeriod = (customerGrowth || []).reduce((s, d) => s + (d.newCustomers || 0), 0);
+  const totalCouponSavings = (couponUsage || []).reduce((s, c) => s + (c.totalDiscount || 0), 0);
 
   return (
     <>

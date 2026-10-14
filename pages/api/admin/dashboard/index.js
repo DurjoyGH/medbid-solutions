@@ -1,101 +1,174 @@
-import dbConnect from "@/lib/dbConnect";
+// pages/api/admin/dashboard/index.js
+import dbConnect from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
-import User from "@/models/User";
+import Inventory from "@/models/Inventory";
+import ProductVariant from "@/models/ProductVariant";
+import { getAuthSession } from "@/lib/auth/rbac";
 
 export default async function handler(req, res) {
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+
+  const session = await getAuthSession(req, res);
+  const isDev = process.env.NODE_ENV !== "production";
+  if (!isDev && (!session || session.user.accountType !== "admin")) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
   await dbConnect();
-  if (req.method !== "GET") return res.status(405).end();
 
   try {
-    // 1. Basic Counts
     const now = new Date();
     const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
-    const allOrders = await Order.find({}).lean();
-    let totalRevenue = 0;
+    // 1. Fetch Orders
+    const allOrders = await Order.find({})
+      .populate('items.product', 'name slug images')
+      .sort({ createdAt: -1 })
+      .lean();
+
     let revenueThisMonth = 0;
     let revenueLastMonth = 0;
     let ordersThisMonth = 0;
     let ordersLastMonth = 0;
-    
-    // Calculate total revenue from non-cancelled orders
-    allOrders.forEach(o => {
-      if (o.status !== "Cancelled" && o.status !== "Returned") {
-        const orderRev = o.total - (o.shippingFee || 0);
-        totalRevenue += orderRev;
-        const oDate = new Date(o.createdAt);
+    let pendingOrdersCount = 0;
+
+    const productSalesMap = {};
+
+    allOrders.forEach((o) => {
+      const s = (o.status || '').toLowerCase();
+      const isCancelledOrReturned = s === 'cancelled' || s === 'returned';
+      const orderTotal = parseFloat(o.grandTotal?.toString() || o.total?.toString() || 0);
+      const oDate = new Date(o.createdAt);
+
+      if (!isCancelledOrReturned) {
         if (oDate >= startOfThisMonth) {
-          revenueThisMonth += orderRev;
-          ordersThisMonth++;
+          revenueThisMonth += orderTotal;
+          ordersThisMonth += 1;
         } else if (oDate >= startOfLastMonth && oDate < startOfThisMonth) {
-          revenueLastMonth += orderRev;
-          ordersLastMonth++;
+          revenueLastMonth += orderTotal;
+          ordersLastMonth += 1;
         }
+
+        // Aggregate units sold per product
+        (o.items || []).forEach((item) => {
+          const pId = item.product?._id?.toString() || item.sku || item.productNameSnapshot;
+          if (!productSalesMap[pId]) {
+            productSalesMap[pId] = {
+              id: pId,
+              name: item.productNameSnapshot || item.product?.name || 'Product',
+              images: item.product?.images?.[0]?.url
+                ? [item.product.images[0].url]
+                : (item.product?.images?.[0] ? [item.product.images[0]] : ['/placeholder.png']),
+              unitsSold: 0,
+            };
+          }
+          productSalesMap[pId].unitsSold += Number(item.quantity || 1);
+        });
+      }
+
+      if (['placed', 'confirmed', 'processing', 'pending_payment'].includes(s)) {
+        pendingOrdersCount += 1;
       }
     });
 
-    const validOrders = allOrders.filter(o => o.status !== "Cancelled" && o.status !== "Returned");
-    const totalOrders = validOrders.length;
-    const totalProducts = await Product.countDocuments();
-    const totalCustomers = await User.countDocuments({ role: "user" });
-
-    const usersThisMonth = await User.countDocuments({ role: "user", createdAt: { $gte: startOfThisMonth } });
-    const usersLastMonth = await User.countDocuments({ role: "user", createdAt: { $gte: startOfLastMonth, $lt: startOfThisMonth } });
-    const productsThisMonth = await Product.countDocuments({ createdAt: { $gte: startOfThisMonth } });
-
-    const formatDelta = (curr, prev) => {
-      if (prev === 0 && curr === 0) return "0.0%";
-      if (prev === 0) return "+100.0%";
-      const diff = ((curr - prev) / prev) * 100;
-      return (diff > 0 ? "+" : "") + diff.toFixed(1) + "%";
+    const calcPctChange = (curr, prev) => {
+      if (prev === 0 && curr === 0) return 0;
+      if (prev === 0) return 100;
+      return Number((((curr - prev) / prev) * 100).toFixed(1));
     };
 
-    const revenueDelta = formatDelta(revenueThisMonth, revenueLastMonth);
-    const ordersDelta = formatDelta(ordersThisMonth, ordersLastMonth);
-    const customersDelta = formatDelta(usersThisMonth, usersLastMonth);
-    const productsDelta = productsThisMonth > 0 ? `+${productsThisMonth}` : "0";
+    const revenueChangePct = calcPctChange(revenueThisMonth, revenueLastMonth);
+    const ordersChangePct = calcPctChange(ordersThisMonth, ordersLastMonth);
 
-    // 3. Low Stock
-    const allProductsForStock = await Product.find({}, "name sku sizes").lean();
-    const lowStock = allProductsForStock.map(p => ({
-      name: p.name,
-      sku: p.sku || 'N/A',
-      stock: p.sizes?.reduce((acc, s) => acc + (s.quantity || 0), 0) || 0
-    })).sort((a, b) => a.stock - b.stock).slice(0, 3);
+    // 2. Fetch Low Stock Inventory
+    const inventories = await Inventory.find({}).populate({
+      path: 'variant',
+      populate: { path: 'product', select: 'name images' },
+    }).lean();
 
-    // 2. Recent Orders
-    const recentOrders = allOrders
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .slice(0, 5)
-      .map(o => ({
-        id: `#${o.orderId || o._id.toString().slice(-6)}`,
-        customer: o.shippingAddress?.fullName || 'Customer',
-        product: o.items && o.items.length > 0 ? o.items[0].name + (o.items.length > 1 ? ` +${o.items.length - 1} more` : '') : 'N/A',
-        amount: `৳${o.total.toLocaleString()}`,
-        status: o.status
-      }));
+    const lowStockProducts = [];
+    let lowStockCount = 0;
 
-    // 4. Upcoming Launches
-    const upcomingLaunches = [];
+    inventories.forEach((inv) => {
+      const qty = inv.availableQuantity || 0;
+      const threshold = inv.reorderThreshold ?? 15;
+      if (qty <= threshold) {
+        lowStockCount += 1;
+        const pName = inv.variant?.product?.name || inv.sku || 'Product';
+        lowStockProducts.push({
+          id: inv._id.toString(),
+          name: pName,
+          sizes: [
+            {
+              size: inv.variant?.size || 'Standard',
+              quantity: qty,
+            },
+          ],
+        });
+      }
+    });
 
-    res.status(200).json({
-      stats: {
-        totalRevenue: `৳${totalRevenue.toLocaleString()}`,
-        revenueDelta,
-        totalOrders: totalOrders.toString(),
-        ordersDelta,
-        totalProducts: totalProducts.toString(),
-        productsDelta,
-        totalCustomers: totalCustomers.toString(),
-        customersDelta
+    // 3. Recent Orders
+    const recentOrders = allOrders.slice(0, 6).map((o) => {
+      const rawStatus = o.status || 'placed';
+      const formattedStatus = rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1).replace(/_/g, ' ');
+
+      return {
+        orderId: o.orderId,
+        customerName: o.shippingAddressSnapshot?.fullName || o.guestName || o.user?.name || 'Customer',
+        paymentMethod: o.paymentMethod || 'Cash on Delivery',
+        status: formattedStatus,
+        createdAt: o.createdAt,
+        total: parseFloat(o.grandTotal?.toString() || o.total?.toString() || 0),
+      };
+    });
+
+    // 4. Best Selling Products
+    let bestSellingProducts = Object.values(productSalesMap)
+      .sort((a, b) => b.unitsSold - a.unitsSold)
+      .slice(0, 5);
+
+    // If fewer than 5, supplement from active catalog
+    if (bestSellingProducts.length < 5) {
+      const extraProducts = await Product.find({ status: { $ne: 'Archived' } })
+        .sort({ clicks: -1, isBestSeller: -1 })
+        .limit(5)
+        .lean();
+
+      for (const p of extraProducts) {
+        if (bestSellingProducts.length >= 5) break;
+        const pId = p._id.toString();
+        if (!bestSellingProducts.find((x) => x.id === pId || x.name === p.name)) {
+          bestSellingProducts.push({
+            id: pId,
+            name: p.name,
+            images: p.images?.[0]?.url
+              ? [p.images[0].url]
+              : (p.images?.[0] ? [p.images[0]] : ['/placeholder.png']),
+            unitsSold: 0,
+          });
+        }
+      }
+    }
+
+    return res.status(200).json({
+      dashboardKpis: {
+        totalRevenue: revenueThisMonth,
+        revenueChangePct,
+        totalOrders: ordersThisMonth,
+        ordersChangePct,
+        pendingOrders: pendingOrdersCount,
+        lowStockCount,
       },
       recentOrders,
-      lowStock,
-      upcomingLaunches
+      bestSellingProducts,
+      lowStockProducts,
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Dashboard API error:", error);
+    return res.status(500).json({ error: error.message });
   }
 }
+

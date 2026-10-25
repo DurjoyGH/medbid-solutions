@@ -1,5 +1,6 @@
 // components/products/ProductQuickView.jsx
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -8,6 +9,7 @@ import useCart from '@/hooks/useCart';
 import ProductColorSelector from './ProductColorSelector';
 
 export default function ProductQuickView({ product, onClose }) {
+  const router = useRouter();
   const { addItem } = useCart();
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
@@ -33,18 +35,25 @@ export default function ProductQuickView({ product, onClose }) {
     }
   }, [product]);
   const [isAdding, setIsAdding] = useState(false);
+  const [isBuying, setIsBuying] = useState(false);
+  const isDisabled = isAdding || isBuying;
 
-  const handleAddToCart = async () => {
+  /* Shared validation */
+  const validate = () => {
     if (hasSizes && !selectedSize) {
       toast.error('Please select a size.');
-      return;
+      return false;
     }
-
     if (hasColors && !selectedColor) {
       toast.error('Please select a color.');
-      return;
+      return false;
     }
+    return true;
+  };
 
+  /* Add to Bag */
+  const handleAddToCart = async () => {
+    if (!validate()) return;
     setIsAdding(true);
     try {
       await addItem({
@@ -60,6 +69,26 @@ export default function ProductQuickView({ product, onClose }) {
       toast.error('Failed to add to bag. Please try again.');
     } finally {
       setIsAdding(false);
+    }
+  };
+
+  /* Buy Now — add to cart, close modal, and redirect to checkout */
+  const handleBuyNow = async () => {
+    if (!validate()) return;
+    setIsBuying(true);
+    try {
+      await addItem({
+        productId: product._id || product.id,
+        product,
+        quantity: 1,
+        size: selectedSize || 'No Size',
+        color: selectedColor || '',
+      });
+      onClose();
+      router.push('/checkout');
+    } catch (error) {
+      toast.error('Something went wrong. Please try again.');
+      setIsBuying(false);
     }
   };
 
@@ -176,14 +205,25 @@ export default function ProductQuickView({ product, onClose }) {
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                disabled={isAdding}
-                className="mt-2 bg-black py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black disabled:opacity-50"
-              >
-                {isAdding ? 'Adding...' : 'Add To Bag'}
-              </button>
+              {/* Buy Now + Add to Bag side by side */}
+              <div className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  disabled={isDisabled}
+                  className="flex-1 bg-[#FFD400] py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isBuying ? 'Please wait…' : 'Buy Now'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  disabled={isDisabled}
+                  className="flex-1 border-2 border-black bg-black py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-transparent hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isAdding ? 'Adding…' : 'Add to Bag'}
+                </button>
+              </div>
             </div>
           </motion.div>
         </motion.div>

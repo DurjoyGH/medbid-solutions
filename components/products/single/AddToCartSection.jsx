@@ -1,28 +1,37 @@
 // components/products/single/AddToCartSection.jsx
 import { useState } from 'react';
+import { useRouter } from 'next/router';
 import { toast } from 'sonner';
 import useCart from '@/hooks/useCart';
 import WishlistButton from './WishlistButton';
 
 export default function AddToCartSection({ product, selection }) {
+  const router = useRouter();
   const { addItem } = useCart();
   const [isAdding, setIsAdding] = useState(false);
-  const totalQuantity = product.sizes?.reduce((acc, s) => acc + (s.quantity || 0), 0) || 0;
-  const isOutOfStock = totalQuantity === 0 || product.status === "Sold Out";
-  const isComingSoon = product.status === "Coming Soon";
-  const isDisabled = isOutOfStock || isComingSoon || isAdding;
+  const [isBuying, setIsBuying] = useState(false);
 
-  const handleAddToCart = async () => {
+  const totalQuantity = product.sizes?.reduce((acc, s) => acc + (s.quantity || 0), 0) || 0;
+  const isOutOfStock = totalQuantity === 0 || product.status === 'Sold Out';
+  const isComingSoon = product.status === 'Coming Soon';
+  const isDisabled = isOutOfStock || isComingSoon || isAdding || isBuying;
+
+  /* Shared validation */
+  const validate = () => {
     if (selection.hasSizes && !selection.selectedSize) {
       toast.error('Please select a size.');
-      return;
+      return false;
     }
-
     if (selection.hasColors && !selection.selectedColor) {
       toast.error('Please select a color.');
-      return;
+      return false;
     }
+    return true;
+  };
 
+  /* Add to Bag */
+  const handleAddToCart = async () => {
+    if (!validate()) return;
     setIsAdding(true);
     try {
       await addItem({
@@ -33,23 +42,57 @@ export default function AddToCartSection({ product, selection }) {
         color: selection.selectedColor || '',
       });
       toast.success(`${product.name} added to your bag.`);
-    } catch (error) {
+    } catch {
       toast.error('Failed to add to bag. Please try again.');
     } finally {
       setIsAdding(false);
     }
   };
 
+  /* Buy Now — add to cart then go straight to checkout */
+  const handleBuyNow = async () => {
+    if (!validate()) return;
+    setIsBuying(true);
+    try {
+      await addItem({
+        productId: product._id || product.id,
+        product,
+        quantity: selection.quantity || 1,
+        size: selection.selectedSize || 'No Size',
+        color: selection.selectedColor || '',
+      });
+      router.push('/checkout');
+    } catch {
+      toast.error('Something went wrong. Please try again.');
+      setIsBuying(false);
+    }
+  };
+
+  const statusLabel = isComingSoon ? 'Coming Soon' : isOutOfStock ? 'Sold Out' : null;
+
   return (
     <div className="flex flex-col gap-3">
+      {/* Buy Now + Add to Bag side by side */}
       <div className="flex gap-3">
+
+        {/* Buy Now — primary yellow CTA */}
+        <button
+          type="button"
+          onClick={handleBuyNow}
+          disabled={isDisabled}
+          className="flex-1 bg-[#FFD400] py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isBuying ? 'Please wait…' : statusLabel || 'Buy Now'}
+        </button>
+
+        {/* Add to Bag — secondary dark CTA */}
         <button
           type="button"
           onClick={handleAddToCart}
           disabled={isDisabled}
-          className="flex-1 bg-black py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex-1 border-2 border-black bg-black py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-transparent hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {isComingSoon ? 'Coming Soon' : isOutOfStock ? 'Sold Out' : isAdding ? 'Adding...' : 'Add To Bag'}
+          {isAdding ? 'Adding…' : statusLabel || 'Add to Bag'}
         </button>
 
         <WishlistButton productId={product._id || product.id} />

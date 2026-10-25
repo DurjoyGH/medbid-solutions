@@ -1,173 +1,415 @@
 // components/home/Hero/HeroSection.jsx
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { Search, ArrowRight, Zap, Package, MapPin, Star } from 'lucide-react';
+import {
+  Search, ArrowRight, ChevronLeft, ChevronRight,
+  Truck, CreditCard, RotateCcw, ShieldCheck,
+} from 'lucide-react';
 
+/* ─── Inline styles scoped to the hero ─────────────────────────────────────── */
+const HERO_STYLES = `
+  @keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroPulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.04); }
+  }
+  .hero-fade-up { animation: heroFadeUp 0.55s ease both; }
+  .hero-fade-up-1 { animation-delay: 0.05s; }
+  .hero-fade-up-2 { animation-delay: 0.15s; }
+  .hero-fade-up-3 { animation-delay: 0.25s; }
+  .hero-fade-up-4 { animation-delay: 0.35s; }
+  .hero-fade-up-5 { animation-delay: 0.45s; }
 
-const STAT_ICONS = [Zap, Package, MapPin, Star];
+  .hero-dot {
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+`;
 
+/* ─── Trust pills shown under the headline ──────────────────────────────────── */
+const TRUST_PILLS = [
+  { label: 'COD',      sub: 'Pay on delivery' },
+  { label: 'Verified', sub: 'Sellers only' },
+  { label: '7-day',    sub: 'Easy returns' },
+];
+
+/* ─── Right-side benefit cards ──────────────────────────────────────────────── */
+const BENEFIT_CARDS = [
+  {
+    id: 'cod',
+    title: '100% Cash on\u00A0Delivery',
+    sub: 'Pay in cash when your order arrives',
+    icon: CreditCard,
+    gradient: 'linear-gradient(135deg, #fff0f3 0%, #ffe4ea 100%)',
+    iconBg: '#E63946',
+    href: '/shop',
+  },
+  {
+    id: 'delivery',
+    title: 'Nationwide\u00A0Delivery',
+    sub: 'Fast delivery across Bangladesh',
+    icon: Truck,
+    gradient: 'linear-gradient(135deg, #eef4ff 0%, #ddeaff 100%)',
+    iconBg: '#2563EB',
+    href: '/shop',
+  },
+];
+
+/* ─── Fallback showcase slides ───────────────────────────────────────────────── */
+const FALLBACK_SLIDES = [
+  { id: '1', name: 'Smart LED TV — 43"',          price: 28900, image: null },
+  { id: '2', name: 'Wireless Earbuds Pro',         price: 2499,  image: null },
+  { id: '3', name: 'Stainless Steel Cookware Set', price: 3850,  image: null },
+];
+
+/* ─── Helpers ────────────────────────────────────────────────────────────────── */
+// Handles plain numbers, Decimal128 objects ({ $numberDecimal: '...' }), and strings
+const fmt = (n) => {
+  const raw = n != null && typeof n === 'object' && '$numberDecimal' in n
+    ? n.$numberDecimal
+    : n;
+  const num = Number(raw);
+  return isNaN(num) || raw == null ? '৳—' : '৳' + num.toLocaleString('en-BD');
+};
+
+/* ─── Component ─────────────────────────────────────────────────────────────── */
 export default function HeroSection({ data }) {
   const router = useRouter();
-  const [query, setQuery] = useState('');
-  
-  const heroContent = data?.hero || {};
-  const heroQuickLinks = data?.heroQuickLinks || [];
-  const heroStats = data?.heroStats || [];
+  const [query, setQuery]     = useState('');
+  const [slide, setSlide]     = useState(0);
+  const [dir, setDir]         = useState(null); // 'next' | 'prev'
+
+  const heroContent    = data?.hero           || {};
+  const heroQuickLinks = data?.heroQuickLinks  || [];
+  const slides         = (data?.bestSellers?.length ? data.bestSellers : FALLBACK_SLIDES).slice(0, 5);
+
+  /* Auto-advance */
+  useEffect(() => {
+    const t = setTimeout(() => advance('next'), 4500);
+    return () => clearTimeout(t);
+  }, [slide]);
+
+  const advance = (direction) => {
+    setDir(direction);
+    setTimeout(() => {
+      setSlide((s) =>
+        direction === 'next'
+          ? (s + 1) % slides.length
+          : (s - 1 + slides.length) % slides.length
+      );
+      setDir(null);
+    }, 200);
+  };
+
+  const goTo = (i) => {
+    setDir('next');
+    setTimeout(() => { setSlide(i); setDir(null); }, 200);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const trimmed = query.trim();
-    if (trimmed) {
-      router.push(`/search?q=${encodeURIComponent(trimmed)}`);
-    }
+    if (trimmed) router.push(`/search?q=${encodeURIComponent(trimmed)}`);
   };
 
+  const current = slides[slide];
+
   return (
-    <section className="relative min-h-screen bg-black overflow-hidden flex flex-col">
-      {/* ── Decorative background grid ── */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+    <>
+      <style>{HERO_STYLES}</style>
+
+      {/* ── Outer wrapper — light background, full-screen, below fixed navbar ── */}
+      <section
+        aria-label="Hero"
         style={{
-          backgroundImage:
-            'linear-gradient(#FFD400 1px, transparent 1px), linear-gradient(90deg, #FFD400 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
+          background: '#f7f8fa',
+          backgroundImage: 'radial-gradient(circle, #d1d5db 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+          position: 'relative',
+          overflow: 'hidden',
+          /* 36px announcement + ~64px navbar = 100px fixed header; +4px breathing room only */
+          paddingTop: '80px',
+          paddingBottom: '20px',
+          paddingLeft: '20px',
+          paddingRight: '20px',
+          minHeight: '100vh',
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
         }}
-      />
+      >
+        {/* Top gradient overlay */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', inset: 0, pointerEvents: 'none',
+            background: 'linear-gradient(180deg,rgba(255,255,255,0.6) 0%,rgba(247,248,250,0) 40%)',
+          }}
+        />
 
-      {/* ── Big yellow accent blob top-right ── */}
-      <div className="pointer-events-none absolute -right-32 -top-32 h-[500px] w-[500px] rounded-full bg-[#FFD400] opacity-[0.07] blur-[100px]" />
+        {/* ── Max-width container ── */}
+        <div
+          className="hero-grid"
+          style={{
+            maxWidth: '1360px',
+            margin: '0 auto',
+            width: '100%',
+            display: 'grid',
+            gridTemplateColumns: '1fr 264px 216px',
+            gap: '16px',
+            alignItems: 'stretch',
+            position: 'relative',
+            zIndex: 1,
+          }}
+        >
+          {/* ══════════════════════════════════════
+              LEFT — copy + search + trust pills
+          ══════════════════════════════════════ */}
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: '16px',
+              padding: '40px 44px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            {/* Decorative blobs */}
+            <div aria-hidden="true" style={{ position:'absolute', top:'-60px', right:'-60px', width:'220px', height:'220px', borderRadius:'50%', background:'radial-gradient(circle,rgba(230,57,70,0.09) 0%,transparent 70%)', pointerEvents:'none' }} />
+            <div aria-hidden="true" style={{ position:'absolute', bottom:'-40px', left:'-40px', width:'180px', height:'180px', borderRadius:'50%', background:'radial-gradient(circle,rgba(37,99,235,0.06) 0%,transparent 70%)', pointerEvents:'none' }} />
 
-      {/* ── Diagonal yellow bar ── */}
-      <div
-        className="pointer-events-none absolute bottom-0 right-0 h-full w-[45%] origin-bottom-right bg-[#FFD400] opacity-[0.03]"
-        style={{ clipPath: 'polygon(30% 0, 100% 0, 100% 100%, 0% 100%)' }}
-      />
-
-      {/* ── Main content ── */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-6 pb-12 pt-36 lg:flex-row lg:items-center lg:gap-16 lg:px-10 lg:pb-20 lg:pt-40">
-
-        {/* LEFT — copy + search */}
-        <div className="flex flex-col items-start lg:flex-1">
-
-          {/* Eyebrow */}
-          <div className="flex items-center gap-3">
-            <span className="h-px w-8 bg-[#FFD400]" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.35em] text-[#FFD400]">
-              {heroContent.eyebrow}
-            </span>
-          </div>
-
-          {/* Headline — split for accent treatment */}
-          <h1 className="mt-6 font-['Archivo'] font-extrabold uppercase leading-[0.95] text-white">
-            <span className="block text-[11vw] min-[420px]:text-5xl md:text-6xl lg:text-7xl xl:text-[88px]">Shop</span>
-            <span className="block text-[11vw] min-[420px]:text-5xl md:text-6xl lg:text-7xl xl:text-[88px]">
-              Every
-              <span className="relative inline-block">
-                thing.
-                <span
-                  className="absolute -bottom-1 left-0 h-[5px] w-full bg-[#FFD400]"
-                  aria-hidden="true"
-                />
+            {/* Eyebrow badge */}
+            <div className="hero-fade-up hero-fade-up-1" style={{ marginBottom:'18px' }}>
+              <span style={{ display:'inline-flex', alignItems:'center', background:'#fff0f1', border:'1.5px solid #f8c8cc', borderRadius:'999px', padding:'4px 16px', fontSize:'11px', fontWeight:700, color:'#c0392b', letterSpacing:'0.04em', textTransform:'uppercase' }}>
+                {heroContent.eyebrow || "NovaMart Marketplace"}
               </span>
-            </span>
-            <span className="mt-2 block text-[9vw] min-[420px]:text-4xl text-[#FFD400] md:text-5xl lg:text-6xl xl:text-7xl">
-              Delivered Fast.
-            </span>
-          </h1>
-
-          {/* Subcopy */}
-          <p className="mt-7 max-w-lg text-sm leading-relaxed text-white/60 md:text-base">
-            {heroContent.subcopy}
-          </p>
-
-          {/* Search bar */}
-          <form
-            onSubmit={handleSubmit}
-            className="mt-9 flex w-full max-w-xl flex-col sm:flex-row sm:items-stretch border-2 border-white/15 bg-white/5 backdrop-blur-sm transition focus-within:border-[#FFD400] overflow-hidden"
-          >
-            <div className="flex flex-1 items-center gap-3 px-4 py-3 sm:py-0">
-              <Search size={16} strokeWidth={1.75} className="flex-shrink-0 text-white/40" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={heroContent.searchPlaceholder}
-                className="w-full bg-transparent py-2 sm:py-4 text-sm text-white placeholder:text-white/30 focus:outline-none"
-              />
             </div>
-            <button
-              type="submit"
-              className="flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap bg-[#FFD400] px-6 py-4 sm:py-0 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-white hover:text-black"
-            >
-              Search
-              <ArrowRight size={13} strokeWidth={2.5} />
-            </button>
-          </form>
 
-          {/* Quick links */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/30">
-              Popular:
-            </span>
-            {heroQuickLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="border border-white/15 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-white/60 transition hover:border-[#FFD400] hover:text-[#FFD400]"
+            {/* Headline */}
+            <h1
+              className="hero-fade-up hero-fade-up-2"
+              style={{ fontFamily:"'Inter','Segoe UI',sans-serif", fontSize:'clamp(30px,4vw,52px)', fontWeight:800, lineHeight:1.1, color:'#0f172a', margin:'0 0 10px 0', letterSpacing:'-0.02em' }}
+            >
+              {heroContent.headline ? (
+                <>
+                  {heroContent.headline.split(',').map((part, i, arr) => (
+                    <span key={i}>{part}{i < arr.length - 1 ? ',' : ''}{i < arr.length - 1 && <br />}</span>
+                  ))}
+                </>
+              ) : (
+                <>Online Shopping<br />in Bangladesh,<br /><span style={{ color:'#E63946' }}>All in One Place</span></>
+              )}
+            </h1>
+
+            {/* Subcopy */}
+            <p className="hero-fade-up hero-fade-up-3" style={{ fontSize:'14px', color:'#64748b', lineHeight:1.65, margin:'0 0 22px 0', maxWidth:'440px' }}>
+              {heroContent.subcopy || 'Buy everything — pay Cash on Delivery'}
+            </p>
+
+            {/* Trust pills */}
+            <div className="hero-fade-up hero-fade-up-3" style={{ display:'flex', gap:'28px', flexWrap:'wrap', marginBottom:'26px' }}>
+              {TRUST_PILLS.map(({ label, sub }) => (
+                <div key={label} style={{ display:'flex', flexDirection:'column', gap:'2px' }}>
+                  <span style={{ fontSize:'13px', fontWeight:800, color:'#0f172a', letterSpacing:'0.01em' }}>{label}</span>
+                  <span style={{ fontSize:'10px', color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.06em' }}>{sub}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Search bar */}
+            <form
+              onSubmit={handleSubmit}
+              className="hero-fade-up hero-fade-up-4"
+              style={{ display:'flex', border:'2px solid #e2e8f0', borderRadius:'10px', overflow:'hidden', background:'#f8fafc', maxWidth:'480px', marginBottom:'18px' }}
+              onFocus={(e) => (e.currentTarget.style.borderColor = '#E63946')}
+              onBlur={(e) => (e.currentTarget.style.borderColor = '#e2e8f0')}
+            >
+              <div style={{ display:'flex', alignItems:'center', flex:1, padding:'0 14px', gap:'10px' }}>
+                <Search size={15} strokeWidth={2} color="#94a3b8" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={heroContent.searchPlaceholder || 'Search products, brands…'}
+                  style={{ background:'transparent', border:'none', outline:'none', width:'100%', fontSize:'13px', color:'#0f172a', padding:'12px 0' }}
+                />
+              </div>
+              <button
+                type="submit"
+                style={{ background:'#FFD400', border:'none', padding:'0 22px', cursor:'pointer', color:'#000', fontWeight:800, fontSize:'12px', letterSpacing:'0.08em', textTransform:'uppercase', display:'flex', alignItems:'center', gap:'6px', transition:'background 0.2s', whiteSpace:'nowrap' }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#e6be00')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = '#FFD400')}
               >
-                {link.label}
+                Search <ArrowRight size={13} strokeWidth={2.5} />
+              </button>
+            </form>
+
+            {/* CTA Buttons */}
+            <div className="hero-fade-up hero-fade-up-5" style={{ display:'flex', gap:'12px', flexWrap:'wrap', alignItems:'center' }}>
+              {/* Primary — yellow brand button */}
+              <Link
+                href="/shop"
+                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'#FFD400', color:'#000', borderRadius:'8px', padding:'12px 24px', fontWeight:800, fontSize:'13px', textDecoration:'none', border:'2px solid #FFD400', transition:'background 0.2s, border-color 0.2s, box-shadow 0.2s', letterSpacing:'0.01em' }}
+                onMouseEnter={(e) => { e.currentTarget.style.background='#e6be00'; e.currentTarget.style.borderColor='#e6be00'; e.currentTarget.style.boxShadow='0 4px 14px rgba(255,212,0,0.4)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background='#FFD400'; e.currentTarget.style.borderColor='#FFD400'; e.currentTarget.style.boxShadow='none'; }}
+              >
+                Shop now <ArrowRight size={14} strokeWidth={2.5} />
               </Link>
-            ))}
+              {/* Secondary — outlined dark button */}
+              <Link
+                href="/shop"
+                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'transparent', color:'#0f172a', borderRadius:'8px', padding:'12px 24px', fontWeight:700, fontSize:'13px', textDecoration:'none', border:'2px solid #0f172a', transition:'background 0.2s, color 0.2s' }}
+                onMouseEnter={(e) => { e.currentTarget.style.background='#0f172a'; e.currentTarget.style.color='#FFD400'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#0f172a'; }}
+              >
+                Browse categories
+              </Link>
+            </div>
+
+            {/* Popular quick links */}
+            {heroQuickLinks.length > 0 && (
+              <div className="hero-fade-up hero-fade-up-5" style={{ display:'flex', flexWrap:'wrap', gap:'8px', marginTop:'16px', alignItems:'center' }}>
+                <span style={{ fontSize:'11px', color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>Popular:</span>
+                {heroQuickLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    style={{ fontSize:'11px', color:'#475569', textDecoration:'none', padding:'3px 10px', border:'1.5px solid #e2e8f0', borderRadius:'999px', fontWeight:600, transition:'border-color 0.2s, color 0.2s' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.borderColor='#E63946'; e.currentTarget.style.color='#E63946'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.borderColor='#e2e8f0'; e.currentTarget.style.color='#475569'; }}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* ══════════════════════════════════════
+              CENTER — product showcase carousel
+          ══════════════════════════════════════ */}
+          <div
+            style={{ background:'#fff', borderRadius:'16px', boxShadow:'0 2px 16px rgba(0,0,0,0.06)', display:'flex', flexDirection:'column', overflow:'hidden' }}
+          >
+            {/* Popular Brands header */}
+            <div style={{ display:'flex', alignItems:'center', gap:'6px', padding:'12px 16px 10px', borderBottom:'1px solid #f1f5f9' }}>
+              <span style={{ fontSize:'11px', fontWeight:800, color:'#0f172a', letterSpacing:'0.06em', textTransform:'uppercase' }}>Popular Brands</span>
+            </div>
+
+            {/* Product image area */}
+            <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'12px', background:'#f8fafc', minHeight:'180px', position:'relative', overflow:'hidden' }}>
+              {current?.images?.[0] ? (
+                <img
+                  key={`${current.id}-${slide}`}
+                  src={current.images[0]}
+                  alt={current.name}
+                  style={{ maxHeight:'160px', maxWidth:'100%', objectFit:'contain', borderRadius:'8px', transition:'opacity 0.35s ease', opacity: dir ? 0 : 1 }}
+                />
+              ) : (
+                <div style={{ width:'120px', height:'120px', borderRadius:'12px', background:'linear-gradient(135deg,#e2e8f0 0%,#cbd5e1 100%)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                  <svg width="48" height="48" fill="none" viewBox="0 0 48 48">
+                    <rect x="6" y="12" width="36" height="24" rx="4" fill="#94a3b8" opacity=".35"/>
+                    <circle cx="24" cy="24" r="8" fill="#94a3b8" opacity=".55"/>
+                  </svg>
+                </div>
+              )}
+
+              {/* Arrows */}
+              <button aria-label="Previous" onClick={() => advance('prev')} style={{ position:'absolute', left:'6px', top:'50%', transform:'translateY(-50%)', width:'28px', height:'28px', borderRadius:'50%', background:'#fff', border:'1.5px solid #e2e8f0', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', boxShadow:'0 1px 4px rgba(0,0,0,0.08)', padding:0, transition:'border-color 0.2s' }}
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#E63946')}
+                onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#e2e8f0')}
+              >
+                <ChevronLeft size={14} strokeWidth={2} color="#475569" />
+              </button>
+              <button aria-label="Next" onClick={() => advance('next')} style={{ position:'absolute', right:'6px', top:'50%', transform:'translateY(-50%)', width:'28px', height:'28px', borderRadius:'50%', background:'#fff', border:'1.5px solid #e2e8f0', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', boxShadow:'0 1px 4px rgba(0,0,0,0.08)', padding:0, transition:'border-color 0.2s' }}
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#E63946')}
+                onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#e2e8f0')}
+              >
+                <ChevronRight size={14} strokeWidth={2} color="#475569" />
+              </button>
+            </div>
+
+            {/* Dots */}
+            <div style={{ display:'flex', justifyContent:'center', gap:'5px', padding:'8px 0', background:'#f8fafc' }}>
+              {slides.map((_, i) => (
+                <button key={i} aria-label={`Slide ${i + 1}`} onClick={() => goTo(i)} className="hero-dot" style={{ width: i === slide ? '18px' : '6px', height:'6px', borderRadius:'999px', background: i === slide ? '#E63946' : '#cbd5e1', border:'none', padding:0, cursor:'pointer' }} />
+              ))}
+            </div>
+
+            {/* Product info */}
+            <div style={{ padding:'12px 16px 16px' }}>
+              <p style={{ fontSize:'12.5px', fontWeight:600, color:'#334155', margin:'0 0 8px 0', lineHeight:1.4, minHeight:'34px' }}>
+                {current?.name || 'Featured Product'}
+              </p>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+                <span style={{ fontSize:'18px', fontWeight:800, color:'#0f172a' }}>
+                  {current?.salePrice ? fmt(current.salePrice) : current?.price ? fmt(current.price) : '৳—'}
+                </span>
+                <Link
+                  href={current?.slug ? `/products/${current.slug}` : '/shop'}
+                  aria-label="View product"
+                  style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:'34px', height:'34px', borderRadius:'50%', background:'#E63946', color:'#fff', textDecoration:'none', transition:'background 0.2s, transform 0.15s', flexShrink:0 }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background='#c0392b'; e.currentTarget.style.transform='scale(1.08)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background='#E63946'; e.currentTarget.style.transform='scale(1)'; }}
+                >
+                  <ArrowRight size={15} strokeWidth={2.5} />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════
+              RIGHT — stacked benefit cards
+          ══════════════════════════════════════ */}
+          <div style={{ display:'flex', flexDirection:'column', gap:'16px' }}>
+            {BENEFIT_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.id}
+                  href={card.href}
+                  style={{ flex:1, borderRadius:'16px', padding:'22px 20px', background:card.gradient, display:'flex', flexDirection:'column', justifyContent:'space-between', textDecoration:'none', boxShadow:'0 2px 12px rgba(0,0,0,0.05)', transition:'transform 0.2s, box-shadow 0.2s' }}
+                  onMouseEnter={(e) => { e.currentTarget.style.transform='translateY(-3px)'; e.currentTarget.style.boxShadow='0 8px 24px rgba(0,0,0,0.10)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform='translateY(0)'; e.currentTarget.style.boxShadow='0 2px 12px rgba(0,0,0,0.05)'; }}
+                >
+                  <div>
+                    <p style={{ fontSize:'15px', fontWeight:800, color:'#0f172a', lineHeight:1.25, margin:'0 0 6px 0' }}>{card.title}</p>
+                    <p style={{ fontSize:'11px', color:'#64748b', margin:0, lineHeight:1.5 }}>{card.sub}</p>
+                  </div>
+                  <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginTop:'14px' }}>
+                    <span style={{ fontSize:'11px', fontWeight:700, color:card.iconBg, display:'flex', alignItems:'center', gap:'4px' }}>
+                      Shop now <ArrowRight size={11} strokeWidth={2.5} />
+                    </span>
+                    <span style={{ width:'36px', height:'36px', borderRadius:'10px', background:card.iconBg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                      <Icon size={18} strokeWidth={1.75} color="#fff" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
 
-        {/* RIGHT — stats grid */}
-        <div className="mt-16 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-0 lg:w-[400px] lg:flex-shrink-0 xl:w-[480px]">
-          {heroStats.map((stat, i) => {
-            const Icon = STAT_ICONS[i % STAT_ICONS.length];
-            return (
-              <div
-                key={stat.label}
-                className="group relative overflow-hidden border-2 border-white/10 bg-white/[0.03] p-6 transition duration-300 hover:border-[#FFD400] hover:bg-[#FFD400]/5"
-              >
-                {/* Corner accent */}
-                <span className="absolute right-0 top-0 h-6 w-6 border-b-2 border-l-2 border-[#FFD400] opacity-0 transition-opacity group-hover:opacity-100" />
-
-                <Icon
-                  size={18}
-                  strokeWidth={1.5}
-                  className="mb-4 text-[#FFD400] opacity-60"
-                />
-                <p className="font-['Archivo'] font-extrabold text-2xl min-[400px]:text-3xl lg:text-[22px] xl:text-3xl text-[#FFD400] break-words xl:tracking-tight">
-                  {stat.value}
-                </p>
-                <p className="mt-2 text-[9px] min-[400px]:text-[10px] font-bold uppercase tracking-[0.15em] min-[400px]:tracking-[0.22em] text-white/40 break-words">
-                  {stat.label}
-                </p>
-              </div>
-            );
-          })}
-
-          {/* CTA card */}
-          <Link
-            href="/shop"
-            className="group sm:col-span-2 flex items-center justify-between border-2 border-[#FFD400] bg-[#FFD400] px-6 py-5 transition hover:bg-black"
-          >
-            <span className="font-['Archivo'] font-extrabold uppercase tracking-wide text-black transition group-hover:text-[#FFD400]">
-              Browse All Products
-            </span>
-            <ArrowRight
-              size={20}
-              strokeWidth={2}
-              className="text-black transition group-hover:text-[#FFD400] group-hover:translate-x-1"
-            />
-          </Link>
-        </div>
-      </div>
-
-      {/* ── Bottom border accent ── */}
-      <div className="relative z-10 h-[3px] w-full bg-gradient-to-r from-transparent via-[#FFD400] to-transparent opacity-40" />
-    </section>
+        {/* Responsive overrides */}
+        <style>{`
+          @media (max-width: 1100px) {
+            .hero-grid { grid-template-columns: 1fr 264px !important; }
+            .hero-grid > div:last-child { display: none !important; }
+          }
+          @media (max-width: 768px) {
+            .hero-grid { grid-template-columns: 1fr !important; }
+            .hero-grid > div:nth-child(2) { width: 100% !important; }
+          }
+        `}</style>
+      </section>
+    </>
   );
 }

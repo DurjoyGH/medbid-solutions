@@ -1,5 +1,5 @@
 export const colors = [
-  { id: 'black', label: 'Black', hex: '#1a1a1a' },
+  { id: 'black', label: 'Black', hex: '#272930' },
   { id: 'blue', label: 'Blue', hex: '#3b5b92' },
   { id: 'brown', label: 'Brown', hex: '#4a1d11' },
   { id: 'green', label: 'Green', hex: '#4b5e44' },

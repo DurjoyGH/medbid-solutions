@@ -3,7 +3,6 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { Truck, Clock, MapPin, Package, Check } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 
 const highlights = [
   { icon: Truck,   title: 'Nationwide Coverage',      body: 'We deliver to all 64 districts of Bangladesh via trusted courier partners.' },
@@ -126,8 +125,6 @@ export default function ShippingPage() {
             </Link>
           </div>
         </div>
-
-        <ReadIntoSection />
       </Layout>
     </>
   );

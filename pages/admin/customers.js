@@ -116,7 +116,7 @@ export default function CustomersPage() {
           />
 
           {/* Quick Segment Tabs */}
-          <div className="flex border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000] self-start sm:self-auto">
+          <div className="flex border-2 border-black bg-white shadow-[2px_2px_0px_0px_#272930] self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setFilterType('all')}

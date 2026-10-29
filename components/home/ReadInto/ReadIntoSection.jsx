@@ -15,13 +15,15 @@ export default function ReadIntoSection({ posts }) {
   const scrollerRef = useRef(null);
   const router = useRouter();
 
-  const sourceData = posts || blogPosts.filter((post) => post.status === 'Published').slice(0, 8);
+  const sourceData = (posts && posts.length > 0)
+    ? posts
+    : blogPosts.filter((post) => post.status === 'Published').slice(0, 8);
 
   const stories = sourceData.map((post) => ({
-    id: post.id,
+    id: post.id || post._id,
     title: post.title,
     date: post.publishedAt,
-    image: post.coverImage,
+    image: post.coverImage || post.image,
     href: `/read-into/${post.slug}`,
   }));
 
@@ -30,7 +32,7 @@ export default function ReadIntoSection({ posts }) {
   };
 
   return (
-    <section id="read-into" className="bg-white px-6 py-20 lg:px-10 border-t-2 border-black">
+    <section id="read-into" className="bg-white px-6 py-20 lg:px-10">
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-10 lg:grid-cols-[260px_1fr]">
         <div>
           <SectionTitle

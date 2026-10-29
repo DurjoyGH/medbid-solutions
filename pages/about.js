@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ShieldCheck, Truck, Star, Users } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 
 const stats = [
   { icon: ShieldCheck, label: 'Secure Payments', value: '100%' },
@@ -129,8 +128,6 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-
-        <ReadIntoSection />
       </Layout>
     </>
   );

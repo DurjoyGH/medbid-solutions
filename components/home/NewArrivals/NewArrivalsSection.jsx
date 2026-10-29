@@ -7,7 +7,7 @@ export default function NewArrivalsSection({ products }) {
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="bg-[#F5F5F5] px-6 py-20 lg:px-10 border-b-2 border-black">
+    <section className="bg-[#F5F5F5] px-6 py-20 lg:px-10">
       <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-4 px-6 sm:flex-row sm:items-baseline sm:justify-between lg:px-10">
         <SectionTitle eyebrow="Just Landed" title="New Arrivals" />
         <SecondaryButton href="/shop?sort=newest">View All</SecondaryButton>

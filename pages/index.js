@@ -1,7 +1,6 @@
 import Head from 'next/head';
 import Layout from '@/components/layout/Layout';
 import HeroSection from '@/components/home/Hero/HeroSection';
-import ManifestoSection from '@/components/home/Manifesto/ManifestoSection';
 import CollectionSection from '@/components/home/Collections/CollectionSection';
 import TrustBadgesSection from '@/components/home/TrustBadges/TrustBadgesSection';
 import ReadyToWearSection from '@/components/home/ReadyToWear/ReadyToWearSection';
@@ -75,14 +74,13 @@ export default function Home({ homepageData }) {
       </Head>
       <Layout>
         <HeroSection data={homepageData} />
-        <ManifestoSection />
         <CollectionSection collections={homepageData.categories} />
         <TrustBadgesSection data={homepageData.trustBadges} />
         <ReadyToWearSection data={homepageData.dealsPromo} />
         <BestSellersSection products={homepageData.bestSellers} />
         <NewArrivalsSection products={homepageData.newArrivals} />
         <BrandsSection brands={homepageData.brands} />
-        <ReadIntoSection posts={homepageData.latestPosts} />
+        <ReadIntoSection />
       </Layout>
     </>
   );

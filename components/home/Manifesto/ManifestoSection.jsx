@@ -4,7 +4,7 @@ import SecondaryButton from '../shared/SecondaryButton';
 
 export default function ManifestoSection() {
   return (
-    <section className="bg-white px-6 py-20 text-center lg:py-24 border-b-2 border-black">
+    <section className="bg-white px-6 py-20 text-center lg:py-24">
       <div className="mx-auto max-w-2xl">
         {/* Logo in place of the plain "NovaMart" eyebrow text */}
         <div className="flex justify-center">

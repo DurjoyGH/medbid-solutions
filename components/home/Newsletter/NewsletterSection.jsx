@@ -33,7 +33,7 @@ export default function NewsletterSection() {
   };
 
   return (
-    <section className="bg-[#F5F5F5] px-6 py-12 lg:px-10 border-t-2 border-black">
+    <section className="bg-[#F5F5F5] px-6 py-12 lg:px-10">
       <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-8 lg:flex-row">
         <div className="text-center lg:text-left">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#B58900]">Restock Alerts</p>

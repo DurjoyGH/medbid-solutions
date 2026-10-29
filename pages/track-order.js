@@ -117,7 +117,7 @@ export default function TrackOrderPublicPage() {
             </div>
 
             {/* Tracking Search Form */}
-            <div className="mt-8 border-2 border-black bg-white p-6 sm:p-8 shadow-[4px_4px_0px_0px_#000]">
+            <div className="mt-8 border-2 border-black bg-white p-6 sm:p-8 shadow-[4px_4px_0px_0px_#272930]">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>

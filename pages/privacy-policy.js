@@ -1,7 +1,6 @@
 import Head from 'next/head';
 import { Check } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 
 const sections = [
   {
@@ -112,8 +111,6 @@ export default function PrivacyPolicyPage() {
             ))}
           </div>
         </div>
-
-        <ReadIntoSection />
       </Layout>
     </>
   );

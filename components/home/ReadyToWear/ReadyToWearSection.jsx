@@ -6,13 +6,11 @@ export default function ReadyToWearSection({ data }) {
 
   return (
     <section className="relative bg-black">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-[2px] bg-black">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-black">
         {data.panels.map((panel, idx) => (
           <ReadyToWearCard key={panel._id || panel.id || idx} image={panel.image} alt={panel.alt} />
         ))}
       </div>
-
-      <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-[2px] -translate-x-1/2 bg-[#FFD400] md:block" />
 
       <div 
         className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"

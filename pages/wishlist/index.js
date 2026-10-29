@@ -10,7 +10,6 @@ import { toast } from 'sonner';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
 import WishlistCard from '@/components/wishlist/WishlistCard';
 
@@ -120,7 +119,6 @@ export default function WishlistPage() {
         </div>
       </main>
 
-      <ReadIntoSection />
       <Footer />
     </div>
     </>

@@ -3,7 +3,6 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { RefreshCcw, CheckCircle, XCircle, Clock, Check } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 
 const highlights = [
   { icon: Clock,       title: '7-Day Window',       body: 'You have 7 days from your delivery date to request a return.' },
@@ -147,8 +146,6 @@ export default function ReturnsPage() {
             </Link>
           </div>
         </div>
-
-        <ReadIntoSection />
       </Layout>
     </>
   );

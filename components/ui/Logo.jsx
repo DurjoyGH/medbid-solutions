@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function Logo({ light = false, className = '' }) {
   const boltColor = '#FFD400';
-  const textColor = light ? '#FFFFFF' : '#0A0A0A';
+  const textColor = light ? '#FFFFFF' : '#272930';
 
   return (
     <Link

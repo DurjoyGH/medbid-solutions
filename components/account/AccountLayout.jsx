@@ -3,7 +3,6 @@ import { useRouter } from 'next/router';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 import AccountSidebar from './AccountSidebar';
 
 export default function AccountLayout({ children }) {
@@ -27,7 +26,6 @@ export default function AccountLayout({ children }) {
         </div>
       </main>
 
-      <ReadIntoSection />
       <Footer />
     </div>
   );

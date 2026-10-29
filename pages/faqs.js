@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Plus, Minus, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import Layout from '@/components/layout/Layout';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 
 const faqGroups = [
   {
@@ -173,8 +172,6 @@ export default function FaqsPage() {
             </Link>
           </div>
         </div>
-
-        <ReadIntoSection />
       </Layout>
     </>
   );

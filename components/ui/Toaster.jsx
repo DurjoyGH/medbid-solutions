@@ -8,7 +8,7 @@ export default function Toaster() {
       toastOptions={{
         duration: 3000,
         style: {
-          background: '#0A0A0A',
+          background: '#272930',
           color: '#FFFFFF',
           borderColor: '#FFD400',
           borderRadius: 0,

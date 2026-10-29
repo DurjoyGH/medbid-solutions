@@ -122,7 +122,7 @@ export default function OrderTrackingTimeline({ order }) {
   return (
     <div className="space-y-6">
       {/* Top Header Card */}
-      <div className="border-2 border-black bg-white p-6 shadow-[3px_3px_0px_0px_#000]">
+      <div className="border-2 border-black bg-white p-6 shadow-[3px_3px_0px_0px_#272930]">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-black/10 pb-5">
           <div>
             <div className="flex items-center gap-3">
@@ -236,7 +236,7 @@ export default function OrderTrackingTimeline({ order }) {
                     <div
                       className={`relative z-10 flex h-9 w-9 md:h-10 md:w-10 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all ${
                         isCurrentActive
-                          ? 'border-black bg-[#FFD400] text-black shadow-[2px_2px_0px_0px_#000]'
+                          ? 'border-black bg-[#FFD400] text-black shadow-[2px_2px_0px_0px_#272930]'
                           : isStepPassed
                           ? 'border-black bg-black text-[#FFD400]'
                           : 'border-black/20 bg-white text-black/30'
@@ -257,7 +257,7 @@ export default function OrderTrackingTimeline({ order }) {
                         </p>
 
                         {isCurrentActive && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#FFD400] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black border border-black shadow-[1px_1px_0px_0px_#000]">
+                          <span className="inline-flex items-center gap-1 rounded bg-[#FFD400] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black border border-black shadow-[1px_1px_0px_0px_#272930]">
                             Current Status
                           </span>
                         )}
@@ -302,7 +302,7 @@ export default function OrderTrackingTimeline({ order }) {
       </div>
 
       {/* Orders Summary Card */}
-      <div className="border-2 border-black bg-white p-6 shadow-[3px_3px_0px_0px_#000]">
+      <div className="border-2 border-black bg-white p-6 shadow-[3px_3px_0px_0px_#272930]">
         <div className="flex items-center justify-between border-b-2 border-black/10 pb-4">
           <div className="flex items-center gap-2">
             <ShoppingBag size={18} className="text-black" />

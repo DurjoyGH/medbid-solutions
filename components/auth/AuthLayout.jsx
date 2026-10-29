@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import Footer from '@/components/layout/Footer';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 
 export default function AuthLayout({ children }) {
   return (
@@ -17,7 +16,6 @@ export default function AuthLayout({ children }) {
         </div>
       </main>
 
-      <ReadIntoSection />
       <Footer />
     </div>
   );

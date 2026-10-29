@@ -1,7 +1,6 @@
 // pages/size-guide.js
 import Head from 'next/head';
 import Layout from '@/components/layout/Layout';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 
 const guides = [
   {
@@ -135,8 +134,6 @@ export default function SizeGuidePage() {
             ))}
           </div>
         </div>
-
-        <ReadIntoSection />
       </Layout>
     </>
   );

@@ -244,7 +244,7 @@ export default function HeroSection({ data }) {
               </div>
               <button
                 type="submit"
-                style={{ background:'#FFD400', border:'none', padding:'0 22px', cursor:'pointer', color:'#000', fontWeight:800, fontSize:'12px', letterSpacing:'0.08em', textTransform:'uppercase', display:'flex', alignItems:'center', gap:'6px', transition:'background 0.2s', whiteSpace:'nowrap' }}
+                style={{ background:'#FFD400', border:'none', padding:'0 22px', cursor:'pointer', color:'#272930', fontWeight:800, fontSize:'12px', letterSpacing:'0.08em', textTransform:'uppercase', display:'flex', alignItems:'center', gap:'6px', transition:'background 0.2s', whiteSpace:'nowrap' }}
                 onMouseEnter={(e) => (e.currentTarget.style.background = '#e6be00')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = '#FFD400')}
               >
@@ -257,7 +257,7 @@ export default function HeroSection({ data }) {
               {/* Primary — yellow brand button */}
               <Link
                 href="/shop"
-                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'#FFD400', color:'#000', borderRadius:'8px', padding:'12px 24px', fontWeight:800, fontSize:'13px', textDecoration:'none', border:'2px solid #FFD400', transition:'background 0.2s, border-color 0.2s, box-shadow 0.2s', letterSpacing:'0.01em' }}
+                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'#FFD400', color:'#272930', borderRadius:'8px', padding:'12px 24px', fontWeight:800, fontSize:'13px', textDecoration:'none', border:'2px solid #FFD400', transition:'background 0.2s, border-color 0.2s, box-shadow 0.2s', letterSpacing:'0.01em' }}
                 onMouseEnter={(e) => { e.currentTarget.style.background='#e6be00'; e.currentTarget.style.borderColor='#e6be00'; e.currentTarget.style.boxShadow='0 4px 14px rgba(255,212,0,0.4)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background='#FFD400'; e.currentTarget.style.borderColor='#FFD400'; e.currentTarget.style.boxShadow='none'; }}
               >
@@ -266,9 +266,9 @@ export default function HeroSection({ data }) {
               {/* Secondary — outlined dark button */}
               <Link
                 href="/shop"
-                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'transparent', color:'#0f172a', borderRadius:'8px', padding:'12px 24px', fontWeight:700, fontSize:'13px', textDecoration:'none', border:'2px solid #0f172a', transition:'background 0.2s, color 0.2s' }}
-                onMouseEnter={(e) => { e.currentTarget.style.background='#0f172a'; e.currentTarget.style.color='#FFD400'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#0f172a'; }}
+                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'transparent', color:'#272930', borderRadius:'8px', padding:'12px 24px', fontWeight:700, fontSize:'13px', textDecoration:'none', border:'2px solid #272930', transition:'background 0.2s, color 0.2s' }}
+                onMouseEnter={(e) => { e.currentTarget.style.background='#272930'; e.currentTarget.style.color='#FFD400'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#272930'; }}
               >
                 Browse categories
               </Link>

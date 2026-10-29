@@ -166,12 +166,12 @@ export default function AnalyticsPage() {
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={salesData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#000" strokeOpacity={0.08} />
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#000', opacity: 0.5 }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#000', opacity: 0.5 }} tickFormatter={(v) => `৳${(v / 1000).toFixed(0)}k`} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#272930" strokeOpacity={0.08} />
+                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#272930', opacity: 0.5 }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#272930', opacity: 0.5 }} tickFormatter={(v) => `৳${(v / 1000).toFixed(0)}k`} />
                 <Tooltip
-                  cursor={{ fill: '#000', opacity: 0.05 }}
-                  contentStyle={{ backgroundColor: '#fff', border: '2px solid #000', borderRadius: 0, fontSize: '12px', color: '#000' }}
+                  cursor={{ fill: '#272930', opacity: 0.05 }}
+                  contentStyle={{ backgroundColor: '#fff', border: '2px solid #272930', borderRadius: 0, fontSize: '12px', color: '#272930' }}
                   formatter={(value, name, props) => [
                     `৳${value.toLocaleString()}${props.payload.provisional ? ' (provisional)' : ''}`,
                     'Revenue',
@@ -179,7 +179,7 @@ export default function AnalyticsPage() {
                 />
                 <Bar dataKey="revenue" radius={[2, 2, 0, 0]}>
                   {salesData.map((entry, i) => (
-                    <Cell key={i} fill={entry.provisional ? '#FFD400' : '#000'} />
+                    <Cell key={i} fill={entry.provisional ? '#FFD400' : '#272930'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -267,17 +267,17 @@ export default function AnalyticsPage() {
             <div className="h-[220px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={customerGrowth} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#000" strokeOpacity={0.08} />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#000', opacity: 0.5 }} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#000', opacity: 0.5 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#272930" strokeOpacity={0.08} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#272930', opacity: 0.5 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#272930', opacity: 0.5 }} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#fff', border: '2px solid #000', borderRadius: 0, fontSize: '12px', color: '#000' }}
+                    contentStyle={{ backgroundColor: '#fff', border: '2px solid #272930', borderRadius: 0, fontSize: '12px', color: '#272930' }}
                     formatter={(value, name, props) => [
                       `${value} new customers${props.payload.provisional ? ' (provisional)' : ''}`,
                       '',
                     ]}
                   />
-                  <Line type="monotone" dataKey="newCustomers" stroke="#000" strokeWidth={2} dot={{ r: 3, fill: '#000' }} />
+                  <Line type="monotone" dataKey="newCustomers" stroke="#272930" strokeWidth={2} dot={{ r: 3, fill: '#272930' }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

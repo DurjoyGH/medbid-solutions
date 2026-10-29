@@ -14,7 +14,7 @@ export default function BrandsSection({ brands = [] }) {
   const ticker = [...baseArray, ...baseArray];
 
   return (
-    <section className="bg-white py-16 border-b-2 border-black overflow-hidden">
+    <section className="bg-white py-16 overflow-hidden">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
         <div className="mx-auto max-w-xl">
           <SectionTitle eyebrow="Trusted Brands" title="Shop by Brand" align="center" />

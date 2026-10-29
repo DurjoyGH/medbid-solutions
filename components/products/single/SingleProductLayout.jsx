@@ -1,6 +1,5 @@
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import ProductBreadcrumb from './ProductBreadcrumb';
 
@@ -20,7 +19,6 @@ export default function SingleProductLayout({ breadcrumbItems = [], children, re
 
       {relatedProducts}
 
-      <ReadIntoSection />
       <Footer />
     </div>
   );

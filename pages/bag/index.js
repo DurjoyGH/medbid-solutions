@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
 import BagItem from '@/components/bag/BagItem';
 import BagSummary from '@/components/bag/BagSummary';
@@ -109,7 +108,6 @@ export default function BagPage() {
         </div>
       </main>
 
-      <ReadIntoSection />
       <Footer />
     </div>
     </>

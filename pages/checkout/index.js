@@ -9,7 +9,6 @@ import axios from 'axios';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
 import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
 import CheckoutContactForm from '@/components/checkout/CheckoutContactForm';
 import CheckoutOrderSummary from '@/components/checkout/CheckoutOrderSummary';
@@ -408,7 +407,7 @@ export default function CheckoutPage() {
         <Navbar />
         <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 pt-28 py-24 text-center">
           <div className="flex h-20 w-20 items-center justify-center border-2 border-black bg-[#FFD400]">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#272930" strokeWidth="2">
               <polyline points="20 6 9 17 4 12" />
             </svg>
           </div>
@@ -528,7 +527,6 @@ export default function CheckoutPage() {
         </div>
       </main>
 
-      <ReadIntoSection />
       <Footer />
     </div>
   );

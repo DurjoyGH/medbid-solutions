@@ -67,11 +67,11 @@ export default function ProductInfo({ product }) {
 
       <div className="mt-5 text-sm leading-relaxed text-black/70">
         {Array.isArray(product.shortDescription) ? (
-          <ul className="list-disc space-y-1 pl-4">
-            {product.shortDescription.map((line, i) => <li key={i}>{line}</li>)}
-          </ul>
+          <div className="space-y-1.5">
+            {product.shortDescription.map((line, i) => <p key={i}>{line}</p>)}
+          </div>
         ) : (
-          <p>{product.shortDescription}</p>
+          <p className="whitespace-pre-line">{product.shortDescription}</p>
         )}
       </div>
 

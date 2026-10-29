@@ -98,15 +98,12 @@ export default function ProductInfo({ product }) {
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap items-center gap-2.5">
         <QuantitySelector
           quantity={selection.quantity}
           onIncrement={selection.increment}
           onDecrement={selection.decrement}
         />
-      </div>
-
-      <div className="mt-6">
         <AddToCartSection product={product} selection={selection} />
       </div>
 

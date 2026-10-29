@@ -71,32 +71,28 @@ export default function AddToCartSection({ product, selection }) {
   const statusLabel = isComingSoon ? 'Coming Soon' : isOutOfStock ? 'Sold Out' : null;
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Buy Now + Add to Bag side by side */}
-      <div className="flex gap-3">
+    <div className="flex flex-1 items-center gap-2.5 min-w-0">
+      {/* Buy Now — primary yellow CTA */}
+      <button
+        type="button"
+        onClick={handleBuyNow}
+        disabled={isDisabled}
+        className="flex-1 bg-[#FFD400] h-[38px] px-3 sm:px-4 flex items-center justify-center text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930] transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+      >
+        {isBuying ? 'Please wait…' : statusLabel || 'Buy Now'}
+      </button>
 
-        {/* Buy Now — primary yellow CTA */}
-        <button
-          type="button"
-          onClick={handleBuyNow}
-          disabled={isDisabled}
-          className="flex-1 bg-[#FFD400] py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isBuying ? 'Please wait…' : statusLabel || 'Buy Now'}
-        </button>
+      {/* Add to Bag — secondary dark CTA */}
+      <button
+        type="button"
+        onClick={handleAddToCart}
+        disabled={isDisabled}
+        className="flex-1 border border-[#272930] bg-[#272930] h-[38px] px-3 sm:px-4 flex items-center justify-center text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-transparent hover:text-[#272930] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+      >
+        {isAdding ? 'Adding…' : statusLabel || 'Add to Bag'}
+      </button>
 
-        {/* Add to Bag — secondary dark CTA */}
-        <button
-          type="button"
-          onClick={handleAddToCart}
-          disabled={isDisabled}
-          className="flex-1 border border-[#272930] bg-[#272930] py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-transparent hover:text-[#272930] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isAdding ? 'Adding…' : statusLabel || 'Add to Bag'}
-        </button>
-
-        <WishlistButton productId={product._id || product.id} />
-      </div>
+      <WishlistButton productId={product._id || product.id} />
     </div>
   );
 }

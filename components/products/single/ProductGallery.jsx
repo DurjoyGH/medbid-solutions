@@ -24,7 +24,7 @@ export default function ProductGallery({ images = [], alt }) {
   return (
     <div className="w-full">
       <div
-        className="relative aspect-[3/4] w-full overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]"
+        className="relative aspect-square w-full max-h-[480px] overflow-hidden border border-[#272930]/20 bg-[#F5F5F5] mx-auto"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -35,7 +35,7 @@ export default function ProductGallery({ images = [], alt }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35, ease: 'easeInOut' }}
-            className="absolute inset-0"
+            className="absolute inset-0 p-3 sm:p-5 flex items-center justify-center"
           >
             <ProductImageZoom 
               src={images[activeIndex]} 

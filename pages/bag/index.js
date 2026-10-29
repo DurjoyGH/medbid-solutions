@@ -60,7 +60,7 @@ export default function BagPage() {
             {isLoading && items.length === 0 ? (
               <p className="py-24 text-center text-sm text-black/60">Loading your bag…</p>
             ) : isEmpty ? (
-              <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-black/20">
+              <div className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-[#272930]/25">
                 <ShoppingBag size={48} strokeWidth={1} className="text-black/25" />
                 <h2 className="mt-6 font-['Archivo'] font-extrabold uppercase text-2xl text-black">
                   Your bag is empty
@@ -70,7 +70,7 @@ export default function BagPage() {
                 </p>
                 <Link
                   href="/shop"
-                  className="mt-8 bg-black px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black"
+                  className="mt-8 bg-[#272930] px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
                 >
                   Continue Shopping
                 </Link>
@@ -78,7 +78,7 @@ export default function BagPage() {
             ) : (
               <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_420px]">
                 <div>
-                  <div className="hidden grid-cols-[1fr_auto] items-center border-b-2 border-black pb-4 sm:grid">
+                  <div className="hidden grid-cols-[1fr_auto] items-center border-b border-[#272930]/20 pb-4 sm:grid">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">
                       Product
                     </p>

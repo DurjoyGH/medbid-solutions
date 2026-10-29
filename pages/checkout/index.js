@@ -406,7 +406,7 @@ export default function CheckoutPage() {
         <AnnouncementBar />
         <Navbar />
         <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 pt-28 py-24 text-center">
-          <div className="flex h-20 w-20 items-center justify-center border-2 border-black bg-[#FFD400]">
+          <div className="flex h-20 w-20 items-center justify-center border border-[#272930]/30 bg-[#FFD400]">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#272930" strokeWidth="2">
               <polyline points="20 6 9 17 4 12" />
             </svg>
@@ -428,7 +428,7 @@ export default function CheckoutPage() {
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/shop"
-              className="bg-black px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black"
+              className="bg-[#272930] px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
             >
               Continue Shopping
             </Link>
@@ -467,7 +467,7 @@ export default function CheckoutPage() {
 
           <form onSubmit={handleSubmit} noValidate>
             <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_420px] xl:grid-cols-[1fr_460px]">
-              <div className="border-2 border-black p-6 md:p-8">
+              <div className="border border-[#272930]/25 p-6 md:p-8">
                 <CheckoutContactForm
                   form={form}
                   errors={errors}
@@ -511,7 +511,7 @@ export default function CheckoutPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-black py-4 text-[11px] font-bold uppercase tracking-[0.25em] text-white transition hover:bg-[#FFD400] hover:text-black disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full bg-[#272930] py-4 text-[11px] font-bold uppercase tracking-[0.25em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting ? 'Placing Order...' : 'Confirm Order'}
                 </button>

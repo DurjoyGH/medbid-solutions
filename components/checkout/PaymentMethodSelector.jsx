@@ -59,7 +59,7 @@ export default function PaymentMethodSelector({ value, onChange }) {
       })}
 
       {value !== 'cod' && (
-        <p className="border-2 border-black/10 bg-[#F5F5F5] p-3 text-[11px] leading-relaxed text-black/60">
+        <p className="border border-[#272930]/15 bg-[#F5F5F5] p-3 text-[11px] leading-relaxed text-black/60">
           You&apos;ll be redirected to complete payment securely after confirming your order.
         </p>
       )}

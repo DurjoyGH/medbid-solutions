@@ -71,8 +71,8 @@ export default function CheckoutOrderSummary({
 
   return (
     <div className="space-y-6">
-      <div className="border-2 border-black p-6">
-        <div className="flex items-center justify-between border-b-2 border-black/10 pb-4">
+      <div className="border border-[#272930]/25 p-6">
+        <div className="flex items-center justify-between border-b border-[#272930]/15 pb-4">
           <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
             Order Summary
           </h2>
@@ -98,7 +98,7 @@ export default function CheckoutOrderSummary({
                     className="object-contain"
                   />
                   {item.quantity > 1 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black text-[9px] font-bold text-[#FFD400]">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#272930] text-[9px] font-bold text-[#FFD400]">
                       {item.quantity}
                     </span>
                   )}
@@ -126,7 +126,7 @@ export default function CheckoutOrderSummary({
           })}
         </div>
 
-        <div className="mt-5 flex gap-2 border-t-2 border-black/10 pt-5">
+        <div className="mt-5 flex gap-2 border-t border-[#272930]/15 pt-5">
           <div className="relative flex-1">
             <Tag size={12} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" />
             <input
@@ -153,7 +153,7 @@ export default function CheckoutOrderSummary({
           </p>
         )}
 
-        <div className="mt-5 space-y-2.5 border-t-2 border-black/10 pt-5 text-sm text-black font-mono">
+        <div className="mt-5 space-y-2.5 border-t border-[#272930]/15 pt-5 text-sm text-black font-mono">
           <div className="flex items-start justify-between gap-4">
             <span className="text-black/60 font-sans flex-shrink-0">Subtotal</span>
             <span className="text-right">৳{subtotal.toLocaleString()}</span>
@@ -172,14 +172,14 @@ export default function CheckoutOrderSummary({
                {loadingFee ? 'Calculating...' : shippingPrice !== null ? `৳${shippingPrice}` : '—'}
             </span>
           </div>
-          <div className="flex items-start justify-between gap-4 border-t-2 border-black pt-3">
+          <div className="flex items-start justify-between gap-4 border-t border-[#272930]/20 pt-3">
             <span className="text-[11px] uppercase tracking-[0.1em] font-sans font-bold flex-shrink-0">Total</span>
             <span className="text-xl font-bold text-right">৳{total.toLocaleString()}</span>
           </div>
         </div>
 
         {shippingPrice !== null && (
-          <div className="mt-4 flex items-center gap-2 border-2 border-black bg-[#F5F5F5] px-3 py-2.5">
+          <div className="mt-4 flex items-center gap-2 border border-[#272930]/20 bg-[#F5F5F5] px-3 py-2.5">
             <Truck size={13} strokeWidth={1.75} className="flex-shrink-0 text-black/60" />
             <p className="text-[11px] text-black/70">
              {shippingPrice !== null ? `Delivery to ${cityName} within ${cityName?.toLowerCase().includes('dhaka') ? '1–2' : '3–5'} business days` : ''}
@@ -188,21 +188,21 @@ export default function CheckoutOrderSummary({
         )}
       </div>
 
-      <div className="border-2 border-black p-6">
+      <div className="border border-[#272930]/25 p-6">
         <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.25em] text-black">
           Shipping Method
         </h2>
         <ShippingMethodSelector value={shippingMethod} onChange={onShippingMethodChange} />
       </div>
 
-      <div className="border-2 border-black p-6">
+      <div className="border border-[#272930]/25 p-6">
         <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.25em] text-black">
           Payment Method
         </h2>
         <PaymentMethodSelector value={paymentMethod} onChange={onPaymentMethodChange} />
       </div>
 
-      <div className="border-2 border-black p-6">
+      <div className="border border-[#272930]/25 p-6">
         <label className="flex cursor-pointer items-start gap-3">
           <div className="relative mt-0.5 flex-shrink-0">
             <input
@@ -212,8 +212,8 @@ export default function CheckoutOrderSummary({
               className="sr-only"
             />
             <div
-              className={`flex h-4 w-4 items-center justify-center border-2 transition ${
-                agreedToTerms ? 'border-black bg-black' : 'border-black/40'
+              className={`flex h-4 w-4 items-center justify-center border transition ${
+                agreedToTerms ? 'border-[#272930] bg-[#272930]' : 'border-[#272930]/40'
               }`}
             >
               {agreedToTerms && <CheckCircle size={10} strokeWidth={2.5} className="text-[#FFD400]" />}

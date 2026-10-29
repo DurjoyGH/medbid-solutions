@@ -14,7 +14,7 @@ export default function BagSummary({ items }) {
         Order Summary
       </h2>
 
-      <div className="mt-6 space-y-3 border-t-2 border-black/10 pt-6 text-sm text-black font-mono">
+      <div className="mt-6 space-y-3 border-t border-[#272930]/15 pt-6 text-sm text-black font-mono">
         <div className="flex items-center justify-between">
           <span className="text-black/60 font-sans">Subtotal</span>
           <span>৳{subtotal.toLocaleString()}</span>
@@ -30,7 +30,7 @@ export default function BagSummary({ items }) {
           <span className="text-right">Apply at checkout</span>
         </div>
 
-        <div className="flex items-center justify-between border-t-2 border-black pt-4 text-base font-bold">
+        <div className="flex items-center justify-between border-t border-[#272930]/20 pt-4 text-base font-bold">
           <span className="uppercase tracking-[0.1em] text-[11px] font-sans">Total</span>
           <span className="text-xl">৳{total.toLocaleString()}</span>
         </div>
@@ -39,7 +39,7 @@ export default function BagSummary({ items }) {
       <div className="mt-6 flex flex-col gap-3">
         <Link
           href="/checkout"
-          className="block w-full bg-black py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black"
+          className="block w-full bg-[#272930] py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
         >
           Proceed to Checkout
         </Link>

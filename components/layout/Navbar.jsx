@@ -107,7 +107,7 @@ export default function Navbar() {
     <>
       <header
         style={{ top: navTop }}
-        className={`fixed inset-x-0 z-50 transition-colors duration-300 ${bgClass} ${paddingClass} border-b-2 border-black`}
+        className={`fixed inset-x-0 z-50 transition-colors duration-300 ${bgClass} ${paddingClass} border-b border-[#272930]/20`}
         onMouseLeave={() => setHoveredMenu(null)}
       >
         <div className="relative flex w-full items-center justify-between px-6 lg:px-10">
@@ -128,21 +128,19 @@ export default function Navbar() {
               {dynamicNavLinks.map((link) => (
                 <div
                   key={link.label}
-                  className="flex items-center py-8 -my-8"
+                  className="group flex items-center py-8 -my-8"
                   onMouseEnter={() => setHoveredMenu(link.megaMenu ? link.label : null)}
                 >
                   <Link
                     href={link.href}
-                    className={`relative whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.18em] transition-colors hover:text-[#B58900] ${textColor}`}
+                    className={`relative whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.18em] transition-colors group-hover:text-[#B58900] ${textColor}`}
                   >
                     {link.label}
-                    {link.megaMenu && (
-                      <span
-                        className={`absolute left-0 -bottom-2 h-[3px] bg-[#FFD400] transition-all duration-300 ease-out ${
-                          hoveredMenu === link.label ? 'w-full' : 'w-0'
-                        }`}
-                      />
-                    )}
+                    <span
+                      className={`absolute left-0 -bottom-2 h-[3px] bg-[#FFD400] transition-all duration-300 ease-out ${
+                        hoveredMenu === link.label ? 'w-full' : 'w-0 group-hover:w-full'
+                      }`}
+                    />
                   </Link>
 
                   {link.megaMenu && (
@@ -182,7 +180,7 @@ export default function Navbar() {
                                         </button>
 
                                         <div className={`overflow-hidden transition-all duration-300 ease-in-out ${openCategoryAccordion === sublink.id ? 'max-h-96 mt-3' : 'max-h-0'}`}>
-                                          <ul className="pl-3 space-y-3 border-l-2 border-black/20 ml-1.5 pb-1">
+                                          <ul className="pl-3 space-y-3 border-l border-[#272930]/20 ml-1.5 pb-1">
                                             <li key="view-all">
                                               <Link
                                                 href={sublink.href}
@@ -292,9 +290,9 @@ export default function Navbar() {
             animate={{ y: 0 }}
             exit={{ y: '-100%' }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="fixed inset-x-0 top-0 z-[100] flex h-[64px] items-center justify-between bg-white border-b-2 border-black px-6 shadow-xl md:hidden"
+            className="fixed inset-x-0 top-0 z-[100] flex h-[64px] items-center justify-between bg-white border-b border-[#272930]/20 px-6 shadow-xl md:hidden"
           >
-            <div className="flex w-full items-center border-b-2 border-black pb-2 pt-2">
+            <div className="flex w-full items-center border-b border-[#272930]/20 pb-2 pt-2">
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(false)}

@@ -8,7 +8,7 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
   const lineTotal = displayPrice * item.quantity;
 
   return (
-    <div className="flex gap-5 border-b-2 border-black/10 py-7 sm:gap-8">
+    <div className="flex gap-5 border-b border-[#272930]/20 py-7 sm:gap-8">
       <Link
         href={`/products/${item.slug}`}
         className="relative h-[120px] w-[90px] flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5] sm:h-[150px] sm:w-[110px]"
@@ -39,7 +39,7 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
               {item.colorLabel && (
                 <span className="flex items-center gap-1.5">
                   <span
-                    className="inline-block h-[10px] w-[10px] shrink-0 rounded-full border border-black/30"
+                    className="inline-block h-[10px] w-[10px] shrink-0 rounded-full border border-[#272930]/30"
                     style={{ backgroundColor: item.colorHex }}
                   />
                   <span className="translate-y-[2px]">{item.colorLabel}</span>
@@ -71,7 +71,7 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
               onClick={() => onQuantityChange(item.id, item.quantity - 1)}
               disabled={item.quantity <= 1}
               aria-label="Decrease quantity"
-              className="flex h-8 w-8 items-center justify-center text-black transition hover:bg-black hover:text-[#FFD400] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex h-8 w-8 items-center justify-center text-black transition hover:bg-[#272930] hover:text-[#FFD400] disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <Minus size={12} strokeWidth={1.75} />
             </button>
@@ -83,7 +83,7 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
               onClick={() => onQuantityChange(item.id, item.quantity + 1)}
               disabled={item.quantity >= item.maxQuantity}
               aria-label="Increase quantity"
-              className="flex h-8 w-8 items-center justify-center text-black transition hover:bg-black hover:text-[#FFD400] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex h-8 w-8 items-center justify-center text-black transition hover:bg-[#272930] hover:text-[#FFD400] disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <Plus size={12} strokeWidth={1.75} />
             </button>

@@ -16,7 +16,7 @@ export default function CheckoutContactForm({
   return (
     <div className="space-y-8">
       {isGuest && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-black bg-[#F5F5F5] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-[#272930]/20 bg-[#F5F5F5] px-4 py-3">
           <p className="text-[12px] text-black/70">
             Checking out as a guest — no account needed.
           </p>
@@ -30,7 +30,7 @@ export default function CheckoutContactForm({
       )}
 
       <section>
-        <div className="flex items-center gap-2.5 border-b-2 border-black pb-4">
+        <div className="flex items-center gap-2.5 border-b border-[#272930]/20 pb-4">
           <User size={15} strokeWidth={1.75} className="text-black/60" />
           <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
             Contact Information
@@ -91,7 +91,7 @@ export default function CheckoutContactForm({
       </section>
 
       <section>
-        <div className="flex items-center gap-2.5 border-b-2 border-black pb-4">
+        <div className="flex items-center gap-2.5 border-b border-[#272930]/20 pb-4">
           <MapPin size={15} strokeWidth={1.75} className="text-black/60" />
           <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
             Shipping Address
@@ -207,7 +207,7 @@ export default function CheckoutContactForm({
       </section>
 
       <section>
-        <div className="flex items-center gap-2.5 border-b-2 border-black pb-4">
+        <div className="flex items-center gap-2.5 border-b border-[#272930]/20 pb-4">
           <Receipt size={15} strokeWidth={1.75} className="text-black/60" />
           <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
             Billing Address
@@ -223,8 +223,8 @@ export default function CheckoutContactForm({
               className="sr-only"
             />
             <div
-              className={`flex h-4 w-4 items-center justify-center border-2 transition ${
-                billingSameAsShipping ? 'border-black bg-black' : 'border-black/40'
+              className={`flex h-4 w-4 items-center justify-center border transition ${
+                billingSameAsShipping ? 'border-[#272930] bg-[#272930]' : 'border-[#272930]/40'
               }`}
             >
               {billingSameAsShipping && <div className="h-1.5 w-1.5 bg-[#FFD400]" />}

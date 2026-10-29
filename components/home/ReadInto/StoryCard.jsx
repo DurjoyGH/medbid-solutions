@@ -10,7 +10,7 @@ export default function StoryCard({ title, date, image, href }) {
 
   return (
     <Link href={href || "#"} className="group block w-[220px] flex-shrink-0">
-      <div className="relative h-[260px] w-full overflow-hidden border-2 border-black bg-black/5">
+      <div className="relative h-[260px] w-full overflow-hidden border border-[#272930]/20 bg-black/5">
         {image ? (
           <Image
             src={image}

@@ -39,7 +39,7 @@ export default function ReadIntoSinglePage({ post, relatedPosts }) {
         </div>
 
         <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
-          <div className="relative mx-auto mt-10 aspect-[16/9] w-full max-w-5xl border-2 border-black">
+          <div className="relative mx-auto mt-10 aspect-[16/9] w-full max-w-5xl border border-[#272930]/20">
             <div className="relative h-full w-full">
               <Image
                 src={post.coverImage}
@@ -71,7 +71,7 @@ export default function ReadIntoSinglePage({ post, relatedPosts }) {
                   )}
                 </div>
                 {section.image && (
-                  <div className={`relative aspect-[3/4] w-full border-2 border-black ${isEven ? 'order-1 md:order-2' : 'order-1 md:order-1'}`}>
+                  <div className={`relative aspect-[3/4] w-full border border-[#272930]/20 ${isEven ? 'order-1 md:order-2' : 'order-1 md:order-1'}`}>
                     <Image
                       src={section.image}
                       alt={section.title || `Section ${idx + 1}`}

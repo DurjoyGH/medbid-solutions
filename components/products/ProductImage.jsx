@@ -4,7 +4,7 @@ export default function ProductImage({ images = [], alt }) {
   const [primary, secondary] = images;
 
   return (
-    <div className="group relative aspect-[3/4] w-full overflow-hidden border-2 border-black bg-[#F5F5F5]">
+    <div className="group relative aspect-[3/4] w-full overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
       {primary && (
         <Image
           src={primary}

@@ -89,7 +89,7 @@ export default function CheckoutOrderSummary({
             const displayPrice = item.salePrice ?? item.price;
             return (
               <div key={item.id} className="flex items-start gap-4">
-                <div className="relative h-[70px] w-[54px] flex-shrink-0 overflow-hidden border border-black bg-[#F5F5F5]">
+                <div className="relative h-[70px] w-[54px] flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
                   <Image
                     src={item.image}
                     alt={item.name}

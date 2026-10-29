@@ -6,7 +6,7 @@ export default function CollectionCard({ title, image, href }) {
 
   return (
     <Link href={href} className="group block w-[280px] flex-shrink-0 md:w-[360px]">
-      <div className="relative h-[380px] w-full overflow-hidden border-2 border-black bg-black/5 md:h-[480px]">
+      <div className="relative h-[380px] w-full overflow-hidden border border-[#272930]/20 bg-black/5 md:h-[480px]">
         <Image
           src={image}
           alt={title}

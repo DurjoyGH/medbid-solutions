@@ -146,7 +146,7 @@ export default function AdminDashboard() {
             <AdminCard className="divide-y divide-black/10 !p-0">
               {bestSellingProducts.map((product) => (
                 <div key={product.id} className="flex items-center gap-3 p-3.5">
-                  <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden border-2 border-black bg-[#F5F5F5]">
+                  <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
                     <Image src={product.images[0]} alt={product.name} fill sizes="44px" className="object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">

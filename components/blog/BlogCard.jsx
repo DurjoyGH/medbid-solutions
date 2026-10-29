@@ -11,7 +11,7 @@ export default function BlogCard({ post }) {
 
   return (
     <Link href={`/read-into/${post.slug}`} className="group flex flex-col">
-      <div className="relative aspect-[4/3] w-full overflow-hidden border-2 border-black bg-black/5">
+      <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#272930]/20 bg-black/5">
         <Image
           src={post.coverImage}
           alt={post.title}

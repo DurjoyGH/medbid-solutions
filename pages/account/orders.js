@@ -86,7 +86,7 @@ function OrderRow({ order}) {
           <div className="space-y-4">
             {order.items.map((item) => (
               <div key={item._id} className="flex items-start gap-4">
-                <div className="relative h-[72px] w-[56px] flex-shrink-0 overflow-hidden border border-black bg-[#F5F5F5]">
+                <div className="relative h-[72px] w-[56px] flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
                   <Image src={item.image} alt={item.name} fill sizes="56px" className="object-contain" />
                 </div>
                 <div className="flex flex-1 items-start justify-between gap-2">

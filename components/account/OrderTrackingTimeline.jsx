@@ -364,7 +364,7 @@ export default function OrderTrackingTimeline({ order }) {
             return (
               <div key={item.id || item._id || idx} className="py-4 flex items-start gap-4">
                 {/* Product Thumbnail */}
-                <div className="h-16 w-16 flex-shrink-0 overflow-hidden border-2 border-black bg-black/5">
+                <div className="h-16 w-16 flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-black/5">
                   <img
                     src={itemImage}
                     alt={item.name || 'Product'}

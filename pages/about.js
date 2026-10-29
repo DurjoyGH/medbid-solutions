@@ -95,7 +95,7 @@ export default function AboutPage() {
                 Browse the Catalog
               </Link>
             </div>
-            <div className="relative aspect-[4/3] w-full border-2 border-black overflow-hidden">
+            <div className="relative aspect-[4/3] w-full border border-[#272930]/20 overflow-hidden">
               <Image
                 src="https://picsum.photos/seed/novamart-about/900/700"
                 alt="NovaMart warehouse"

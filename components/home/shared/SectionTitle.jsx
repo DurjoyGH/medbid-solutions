@@ -4,8 +4,7 @@ export default function SectionTitle({ eyebrow, title, description, align = 'lef
   return (
     <div className={`flex flex-col ${alignClass} ${className}`}>
       {eyebrow && (
-        <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.3em] text-[#B58900]">
-          <span className="inline-block h-2 w-2 bg-[#FFD400] border border-[#272930]/30" />
+        <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#B58900]">
           {eyebrow}
         </span>
       )}

@@ -15,18 +15,19 @@ export default function RelatedProducts({ products = [] }) {
   if (!products.length) return null;
 
   return (
-    <section className="border-t border-[#272930]/20 py-16">
-      <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-4 px-6 sm:flex-row sm:items-baseline sm:justify-between lg:px-10">
-        <SectionTitle eyebrow="Frequently Bought Together" />
-        <div className="flex items-center gap-2">
-          <CarouselArrow direction="prev" onClick={scrollPrev} disabled={!canScrollPrev} />
-          <CarouselArrow direction="next" onClick={scrollNext} disabled={!canScrollNext} />
+    <section className="border-t border-[#272930]/20 px-6 py-16 lg:px-10">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-baseline sm:justify-between">
+          <SectionTitle eyebrow="Frequently Bought Together" />
+          <div className="flex items-center gap-2">
+            <CarouselArrow direction="prev" onClick={scrollPrev} disabled={!canScrollPrev} />
+            <CarouselArrow direction="next" onClick={scrollNext} disabled={!canScrollNext} />
+          </div>
         </div>
-      </div>
 
-      <div className="mt-8">
-        <div ref={emblaRef} className="overflow-hidden">
-          <div className="flex gap-6 px-6 lg:px-10 pb-6 items-stretch">
+        <div className="mt-8">
+          <div ref={emblaRef} className="overflow-hidden">
+            <div className="flex gap-6 pb-6 items-stretch">
             {products.map((product) => (
               <div key={product._id ?? product.id} className="w-[220px] flex-shrink-0 md:w-[260px] flex">
                 <div className="w-full h-full">
@@ -36,6 +37,7 @@ export default function RelatedProducts({ products = [] }) {
             ))}
           </div>
         </div>
+      </div>
       </div>
 
       <ProductQuickView 

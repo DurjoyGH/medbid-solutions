@@ -28,7 +28,7 @@ export default function CollectionCarousel({ items }) {
       </div>
 
       <div ref={emblaRef} className="overflow-hidden">
-        <div className="flex gap-6 px-6 lg:px-10 items-stretch">
+        <div className="flex gap-6 items-stretch">
           {items.map((item, idx) => (
             <CollectionCard key={item._id || item.id || idx} title={item.title} image={item.image} href={item.href} />
           ))}

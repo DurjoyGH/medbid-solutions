@@ -32,9 +32,6 @@ export default function CollectionCard({ title, image, href }) {
         <p className="font-['Archivo'] font-bold text-sm uppercase tracking-[0.08em] text-black">
           {title}
         </p>
-        <span className="mt-1 inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#B58900]">
-          Shop Category →
-        </span>
       </div>
     </Link>
   );

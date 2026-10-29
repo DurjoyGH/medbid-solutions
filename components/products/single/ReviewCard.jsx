@@ -33,10 +33,10 @@ export default function ReviewCard({ review, isAdmin }) {
   };
 
   return (
-    <div className={`review-card border-b-2 border-black/15 last:border-b-0 ${isHidden ? 'my-4 bg-black/5 p-4 opacity-70' : 'py-6 first:pt-0'}`}>
+    <div className={`review-card border-b border-[#272930]/15 last:border-b-0 ${isHidden ? 'my-4 bg-black/5 p-4 opacity-70' : 'py-6 first:pt-0'}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-xs font-bold uppercase text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#272930] text-xs font-bold uppercase text-white">
             {review.initials}
           </span>
           <div>

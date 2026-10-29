@@ -80,7 +80,7 @@ export default function AddToCartSection({ product, selection }) {
           type="button"
           onClick={handleBuyNow}
           disabled={isDisabled}
-          className="flex-1 bg-[#FFD400] py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex-1 bg-[#FFD400] py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isBuying ? 'Please wait…' : statusLabel || 'Buy Now'}
         </button>
@@ -90,7 +90,7 @@ export default function AddToCartSection({ product, selection }) {
           type="button"
           onClick={handleAddToCart}
           disabled={isDisabled}
-          className="flex-1 border-2 border-black bg-black py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-transparent hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex-1 border border-[#272930] bg-[#272930] py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-transparent hover:text-[#272930] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isAdding ? 'Adding…' : statusLabel || 'Add to Bag'}
         </button>

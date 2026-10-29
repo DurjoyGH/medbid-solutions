@@ -15,7 +15,7 @@ export default function RelatedProducts({ products = [] }) {
   if (!products.length) return null;
 
   return (
-    <section className="border-t-2 border-black py-16">
+    <section className="border-t border-[#272930]/20 py-16">
       <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-4 px-6 sm:flex-row sm:items-baseline sm:justify-between lg:px-10">
         <SectionTitle eyebrow="Frequently Bought Together" />
         <div className="flex items-center gap-2">

@@ -95,8 +95,8 @@ export default function TrackOrderPublicPage() {
         <main className="px-4 sm:px-6 pt-32 pb-24 lg:px-8">
           <div className="mx-auto max-w-3xl">
             {/* Header Banner */}
-            <div className="border-b-2 border-black pb-6 text-center">
-              <span className="inline-block bg-[#FFD400] text-black px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest border border-black mb-3">
+            <div className="border-b border-[#272930]/20 pb-6 text-center">
+              <span className="inline-block bg-[#FFD400] text-[#272930] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest border border-[#272930]/30 mb-3">
                 Live Shipment Tracking
               </span>
               <h1 className="font-['Archivo'] font-extrabold uppercase text-3xl sm:text-4xl text-black">
@@ -117,7 +117,7 @@ export default function TrackOrderPublicPage() {
             </div>
 
             {/* Tracking Search Form */}
-            <div className="mt-8 border-2 border-black bg-white p-6 sm:p-8 shadow-[4px_4px_0px_0px_#272930]">
+            <div className="mt-8 border border-[#272930]/25 bg-white p-6 sm:p-8 shadow-[4px_4px_0px_0px_#272930]">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -129,7 +129,7 @@ export default function TrackOrderPublicPage() {
                       value={orderId}
                       onChange={(e) => setOrderId(e.target.value)}
                       placeholder="e.g. ORD-1 or ORD-2026-0041"
-                      className="w-full border-2 border-black bg-transparent px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none font-mono"
+                      className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none font-mono transition-colors"
                     />
                   </div>
 
@@ -146,7 +146,7 @@ export default function TrackOrderPublicPage() {
                           ? 'Phone (optional for your orders)'
                           : 'e.g. 01*********'
                       }
-                      className="w-full border-2 border-black bg-transparent px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none font-mono"
+                      className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none font-mono transition-colors"
                     />
                   </div>
                 </div>
@@ -154,7 +154,7 @@ export default function TrackOrderPublicPage() {
                 <button
                   type="submit"
                   disabled={isSearching}
-                  className="mt-2 flex w-full items-center justify-center gap-2 bg-black py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black disabled:opacity-50 border-2 border-black active:translate-y-0.5"
+                  className="mt-2 flex w-full items-center justify-center gap-2 bg-[#272930] py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] disabled:opacity-50 border border-[#272930] active:translate-y-0.5"
                 >
                   <Search size={16} strokeWidth={2.2} />
                   {isSearching ? 'Searching Order...' : 'Track My Order'}

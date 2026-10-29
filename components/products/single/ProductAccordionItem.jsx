@@ -6,7 +6,7 @@ export default function ProductAccordionItem({ title, children, defaultOpen = fa
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b-2 border-black/15">
+    <div className="border-b border-[#272930]/15">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}

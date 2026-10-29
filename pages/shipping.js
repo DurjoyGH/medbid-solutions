@@ -64,7 +64,7 @@ export default function ShippingPage() {
 
       <Layout>
         {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Delivery Info</span>
             <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
@@ -75,10 +75,10 @@ export default function ShippingPage() {
         </div>
 
         {/* ── Highlight cards ── */}
-        <div className="border-b-2 border-black bg-[#FFD400]">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400]">
           <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4">
             {highlights.map(({ icon: Icon, title, body }, i) => (
-              <div key={title} className={`p-6 ${i < highlights.length - 1 ? 'border-r-2 border-black' : ''}`}>
+              <div key={title} className={`p-6 ${i < highlights.length - 1 ? 'border-r border-[#272930]/20' : ''}`}>
                 <Icon size={20} strokeWidth={1.75} className="mb-3 text-black" />
                 <p className="font-['Archivo'] font-extrabold text-sm uppercase tracking-wide text-black">{title}</p>
                 <p className="mt-1 text-[11px] text-black/65 leading-relaxed">{body}</p>
@@ -88,11 +88,11 @@ export default function ShippingPage() {
         </div>
 
         {/* ── Policy sections ── */}
-        <div className="bg-white px-6 py-16 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 py-16 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl space-y-12">
             {sections.map((section) => (
               <div key={section.title}>
-                <h2 className="mb-5 border-b border-black/30 pb-3 font-['Archivo'] font-extrabold uppercase text-xl text-black">
+                <h2 className="mb-5 border-b border-[#272930]/20 pb-3 font-['Archivo'] font-extrabold uppercase text-xl text-black">
                   {section.title}
                 </h2>
                 <div className="space-y-5">
@@ -112,14 +112,14 @@ export default function ShippingPage() {
         </div>
 
         {/* ── CTA ── */}
-        <div className="border-b-2 border-black bg-[#FFD400] px-6 py-10 lg:px-10">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-10 lg:px-10">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 sm:flex-row">
             <p className="flex-1 font-['Archivo'] font-bold uppercase text-black text-lg">
               Need to track an order right now?
             </p>
             <Link
               href="/track-order"
-              className="border-2 border-black bg-black px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-black whitespace-nowrap"
+              className="border border-[#272930] bg-[#272930] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-[#272930] whitespace-nowrap"
             >
               Track Your Order
             </Link>

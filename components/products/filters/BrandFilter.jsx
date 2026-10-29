@@ -28,7 +28,7 @@ export default function BrandFilter({ products, selectedBrands, onToggleBrand })
               type="checkbox"
               checked={isChecked}
               onChange={() => onToggleBrand(brand.id)}
-              className="h-3.5 w-3.5 accent-black"
+              className="h-3.5 w-3.5 accent-[#272930]"
             />
             {brand.name}
           </label>

@@ -14,7 +14,7 @@ export default function InvoicePage({ order }) {
      <meta name="robots" content="noindex, nofollow" />
     </Head>
     <div className="min-h-screen bg-white p-8 font-['Inter'] text-black lg:p-12">
-      <div className="flex flex-col items-center justify-between gap-6 border-b-2 border-black pb-8 sm:flex-row sm:items-start">
+      <div className="flex flex-col items-center justify-between gap-6 border-b border-[#272930]/20 pb-8 sm:flex-row sm:items-start">
         <div className="flex flex-col items-center sm:items-start">
           <Logo />
           <p className="mt-2 max-w-[220px] text-[11px] uppercase tracking-[0.1em] text-black/50">
@@ -45,7 +45,7 @@ export default function InvoicePage({ order }) {
       </div>
 
       <div className="mt-10">
-        <div className="grid grid-cols-[3fr_1fr_1fr] border-b-2 border-black pb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-black/50">
+        <div className="grid grid-cols-[3fr_1fr_1fr] border-b border-[#272930]/20 pb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-black/50">
           <div className="text-left">Product</div>
           <div className="text-center">Qty</div>
           <div className="text-right">Price</div>
@@ -67,7 +67,7 @@ export default function InvoicePage({ order }) {
       </div>
 
       <div className="mt-8 flex justify-end">
-        <div className="w-full max-w-xs space-y-2 border-t-2 border-black pt-4 text-sm font-mono">
+        <div className="w-full max-w-xs space-y-2 border-t border-[#272930]/20 pt-4 text-sm font-mono">
           <div className="flex justify-between">
             <span className="text-black/60 font-sans">Subtotal</span>
             <span>৳{(order.subtotal || order.total).toLocaleString()}</span>
@@ -82,7 +82,7 @@ export default function InvoicePage({ order }) {
             <span className="text-black/60 font-sans">Shipping</span>
             <span>৳{(order.shippingCost || 0).toLocaleString()}</span>
           </div>
-          <div className="mt-4 flex justify-between border-t-2 border-black pt-4">
+          <div className="mt-4 flex justify-between border-t border-[#272930]/20 pt-4">
             <span className="font-['Archivo'] font-bold text-xl font-sans">Total</span>
             <span className="text-xl font-bold">৳{order.total.toLocaleString()}</span>
           </div>

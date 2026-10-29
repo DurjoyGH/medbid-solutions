@@ -59,8 +59,8 @@ export default function SettingsPage() {
           <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">Settings</h1>
         </div>
 
-        <section className="border-2 border-black p-6 md:p-8">
-          <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.25em] text-black">Account Information</h2>
+        <section className="border border-[#272930]/25 p-6 md:p-8">
+          <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">Account Information</h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
             {[
               { label: 'Name', value: profile?.name || '' },
@@ -79,8 +79,8 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section className="border-2 border-black p-6 md:p-8">
-          <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.25em] text-black">Change Password</h2>
+        <section className="border border-[#272930]/25 p-6 md:p-8">
+          <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">Change Password</h2>
           <div className="max-w-md space-y-5">
             <PasswordInput
               label="Current Password"
@@ -101,7 +101,7 @@ export default function SettingsPage() {
               type="button"
               onClick={handleChangePassword}
               disabled={isChangingPw}
-              className={`bg-black px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black ${isChangingPw ? 'opacity-50' : ''}`}
+              className={`bg-[#272930] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] ${isChangingPw ? 'opacity-50' : ''}`}
             >
               {isChangingPw ? 'Updating...' : 'Update Password'}
             </button>

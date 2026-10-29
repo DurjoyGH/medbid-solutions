@@ -71,7 +71,7 @@ export default function PrivacyPolicyPage() {
 
       <Layout>
         {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Legal</span>
             <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
@@ -82,18 +82,18 @@ export default function PrivacyPolicyPage() {
         </div>
 
         {/* ── Intro notice ── */}
-        <div className="border-b-2 border-black bg-[#FFD400] px-6 py-5 lg:px-10">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
           <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75">
             This Privacy Policy explains what personal information NovaMart collects when you use our platform, how we use it, and the choices you have. By using NovaMart, you agree to the collection and use of information in accordance with this policy.
           </p>
         </div>
 
         {/* ── Sections ── */}
-        <div className="bg-white px-6 py-16 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 py-16 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl space-y-12">
             {sections.map((section) => (
               <div key={section.title}>
-                <h2 className="mb-5 border-b border-black/30 pb-3 font-['Archivo'] font-extrabold uppercase text-lg text-black">
+                <h2 className="mb-5 border-b border-[#272930]/20 pb-3 font-['Archivo'] font-extrabold uppercase text-lg text-black">
                   {section.title}
                 </h2>
                 <div className="space-y-4">

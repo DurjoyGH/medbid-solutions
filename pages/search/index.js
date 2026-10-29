@@ -43,7 +43,7 @@ export default function SearchPage() {
 
       <ProductPageLayout title={`Search Results for "${q || ''}"`} breadcrumb={`Home / Search`} resultCount={total}>
         <div className="mx-auto flex max-w-[1440px] flex-col gap-10 lg:flex-row">
-          <button onClick={() => setIsMobileFilterOpen((p) => !p)} className="flex items-center justify-between border-2 border-black px-4 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black lg:hidden">
+          <button onClick={() => setIsMobileFilterOpen((p) => !p)} className="flex items-center justify-between border border-[#272930]/30 px-4 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] lg:hidden">
             <span className="flex items-center gap-2"><SlidersHorizontal size={14} strokeWidth={1.75} /> Filters</span>
             <span>{isMobileFilterOpen ? 'Hide' : 'Show'}</span>
           </button>
@@ -88,7 +88,7 @@ export default function SearchPage() {
                 <p className="mt-3 text-xs text-black/50 uppercase tracking-widest">We couldn&apos;t find anything matching &quot;{q}&quot;</p>
                 <button
                   onClick={() => router.push('/shop')}
-                  className="mt-8 border-2 border-black px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-black hover:text-white"
+                  className="mt-8 border border-[#272930]/30 px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] transition hover:bg-[#272930] hover:text-white"
                 >
                   Clear Search
                 </button>

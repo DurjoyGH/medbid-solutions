@@ -72,18 +72,18 @@ export default function ProductCard({ product, onQuickView }) {
           onClick={handleToggleWishlist}
           disabled={isLoading}
           aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center border-2 border-black bg-white/90 transition ${isWishlisted ? 'text-black' : 'text-black hover:bg-white'} ${isLoading ? 'opacity-50' : ''}`}
+          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center border border-[#272930]/25 bg-white/90 transition ${isWishlisted ? 'text-[#272930]' : 'text-[#272930] hover:bg-white'} ${isLoading ? 'opacity-50' : ''}`}
         >
           <Heart size={15} strokeWidth={1.75} fill={isWishlisted ? '#FFD400' : 'none'} />
         </button>
 
         <div className="absolute inset-x-3 bottom-3 hidden translate-y-2 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 lg:block">
           {product.status === 'Coming Soon' ? (
-             <button type="button" disabled className="w-full bg-black/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed">Coming Soon</button>
+             <button type="button" disabled className="w-full bg-[#272930]/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed">Coming Soon</button>
           ) : isSoldOut ? (
-             <button type="button" disabled className="w-full bg-black/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed">Sold Out</button>
+             <button type="button" disabled className="w-full bg-[#272930]/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed">Sold Out</button>
           ) : (
-             <button type="button" onClick={() => onQuickView?.(product)} className="w-full bg-black py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black">Quick View</button>
+             <button type="button" onClick={() => onQuickView?.(product)} className="w-full bg-[#272930] py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]">Quick View</button>
           )}
         </div>
       </div>

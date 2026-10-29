@@ -16,10 +16,10 @@ export default function ProductColorSelector({ colors = [], selectedColor, onSel
             type="button"
             onClick={() => onSelect?.(colorId)}
             aria-label={label}
-            className={`flex h-9 w-9 items-center justify-center rounded-full border-2 transition ${
+            className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
               isActive
-                ? 'border-black ring-2 ring-[#FFD400] ring-offset-2'
-                : 'border-black/20 hover:border-black/50'
+                ? 'border-[#272930] ring-2 ring-[#FFD400] ring-offset-2'
+                : 'border-[#272930]/20 hover:border-[#272930]/50'
             }`}
           >
             <span className="h-6 w-6 rounded-full" style={{ backgroundColor: hex }} />

@@ -40,8 +40,8 @@ export default function CheckoutSelect({ label, value, onChange, options, placeh
               setSearch('');
             }
           }}
-          className={`flex w-full items-center justify-between border-2 ${
-            error ? 'border-[#B3261E]' : 'border-black'
+          className={`flex w-full items-center justify-between border ${
+            error ? 'border-[#B3261E]' : 'border-[#272930]/30 focus:border-[#272930]/70'
           } bg-transparent px-4 py-3 text-left text-sm transition focus:outline-none ${
             disabled ? 'opacity-50 cursor-not-allowed' : ''
           }`}
@@ -57,16 +57,16 @@ export default function CheckoutSelect({ label, value, onChange, options, placeh
         </button>
 
         {isOpen && !disabled && (
-          <div className="absolute top-full left-0 z-50 mt-1 flex max-h-64 w-full flex-col overflow-hidden border-2 border-black bg-white shadow-lg">
+          <div className="absolute top-full left-0 z-50 mt-1 flex max-h-64 w-full flex-col overflow-hidden border border-[#272930]/30 bg-white shadow-lg">
             {options.length > 8 && (
-              <div className="border-b-2 border-black/10 p-2 bg-[#F9F9F9]">
+              <div className="border-b border-[#272930]/15 p-2 bg-[#F9F9F9]">
                 <input
                   type="text"
                   placeholder="Type to search..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full border border-black/30 bg-white px-3 py-1.5 text-xs text-black placeholder:text-black/40 focus:border-black focus:outline-none"
+                  className="w-full border border-[#272930]/25 bg-white px-3 py-1.5 text-xs text-[#272930] placeholder:text-[#272930]/40 focus:border-[#272930]/60 focus:outline-none"
                   autoFocus
                 />
               </div>

@@ -2,7 +2,7 @@ export default function ProductBadge({ label, variant = 'sale', className = '' }
   const variantClasses =
     variant === 'sale'
       ? 'bg-black text-white'
-      : 'border-2 border-black bg-[#FFD400] text-black';
+      : 'border border-[#272930]/30 bg-[#FFD400] text-[#272930]';
 
   return (
     <span

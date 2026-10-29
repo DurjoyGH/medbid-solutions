@@ -92,7 +92,7 @@ export default function TermsOfServicePage() {
 
       <Layout>
         {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Legal</span>
             <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
@@ -103,18 +103,18 @@ export default function TermsOfServicePage() {
         </div>
 
         {/* ── Intro notice ── */}
-        <div className="border-b-2 border-black bg-[#FFD400] px-6 py-5 lg:px-10">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
           <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75">
             Please read these Terms of Service carefully before using NovaMart. These terms form a legally binding agreement between you and NovaMart regarding your use of our platform and services.
           </p>
         </div>
 
         {/* ── Sections ── */}
-        <div className="bg-white px-6 py-16 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 py-16 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl space-y-12">
             {sections.map((section) => (
               <div key={section.title}>
-                <h2 className="mb-5 border-b border-black/30 pb-3 font-['Archivo'] font-extrabold uppercase text-lg text-black">
+                <h2 className="mb-5 border-b border-[#272930]/20 pb-3 font-['Archivo'] font-extrabold uppercase text-lg text-black">
                   {section.title}
                 </h2>
                 <div className="space-y-4">

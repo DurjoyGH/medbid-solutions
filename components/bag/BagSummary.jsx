@@ -9,7 +9,7 @@ export default function BagSummary({ items }) {
   const total = subtotal;
 
   return (
-    <div className="border-2 border-black p-6 lg:p-8">
+    <div className="border border-[#272930]/25 p-6 lg:p-8">
       <h2 className="font-['Archivo'] font-extrabold uppercase text-xl text-black">
         Order Summary
       </h2>
@@ -45,7 +45,7 @@ export default function BagSummary({ items }) {
         </Link>
         <Link
           href="/shop"
-          className="block w-full border-2 border-black py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-black hover:text-white"
+          className="block w-full border border-[#272930]/30 py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] transition hover:bg-[#272930] hover:text-white hover:border-[#272930]"
         >
           Continue Shopping
         </Link>

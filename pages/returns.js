@@ -47,7 +47,7 @@ export default function ReturnsPage() {
 
       <Layout>
         {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Returns Policy</span>
             <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
@@ -58,10 +58,10 @@ export default function ReturnsPage() {
         </div>
 
         {/* ── Highlight cards ── */}
-        <div className="border-b-2 border-black bg-[#FFD400]">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400]">
           <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4">
             {highlights.map(({ icon: Icon, title, body }, i) => (
-              <div key={title} className={`p-6 ${i < highlights.length - 1 ? 'border-r-2 border-black' : ''}`}>
+              <div key={title} className={`p-6 ${i < highlights.length - 1 ? 'border-r border-[#272930]/20' : ''}`}>
                 <Icon size={20} strokeWidth={1.75} className="mb-3 text-black" />
                 <p className="font-['Archivo'] font-extrabold text-sm uppercase tracking-wide text-black">{title}</p>
                 <p className="mt-1 text-[11px] text-black/65 leading-relaxed">{body}</p>
@@ -70,13 +70,13 @@ export default function ReturnsPage() {
           </div>
         </div>
 
-        <div className="bg-white px-6 py-16 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 py-16 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl space-y-12">
 
             {/* ── Eligible / Not Eligible ── */}
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="border-2 border-black p-6">
-                <h2 className="mb-4 font-['Archivo'] font-extrabold uppercase text-sm text-black">✓ Eligible for Return</h2>
+              <div className="border border-[#272930]/25 p-6">
+                <h2 className="mb-4 font-['Archivo'] font-extrabold uppercase text-sm text-[#272930]">✓ Eligible for Return</h2>
                 <ul className="space-y-3">
                   {eligible.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-sm text-black/65">
@@ -86,8 +86,8 @@ export default function ReturnsPage() {
                   ))}
                 </ul>
               </div>
-              <div className="border-2 border-black/15 p-6 bg-black/[0.02]">
-                <h2 className="mb-4 font-['Archivo'] font-extrabold uppercase text-sm text-black">✗ Not Eligible</h2>
+              <div className="border border-[#272930]/15 p-6 bg-black/[0.02]">
+                <h2 className="mb-4 font-['Archivo'] font-extrabold uppercase text-sm text-[#272930]">✗ Not Eligible</h2>
                 <ul className="space-y-3">
                   {notEligible.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-sm text-black/65">
@@ -135,12 +135,12 @@ export default function ReturnsPage() {
         </div>
 
         {/* ── CTA ── */}
-        <div className="border-b-2 border-black bg-[#FFD400] px-6 py-10 lg:px-10">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-10 lg:px-10">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 sm:flex-row">
             <p className="flex-1 font-['Archivo'] font-bold uppercase text-black text-lg">Ready to start a return?</p>
             <Link
               href="/account/orders"
-              className="border-2 border-black bg-black px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-black whitespace-nowrap"
+              className="border border-[#272930] bg-[#272930] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-[#272930] whitespace-nowrap"
             >
               Go to My Orders
             </Link>

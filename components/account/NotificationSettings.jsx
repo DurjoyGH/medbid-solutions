@@ -43,11 +43,11 @@ export default function NotificationSettings({ profile }) {
   ];
 
   return (
-    <section className="border-2 border-black p-6 md:p-8">
-      <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.25em] text-black">Notification Preferences</h2>
+    <section className="border border-[#272930]/25 p-6 md:p-8">
+      <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">Notification Preferences</h2>
       <div className="space-y-4">
         {options.map(({ key, label, desc }) => (
-          <div key={key} className="flex items-center justify-between border-2 border-black/10 px-5 py-4">
+          <div key={key} className="flex items-center justify-between border border-[#272930]/15 px-5 py-4">
             <div>
               <p className="text-sm text-black font-bold">{label}</p>
               <p className="text-[11px] text-black/50">{desc}</p>

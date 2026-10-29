@@ -109,7 +109,7 @@ export default function ManageAddressPage() {
             <button
               type="button"
               onClick={openNew}
-              className="flex items-center gap-1.5 bg-black px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#FFD400] hover:text-black"
+              className="flex items-center gap-1.5 bg-[#272930] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
             >
               <Plus size={12} strokeWidth={2} />
               Add New
@@ -118,8 +118,8 @@ export default function ManageAddressPage() {
         </div>
 
         {editing !== null && (
-          <div className="border-2 border-black p-6 md:p-8">
-            <h2 className="mb-6 text-[11px] font-bold uppercase tracking-[0.25em] text-black">
+          <div className="border border-[#272930]/25 p-6 md:p-8">
+            <h2 className="mb-6 text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">
               {editing === 'new' ? 'New Address' : 'Edit Address'}
             </h2>
             <div className="space-y-5">
@@ -163,7 +163,7 @@ export default function ManageAddressPage() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="flex items-center gap-1.5 bg-black px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#FFD400] hover:text-black"
+                  className="flex items-center gap-1.5 bg-[#272930] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
                 >
                   <Check size={12} strokeWidth={2} />
                   Save Address
@@ -181,7 +181,7 @@ export default function ManageAddressPage() {
         )}
 
         {addresses.length === 0 ? (
-          <div className="py-16 text-center border-2 border-dashed border-black/20">
+          <div className="py-16 text-center border border-dashed border-[#272930]/20">
             <p className="text-sm text-black/60">No saved addresses yet.</p>
           </div>
         ) : (
@@ -189,10 +189,10 @@ export default function ManageAddressPage() {
             {addresses.map((addr) => (
               <div
                 key={addr._id}
-                className={`relative border-2 p-5 ${addr.isDefault ? 'border-black' : 'border-black/20'}`}
+                className={`relative border p-5 ${addr.isDefault ? 'border-[#272930]' : 'border-[#272930]/20'}`}
               >
                 {addr.isDefault && (
-                  <span className="absolute right-3 top-3 flex items-center gap-1 bg-black px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#FFD400]">
+                  <span className="absolute right-3 top-3 flex items-center gap-1 bg-[#272930] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#FFD400]">
                     <Star size={8} fill="#FFD400" strokeWidth={0} />
                     Default
                   </span>
@@ -205,7 +205,7 @@ export default function ManageAddressPage() {
                 <p className="text-sm text-black/70">{addr.city}</p>
                 <p className="text-sm text-black/70">{addr.phone}</p>
 
-                <div className="mt-4 flex items-center gap-4 border-t-2 border-black/10 pt-4">
+                <div className="mt-4 flex items-center gap-4 border-t border-[#272930]/15 pt-4">
                   <button
                     type="button"
                     onClick={() => openEdit(addr)}

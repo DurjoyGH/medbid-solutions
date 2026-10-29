@@ -73,7 +73,7 @@ export default function SizeGuidePage() {
 
       <Layout>
         {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Shopping Guidance</span>
             <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
@@ -83,7 +83,7 @@ export default function SizeGuidePage() {
         </div>
 
         {/* ── Intro notice ── */}
-        <div className="border-b-2 border-black bg-[#FFD400] px-6 py-5 lg:px-10">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
           <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75 text-center">
             Reference charts for electronics, appliances, bags, and clothing — so you always pick the right size the first time.
           </p>
@@ -93,8 +93,8 @@ export default function SizeGuidePage() {
         <div className="bg-white px-6 py-16 lg:px-10">
           <div className="mx-auto max-w-5xl space-y-14">
             {guides.map((guide) => (
-              <div key={guide.name} className="border border-black/30">
-                <div className="border-b border-black/30 px-6 py-5">
+              <div key={guide.name} className="border border-[#272930]/20">
+                <div className="border-b border-[#272930]/20 px-6 py-5">
                   <h2 className="font-['Archivo'] font-extrabold uppercase text-lg text-black">{guide.name}</h2>
                   <p className="mt-1 text-sm text-black/60">{guide.description}</p>
                 </div>
@@ -102,7 +102,7 @@ export default function SizeGuidePage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[560px] text-left">
                     <thead>
-                      <tr className="border-b border-black/30 bg-[#FFD400]">
+                      <tr className="border-b border-[#272930]/20 bg-[#FFD400]">
                         {guide.headers.map((h) => (
                           <th key={h} className="px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-black">
                             {h}
@@ -112,7 +112,7 @@ export default function SizeGuidePage() {
                     </thead>
                     <tbody>
                       {guide.rows.map((row, ri) => (
-                        <tr key={ri} className={`border-b border-black/10 transition hover:bg-black/[0.02] ${ri % 2 === 1 ? 'bg-black/[0.015]' : ''}`}>
+                        <tr key={ri} className={`border-b border-[#272930]/10 transition hover:bg-black/[0.02] ${ri % 2 === 1 ? 'bg-black/[0.015]' : ''}`}>
                           {row.map((cell, ci) => (
                             <td key={ci} className={`px-5 py-4 font-mono text-sm ${ci === 0 ? 'font-bold text-black' : 'text-black/65'}`}>
                               {cell}
@@ -125,7 +125,7 @@ export default function SizeGuidePage() {
                 </div>
 
                 {guide.tip && (
-                  <div className="border-t border-black/30 bg-[#FFFDE7] px-6 py-4 flex gap-3 items-start">
+                  <div className="border-t border-[#272930]/20 bg-[#FFFDE7] px-6 py-4 flex gap-3 items-start">
                     <span className="mt-0.5 flex-shrink-0 text-[11px] font-bold uppercase tracking-[0.2em] text-[#B58900]">Tip</span>
                     <p className="text-sm leading-relaxed text-black/65">{guide.tip}</p>
                   </div>

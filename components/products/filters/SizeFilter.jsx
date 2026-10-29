@@ -49,10 +49,10 @@ export default function SizeFilter({ selectedSizes, onToggleSize, products }) {
             key={size.id}
             type="button"
             onClick={() => onToggleSize(size.id)}
-            className={`border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition ${
+            className={`border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition ${
               isActive
-                ? 'border-black bg-black text-[#FFD400]'
-                : 'border-black/30 text-black hover:border-black'
+                ? 'border-[#272930] bg-[#272930] text-[#FFD400]'
+                : 'border-[#272930]/30 text-[#272930] hover:border-[#272930]'
             }`}
           >
             {size.label}

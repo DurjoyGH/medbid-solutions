@@ -200,7 +200,7 @@ export default function CheckoutContactForm({
               placeholder="Special instructions (optional)"
               value={form.note}
               onChange={(e) => onChange('note', e.target.value)}
-              className="w-full border-2 border-black bg-transparent px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none resize-none"
+              className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none resize-none transition-colors"
             />
           </div>
         </div>

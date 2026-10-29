@@ -87,7 +87,7 @@ export default function TrackOrderPage() {
             onChange={(e) => setOrderId(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleTrack()}
             placeholder="e.g. ORD-2026-0041"
-            className="flex-1 w-full border-2 border-black bg-transparent px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none font-mono"
+            className="flex-1 w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none font-mono transition-colors"
           />
           <button
             type="button"

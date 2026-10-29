@@ -42,7 +42,7 @@ export default function BrandsSection({ brands = [] }) {
             <Link
               key={`${brand.id}-${i}`}
               href={`/shop?brand=${brand.slug}`}
-              className="group flex h-20 w-[180px] flex-shrink-0 items-center justify-center border-2 border-black/10 px-6 transition-colors duration-200 hover:border-[#FFD400] hover:bg-[#FFD400]/5"
+              className="group flex h-20 w-[180px] flex-shrink-0 items-center justify-center border border-[#272930]/15 px-6 transition-colors duration-200 hover:border-[#FFD400] hover:bg-[#FFD400]/5"
             >
               {brand.logo ? (
                 <img src={brand.logo} alt={brand.name} className="h-full w-full object-contain p-2 grayscale opacity-50 transition-all duration-200 group-hover:grayscale-0 group-hover:opacity-100" />

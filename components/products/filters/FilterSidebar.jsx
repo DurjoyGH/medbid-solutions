@@ -21,7 +21,7 @@ export default function FilterSidebar({
 }) {
   return (
     <aside className="w-full lg:w-64 lg:flex-shrink-0">
-      <div className="flex items-center justify-between border-b-2 border-black pb-4">
+      <div className="flex items-center justify-between border-b border-[#272930]/20 pb-4">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-black">Filters</p>
         <button
           type="button"
@@ -38,7 +38,7 @@ export default function FilterSidebar({
             type="checkbox"
             checked={filters.dealsOnly}
             onChange={onToggleDealsOnly}
-            className="h-3.5 w-3.5 accent-black"
+            className="h-3.5 w-3.5 accent-[#272930]"
           />
           On Sale Only
         </label>

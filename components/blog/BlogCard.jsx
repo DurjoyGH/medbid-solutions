@@ -19,7 +19,7 @@ export default function BlogCard({ post }) {
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
-        <span className="absolute left-3 top-3 bg-[#FFD400] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-black border-2 border-black">
+        <span className="absolute left-3 top-3 bg-[#FFD400] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-[#272930] border border-[#272930]/30">
           {post.category}
         </span>
       </div>

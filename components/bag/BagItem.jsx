@@ -65,7 +65,7 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center border-2 border-black">
+          <div className="flex items-center border border-[#272930]/30">
             <button
               type="button"
               onClick={() => onQuantityChange(item.id, item.quantity - 1)}

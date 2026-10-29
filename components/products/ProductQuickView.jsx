@@ -108,7 +108,7 @@ export default function ProductQuickView({ product, onClose }) {
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.3 }}
             onClick={(event) => event.stopPropagation()}
-            className="relative grid w-full max-w-3xl grid-cols-1 overflow-hidden border-2 border-black bg-white md:grid-cols-2"
+            className="relative grid w-full max-w-3xl grid-cols-1 overflow-hidden border border-[#272930]/30 shadow-2xl bg-white md:grid-cols-2"
           >
             <button
               type="button"
@@ -190,11 +190,11 @@ export default function ProductQuickView({ product, onClose }) {
                           type="button"
                           disabled={isOut}
                           onClick={() => !isOut && setSelectedSize(sizeName)}
-                          className={`border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition ${
-                            isOut ? 'border-black/10 text-black/30 cursor-not-allowed bg-transparent' :
+                          className={`border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition ${
+                            isOut ? 'border-[#272930]/10 text-[#272930]/30 cursor-not-allowed bg-transparent' :
                             isActive
-                              ? 'border-black bg-black text-[#FFD400]'
-                              : 'border-black/30 text-black hover:border-black'
+                              ? 'border-[#272930] bg-[#272930] text-[#FFD400]'
+                              : 'border-[#272930]/30 text-[#272930] hover:border-[#272930]'
                           }`}
                         >
                           <span className="uppercase">{sizeName}</span> {isOut && <span className="normal-case tracking-normal">(Out of stock)</span>}
@@ -211,7 +211,7 @@ export default function ProductQuickView({ product, onClose }) {
                   type="button"
                   onClick={handleBuyNow}
                   disabled={isDisabled}
-                  className="flex-1 bg-[#FFD400] py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex-1 bg-[#FFD400] py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isBuying ? 'Please wait…' : 'Buy Now'}
                 </button>
@@ -219,7 +219,7 @@ export default function ProductQuickView({ product, onClose }) {
                   type="button"
                   onClick={handleAddToCart}
                   disabled={isDisabled}
-                  className="flex-1 border-2 border-black bg-black py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-transparent hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex-1 border border-[#272930] bg-[#272930] py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-transparent hover:text-[#272930] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isAdding ? 'Adding…' : 'Add to Bag'}
                 </button>

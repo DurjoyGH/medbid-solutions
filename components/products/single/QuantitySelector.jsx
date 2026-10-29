@@ -4,7 +4,7 @@ export default function QuantitySelector({ quantity, onIncrement, onDecrement })
   return (
     <div>
       <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">Quantity</p>
-      <div className="flex items-center border-2 border-black w-fit">
+      <div className="flex items-center border border-[#272930]/30 w-fit">
         <button
           type="button"
           onClick={onDecrement}

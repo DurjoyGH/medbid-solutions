@@ -41,7 +41,7 @@ export default function ProductSizeSelector({ sizes = [], selectedSize, onSelect
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="flex w-full items-center justify-between border-2 border-black bg-transparent px-4 py-3 text-sm text-black transition-colors focus:outline-none"
+          className="flex w-full items-center justify-between border border-[#272930]/30 bg-transparent px-4 py-3 text-sm text-[#272930] transition-colors focus:outline-none"
         >
           <span className={!selectedSize ? 'text-black/50' : ''}>
             {selectedSize ?? 'Select size'}
@@ -54,7 +54,7 @@ export default function ProductSizeSelector({ sizes = [], selectedSize, onSelect
         </button>
 
         {isOpen && (
-          <div className="absolute top-full left-0 z-50 mt-1 flex w-full max-h-60 flex-col overflow-y-auto border-2 border-black bg-white shadow-lg">
+          <div className="absolute top-full left-0 z-50 mt-1 flex w-full max-h-60 flex-col overflow-y-auto border border-[#272930]/30 bg-white shadow-lg">
             {normalizedSizes.map((item) => {
               const sizeName = item.size;
               const isOut = item.quantity === 0;

@@ -67,15 +67,15 @@ export default function WishlistCard({ item, onRemove }) {
             <span className="bg-black px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-white">Coming Soon</span>
           )}
           {item.status === 'Sold Out' && (
-            <span className="bg-black px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-white">Sold Out</span>
+            <span className="bg-[#272930] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-white">Sold Out</span>
           )}
           {hasSale && item.status === 'Active' && (
-            <span className="bg-[#FFD400] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-black border-2 border-black">
+            <span className="bg-[#FFD400] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[#272930] border border-[#272930]/30">
               Sale
             </span>
           )}
           {item.isNew && item.status === 'Active' && (
-            <span className="bg-white px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-black border-2 border-black">
+            <span className="bg-white px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[#272930] border border-[#272930]/30">
               New
             </span>
           )}
@@ -85,7 +85,7 @@ export default function WishlistCard({ item, onRemove }) {
           type="button"
           onClick={() => onRemove(item.id)}
           aria-label="Remove from wishlist"
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center border-2 border-black bg-white/90 text-black transition hover:bg-white"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
         >
           <Heart size={15} strokeWidth={1.75} fill="#FFD400" />
         </button>
@@ -95,7 +95,7 @@ export default function WishlistCard({ item, onRemove }) {
             <button
               type="button"
               disabled
-              className="flex w-full items-center justify-center gap-2 bg-black/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed"
+              className="flex w-full items-center justify-center gap-2 bg-[#272930]/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed"
             >
               Coming Soon
             </button>
@@ -103,7 +103,7 @@ export default function WishlistCard({ item, onRemove }) {
             <button
               type="button"
               disabled
-              className="flex w-full items-center justify-center gap-2 bg-black/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed"
+              className="flex w-full items-center justify-center gap-2 bg-[#272930]/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed"
             >
               Sold Out
             </button>
@@ -111,7 +111,7 @@ export default function WishlistCard({ item, onRemove }) {
             <button
               type="button"
               onClick={handleMoveToCart}
-              className="flex w-full items-center justify-center gap-2 bg-black py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black"
+              className="flex w-full items-center justify-center gap-2 bg-[#272930] py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
             >
               <ShoppingBag size={13} strokeWidth={1.75} />
               Move to Bag

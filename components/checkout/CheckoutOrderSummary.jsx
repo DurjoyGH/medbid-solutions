@@ -134,14 +134,14 @@ export default function CheckoutOrderSummary({
               value={promoCode}
               onChange={(e) => setPromoCode(e.target.value)}
               placeholder="Enter coupon code"
-              className="w-full border-2 border-black bg-transparent py-2.5 pl-8 pr-3 font-mono text-[11px] uppercase tracking-[0.1em] text-black placeholder:text-black/40 placeholder:normal-case focus:outline-none"
+              className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent py-2.5 pl-8 pr-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#272930] placeholder:text-[#272930]/40 placeholder:normal-case focus:outline-none transition-colors"
             />
           </div>
           <button
             type="button"
             onClick={handleApplyPromo}
             disabled={isApplying}
-            className="border-2 border-black px-4 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition hover:bg-black hover:text-[#FFD400] disabled:opacity-50"
+            className="border border-[#272930]/30 px-4 text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930] transition hover:bg-[#272930] hover:text-[#FFD400] disabled:opacity-50"
           >
             {isApplying ? '...' : 'Apply'}
           </button>

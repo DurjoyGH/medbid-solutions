@@ -147,7 +147,7 @@ export default function Navbar() {
 
                   {link.megaMenu && (
                     <div
-                      className={`absolute left-0 top-full w-full bg-white border-b-2 border-black shadow-2xl transition-all duration-300 ${
+                      className={`absolute left-0 top-full w-full bg-white border-b border-[#272930]/20 shadow-2xl transition-all duration-300 ${
                         hoveredMenu === link.label ? 'opacity-100 visible' : 'opacity-0 invisible'
                       }`}
                     >
@@ -158,7 +158,7 @@ export default function Navbar() {
                         >
                           {link.megaMenu.map((column) => (
                             <div key={column.title}>
-                              <h4 className="mb-5 border-b-2 border-black pb-3 text-xs font-bold uppercase tracking-[0.18em] text-black">
+                              <h4 className="mb-5 border-b border-[#272930]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#272930]">
                                 {column.href ? (
                                   <Link href={column.href} className="hover:text-[#B58900] transition" onClick={() => setHoveredMenu(null)}>
                                     {column.title}
@@ -242,7 +242,7 @@ export default function Navbar() {
                 isSearchOpen ? 'w-56' : 'w-9'
               }`}
             >
-              <div className={`absolute inset-x-0 bottom-1 h-[2px] transition-colors duration-500 ${isSearchOpen ? 'bg-black' : 'bg-transparent'}`} />
+              <div className={`absolute inset-x-0 bottom-1 h-[2px] transition-colors duration-500 ${isSearchOpen ? 'bg-[#272930]' : 'bg-transparent'}`} />
               <input
                 ref={searchInputRef}
                 type="text"

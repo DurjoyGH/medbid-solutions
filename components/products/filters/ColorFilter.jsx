@@ -14,10 +14,10 @@ export default function ColorFilter({ selectedColors, onToggleColor }) {
             className="flex items-center gap-2.5 text-left"
           >
             <span
-              className={`h-4 w-4 flex-shrink-0 rounded-full border-2 ${
+              className={`h-4 w-4 flex-shrink-0 rounded-full border ${
                 isActive
-                  ? 'border-black ring-2 ring-[#FFD400] ring-offset-1'
-                  : 'border-black/20'
+                  ? 'border-[#272930] ring-2 ring-[#FFD400] ring-offset-1'
+                  : 'border-[#272930]/20'
               }`}
               style={{ backgroundColor: color.hex }}
             />

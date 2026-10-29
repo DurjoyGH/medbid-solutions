@@ -44,7 +44,7 @@ export default function WishlistButton({ productId }) {
       disabled={isLoading}
       aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
       data-product-id={productId}
-      className={`flex h-[50px] w-[50px] flex-shrink-0 items-center justify-center border-2 transition ${isWishlisted ? 'border-black text-black' : 'border-black/30 text-black hover:border-black'}`}
+      className={`flex h-[50px] w-[50px] flex-shrink-0 items-center justify-center border transition ${isWishlisted ? 'border-[#272930] text-[#272930]' : 'border-[#272930]/30 text-[#272930] hover:border-[#272930]'}`}
     >
       <Heart size={18} strokeWidth={1.75} fill={isWishlisted ? '#FFD400' : 'none'} className={isLoading ? 'opacity-50' : ''} />
     </button>

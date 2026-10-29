@@ -18,7 +18,7 @@ export default function SocialLoginButtons() {
       <button
         type="button"
         onClick={() => signIn('google', { callbackUrl: '/account' })}
-        className="flex w-full items-center justify-center gap-3 border-2 border-black bg-white py-3 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition hover:bg-black hover:text-white"
+        className="flex w-full items-center justify-center gap-3 border border-[#272930]/25 bg-white py-3 text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930] transition hover:bg-[#272930] hover:text-white"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.43 3.58v2.98h3.93c2.3-2.12 3.52-5.24 3.52-8.8z"/>
@@ -32,7 +32,7 @@ export default function SocialLoginButtons() {
       <button
         type="button"
         onClick={() => signIn('facebook', { callbackUrl: '/account' })}
-        className="flex w-full items-center justify-center gap-3 border-2 border-black bg-white py-3 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition hover:bg-black hover:text-white"
+        className="flex w-full items-center justify-center gap-3 border border-[#272930]/25 bg-white py-3 text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930] transition hover:bg-[#272930] hover:text-white"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true">
           <path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.25h3.32l-.53 3.49h-2.79V24C19.61 23.09 24 18.1 24 12.07z"/>

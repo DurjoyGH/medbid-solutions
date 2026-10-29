@@ -10,7 +10,7 @@ export default function ProductPrice({ price, salePrice }) {
           <span className="text-base text-black/40 line-through">
             ৳{price.toLocaleString()}
           </span>
-          <span className="bg-[#FFD400] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-black border-2 border-black">
+          <span className="bg-[#FFD400] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#272930] border border-[#272930]/30">
             Save {discountPercent}%
           </span>
         </>

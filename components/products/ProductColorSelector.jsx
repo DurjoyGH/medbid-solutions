@@ -21,10 +21,10 @@ export default function ProductColorSelector({ colors = [], selectedColor, onSel
               event.preventDefault();
               onSelect?.(colorId);
             }}
-            className={`rounded-full border-2 ${dotSize} transition ${
+            className={`rounded-full border ${dotSize} transition ${
               isActive
-                ? 'border-black ring-2 ring-[#FFD400] ring-offset-1'
-                : 'border-black/20'
+                ? 'border-[#272930] ring-2 ring-[#FFD400] ring-offset-1'
+                : 'border-[#272930]/20'
             }`}
             style={{ backgroundColor: hex }}
           />

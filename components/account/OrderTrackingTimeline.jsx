@@ -257,7 +257,7 @@ export default function OrderTrackingTimeline({ order }) {
                         </p>
 
                         {isCurrentActive && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#FFD400] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black border border-black shadow-[1px_1px_0px_0px_#272930]">
+                          <span className="inline-flex items-center gap-1 rounded bg-[#FFD400] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#272930] border border-[#272930]/30 shadow-[1px_1px_0px_0px_#272930]">
                             Current Status
                           </span>
                         )}

@@ -10,7 +10,7 @@ export default function ProductAccordion({ product }) {
   );
 
   return (
-    <div id="size-guide" className="mt-16 border-t-2 border-black">
+    <div id="size-guide" className="mt-16 border-t border-[#272930]/20">
       <ProductAccordionItem title="Product Details" defaultOpen>
         {Array.isArray(product.description) ? (
           <ul className="list-disc space-y-1 pl-5">

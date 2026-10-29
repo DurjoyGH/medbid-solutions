@@ -5,7 +5,7 @@ export default function FilterSection({ title, defaultOpen = true, children }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b-2 border-black/10 py-5">
+    <div className="border-b border-[#272930]/15 py-5">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}

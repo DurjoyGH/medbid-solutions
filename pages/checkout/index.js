@@ -434,7 +434,7 @@ export default function CheckoutPage() {
             </Link>
             <Link
               href="/"
-              className="border-2 border-black px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-black hover:text-white"
+              className="border border-[#272930]/30 px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] transition hover:bg-[#272930] hover:text-white hover:border-[#272930]"
             >
               Go to Home
             </Link>

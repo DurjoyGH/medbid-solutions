@@ -139,35 +139,35 @@ export default function RequestReturnPage() {
           </p>
         </div>
 
-        <div className="border-2 border-black p-6 md:p-8">
-          <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">Items in this order</h2>
+        <div className="border border-[#272930]/25 p-6 md:p-8">
+          <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930]/60">Items in this order</h2>
           <div className="space-y-3">
             {order.items.map((item) => (
-              <div key={item._id} className="flex items-center justify-between border-b border-black/10 pb-3 text-sm">
-                <span className="text-black">{item.name} {item.size ? `(${item.size})` : ''} × {item.quantity}</span>
-                <span className="font-mono text-black/70">৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}</span>
+              <div key={item._id} className="flex items-center justify-between border-b border-[#272930]/10 pb-3 text-sm">
+                <span className="text-[#272930]">{item.name} {item.size ? `(${item.size})` : ''} × {item.quantity}</span>
+                <span className="font-mono text-[#272930]/70">৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="border-2 border-black p-6 md:p-8 space-y-6">
+        <form onSubmit={handleSubmit} className="border border-[#272930]/25 p-6 md:p-8 space-y-6">
           <div>
-            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
+            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930]/70">
               Reason for Return <span className="text-[#B3261E]">*</span>
             </label>
             <div className="space-y-2.5">
               {RETURN_REASONS.map((r) => (
                 <label
                   key={r}
-                  className={`flex cursor-pointer items-center gap-3 border-2 p-3.5 transition ${
-                    reason === r ? 'border-black bg-[#F5F5F5]' : 'border-black/15 hover:border-black/40'
+                  className={`flex cursor-pointer items-center gap-3 border p-3.5 transition ${
+                    reason === r ? 'border-[#272930] bg-[#F5F5F5]' : 'border-[#272930]/20 hover:border-[#272930]/40'
                   }`}
                 >
-                  <div className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border-2 ${reason === r ? 'border-black' : 'border-black/30'}`}>
-                    {reason === r && <div className="h-2 w-2 rounded-full bg-black" />}
+                  <div className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border ${reason === r ? 'border-[#272930]' : 'border-[#272930]/30'}`}>
+                    {reason === r && <div className="h-2 w-2 rounded-full bg-[#272930]" />}
                   </div>
-                  <span className="text-sm text-black">{r}</span>
+                  <span className="text-sm text-[#272930]">{r}</span>
                   <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="sr-only" />
                 </label>
               ))}
@@ -175,22 +175,22 @@ export default function RequestReturnPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
-              Additional Details <span className="text-black/40 normal-case">(optional)</span>
+            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930]/70">
+              Additional Details <span className="text-[#272930]/40 normal-case">(optional)</span>
             </label>
             <textarea
               rows={4}
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Tell us more about the issue..."
-              className="w-full border-2 border-black bg-transparent px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none resize-none"
+              className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none resize-none transition-colors"
             />
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-black px-8 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black disabled:opacity-50"
+            className="bg-[#272930] px-8 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] disabled:opacity-50"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Return Request'}
           </button>

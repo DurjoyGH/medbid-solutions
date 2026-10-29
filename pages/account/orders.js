@@ -56,7 +56,7 @@ function OrderRow({ order}) {
   };
 
   return (
-    <div className="border-2 border-black">
+    <div className="border border-[#272930]/25">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -113,7 +113,7 @@ function OrderRow({ order}) {
             {order.status === 'Delivered' && (
               <Link
                 href={`/account/orders/${order.orderId}/return`}
-                className="w-full text-center border-2 border-black px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-black transition hover:bg-black/5 sm:w-auto"
+                className="w-full text-center border border-[#272930]/30 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#272930] transition hover:bg-[#272930]/5 sm:w-auto"
               >
                 Request Return
               </Link>
@@ -136,7 +136,7 @@ function OrderRow({ order}) {
             )}
             <button
               onClick={() => setShowInvoice(true)}
-              className="w-full border-2 border-black px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-black transition hover:bg-black hover:text-white sm:w-auto"
+              className="w-full border border-[#272930]/30 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#272930] transition hover:bg-[#272930] hover:text-white sm:w-auto"
             >
               View Invoice
             </button>

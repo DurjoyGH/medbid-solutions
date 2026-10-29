@@ -25,20 +25,20 @@ export default function PaymentMethodSelector({ value, onChange }) {
         return (
           <label
             key={method.id}
-            className={`flex cursor-pointer items-center justify-between border-2 p-4 transition ${
-              isSelected ? 'border-black bg-[#F5F5F5]' : 'border-black/15 hover:border-black/40'
+            className={`flex cursor-pointer items-center justify-between border p-4 transition ${
+              isSelected ? 'border-[#272930] bg-[#F5F5F5]' : 'border-[#272930]/20 hover:border-[#272930]/40'
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border-2 ${isSelected ? 'border-black' : 'border-black/30'}`}>
-                {isSelected && <div className="h-2 w-2 rounded-full bg-black" />}
+              <div className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-[#272930]' : 'border-[#272930]/30'}`}>
+                {isSelected && <div className="h-2 w-2 rounded-full bg-[#272930]" />}
               </div>
               <Icon size={20} strokeWidth={1.75} className="flex-shrink-0 text-black" />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-black">{method.label}</span>
                   {method.badge && (
-                    <span className="bg-[#FFD400] px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-black border border-black">
+                    <span className="bg-[#FFD400] px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-[#272930] border border-[#272930]/30">
                       {method.badge}
                     </span>
                   )}

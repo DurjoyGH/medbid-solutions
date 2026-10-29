@@ -51,7 +51,7 @@ export default function ProductGallery({ images = [], alt }) {
               type="button"
               onClick={prev}
               aria-label="Previous image"
-              className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center border-2 border-black bg-white/90 text-black transition hover:bg-white"
+              className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
             >
               <ChevronLeft size={18} strokeWidth={1.75} />
             </button>
@@ -59,7 +59,7 @@ export default function ProductGallery({ images = [], alt }) {
               type="button"
               onClick={next}
               aria-label="Next image"
-              className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center border-2 border-black bg-white/90 text-black transition hover:bg-white"
+              className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
             >
               <ChevronRight size={18} strokeWidth={1.75} />
             </button>

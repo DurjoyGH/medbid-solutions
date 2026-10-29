@@ -28,14 +28,14 @@ export default function SortDropdown({ value, onChange }) {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center justify-between min-w-[170px] border-2 border-black bg-transparent px-3 py-2 text-sm text-black transition-colors focus:outline-none"
+          className="flex items-center justify-between min-w-[170px] border border-[#272930]/30 bg-transparent px-3 py-2 text-sm text-[#272930] transition-colors focus:outline-none"
         >
           <span>{selectedOption.label}</span>
           <ChevronDown size={14} strokeWidth={1.75} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
         </button>
 
         {isOpen && (
-          <div className="absolute top-full right-0 mt-1 w-full z-50 border-2 border-black bg-white shadow-lg flex flex-col">
+          <div className="absolute top-full right-0 mt-1 w-full z-50 border border-[#272930]/30 bg-white shadow-lg flex flex-col">
             {SORT_OPTIONS.map((option) => (
               <button
                 key={option.id}

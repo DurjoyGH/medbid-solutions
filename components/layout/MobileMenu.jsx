@@ -153,7 +153,7 @@ export default function MobileMenu({ isOpen, onClose, navLinks = defaultNavLinks
             data-lenis-prevent="true"
           >
             {isSignedIn && (
-              <div className="mb-2 w-full pb-6 border-b-2 border-black">
+              <div className="mb-2 w-full pb-6 border-b border-[#272930]/20">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-black/60">Hello,</p>
                 <p className="font-['Archivo'] font-extrabold uppercase text-3xl text-black mt-1">{firstName}</p>
               </div>
@@ -169,7 +169,7 @@ export default function MobileMenu({ isOpen, onClose, navLinks = defaultNavLinks
               />
             ))}
 
-            <div className="mt-4 w-full pt-8 flex flex-col gap-6 border-t-2 border-black">
+            <div className="mt-4 w-full pt-8 flex flex-col gap-6 border-t border-[#272930]/20">
               {isAdmin && (
                 <Link
                   href="/admin"

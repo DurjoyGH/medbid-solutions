@@ -14,7 +14,7 @@ const AuthInput = forwardRef(function AuthInput(
 
       <div className="flex">
         {prefix && (
-          <span className="flex items-center border-2 border-r-0 border-black px-4 text-sm text-black/70 font-mono">
+          <span className="flex items-center border border-r-0 border-[#272930]/30 px-4 text-sm text-[#272930]/70 font-mono">
             {prefix}
           </span>
         )}
@@ -22,7 +22,7 @@ const AuthInput = forwardRef(function AuthInput(
           ref={ref}
           type={type}
           placeholder={placeholder}
-          className={`w-full border-2 ${error ? 'border-[#B3261E]' : 'border-black'} bg-transparent px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none ${className}`}
+          className={`w-full border ${error ? 'border-[#B3261E]' : 'border-[#272930]/30 focus:border-[#272930]/70'} bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none transition-colors ${className}`}
           {...props}
         />
       </div>

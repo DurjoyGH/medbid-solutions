@@ -46,7 +46,7 @@ export default function AboutPage() {
 
       <Layout>
         {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Our Story</span>
             <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
@@ -59,12 +59,12 @@ export default function AboutPage() {
         </div>
 
         {/* ── Stats strip ── */}
-        <div className="border-b-2 border-black bg-[#FFD400]">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400]">
           <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4">
             {stats.map(({ icon: Icon, label, value }, i) => (
               <div
                 key={label}
-                className={`flex flex-col items-center gap-2 px-6 py-8 text-center ${i < stats.length - 1 ? 'border-r-2 border-black' : ''}`}
+                className={`flex flex-col items-center gap-2 px-6 py-8 text-center ${i < stats.length - 1 ? 'border-r border-[#272930]/20' : ''}`}
               >
                 <Icon size={20} strokeWidth={1.75} className="text-black" />
                 <p className="font-['Archivo'] font-extrabold text-2xl text-black">{value}</p>
@@ -75,7 +75,7 @@ export default function AboutPage() {
         </div>
 
         {/* ── Mission ── */}
-        <div className="bg-white px-6 py-20 lg:px-10 lg:py-24 border-b-2 border-black">
+        <div className="bg-white px-6 py-20 lg:px-10 lg:py-24 border-b border-[#272930]/20">
           <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-16 lg:grid-cols-2 lg:items-center">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Why We Exist</span>
@@ -90,7 +90,7 @@ export default function AboutPage() {
               </p>
               <Link
                 href="/shop"
-                className="mt-8 inline-flex items-center gap-2 border-2 border-black bg-black px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-[#FFD400] hover:text-black"
+                className="mt-8 inline-flex items-center gap-2 border border-[#272930] bg-[#272930] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-[#FFD400] hover:text-[#272930]"
               >
                 Browse the Catalog
               </Link>
@@ -108,17 +108,17 @@ export default function AboutPage() {
         </div>
 
         {/* ── Values grid ── */}
-        <div className="bg-white px-6 py-20 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 py-20 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-[1440px]">
             <div className="mb-12">
               <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">What We Stand For</span>
               <h2 className="mt-3 font-['Archivo'] font-extrabold uppercase text-3xl text-black md:text-4xl">Our Values</h2>
             </div>
-            <div className="grid grid-cols-1 gap-px border-2 border-black sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-px border border-[#272930]/20 sm:grid-cols-2">
               {values.map((v, i) => (
                 <div
                   key={v.title}
-                  className={`bg-white p-8 md:p-10 ${i % 2 === 0 ? 'sm:border-r-2 border-black' : ''} ${i < 2 ? 'border-b-2 border-black' : ''}`}
+                  className={`bg-white p-8 md:p-10 ${i % 2 === 0 ? 'sm:border-r border-[#272930]/20' : ''} ${i < 2 ? 'border-b border-[#272930]/20' : ''}`}
                 >
                   <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#B58900]">0{i + 1}</span>
                   <h3 className="mt-3 font-['Archivo'] font-extrabold uppercase text-xl text-black">{v.title}</h3>

@@ -68,7 +68,7 @@ export default function CategoryFilter({
                   type="checkbox"
                   checked={isChecked}
                   onChange={() => onToggleCategory(category.id)}
-                  className="h-3.5 w-3.5 accent-black"
+                  className="h-3.5 w-3.5 accent-[#272930]"
                 />
                 {category.label}
               </label>
@@ -98,7 +98,7 @@ export default function CategoryFilter({
                       type="checkbox"
                       checked={selectedTypes.includes(type)}
                       onChange={() => onToggleType(type)}
-                      className="h-3.5 w-3.5 accent-black"
+                      className="h-3.5 w-3.5 accent-[#272930]"
                     />
                     {type}
                   </label>

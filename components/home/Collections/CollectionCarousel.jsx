@@ -35,7 +35,7 @@ export default function CollectionCarousel({ items }) {
           <div className="flex w-[120px] flex-shrink-0 items-start justify-center pt-[158px] md:w-[160px] md:pt-[208px]">
             <Link
               href="/shop"
-              className="group flex h-16 w-16 items-center justify-center border-2 border-black text-black transition hover:bg-black hover:text-[#FFD400]"
+              className="group flex h-16 w-16 items-center justify-center border border-[#272930]/25 text-[#272930] transition hover:bg-[#272930] hover:text-[#FFD400] hover:border-[#272930]"
               aria-label="View All Collections"
             >
               <ChevronRight size={28} strokeWidth={1.75} className="transition-transform group-hover:translate-x-1" />

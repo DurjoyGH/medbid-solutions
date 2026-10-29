@@ -61,7 +61,7 @@ export default function ProductInfo({ product }) {
           isOutOfStock ? 'text-black/50' : 'text-[#8A6B00]'
         }`}
       >
-        <span className={`inline-block h-2 w-2 rounded-full ${isOutOfStock ? 'bg-black/30' : 'bg-[#FFD400] border border-black'}`} />
+        <span className={`inline-block h-2 w-2 rounded-full ${isOutOfStock ? 'bg-black/30' : 'bg-[#FFD400] border border-[#272930]/30'}`} />
         {stockLabel}
       </p>
 
@@ -110,7 +110,7 @@ export default function ProductInfo({ product }) {
         <AddToCartSection product={product} selection={selection} />
       </div>
 
-      <dl className="mt-8 space-y-2 border-t-2 border-black pt-6 font-mono text-sm text-black/80">
+      <dl className="mt-8 space-y-2 border-t border-[#272930]/20 pt-6 font-mono text-sm text-black/80">
         <div className="flex justify-between gap-4">
           <dt>SKU</dt>
           <dd>{product.sku}</dd>
@@ -129,7 +129,7 @@ export default function ProductInfo({ product }) {
         </div>
       </dl>
 
-      <div className="mt-6 space-y-3 border-t-2 border-black pt-6 text-sm text-black/80">
+      <div className="mt-6 space-y-3 border-t border-[#272930]/20 pt-6 text-sm text-black/80">
         <p className="flex items-center gap-2">
           <Truck size={16} strokeWidth={1.75} /> {product.estimatedDelivery}
         </p>
@@ -139,7 +139,7 @@ export default function ProductInfo({ product }) {
         <p className="text-black/60">{product.shippingNotice}</p>
       </div>
 
-      <div className="mt-6 flex items-center gap-3 border-t-2 border-black pt-6">
+      <div className="mt-6 flex items-center gap-3 border-t border-[#272930]/20 pt-6">
         <button
           onClick={handleShare}
           className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70 transition hover:text-black"

@@ -48,7 +48,7 @@ export default function AccountSidebar() {
 
   return (
     <aside>
-      <div className="mb-6 flex items-center gap-4 border-2 border-black p-5">
+      <div className="mb-6 flex items-center gap-4 border border-[#272930]/25 p-5">
         <div className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-black text-white text-sm font-bold">
           {profilePic ? (
             <Image src={profilePic} alt={profileName} fill className="object-cover" sizes="48px" />
@@ -69,7 +69,7 @@ export default function AccountSidebar() {
       <button
         type="button"
         onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="flex w-full items-center justify-between border-2 border-black px-4 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-black lg:hidden"
+        className="flex w-full items-center justify-between border border-[#272930]/30 px-4 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#272930] lg:hidden"
       >
         <span>{active?.label ?? 'Menu'}</span>
         <ChevronDown
@@ -79,7 +79,7 @@ export default function AccountSidebar() {
         />
       </button>
 
-      <nav className={`mt-2 border-2 border-black lg:mt-0 ${isMobileOpen ? 'block' : 'hidden lg:block'}`}>
+      <nav className={`mt-2 border border-[#272930]/25 lg:mt-0 ${isMobileOpen ? 'block' : 'hidden lg:block'}`}>
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive =

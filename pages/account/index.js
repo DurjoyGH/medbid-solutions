@@ -135,16 +135,16 @@ export default function AccountDashboard() {
           </button>
         </div>
 
-        <section className="border-2 border-black p-6 md:p-8">
+        <section className="border border-[#272930]/25 p-6 md:p-8">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">
               Account Details
             </h2>
             {!isEditing ? (
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
-                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black/60 transition hover:text-black"
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930]/60 transition hover:text-[#272930]"
               >
                 <Pencil size={12} strokeWidth={1.75} />
                 Edit
@@ -154,7 +154,7 @@ export default function AccountDashboard() {
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black/60 transition hover:text-black"
+                  className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930]/60 transition hover:text-[#272930]"
                 >
                   <X size={12} strokeWidth={1.75} />
                   Cancel
@@ -162,7 +162,7 @@ export default function AccountDashboard() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="flex items-center gap-1.5 bg-black px-4 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-[#FFD400] hover:text-black"
+                  className="flex items-center gap-1.5 bg-[#272930] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
                 >
                   <Check size={12} strokeWidth={2} />
                   Save
@@ -262,7 +262,7 @@ export default function AccountDashboard() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="flex flex-col items-center justify-center gap-2 border-2 border-black py-6 text-center transition hover:bg-black hover:text-[#FFD400]"
+                className="flex flex-col items-center justify-center gap-2 border border-[#272930]/25 py-6 text-center transition hover:bg-[#272930] hover:text-[#FFD400]"
               >
                 {item.count != null && (
                   <span className="font-mono text-2xl font-bold">{item.count}</span>

@@ -28,7 +28,7 @@ export default function PriceFilter({ priceRange, onChange }) {
           step={100}
           value={min}
           onChange={handleMinChange}
-          className="price-range-slider w-full accent-black"
+          className="price-range-slider w-full accent-[#272930]"
         />
         <input
           type="range"
@@ -37,7 +37,7 @@ export default function PriceFilter({ priceRange, onChange }) {
           step={100}
           value={max}
           onChange={handleMaxChange}
-          className="price-range-slider w-full accent-black"
+          className="price-range-slider w-full accent-[#272930]"
         />
       </div>
     </div>

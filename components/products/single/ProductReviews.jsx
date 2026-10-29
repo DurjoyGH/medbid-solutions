@@ -38,7 +38,7 @@ export default function ProductReviews({ reviews = [], summary, productId, isAdm
     }
   };
   return (
-    <section className="border-t-2 border-black py-16">
+    <section className="border-t border-[#272930]/20 py-16">
       <div className="mx-auto max-w-3xl">
         <h2 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black">Customer Reviews</h2>
 
@@ -65,7 +65,7 @@ export default function ProductReviews({ reviews = [], summary, productId, isAdm
         </div>
 
         {session && (
-          <form onSubmit={handleSubmit} className="mt-10 border-2 border-black p-6">
+          <form onSubmit={handleSubmit} className="mt-10 border border-[#272930]/25 p-6">
             <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-black">Write a Review</h3>
             
             <div className="space-y-4">
@@ -102,14 +102,14 @@ export default function ProductReviews({ reviews = [], summary, productId, isAdm
                   onChange={(e) => setForm({ ...form, text: e.target.value })}
                   placeholder="What did you like or dislike?"
                   rows="4"
-                  className="w-full resize-none border-2 border-black bg-transparent px-4 py-3 text-sm text-black focus:outline-none"
+                  className="w-full resize-none border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] focus:outline-none transition-colors"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-black px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black disabled:opacity-50"
+                className="bg-[#272930] px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] disabled:opacity-50"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Review'}
               </button>

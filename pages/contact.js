@@ -135,7 +135,7 @@ export default function ContactPage() {
                     placeholder="How can we help you?"
                     value={formData.message}
                     onChange={handleChange}
-                    className="w-full border-2 border-black bg-transparent px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none resize-none theme-scrollbar"
+                    className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none resize-none theme-scrollbar transition-colors"
                   ></textarea>
                 </div>
 

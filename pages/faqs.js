@@ -103,7 +103,7 @@ export default function FaqsPage() {
 
       <Layout>
         {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b-2 border-black">
+        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Help Centre</span>
             <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
@@ -113,7 +113,7 @@ export default function FaqsPage() {
         </div>
 
         {/* ── Intro notice ── */}
-        <div className="border-b-2 border-black bg-[#FFD400] px-6 py-5 lg:px-10">
+        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
           <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75 text-center">
             Answers to the questions we hear most. If you can't find what you're looking for, our support team is one message away.
           </p>
@@ -127,12 +127,12 @@ export default function FaqsPage() {
                 <h2 className="mb-3 font-['Archivo'] font-extrabold uppercase text-[11px] tracking-[0.3em] text-[#B58900]">
                   {group.group}
                 </h2>
-                <div className="border-t border-black/30">
+                <div className="border-t border-[#272930]/20">
                   {group.items.map((item, idx) => {
                     const key = `${group.group}-${idx}`;
                     const isOpen = openKey === key;
                     return (
-                      <div key={key} className="border-b border-black/30">
+                      <div key={key} className="border-b border-[#272930]/20">
                         <button
                           onClick={() => toggle(key)}
                           className="flex w-full items-center justify-between py-5 text-left group"
@@ -157,7 +157,7 @@ export default function FaqsPage() {
         </div>
 
         {/* ── Still have questions ── */}
-        <div className="border-t-2 border-b-2 border-black bg-[#FFD400] px-6 py-12 lg:px-10">
+        <div className="border-t border-b border-[#272930]/20 bg-[#FFD400] px-6 py-12 lg:px-10">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 sm:flex-row">
             <MessageCircle size={32} strokeWidth={1.5} className="flex-shrink-0 text-black" />
             <div className="flex-1">
@@ -166,7 +166,7 @@ export default function FaqsPage() {
             </div>
             <Link
               href="/contact"
-              className="border-2 border-black bg-black px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-black whitespace-nowrap"
+              className="border border-[#272930] bg-[#272930] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-[#272930] whitespace-nowrap"
             >
               Contact Us
             </Link>

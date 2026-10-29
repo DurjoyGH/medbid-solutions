@@ -39,7 +39,7 @@ export default function ShopPage() {
         )}
 
         <div className="mx-auto flex max-w-[1440px] flex-col gap-10 lg:flex-row">
-          <button onClick={() => setIsMobileFilterOpen((p) => !p)} className="flex items-center justify-between border-2 border-black px-4 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black lg:hidden">
+          <button onClick={() => setIsMobileFilterOpen((p) => !p)} className="flex items-center justify-between border border-[#272930]/30 px-4 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] lg:hidden">
             <span className="flex items-center gap-2"><SlidersHorizontal size={14} strokeWidth={1.75} /> Filters</span>
             <span>{isMobileFilterOpen ? 'Hide' : 'Show'}</span>
           </button>

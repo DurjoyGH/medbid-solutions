@@ -3,8 +3,7 @@ import Head from 'next/head';
 import SingleProductLayout from '@/components/products/single/SingleProductLayout';
 import ProductGallery from '@/components/products/single/ProductGallery';
 import ProductInfo from '@/components/products/single/ProductInfo';
-import ProductAccordion from '@/components/products/single/ProductAccordion';
-import ProductReviews from '@/components/products/single/ProductReviews';
+import ProductTabs from '@/components/products/single/ProductTabs';
 import RelatedProducts from '@/components/products/single/RelatedProducts';
 import { getProductBySlug, getRelatedProducts } from '@/lib/services/productService';
 import Review from '@/models/Review';
@@ -88,8 +87,7 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
           <ProductGallery images={product.images} alt={product.name} />
           <ProductInfo product={product} />
         </div>
-        <ProductAccordion product={product} />
-        <ProductReviews reviews={reviews} summary={reviewsSummary} productId={product.id} isAdmin={isAdmin} />
+        <ProductTabs product={product} reviews={reviews} summary={reviewsSummary} isAdmin={isAdmin} />
       </SingleProductLayout>
     </>
   );

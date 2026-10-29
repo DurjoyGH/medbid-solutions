@@ -3,11 +3,11 @@ import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useRouter } from 'next/router';
-import { Star } from 'lucide-react';
+import { Star, MessageSquareOff } from 'lucide-react';
 import RatingStars from './RatingStars';
 import ReviewCard from './ReviewCard';
 
-export default function ProductReviews({ reviews = [], summary, productId, isAdmin }) {
+export default function ProductReviews({ reviews = [], summary = { average: 0, total: 0 }, productId, isAdmin, embedded = false }) {
   const { data: session } = useSession();
   const router = useRouter();
 
@@ -38,34 +38,42 @@ export default function ProductReviews({ reviews = [], summary, productId, isAdm
     }
   };
   return (
-    <section className="border-t border-[#272930]/20 py-16">
-      <div className="mx-auto max-w-3xl">
-        <h2 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black">Customer Reviews</h2>
-
-        <div className="mt-4 flex items-center gap-4">
-          <span className="font-mono text-3xl font-bold text-black">
-            {summary.average.toFixed(1)}
-          </span>
-          <div>
-            <RatingStars rating={summary.average} />
-            <p className="mt-1 text-xs font-bold uppercase tracking-[0.15em] text-black/60">
-              {summary.total} Reviews
-            </p>
+    <section className={embedded ? "w-full" : "border-t border-[#272930]/20 py-16"}>
+      <div className={embedded ? "w-full" : "mx-auto max-w-3xl"}>
+        {reviews.length === 0 ? (
+          <div className="flex w-full flex-col items-center justify-center py-16 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-black/5 text-black/40">
+              <MessageSquareOff size={22} strokeWidth={1.5} />
+            </div>
+            <p className="text-base font-semibold text-black">No reviews yet.</p>
+            <p className="mt-1 text-sm text-black/50">Be the first to share your experience with this product.</p>
           </div>
-        </div>
+        ) : (
+          <div className="max-w-4xl">
+            <h2 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black">Customer Reviews</h2>
 
-        <div className="mt-8">
-          {reviews.length > 0 ? (
-            reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} isAdmin={isAdmin} />
-            ))
-          ) : (
-            <p className="py-4 text-sm text-black/60">No reviews yet.</p>
-          )}
-        </div>
+            <div className="mt-4 flex items-center gap-4">
+              <span className="font-mono text-3xl font-bold text-black">
+                {summary.average.toFixed(1)}
+              </span>
+              <div>
+                <RatingStars rating={summary.average} />
+                <p className="mt-1 text-xs font-bold uppercase tracking-[0.15em] text-black/60">
+                  {summary.total} Reviews
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              {reviews.map((review) => (
+                <ReviewCard key={review.id} review={review} isAdmin={isAdmin} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {session && (
-          <form onSubmit={handleSubmit} className="mt-10 border border-[#272930]/25 p-6">
+          <form onSubmit={handleSubmit} className="mt-10 border border-[#272930]/25 p-6 max-w-2xl mx-auto">
             <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-black">Write a Review</h3>
             
             <div className="space-y-4">

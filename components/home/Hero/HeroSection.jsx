@@ -131,7 +131,7 @@ export default function HeroSection({ data }) {
           position: 'relative',
           overflow: 'hidden',
           /* 36px announcement + ~64px navbar = 100px fixed header; +4px breathing room only */
-          paddingTop: '80px',
+          paddingTop: '50px',
           paddingBottom: '20px',
           paddingLeft: '20px',
           paddingRight: '20px',

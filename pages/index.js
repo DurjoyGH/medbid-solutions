@@ -74,12 +74,12 @@ export default function Home({ homepageData }) {
       </Head>
       <Layout>
         <HeroSection data={homepageData} />
+        <NewArrivalsSection products={homepageData.newArrivals} />
+        <BestSellersSection products={homepageData.bestSellers} />
         <CollectionSection collections={homepageData.categories} />
+        <BrandsSection brands={homepageData.brands} />
         <TrustBadgesSection data={homepageData.trustBadges} />
         <ReadyToWearSection data={homepageData.dealsPromo} />
-        <BestSellersSection products={homepageData.bestSellers} />
-        <NewArrivalsSection products={homepageData.newArrivals} />
-        <BrandsSection brands={homepageData.brands} />
         <ReadIntoSection />
       </Layout>
     </>

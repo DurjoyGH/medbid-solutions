@@ -1,22 +1,21 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
-export default function Logo({ light = false, className = '' }) {
-  const boltColor = '#FFD400';
-  const textColor = light ? '#FFFFFF' : '#272930';
-
+export default function Logo({ light = false, className = '', imgClassName = '', priority = false }) {
   return (
     <Link
       href="/"
-      aria-label="NovaMart home"
-      className={`flex items-center gap-2 ${className}`}
+      aria-label="MedBid Solutions home"
+      className={`inline-flex items-center ${className}`}
     >
-
-      <span
-        className="font-['Archivo_Expanded'] font-extrabold uppercase tracking-[0.02em] text-xl leading-none"
-        style={{ color: textColor }}
-      >
-        Nova<span style={{ color: boltColor, WebkitTextStroke: `1px ${textColor}` }}>Mart</span>
-      </span>
+      <Image
+        src="/medbidsolutions.png"
+        alt="MedBid Solutions"
+        width={200}
+        height={50}
+        priority={priority}
+        className={`h-8 sm:h-9 md:h-10 lg:h-[42px] w-auto object-contain transition-all duration-200 ${imgClassName}`}
+      />
     </Link>
   );
 }

@@ -255,7 +255,7 @@ export default function AdminLayout({ children }) {
             </button>
             <div className="min-w-0">
               <h1 className="truncate font-['Archivo'] font-extrabold uppercase text-sm tracking-[0.05em] text-black">{getPageTitle()}</h1>
-              <p className="hidden text-[10px] uppercase tracking-[0.15em] text-black/40 sm:block">NovaMart Admin</p>
+              <p className="hidden text-[10px] uppercase tracking-[0.15em] text-black/40 sm:block">MedBid Solutions Admin</p>
             </div>
           </div>
 

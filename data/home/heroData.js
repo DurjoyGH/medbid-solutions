@@ -3,7 +3,7 @@
 // Will be made admin-editable via the Homepage model in Step 2 (Database).
 
 export const heroContent = {
-  eyebrow: 'NovaMart Marketplace',
+  eyebrow: 'MedBid Solutions Marketplace',
   headline: 'Shop Everything. Delivered Fast.',
   subcopy:
     "Thousands of products across electronics, home, beauty, and more — with secure payments and nationwide delivery, all in one place.",

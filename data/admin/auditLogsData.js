@@ -17,13 +17,13 @@
 //    believable aggregate rather than disconnected fabricated data.
 
 export const initialLoginActivity = [
-  { id: 'la1', email: 'rafiq@novamart.com', ipAddress: '103.94.xxx.12', browser: 'Chrome', os: 'Windows', deviceType: 'Desktop', success: true, reason: '', createdAt: '2026-09-06T09:00:00Z' },
-  { id: 'la2', email: 'nusrat.admin@novamart.com', ipAddress: '103.94.xxx.45', browser: 'Safari', os: 'iOS', deviceType: 'Mobile', success: true, reason: '', createdAt: '2026-09-05T15:00:00Z' },
-  { id: 'la3', email: 'farhan.editor@novamart.com', ipAddress: '103.94.xxx.88', browser: 'Chrome', os: 'MacOS', deviceType: 'Desktop', success: true, reason: '', createdAt: '2026-09-04T11:00:00Z' },
-  { id: 'la4', email: 'shafin.viewer@novamart.com', ipAddress: '103.94.xxx.21', browser: 'Firefox', os: 'Windows', deviceType: 'Desktop', success: false, reason: 'Incorrect password', createdAt: '2026-09-04T08:30:00Z' },
-  { id: 'la5', email: 'shafin.viewer@novamart.com', ipAddress: '103.94.xxx.21', browser: 'Firefox', os: 'Windows', deviceType: 'Desktop', success: false, reason: 'Incorrect password', createdAt: '2026-09-04T08:31:00Z' },
+  { id: 'la1', email: 'rafiq@medbidsolutions.com', ipAddress: '103.94.xxx.12', browser: 'Chrome', os: 'Windows', deviceType: 'Desktop', success: true, reason: '', createdAt: '2026-09-06T09:00:00Z' },
+  { id: 'la2', email: 'nusrat.admin@medbidsolutions.com', ipAddress: '103.94.xxx.45', browser: 'Safari', os: 'iOS', deviceType: 'Mobile', success: true, reason: '', createdAt: '2026-09-05T15:00:00Z' },
+  { id: 'la3', email: 'farhan.editor@medbidsolutions.com', ipAddress: '103.94.xxx.88', browser: 'Chrome', os: 'MacOS', deviceType: 'Desktop', success: true, reason: '', createdAt: '2026-09-04T11:00:00Z' },
+  { id: 'la4', email: 'shafin.viewer@medbidsolutions.com', ipAddress: '103.94.xxx.21', browser: 'Firefox', os: 'Windows', deviceType: 'Desktop', success: false, reason: 'Incorrect password', createdAt: '2026-09-04T08:30:00Z' },
+  { id: 'la5', email: 'shafin.viewer@medbidsolutions.com', ipAddress: '103.94.xxx.21', browser: 'Firefox', os: 'Windows', deviceType: 'Desktop', success: false, reason: 'Incorrect password', createdAt: '2026-09-04T08:31:00Z' },
   { id: 'la6', email: 'unknown.user@gmail.com', ipAddress: '45.132.xxx.7', browser: 'Chrome', os: 'Linux', deviceType: 'Desktop', success: false, reason: 'No account found', createdAt: '2026-09-03T22:14:00Z' },
-  { id: 'la7', email: 'rafiq@novamart.com', ipAddress: '103.94.xxx.12', browser: 'Chrome', os: 'Windows', deviceType: 'Desktop', success: true, reason: '', createdAt: '2026-09-02T09:05:00Z' },
+  { id: 'la7', email: 'rafiq@medbidsolutions.com', ipAddress: '103.94.xxx.12', browser: 'Chrome', os: 'Windows', deviceType: 'Desktop', success: true, reason: '', createdAt: '2026-09-02T09:05:00Z' },
 ];
 
 export const initialActionLogs = [
@@ -52,7 +52,7 @@ export const initialActionLogs = [
     previousValue: { status: 'Processing' }, newValue: { status: 'Cancelled' }, createdAt: '2026-09-01T11:50:00Z',
   },
   {
-    id: 'al7', adminName: 'Admin (You)', action: 'account.locked', targetEntity: 'AdminUser', targetId: 'shafin.viewer@novamart.com',
+    id: 'al7', adminName: 'Admin (You)', action: 'account.locked', targetEntity: 'AdminUser', targetId: 'shafin.viewer@medbidsolutions.com',
     previousValue: { status: 'Active' }, newValue: { status: 'Locked' }, createdAt: '2026-08-30T14:00:00Z',
   },
   {

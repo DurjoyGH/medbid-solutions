@@ -26,7 +26,7 @@ import { blogCategories } from '@/data/blog/blogData';
 const autoSlug = (title) => title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
 const emptyPost = {
-  title: '', slug: '', category: blogCategories[0], author: 'NovaMart Team',
+  title: '', slug: '', category: blogCategories[0], author: 'MedBid Solutions Team',
   publishedAt: new Date().toISOString().slice(0, 10), status: 'Draft',
   coverImage: '', excerpt: '', seoTitle: '', seoDescription: '',
   sections: [{ title: '', image: '', content: '' }],

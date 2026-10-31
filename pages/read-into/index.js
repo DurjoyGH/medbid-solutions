@@ -24,13 +24,13 @@ export default function ReadIntoPage() {
   return (
     <>
       <Head>
-        <title>Guides &amp; Specs | NovaMart</title>
-        <meta name="description" content="Buying guides, delivery tips, payment explainers and company news from NovaMart." />
-        <link rel="canonical" href="https://novamart.com/read-into" />
-        <meta property="og:title" content="Guides & Specs | NovaMart" />
-        <meta property="og:description" content="Buying guides, delivery tips, payment explainers and company news from NovaMart." />
-        <meta property="og:image" content="https://novamart.com/logo.png" />
-        <meta property="og:url" content="https://novamart.com/read-into" />
+        <title>Guides &amp; Specs | MedBid Solutions</title>
+        <meta name="description" content="Buying guides, delivery tips, payment explainers and company news from MedBid Solutions." />
+        <link rel="canonical" href="https://medbidsolutions.com/read-into" />
+        <meta property="og:title" content="Guides & Specs | MedBid Solutions" />
+        <meta property="og:description" content="Buying guides, delivery tips, payment explainers and company news from MedBid Solutions." />
+        <meta property="og:image" content="https://medbidsolutions.com/logo.png" />
+        <meta property="og:url" content="https://medbidsolutions.com/read-into" />
         <meta property="og:type" content="website" />
       </Head>
 
@@ -38,14 +38,14 @@ export default function ReadIntoPage() {
         <div className="bg-white pt-32">
           <div className="mx-auto max-w-[1440px] px-6 pb-10 text-center lg:px-10">
             <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">
-              NovaMart Blog
+              MedBid Solutions Blog
             </span>
             <h1 className="mt-4 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
               Guides &amp; Specs
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-black/60 md:text-base">
               Buying guides, delivery tips, payment explainers and the occasional bit of company news —
-              everything to help you shop smarter on NovaMart.
+              everything to help you shop smarter on MedBid Solutions.
             </p>
           </div>
 

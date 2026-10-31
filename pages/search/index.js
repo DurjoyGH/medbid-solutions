@@ -37,7 +37,7 @@ export default function SearchPage() {
   return (
     <>
       <Head>
-        <title>{q ? `Search Results for "${q}"` : 'Search'} | NovaMart</title>
+        <title>{q ? `Search Results for "${q}"` : 'Search'} | MedBid Solutions</title>
         <meta name="robots" content="noindex, follow" />
       </Head>
 

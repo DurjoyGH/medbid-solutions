@@ -27,7 +27,7 @@ export default function SignupForm() {
     isSubmitting,
     formState: { errors },
   } = useAuthForm({
-    successMessage: 'Your NovaMart account has been created.',
+    successMessage: 'Your MedBid Solutions account has been created.',
     redirectTo: '/account',
   });
 

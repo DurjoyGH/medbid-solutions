@@ -18,7 +18,7 @@ export default function LoginForm() {
     isSubmitting,
     formState: { errors },
   } = useAuthForm({
-    successMessage: 'Welcome back to NovaMart.',
+    successMessage: 'Welcome back to MedBid Solutions.',
     redirectTo: '/account',
   });
 

@@ -16,7 +16,6 @@ import useCart from '@/hooks/useCart';
 import { navLinks } from '@/constants/navigation';
 
 const ANNOUNCEMENT_HEIGHT = 36;
-const SOLID_BG_THRESHOLD = 480;
 
 export default function Navbar() {
   const router = useRouter();
@@ -76,7 +75,6 @@ export default function Navbar() {
   const { itemCount: cartCount } = useCart();
 
   const navTop = Math.max(ANNOUNCEMENT_HEIGHT - scrollY, 0);
-  const isSolid = scrollY > SOLID_BG_THRESHOLD;
 
   const handleSearchClick = () => {
     if (isSearchOpen) {
@@ -99,7 +97,7 @@ export default function Navbar() {
   };
 
   const isDarkText = true;
-  const paddingClass = isSolid ? 'py-3' : 'py-5';
+  const paddingClass = 'py-3';
   const bgClass = 'bg-white';
   const textColor = 'text-black';
 
@@ -110,7 +108,7 @@ export default function Navbar() {
         className={`fixed inset-x-0 z-50 transition-colors duration-300 ${bgClass} ${paddingClass} border-b border-[#272930]/20`}
         onMouseLeave={() => setHoveredMenu(null)}
       >
-        <div className="relative flex w-full items-center justify-between px-6 lg:px-10">
+        <div className="relative flex w-full min-h-[40px] md:min-h-[44px] items-center justify-between px-6 lg:px-10">
           <div className="flex flex-1 items-center justify-start">
             <button
               type="button"
@@ -229,7 +227,7 @@ export default function Navbar() {
 
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-shrink-0 justify-center transition-colors duration-300 pointer-events-none">
             <div className="pointer-events-auto">
-              <Logo light={!isDarkText} />
+              <Logo light={!isDarkText} priority />
             </div>
           </div>
 

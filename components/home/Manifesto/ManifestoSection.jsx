@@ -6,10 +6,11 @@ export default function ManifestoSection() {
   return (
     <section className="bg-white px-6 py-20 text-center lg:py-24">
       <div className="mx-auto max-w-2xl">
-        {/* Logo in place of the plain "NovaMart" eyebrow text */}
+        {/* Logo in place of the plain "MedBid Solutions" eyebrow text */}
         <div className="flex justify-center">
           <Logo
-            className="pointer-events-none [&_span]:!text-2xl md:[&_span]:!text-3xl"
+            className="pointer-events-none"
+            imgClassName="h-10 md:h-12"
           />
         </div>
 

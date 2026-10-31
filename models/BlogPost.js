@@ -6,7 +6,7 @@ const BlogPostSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     category: { type: String, required: true },
-    author: { type: String, default: 'NovaMart Team' },
+    author: { type: String, default: 'MedBid Solutions Team' },
     coverImage: { type: String, required: true },
     excerpt: { type: String, required: true },
     sections: [

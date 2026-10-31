@@ -32,7 +32,7 @@ const guides = [
   },
   {
     name: 'Bags & Accessories — Bag Size Guide',
-    description: 'Approximate capacity and dimensions for backpacks and bags listed on NovaMart.',
+    description: 'Approximate capacity and dimensions for backpacks and bags listed on MedBid Solutions.',
     headers: ['Size', 'Volume (Litres)', 'Best For', 'Laptop Fit'],
     rows: [
       ['Small',       '10–15 L', 'Day trips, school, gym',       'Up to 13"'],
@@ -62,12 +62,12 @@ export default function SizeGuidePage() {
   return (
     <>
       <Head>
-        <title>Size & Spec Guide | NovaMart</title>
-        <meta name="description" content="Sizing and spec charts for electronics, appliances, bags, and sportswear on NovaMart." />
-        <link rel="canonical" href="https://novamart.com/size-guide" />
-        <meta property="og:title" content="Size & Spec Guide | NovaMart" />
-        <meta property="og:description" content="Find the right size with NovaMart's spec and sizing charts." />
-        <meta property="og:url" content="https://novamart.com/size-guide" />
+        <title>Size & Spec Guide | MedBid Solutions</title>
+        <meta name="description" content="Sizing and spec charts for electronics, appliances, bags, and sportswear on MedBid Solutions." />
+        <link rel="canonical" href="https://medbidsolutions.com/size-guide" />
+        <meta property="og:title" content="Size & Spec Guide | MedBid Solutions" />
+        <meta property="og:description" content="Find the right size with MedBid Solutions' spec and sizing charts." />
+        <meta property="og:url" content="https://medbidsolutions.com/size-guide" />
         <meta property="og:type" content="website" />
       </Head>
 

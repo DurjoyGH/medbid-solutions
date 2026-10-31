@@ -232,7 +232,7 @@ export default function CheckoutOrderSummary({
             <Link href="/privacy-policy" className="text-black underline hover:text-[#B58900]">
               Privacy Policy
             </Link>{' '}
-            of NovaMart.
+            of MedBid Solutions.
           </p>
         </label>
       </div>

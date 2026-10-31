@@ -18,11 +18,11 @@ import BlogPost from "@/models/BlogPost";
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "NovaMart",
-  url: "https://novamart.com",
-  logo: "https://novamart.com/logo.png",
+  name: "MedBid Solutions",
+  url: "https://medbidsolutions.com",
+  logo: "https://medbidsolutions.com/logo.png",
   description:
-    "NovaMart is an online marketplace offering thousands of products across electronics, home, beauty, and more — with secure payments and nationwide delivery across Bangladesh.",
+    "MedBid Solutions is an online marketplace offering thousands of products across electronics, home, beauty, and more — with secure payments and nationwide delivery across Bangladesh.",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Dhaka",
@@ -32,7 +32,7 @@ const organizationJsonLd = {
     "@type": "ContactPoint",
     telephone: "+880-1570-237565",
     contactType: "customer service",
-    email: "support@novamart.com"
+    email: "support@medbidsolutions.com"
   },
   sameAs: [
     "https://www.instagram.com/",
@@ -46,27 +46,27 @@ export default function Home({ homepageData }) {
   return (
     <>
       <Head>
-        <title>NovaMart | Shop Everything, Delivered Fast</title>
+        <title>MedBid Solutions | Shop Everything, Delivered Fast</title>
         <meta
           name="description"
-          content="NovaMart is Bangladesh's online marketplace for electronics, home, beauty and more — secure payments, nationwide delivery, and easy returns."
+          content="MedBid Solutions is Bangladesh's online marketplace for electronics, home, beauty and more — secure payments, nationwide delivery, and easy returns."
         />
-        <link rel="canonical" href="https://novamart.com/" />
-        <meta property="og:title" content="NovaMart" />
+        <link rel="canonical" href="https://medbidsolutions.com/" />
+        <meta property="og:title" content="MedBid Solutions" />
         <meta
           property="og:description"
           content="Shop thousands of products across every category, with secure payments and nationwide delivery."
         />
-        <meta property="og:image" content="https://novamart.com/logo.png" />
-        <meta property="og:url" content="https://novamart.com/" />
+        <meta property="og:image" content="https://medbidsolutions.com/logo.png" />
+        <meta property="og:url" content="https://medbidsolutions.com/" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="NovaMart | Shop Everything, Delivered Fast" />
+        <meta name="twitter:title" content="MedBid Solutions | Shop Everything, Delivered Fast" />
         <meta
           name="twitter:description"
           content="Bangladesh's online marketplace for electronics, home, beauty and more."
         />
-        <meta name="twitter:image" content="https://novamart.com/logo.png" />
+        <meta name="twitter:image" content="https://medbidsolutions.com/logo.png" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
@@ -153,7 +153,7 @@ export async function getServerSideProps() {
       category: bp.category,
       coverImage: bp.coverImage || '',
       publishedAt: bp.publishedAt ? bp.publishedAt.toISOString() : null,
-      author: bp.author || 'NovaMart',
+      author: bp.author || 'MedBid Solutions',
     }))
   };
 

@@ -10,7 +10,7 @@ export const authContent = {
     switchHref: '/auth/signup',
   },
   signup: {
-    eyebrow: 'Join NovaMart',
+    eyebrow: 'Join MedBid Solutions',
     title: 'Create Account',
     subtitle: 'Create an account to save your details, track orders, and check out faster next time.',
     submitLabel: 'Create Account',

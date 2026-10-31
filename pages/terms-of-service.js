@@ -7,13 +7,13 @@ const sections = [
   {
     title: '1. Acceptance of Terms',
     items: [
-      { text: 'By accessing or using the NovaMart platform (website, mobile browser, or any associated service), you agree to be bound by these Terms of Service and our Privacy Policy. If you do not agree to these terms, please do not use the platform.' },
+      { text: 'By accessing or using the MedBid Solutions platform (website, mobile browser, or any associated service), you agree to be bound by these Terms of Service and our Privacy Policy. If you do not agree to these terms, please do not use the platform.' },
     ],
   },
   {
     title: '2. Eligibility',
     items: [
-      { heading: 'Age requirement', text: 'You must be at least 18 years old, or have parental/guardian consent, to create an account or place an order on NovaMart.' },
+      { heading: 'Age requirement', text: 'You must be at least 18 years old, or have parental/guardian consent, to create an account or place an order on MedBid Solutions.' },
       { heading: 'Account responsibility', text: 'You are responsible for maintaining the confidentiality of your account credentials and for all activity that occurs under your account. Notify us immediately if you suspect unauthorised access.' },
     ],
   },
@@ -36,7 +36,7 @@ const sections = [
   {
     title: '5. Delivery',
     items: [
-      { text: 'Delivery timelines are estimates only and are not guaranteed. NovaMart is not liable for delays caused by circumstances outside our control, including courier failures, natural disasters, or public holidays. Refer to our Shipping & Delivery Policy for full details.' },
+      { text: 'Delivery timelines are estimates only and are not guaranteed. MedBid Solutions is not liable for delays caused by circumstances outside our control, including courier failures, natural disasters, or public holidays. Refer to our Shipping & Delivery Policy for full details.' },
     ],
   },
   {
@@ -54,13 +54,13 @@ const sections = [
   {
     title: '8. Intellectual Property',
     items: [
-      { text: 'All content on the NovaMart platform — including logos, text, images, and software — is the property of NovaMart or its licensors and is protected by applicable intellectual property laws. You may not reproduce, distribute, or create derivative works without our express written permission.' },
+      { text: 'All content on the MedBid Solutions platform — including logos, text, images, and software — is the property of MedBid Solutions or its licensors and is protected by applicable intellectual property laws. You may not reproduce, distribute, or create derivative works without our express written permission.' },
     ],
   },
   {
     title: '9. Limitation of Liability',
     items: [
-      { text: 'To the fullest extent permitted by law, NovaMart shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the platform or any products purchased through it. Our total liability for any claim arising from a specific order shall not exceed the value of that order.' },
+      { text: 'To the fullest extent permitted by law, MedBid Solutions shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the platform or any products purchased through it. Our total liability for any claim arising from a specific order shall not exceed the value of that order.' },
     ],
   },
   {
@@ -81,12 +81,12 @@ export default function TermsOfServicePage() {
   return (
     <>
       <Head>
-        <title>Terms of Service | NovaMart</title>
-        <meta name="description" content="NovaMart Terms of Service — the rules governing your use of the NovaMart platform." />
-        <link rel="canonical" href="https://novamart.com/terms-of-service" />
-        <meta property="og:title" content="Terms of Service | NovaMart" />
-        <meta property="og:description" content="Terms of Service for NovaMart." />
-        <meta property="og:url" content="https://novamart.com/terms-of-service" />
+        <title>Terms of Service | MedBid Solutions</title>
+        <meta name="description" content="MedBid Solutions Terms of Service — the rules governing your use of the MedBid Solutions platform." />
+        <link rel="canonical" href="https://medbidsolutions.com/terms-of-service" />
+        <meta property="og:title" content="Terms of Service | MedBid Solutions" />
+        <meta property="og:description" content="Terms of Service for MedBid Solutions." />
+        <meta property="og:url" content="https://medbidsolutions.com/terms-of-service" />
         <meta property="og:type" content="website" />
       </Head>
 
@@ -105,7 +105,7 @@ export default function TermsOfServicePage() {
         {/* ── Intro notice ── */}
         <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
           <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75">
-            Please read these Terms of Service carefully before using NovaMart. These terms form a legally binding agreement between you and NovaMart regarding your use of our platform and services.
+            Please read these Terms of Service carefully before using MedBid Solutions. These terms form a legally binding agreement between you and MedBid Solutions regarding your use of our platform and services.
           </p>
         </div>
 

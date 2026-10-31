@@ -36,12 +36,12 @@ export default function ReturnsPage() {
   return (
     <>
       <Head>
-        <title>Returns & Refunds | NovaMart</title>
-        <meta name="description" content="NovaMart returns and refund policy — 7-day returns, how to request a return, and how refunds are processed." />
-        <link rel="canonical" href="https://novamart.com/returns" />
-        <meta property="og:title" content="Returns & Refunds | NovaMart" />
-        <meta property="og:description" content="Returns and refund policy for NovaMart." />
-        <meta property="og:url" content="https://novamart.com/returns" />
+        <title>Returns & Refunds | MedBid Solutions</title>
+        <meta name="description" content="MedBid Solutions returns and refund policy — 7-day returns, how to request a return, and how refunds are processed." />
+        <link rel="canonical" href="https://medbidsolutions.com/returns" />
+        <meta property="og:title" content="Returns & Refunds | MedBid Solutions" />
+        <meta property="og:description" content="Returns and refund policy for MedBid Solutions." />
+        <meta property="og:url" content="https://medbidsolutions.com/returns" />
         <meta property="og:type" content="website" />
       </Head>
 

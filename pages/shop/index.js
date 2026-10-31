@@ -29,7 +29,7 @@ export default function ShopPage() {
 
   return (
     <>
-      <Head><title>{filters.deals ? "Today's Deals | NovaMart" : 'Shop All Products | NovaMart'}</title></Head>
+      <Head><title>{filters.deals ? "Today's Deals | MedBid Solutions" : 'Shop All Products | MedBid Solutions'}</title></Head>
       <ProductPageLayout title={filters.deals ? "Today's Deals" : 'Shop All'} breadcrumb={filters.deals ? 'Home / Deals' : 'Home / Shop'} resultCount={total}>
         {filters.deals && (
           <div className="mx-auto mb-8 flex max-w-[1440px] items-center justify-between gap-3 border-2 border-black bg-[#FFD400] px-5 py-3.5">

@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 const SettingsSchema = new mongoose.Schema(
   {
     general: {
-      storeName: { type: String, default: 'NovaMart' },
+      storeName: { type: String, default: 'MedBid Solutions' },
       supportEmail: { type: String, default: '' },
       supportPhone: { type: String, default: '' },
       address: { type: String, default: '' },

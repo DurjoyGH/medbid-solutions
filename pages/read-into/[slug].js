@@ -12,13 +12,13 @@ export default function ReadIntoSinglePage({ post, relatedPosts }) {
   return (
     <Layout>
       <Head>
-        <title>{post.seoTitle || `${post.title} | NovaMart`}</title>
+        <title>{post.seoTitle || `${post.title} | MedBid Solutions`}</title>
         <meta name="description" content={post.seoDescription || post.excerpt} />
-        <link rel="canonical" href={`https://novamart.com/read-into/${post.slug}`} />
+        <link rel="canonical" href={`https://medbidsolutions.com/read-into/${post.slug}`} />
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.excerpt} />
         <meta property="og:image" content={post.coverImage} />
-        <meta property="og:url" content={`https://novamart.com/read-into/${post.slug}`} />
+        <meta property="og:url" content={`https://medbidsolutions.com/read-into/${post.slug}`} />
         <meta property="og:type" content="article" />
       </Head>
 

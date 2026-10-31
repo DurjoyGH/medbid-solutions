@@ -195,7 +195,7 @@ export default async function handler(req, res) {
         o.guestEmail ||
         o.customerEmail ||
         o.shippingAddressSnapshot?.email ||
-        (o.guestPhone ? `${o.guestPhone}@novamart.guest` : 'guest@novamart.customer');
+        (o.guestPhone ? `${o.guestPhone}@medbidsolutions.guest` : 'guest@medbidsolutions.customer');
 
       const name = o.shippingAddressSnapshot?.fullName || o.guestName || o.user?.name || 'Customer';
 

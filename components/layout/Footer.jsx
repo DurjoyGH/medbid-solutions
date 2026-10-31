@@ -69,8 +69,8 @@ export default function Footer() {
       <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-10">
         <div className="grid grid-cols-1 gap-0 md:grid-cols-3 md:gap-10 lg:grid-cols-6">
           <div className="col-span-1 mb-10 flex flex-col items-center text-center md:col-span-3 md:mb-0 md:items-start md:text-left lg:col-span-1">
-            <Logo light className="inline-block" />
-            <p className="mt-6 max-w-[200px] font-['Inter'] text-sm leading-relaxed text-white/70">
+            <Logo light className="inline-block" imgClassName="h-12 sm:h-14 md:h-16 lg:h-[60px]" />
+            <p className="mt-6 max-w-[220px] font-['Inter'] text-sm leading-relaxed text-white/70">
               {brand.tagline}
             </p>
           </div>

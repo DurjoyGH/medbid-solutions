@@ -344,7 +344,7 @@ export default function ReturnsPage() {
                       <Wallet size={12} strokeWidth={1.75} /> Refund pending — {viewing.refundMethod}
                     </p>
                     <p className="text-[12px] text-black/60">
-                      ৳{viewing.refundAmount?.toLocaleString()} approved. Once the {viewing.refundMethod.toLowerCase()} is completed outside NovaMart, mark it here.
+                      ৳{viewing.refundAmount?.toLocaleString()} approved. Once the {viewing.refundMethod.toLowerCase()} is completed outside MedBid Solutions, mark it here.
                     </p>
                     <AdminBtn onClick={handleMarkRefunded} className="w-full justify-center">Mark Refund Completed</AdminBtn>
                   </div>

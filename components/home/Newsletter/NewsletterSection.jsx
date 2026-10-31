@@ -22,7 +22,7 @@ export default function NewsletterSection() {
 
   const onSubmit = async () => {
     await new Promise((resolve) => setTimeout(resolve, 600));
-    toast.success('You are subscribed to NovaMart restock alerts.');
+    toast.success('You are subscribed to MedBid Solutions restock alerts.');
     reset();
   };
 

@@ -43,13 +43,13 @@ export default function ContactPage() {
   return (
     <>
     <Head>
-      <title>Contact Us | NovaMart</title>
-      <meta name="description" content="Get in touch with NovaMart — questions about stock, orders, or bulk supply. We're based in Dhaka, Bangladesh." />
-      <link rel="canonical" href="https://novamart.com/contact" />
-      <meta property="og:title" content="Contact Us | NovaMart" />
-      <meta property="og:description" content="Get in touch with NovaMart." />
-      <meta property="og:image" content="https://novamart.com/logo.png" />
-      <meta property="og:url" content="https://novamart.com/contact" />
+      <title>Contact Us | MedBid Solutions</title>
+      <meta name="description" content="Get in touch with MedBid Solutions — questions about stock, orders, or bulk supply. We're based in Dhaka, Bangladesh." />
+      <link rel="canonical" href="https://medbidsolutions.com/contact" />
+      <meta property="og:title" content="Contact Us | MedBid Solutions" />
+      <meta property="og:description" content="Get in touch with MedBid Solutions." />
+      <meta property="og:image" content="https://medbidsolutions.com/logo.png" />
+      <meta property="og:url" content="https://medbidsolutions.com/contact" />
       <meta property="og:type" content="website" />
     </Head>
     <Layout>
@@ -69,8 +69,8 @@ export default function ContactPage() {
               <div className="space-y-8">
                 <div className="border-l-4 border-[#FFD400] pl-4">
                   <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/50 mb-2">Email</h3>
-                  <a href="mailto:support@novamart.com" className="font-['Inter'] text-xl text-black transition hover:text-[#B58900]">
-                    support@novamart.com
+                  <a href="mailto:support@medbidsolutions.com" className="font-['Inter'] text-xl text-black transition hover:text-[#B58900]">
+                    support@medbidsolutions.com
                   </a>
                 </div>
 

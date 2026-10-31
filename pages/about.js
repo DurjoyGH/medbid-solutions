@@ -15,7 +15,7 @@ const stats = [
 const values = [
   {
     title: 'Trust First',
-    body: 'Every product on NovaMart is verified before it goes live. Only customers with a confirmed delivered order can leave a review — so the ratings you see reflect real purchases.',
+    body: 'Every product on MedBid Solutions is verified before it goes live. Only customers with a confirmed delivered order can leave a review — so the ratings you see reflect real purchases.',
   },
   {
     title: 'Transparent Pricing',
@@ -35,12 +35,12 @@ export default function AboutPage() {
   return (
     <>
       <Head>
-        <title>About Us | NovaMart</title>
-        <meta name="description" content="Learn about NovaMart — one marketplace for electronics, home, beauty, and more, with secure payments and nationwide delivery." />
-        <link rel="canonical" href="https://novamart.com/about" />
-        <meta property="og:title" content="About Us | NovaMart" />
-        <meta property="og:description" content="NovaMart is your one-stop marketplace for electronics, home, beauty, and more." />
-        <meta property="og:url" content="https://novamart.com/about" />
+        <title>About Us | MedBid Solutions</title>
+        <meta name="description" content="Learn about MedBid Solutions — one marketplace for electronics, home, beauty, and more, with secure payments and nationwide delivery." />
+        <link rel="canonical" href="https://medbidsolutions.com/about" />
+        <meta property="og:title" content="About Us | MedBid Solutions" />
+        <meta property="og:description" content="MedBid Solutions is your one-stop marketplace for electronics, home, beauty, and more." />
+        <meta property="og:url" content="https://medbidsolutions.com/about" />
         <meta property="og:type" content="website" />
       </Head>
 
@@ -53,7 +53,7 @@ export default function AboutPage() {
               About Us
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-black/60">
-              NovaMart was built to bring everyday essentials — electronics, home goods, beauty, sports, and more — into one place, backed by secure payments and dependable delivery across Bangladesh.
+              MedBid Solutions was built to bring everyday essentials — electronics, home goods, beauty, sports, and more — into one place, backed by secure payments and dependable delivery across Bangladesh.
             </p>
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function AboutPage() {
                 Shopping Should Be Simple.
               </h2>
               <p className="mt-5 text-sm leading-relaxed text-black/70">
-                Too many shoppers in Bangladesh deal with unreliable sellers, hidden fees, and deliveries that never show up. We started NovaMart to fix that — to build a marketplace where every transaction is straightforward, every product is real, and every customer is treated fairly.
+                Too many shoppers in Bangladesh deal with unreliable sellers, hidden fees, and deliveries that never show up. We started MedBid Solutions to fix that — to build a marketplace where every transaction is straightforward, every product is real, and every customer is treated fairly.
               </p>
               <p className="mt-4 text-sm leading-relaxed text-black/70">
                 Our catalog is growing every week. If there's a category or brand you'd like to see, our support team is always happy to hear about it.
@@ -98,7 +98,7 @@ export default function AboutPage() {
             <div className="relative aspect-[4/3] w-full border border-[#272930]/20 overflow-hidden">
               <Image
                 src="https://picsum.photos/seed/novamart-about/900/700"
-                alt="NovaMart warehouse"
+                alt="MedBid Solutions warehouse"
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"

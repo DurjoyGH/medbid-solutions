@@ -51,7 +51,7 @@ export async function getServerSideProps({ params, req, res }) {
 }
 
 export default function SingleProductPage({ product, relatedProducts, reviews, reviewsSummary, isAdmin }) {
-  const siteUrl = 'https://novamart.com';
+  const siteUrl = 'https://medbidsolutions.com';
   const productUrl = `${siteUrl}/products/${product.slug}`;
   const price = product.salePrice || product.price;
   const availabilityMap = { 'in-stock': 'https://schema.org/InStock', 'low-stock': 'https://schema.org/LimitedAvailability', 'out-of-stock': 'https://schema.org/OutOfStock' };
@@ -63,7 +63,7 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', name: product.name,
     description: metaDesc, image: product.images, sku: product.sku,
-    brand: { '@type': 'Brand', name: product.brand?.name ?? 'NovaMart' },
+    brand: { '@type': 'Brand', name: product.brand?.name ?? 'MedBid Solutions' },
     offers: { '@type': 'Offer', url: productUrl, priceCurrency: 'BDT', price, availability: availabilityMap[product.stock] || 'https://schema.org/InStock' },
     ...(reviewsSummary.total > 0 && { aggregateRating: { '@type': 'AggregateRating', ratingValue: reviewsSummary.average.toFixed(1), reviewCount: reviewsSummary.total } }),
   };
@@ -77,7 +77,7 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
   return (
     <>
       <Head>
-        <title>{product.name} | NovaMart</title>
+        <title>{product.name} | MedBid Solutions</title>
         <meta name="description" content={metaDesc.slice(0, 160)} />
         <link rel="canonical" href={productUrl} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

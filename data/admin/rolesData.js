@@ -49,8 +49,8 @@ export const initialRoles = [
 ];
 
 export const initialAdminAccounts = [
-  { id: 'a1', name: 'Rafiq Ahmed', email: 'rafiq@novamart.com', role: 'super_admin', status: 'Active', lastLogin: '2026-09-06T09:00:00Z', createdAt: '2025-01-10' },
-  { id: 'a2', name: 'Nusrat Jahan', email: 'nusrat.admin@novamart.com', role: 'order_manager', status: 'Active', lastLogin: '2026-09-05T15:00:00Z', createdAt: '2025-04-02' },
-  { id: 'a3', name: 'Farhan Kabir', email: 'farhan.editor@novamart.com', role: 'editor', status: 'Active', lastLogin: '2026-09-04T11:00:00Z', createdAt: '2025-08-18' },
-  { id: 'a4', name: 'Shafin Reza', email: 'shafin.viewer@novamart.com', role: 'viewer', status: 'Locked', lastLogin: '2026-08-20T10:00:00Z', createdAt: '2026-02-14' },
+  { id: 'a1', name: 'Rafiq Ahmed', email: 'rafiq@medbidsolutions.com', role: 'super_admin', status: 'Active', lastLogin: '2026-09-06T09:00:00Z', createdAt: '2025-01-10' },
+  { id: 'a2', name: 'Nusrat Jahan', email: 'nusrat.admin@medbidsolutions.com', role: 'order_manager', status: 'Active', lastLogin: '2026-09-05T15:00:00Z', createdAt: '2025-04-02' },
+  { id: 'a3', name: 'Farhan Kabir', email: 'farhan.editor@medbidsolutions.com', role: 'editor', status: 'Active', lastLogin: '2026-09-04T11:00:00Z', createdAt: '2025-08-18' },
+  { id: 'a4', name: 'Shafin Reza', email: 'shafin.viewer@medbidsolutions.com', role: 'viewer', status: 'Locked', lastLogin: '2026-08-20T10:00:00Z', createdAt: '2026-02-14' },
 ];

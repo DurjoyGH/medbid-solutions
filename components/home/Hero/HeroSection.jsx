@@ -190,7 +190,7 @@ export default function HeroSection({ data }) {
             {/* Eyebrow badge */}
             <div className="hero-fade-up hero-fade-up-1" style={{ marginBottom:'18px' }}>
               <span style={{ display:'inline-flex', alignItems:'center', background:'rgba(255,212,0,0.12)', border:'1.5px solid rgba(255,212,0,0.3)', borderRadius:'999px', padding:'4px 16px', fontSize:'11px', fontWeight:700, color:'#FFD400', letterSpacing:'0.04em', textTransform:'uppercase' }}>
-                {heroContent.eyebrow || "NovaMart Marketplace"}
+                {heroContent.eyebrow || "MedBid Solutions Marketplace"}
               </span>
             </div>
 

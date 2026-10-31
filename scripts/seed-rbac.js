@@ -46,7 +46,7 @@ async function seed() {
   const existingSuperAdmin = await AdminUser.findOne({ role: superAdminRole._id });
 
   if (!existingSuperAdmin) {
-    const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL || 'admin@novamart.com';
+    const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL || 'admin@medbidsolutions.com';
     const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD || 'ChangeMe123!';
     await AdminUser.create({ name: 'Super Admin', email: bootstrapEmail, password: bootstrapPassword, role: superAdminRole._id });
     console.log(`Created bootstrap Super Admin: ${bootstrapEmail} — CHANGE THIS PASSWORD IMMEDIATELY.`);

@@ -38,7 +38,7 @@ export const footerColumns = [
   {
     title: 'Get in Touch',
     links: [
-      { label: 'support@novamart.com', href: 'mailto:support@novamart.com' },
+      { label: 'support@medbidsolutions.com', href: 'mailto:support@medbidsolutions.com' },
       { label: '+880 1570-237565', href: 'tel:+8801570237565' },
       { label: 'Dhaka, Bangladesh', href: '#' },
     ],

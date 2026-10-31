@@ -10,7 +10,7 @@ const faqGroups = [
     group: 'Orders & Checkout',
     items: [
       {
-        q: 'How do I place an order on NovaMart?',
+        q: 'How do I place an order on MedBid Solutions?',
         a: 'Browse the catalog, add items to your bag, then proceed to checkout. You can check out as a guest or sign in to save your address and track orders from your account dashboard.',
       },
       {
@@ -27,11 +27,11 @@ const faqGroups = [
     group: 'Payments',
     items: [
       {
-        q: 'What payment methods does NovaMart accept?',
+        q: 'What payment methods does MedBid Solutions accept?',
         a: 'We accept Cash on Delivery (COD), bKash, Nagad, Rocket, credit/debit card via SSLCommerz, and bank transfer. The available methods are shown at checkout based on your location.',
       },
       {
-        q: 'Is it safe to pay online on NovaMart?',
+        q: 'Is it safe to pay online on MedBid Solutions?',
         a: 'Yes. All online transactions are processed over an encrypted HTTPS connection. Payment details are never stored in plain text on our servers. Card and wallet payments go through SSLCommerz, a PCI-DSS compliant gateway.',
       },
       {
@@ -91,12 +91,12 @@ export default function FaqsPage() {
   return (
     <>
       <Head>
-        <title>FAQs | NovaMart</title>
-        <meta name="description" content="Answers to common questions about NovaMart orders, payments, shipping, returns, and more." />
-        <link rel="canonical" href="https://novamart.com/faqs" />
-        <meta property="og:title" content="FAQs | NovaMart" />
-        <meta property="og:description" content="Frequently asked questions about NovaMart." />
-        <meta property="og:url" content="https://novamart.com/faqs" />
+        <title>FAQs | MedBid Solutions</title>
+        <meta name="description" content="Answers to common questions about MedBid Solutions orders, payments, shipping, returns, and more." />
+        <link rel="canonical" href="https://medbidsolutions.com/faqs" />
+        <meta property="og:title" content="FAQs | MedBid Solutions" />
+        <meta property="og:description" content="Frequently asked questions about MedBid Solutions." />
+        <meta property="og:url" content="https://medbidsolutions.com/faqs" />
         <meta property="og:type" content="website" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       </Head>

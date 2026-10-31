@@ -82,10 +82,10 @@ export default function TrackOrderPublicPage() {
   return (
     <>
       <Head>
-        <title>Track Your Order | NovaMart</title>
+        <title>Track Your Order | MedBid Solutions</title>
         <meta
           name="description"
-          content="Track your NovaMart order status, delivery progress, and view your complete order summary."
+          content="Track your MedBid Solutions order status, delivery progress, and view your complete order summary."
         />
       </Head>
       <div className="min-h-screen bg-white font-['Inter'] text-black">

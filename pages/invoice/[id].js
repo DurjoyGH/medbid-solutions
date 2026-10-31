@@ -90,7 +90,7 @@ export default function InvoicePage({ order }) {
       </div>
 
       <div className="mt-16 text-center text-[10px] uppercase tracking-[0.2em] text-black/40">
-        <p>Thank you for shopping with NovaMart</p>
+        <p>Thank you for shopping with MedBid Solutions</p>
       </div>
     </div>
     </>

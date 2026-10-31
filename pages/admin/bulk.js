@@ -63,7 +63,7 @@ export default function BulkImportPage() {
       .map((v) => (v.includes(',') ? `"${v}"` : v)).join(',') + '\n';
     const blob = new Blob([headers + example], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'novamart-bulk-product-template.csv'; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = 'medbidsolutions-bulk-product-template.csv'; a.click();
     URL.revokeObjectURL(url);
   };
 

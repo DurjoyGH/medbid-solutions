@@ -12,8 +12,8 @@
 
 export const initialSettings = {
   general: {
-    storeName: 'NovaMart',
-    supportEmail: 'support@novamart.com',
+    storeName: 'MedBid Solutions',
+    supportEmail: 'support@medbidsolutions.com',
     supportPhone: '+880 1570-237565',
     address: 'Dhaka, Bangladesh',
   },
@@ -35,7 +35,7 @@ export const initialSettings = {
     refundAlerts: true,
     lowStockAlerts: true,
     newCustomerAlerts: false,
-    alertRecipients: 'rafiq@novamart.com, nusrat.admin@novamart.com',
+    alertRecipients: 'rafiq@medbidsolutions.com, nusrat.admin@medbidsolutions.com',
   },
   maintenance: {
     maintenanceMode: false,

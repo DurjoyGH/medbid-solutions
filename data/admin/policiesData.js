@@ -16,7 +16,7 @@ export const initialPolicies = [
     title: 'Terms of Service',
     route: '/terms-of-service',
     lastUpdated: '2026-07-01',
-    content: 'By using NovaMart, you agree to provide accurate information at checkout, use the platform only for lawful purchases, and respect our pricing and promotional terms. NovaMart reserves the right to cancel orders that appear fraudulent or violate these terms.',
+    content: 'By using MedBid Solutions, you agree to provide accurate information at checkout, use the platform only for lawful purchases, and respect our pricing and promotional terms. MedBid Solutions reserves the right to cancel orders that appear fraudulent or violate these terms.',
   },
   {
     id: 'shipping',
@@ -47,8 +47,8 @@ export const initialFaqs = [
 ];
 
 export const initialAbout = {
-  title: 'About NovaMart',
+  title: 'About MedBid Solutions',
   subtitle: 'One Marketplace. Everything You Need.',
-  body: "NovaMart brings together everyday essentials — electronics, home goods, beauty, and more — into one place, backed by secure payments and dependable delivery across Bangladesh.",
+  body: "MedBid Solutions brings together everyday essentials — electronics, home goods, beauty, and more — into one place, backed by secure payments and dependable delivery across Bangladesh.",
   missionStatement: "We believe online shopping should be simple, honest, and fast — no matter what you're looking for.",
 };

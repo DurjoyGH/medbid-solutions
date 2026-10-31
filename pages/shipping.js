@@ -53,12 +53,12 @@ export default function ShippingPage() {
   return (
     <>
       <Head>
-        <title>Shipping & Delivery | NovaMart</title>
-        <meta name="description" content="Shipping and delivery information for NovaMart orders — nationwide delivery, costs, timelines, and tracking." />
-        <link rel="canonical" href="https://novamart.com/shipping" />
-        <meta property="og:title" content="Shipping & Delivery | NovaMart" />
-        <meta property="og:description" content="Shipping and delivery information for NovaMart." />
-        <meta property="og:url" content="https://novamart.com/shipping" />
+        <title>Shipping & Delivery | MedBid Solutions</title>
+        <meta name="description" content="Shipping and delivery information for MedBid Solutions orders — nationwide delivery, costs, timelines, and tracking." />
+        <link rel="canonical" href="https://medbidsolutions.com/shipping" />
+        <meta property="og:title" content="Shipping & Delivery | MedBid Solutions" />
+        <meta property="og:description" content="Shipping and delivery information for MedBid Solutions." />
+        <meta property="og:url" content="https://medbidsolutions.com/shipping" />
         <meta property="og:type" content="website" />
       </Head>
 

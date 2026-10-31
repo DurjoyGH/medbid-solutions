@@ -152,7 +152,7 @@ export default function AnalyticsPage() {
               ))}
             </div>
             <ExportButton
-              filename={`novamart-sales-${period}`}
+              filename={`medbidsolutions-sales-${period}`}
               rows={salesData.map((d) => ({ Period: d.label, Revenue: d.revenue, Orders: d.orders }))}
             />
           </div>
@@ -242,7 +242,7 @@ export default function AnalyticsPage() {
             <SectionTitle>Top Customers</SectionTitle>
             <div className="mb-4">
               <ExportButton
-                filename="novamart-top-customers"
+                filename="medbidsolutions-top-customers"
                 rows={topCustomers.map((c) => ({ Name: c.name, Email: c.email, Orders: c.orders, 'Total Spent': c.totalSpent }))}
               />
             </div>
@@ -291,7 +291,7 @@ export default function AnalyticsPage() {
           <SectionTitle>Payment Method Breakdown</SectionTitle>
           <div className="mb-4">
             <ExportButton
-              filename="novamart-payment-breakdown"
+              filename="medbidsolutions-payment-breakdown"
               rows={paymentBreakdown.map((p) => ({ Method: p.method, Orders: p.orders, Revenue: p.revenue }))}
             />
           </div>
@@ -319,7 +319,7 @@ export default function AnalyticsPage() {
           <SectionTitle>Coupon Usage</SectionTitle>
           <div className="mb-4">
             <ExportButton
-              filename="novamart-coupon-usage"
+              filename="medbidsolutions-coupon-usage"
               rows={couponUsage.map((c) => ({ Code: c.code, Type: c.type, 'Times Used': c.timesUsed, 'Total Discount': c.totalDiscount, Status: c.status }))}
             />
           </div>
@@ -356,7 +356,7 @@ export default function AnalyticsPage() {
           <SectionTitle>Refund Report</SectionTitle>
           <div className="mb-4">
             <ExportButton
-              filename="novamart-refunds"
+              filename="medbidsolutions-refunds"
               rows={refundReport.map((r) => ({ 'Order ID': r.orderId, Customer: r.customer, Amount: r.amount, Method: r.method, Reason: r.reason, Status: r.status, Date: r.date }))}
             />
           </div>
@@ -382,7 +382,7 @@ export default function AnalyticsPage() {
           <SectionTitle>Inventory Report</SectionTitle>
           <div className="mb-4">
             <ExportButton
-              filename="novamart-inventory"
+              filename="medbidsolutions-inventory"
               rows={lowStockInventory.map((i) => ({ Product: i.name, SKU: i.sku, Quantity: i.quantity, Threshold: i.threshold, Status: i.status }))}
             />
           </div>

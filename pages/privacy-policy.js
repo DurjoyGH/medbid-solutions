@@ -60,12 +60,12 @@ export default function PrivacyPolicyPage() {
   return (
     <>
       <Head>
-        <title>Privacy Policy | NovaMart</title>
-        <meta name="description" content="NovaMart Privacy Policy — how we collect, use, and protect your personal information." />
-        <link rel="canonical" href="https://novamart.com/privacy-policy" />
-        <meta property="og:title" content="Privacy Policy | NovaMart" />
-        <meta property="og:description" content="How NovaMart handles your personal data." />
-        <meta property="og:url" content="https://novamart.com/privacy-policy" />
+        <title>Privacy Policy | MedBid Solutions</title>
+        <meta name="description" content="MedBid Solutions Privacy Policy — how we collect, use, and protect your personal information." />
+        <link rel="canonical" href="https://medbidsolutions.com/privacy-policy" />
+        <meta property="og:title" content="Privacy Policy | MedBid Solutions" />
+        <meta property="og:description" content="How MedBid Solutions handles your personal data." />
+        <meta property="og:url" content="https://medbidsolutions.com/privacy-policy" />
         <meta property="og:type" content="website" />
       </Head>
 
@@ -84,7 +84,7 @@ export default function PrivacyPolicyPage() {
         {/* ── Intro notice ── */}
         <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
           <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75">
-            This Privacy Policy explains what personal information NovaMart collects when you use our platform, how we use it, and the choices you have. By using NovaMart, you agree to the collection and use of information in accordance with this policy.
+            This Privacy Policy explains what personal information MedBid Solutions collects when you use our platform, how we use it, and the choices you have. By using MedBid Solutions, you agree to the collection and use of information in accordance with this policy.
           </p>
         </div>
 

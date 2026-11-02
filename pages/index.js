@@ -108,7 +108,7 @@ export async function getServerSideProps() {
     .filter(Boolean)
     .sort((a, b) => a.order - b.order);
 
-  const [bestSellers, newArrivals, brandsList, latestPosts] = await Promise.all([
+  const [rawBestSellers, newArrivals, brandsList, latestPosts] = await Promise.all([
     Product.find({ isBestSeller: true, status: 'Active' })
       .populate('brand')
       .populate('category')
@@ -122,6 +122,23 @@ export async function getServerSideProps() {
     Brand.find({ isActive: true }).select('name slug logo').lean(),
     BlogPost.find({ status: 'Published' }).sort({ publishedAt: -1 }).limit(4).lean()
   ]);
+
+  // Fill up to 6 if fewer than 6 best sellers exist
+  let bestSellers = rawBestSellers;
+  if (bestSellers.length < 6) {
+    const existingIds = bestSellers.map(p => p._id.toString());
+    const needed = 6 - bestSellers.length;
+    const fillers = await Product.find({
+      status: 'Active',
+      _id: { $nin: existingIds },
+    })
+      .populate('brand')
+      .populate('category')
+      .sort({ soldCount: -1 })
+      .limit(needed)
+      .lean();
+    bestSellers = [...bestSellers, ...fillers];
+  }
 
   const formatProduct = p => ({
     id: p._id.toString(),

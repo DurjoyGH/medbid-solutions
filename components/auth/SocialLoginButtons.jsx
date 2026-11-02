@@ -29,6 +29,8 @@ export default function SocialLoginButtons() {
         Continue with Google
       </button>
 
+      {/* Facebook login button disabled for now */}
+      {/*
       <button
         type="button"
         onClick={() => signIn('facebook', { callbackUrl: '/account' })}
@@ -39,6 +41,7 @@ export default function SocialLoginButtons() {
         </svg>
         Continue with Facebook
       </button>
+      */}
     </div>
   );
 }

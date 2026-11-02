@@ -34,7 +34,7 @@ export default function SignupForm() {
   const onSubmit = handleSignupSubmit();
 
   return (
-    <form onSubmit={onSubmit} className="mt-10 space-y-5">
+    <form onSubmit={onSubmit} className="mt-7 space-y-4">
       <AuthInput
         label="Full Name"
         placeholder="Enter your full name"

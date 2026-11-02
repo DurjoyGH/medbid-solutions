@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
         subtitle="Enter the 4-digit code we sent to your email, then choose a new password."
       />
 
-      <form onSubmit={handleSubmit} className="mt-10 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
         <AuthInput
           label="Email"
           type="email"

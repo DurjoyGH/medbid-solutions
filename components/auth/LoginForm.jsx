@@ -25,7 +25,7 @@ export default function LoginForm() {
   const onSubmit = handleLoginSubmit();
 
   return (
-    <form onSubmit={onSubmit} className="mt-10 space-y-5">
+    <form onSubmit={onSubmit} className="mt-7 space-y-4">
       <AuthInput
         label="Email"
         type="email"

@@ -107,7 +107,7 @@ export default function VerifyPage() {
     <AuthLayout>
       <AuthHeader eyebrow="Verification" title="Verify Email" subtitle="Enter the 4-digit code sent to your email to verify your account." />
       
-      <form onSubmit={handleSubmit} className="mt-10 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
         <AuthInput
           label="Email"
           type="email"

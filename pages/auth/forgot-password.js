@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
         subtitle="Enter the email associated with your account and we'll send you a 4-digit code to reset your password."
       />
 
-      <form onSubmit={handleSubmit} className="mt-10 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
         <AuthInput
           label="Email"
           type="email"

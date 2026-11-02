@@ -37,12 +37,12 @@ export default function AuthLayout({ children }) {
 
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-12 md:py-16 pt-32 lg:pt-36">
         {/* ── 2-SECTION AUTH FORM CONTAINER ── */}
-        <div className="w-full max-w-md md:max-w-4xl lg:max-w-5xl bg-white border-2 border-[#FFD400] rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-[1fr_1.1fr] lg:grid-cols-[440px_1fr]">
+        <div className="w-full max-w-md md:max-w-4xl lg:max-w-5xl xl:max-w-[1100px] bg-white border-2 border-[#FFD400] rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-[1.15fr_1fr] lg:grid-cols-[520px_1fr] xl:grid-cols-[540px_1fr]">
           {/* ══════════════════════════════════════
               LEFT SECTION — Hero section design
           ══════════════════════════════════════ */}
           <div
-            className="hidden md:flex flex-col justify-between p-8 lg:p-10 relative overflow-hidden bg-[#272930] text-white"
+            className="hidden md:flex flex-col justify-center p-8 lg:p-10 xl:p-12 relative overflow-hidden bg-[#272930] text-white"
             style={{
               boxShadow: 'inset -1px 0 0 rgba(255,255,255,0.08)',
             }}
@@ -52,30 +52,35 @@ export default function AuthLayout({ children }) {
             <div aria-hidden="true" style={{ position:'absolute', bottom:'-50px', left:'-50px', width:'200px', height:'200px', borderRadius:'50%', background:'radial-gradient(circle,rgba(255,255,255,0.04) 0%,transparent 70%)', pointerEvents:'none' }} />
             <div aria-hidden="true" style={{ position:'absolute', inset:0, backgroundImage:'radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px)', backgroundSize:'20px 20px', pointerEvents:'none' }} />
 
-            {/* Top content */}
+            {/* Content centered together */}
             <div style={{ position:'relative', zIndex:1 }}>
-              {/* Eyebrow badge */}
-              <div className="auth-fade-1" style={{ marginBottom:'20px' }}>
-                <span style={{ display:'inline-flex', alignItems:'center', background:'rgba(255,212,0,0.12)', border:'1.5px solid rgba(255,212,0,0.3)', borderRadius:'999px', padding:'4px 16px', fontSize:'10px', fontWeight:700, color:'#FFD400', letterSpacing:'0.06em', textTransform:'uppercase' }}>
-                  MedBid Solutions Marketplace
-                </span>
+              {/* Brand Logo */}
+              <div className="auth-fade-1" style={{ marginBottom:'22px' }}>
+                <Link href="/" aria-label="MedBid Solutions Home" className="inline-block transition-opacity hover:opacity-90">
+                  <img
+                    src="/medbidsolutions.png"
+                    alt="MedBid Solutions"
+                    style={{ height:'48px', width:'auto', objectFit:'contain' }}
+                  />
+                </Link>
               </div>
 
               {/* Headline */}
               <h2
                 className="auth-fade-2"
-                style={{ fontFamily:"'Inter','Segoe UI',sans-serif", fontSize:'clamp(24px,2.6vw,34px)', fontWeight:800, lineHeight:1.15, color:'#ffffff', margin:'0 0 12px 0', letterSpacing:'-0.02em' }}
+                style={{ fontFamily:"'Inter','Segoe UI',sans-serif", fontSize:'clamp(19px,2.1vw,25px)', fontWeight:800, lineHeight:1.25, color:'#ffffff', margin:'0 0 10px 0', letterSpacing:'-0.02em' }}
               >
-                Online Shopping<br />in Bangladesh,<br /><span style={{ color:'#FFD400' }}>All in One Place</span>
+                <span style={{ display:'block', whiteSpace:'nowrap' }}>Online Shopping in Bangladesh,</span>
+                <span style={{ color:'#FFD400' }}>All in One Place</span>
               </h2>
 
               {/* Subcopy */}
-              <p className="auth-fade-3" style={{ fontSize:'13px', color:'rgba(255,255,255,0.7)', lineHeight:1.6, margin:'0 0 24px 0', maxWidth:'380px' }}>
+              <p className="auth-fade-3" style={{ fontSize:'13px', color:'rgba(255,255,255,0.7)', lineHeight:1.6, margin:'0 0 20px 0', maxWidth:'420px' }}>
                 Buy everything — pay Cash on Delivery
               </p>
 
               {/* Trust pills */}
-              <div className="auth-fade-3" style={{ display:'flex', gap:'20px', flexWrap:'wrap', marginBottom:'28px' }}>
+              <div className="auth-fade-3" style={{ display:'flex', gap:'18px', flexWrap:'wrap', marginBottom:'22px' }}>
                 {TRUST_PILLS.map(({ label, sub }) => (
                   <div key={label} style={{ display:'flex', flexDirection:'column', gap:'2px' }}>
                     <span style={{ fontSize:'13px', fontWeight:800, color:'#ffffff', letterSpacing:'0.01em' }}>{label}</span>
@@ -85,7 +90,7 @@ export default function AuthLayout({ children }) {
               </div>
 
               {/* Feature checkmarks */}
-              <div className="auth-fade-4" style={{ display:'flex', flexDirection:'column', gap:'12px', borderTop:'1px solid rgba(255,255,255,0.1)', paddingTop:'20px' }}>
+              <div className="auth-fade-4" style={{ display:'flex', flexDirection:'column', gap:'10px', borderTop:'1px solid rgba(255,255,255,0.1)', paddingTop:'18px', marginBottom:'24px' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'10px', fontSize:'12px', color:'rgba(255,255,255,0.85)' }}>
                   <ShieldCheck size={16} color="#FFD400" />
                   <span>100% Genuine &amp; Verified Products</span>
@@ -99,18 +104,18 @@ export default function AuthLayout({ children }) {
                   <span>7-Day Hassle-Free Returns</span>
                 </div>
               </div>
-            </div>
 
-            {/* Bottom CTA */}
-            <div style={{ position:'relative', zIndex:1, marginTop:'32px' }}>
-              <Link
-                href="/shop"
-                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'#FFD400', color:'#272930', borderRadius:'8px', padding:'10px 20px', fontWeight:800, fontSize:'12px', textDecoration:'none', border:'2px solid #FFD400', transition:'background 0.2s', letterSpacing:'0.02em' }}
-                onMouseEnter={(e) => { e.currentTarget.style.background='#e6be00'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background='#FFD400'; }}
-              >
-                Browse Marketplace <ArrowRight size={13} strokeWidth={2.5} />
-              </Link>
+              {/* CTA Button placed naturally with content */}
+              <div className="auth-fade-4">
+                <Link
+                  href="/shop"
+                  style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'#FFD400', color:'#272930', borderRadius:'8px', padding:'10px 22px', fontWeight:800, fontSize:'12px', textDecoration:'none', border:'2px solid #FFD400', transition:'background 0.2s', letterSpacing:'0.02em' }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background='#e6be00'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background='#FFD400'; }}
+                >
+                  Browse Marketplace <ArrowRight size={13} strokeWidth={2.5} />
+                </Link>
+              </div>
             </div>
           </div>
 

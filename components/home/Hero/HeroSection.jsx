@@ -187,11 +187,21 @@ export default function HeroSection({ data }) {
             <div aria-hidden="true" style={{ position:'absolute', top:'-60px', right:'-60px', width:'220px', height:'220px', borderRadius:'50%', background:'radial-gradient(circle,rgba(255,212,0,0.07) 0%,transparent 70%)', pointerEvents:'none' }} />
             <div aria-hidden="true" style={{ position:'absolute', bottom:'-40px', left:'-40px', width:'180px', height:'180px', borderRadius:'50%', background:'radial-gradient(circle,rgba(255,255,255,0.03) 0%,transparent 70%)', pointerEvents:'none' }} />
 
-            {/* Eyebrow badge */}
+            {/* Eyebrow badge / Logo */}
             <div className="hero-fade-up hero-fade-up-1" style={{ marginBottom:'18px' }}>
-              <span style={{ display:'inline-flex', alignItems:'center', background:'rgba(255,212,0,0.12)', border:'1.5px solid rgba(255,212,0,0.3)', borderRadius:'999px', padding:'4px 16px', fontSize:'11px', fontWeight:700, color:'#FFD400', letterSpacing:'0.04em', textTransform:'uppercase' }}>
-                {heroContent.eyebrow || "MedBid Solutions Marketplace"}
-              </span>
+              {heroContent.eyebrow && heroContent.eyebrow !== "MedBid Solutions Marketplace" ? (
+                <span style={{ display:'inline-flex', alignItems:'center', background:'rgba(255,212,0,0.12)', border:'1.5px solid rgba(255,212,0,0.3)', borderRadius:'999px', padding:'4px 16px', fontSize:'11px', fontWeight:700, color:'#FFD400', letterSpacing:'0.04em', textTransform:'uppercase' }}>
+                  {heroContent.eyebrow}
+                </span>
+              ) : (
+                <Link href="/" aria-label="MedBid Solutions" style={{ display:'inline-block' }}>
+                  <img
+                    src="/medbidsolutions.png"
+                    alt="MedBid Solutions"
+                    style={{ height:'46px', width:'auto', objectFit:'contain' }}
+                  />
+                </Link>
+              )}
             </div>
 
             {/* Headline */}

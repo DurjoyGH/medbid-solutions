@@ -9,15 +9,15 @@ export default function StoryCard({ title, date, image, href }) {
   } catch (e) {}
 
   return (
-    <Link href={href || "#"} className="group block w-[220px] flex-shrink-0">
-      <div className="relative h-[260px] w-full overflow-hidden border border-[#272930]/20 bg-black/5">
+    <Link href={href || "#"} className="group block w-full">
+      <div className="relative h-[240px] sm:h-[260px] w-full overflow-hidden border border-[#272930]/20 bg-white">
         {image ? (
           <Image
             src={image}
             alt={title || "Story"}
             fill
-            sizes="220px"
-            className="object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full bg-black/5 flex items-center justify-center">
@@ -29,7 +29,7 @@ export default function StoryCard({ title, date, image, href }) {
       <p className="mt-3 text-[11px] font-mono uppercase tracking-[0.18em] text-[#B58900]">
         {formattedDate}
       </p>
-      <p className="mt-1 font-['Archivo'] font-bold text-sm leading-snug text-black">
+      <p className="mt-1 font-['Archivo'] font-bold text-sm leading-snug text-black group-hover:text-[#B58900] transition-colors line-clamp-2">
         {title || "Coming Soon"}
       </p>
     </Link>

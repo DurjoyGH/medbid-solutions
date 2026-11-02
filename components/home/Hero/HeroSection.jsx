@@ -86,11 +86,12 @@ export default function HeroSection({ data }) {
   const heroQuickLinks = data?.heroQuickLinks  || [];
   const slides         = (data?.bestSellers?.length ? data.bestSellers : FALLBACK_SLIDES).slice(0, 5);
 
-  /* Auto-advance */
+  /* Auto-advance every 3 seconds */
   useEffect(() => {
-    const t = setTimeout(() => advance('next'), 4500);
+    if (slides.length <= 1) return;
+    const t = setTimeout(() => advance('next'), 3000);
     return () => clearTimeout(t);
-  }, [slide]);
+  }, [slide, slides.length]);
 
   const advance = (direction) => {
     setDir(direction);

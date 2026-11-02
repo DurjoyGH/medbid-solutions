@@ -81,7 +81,7 @@ export default function Home({ homepageData }) {
         <BrandsSection brands={homepageData.brands} />
         <TrustBadgesSection data={homepageData.trustBadges} />
         <ReadyToWearSection data={homepageData.dealsPromo} />
-        <ReadIntoSection />
+        <ReadIntoSection posts={homepageData.latestPosts} />
       </Layout>
     </>
   );

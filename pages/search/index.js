@@ -8,6 +8,7 @@ import FilterSidebar from '@/components/products/filters/FilterSidebar';
 import SortDropdown from '@/components/products/filters/SortDropdown';
 import ProductGrid from '@/components/products/ProductGrid';
 import Pagination from '@/components/products/pagination/Pagination';
+import LoadingState from '@/components/ui/LoadingState';
 import useProducts from '@/hooks/useProducts';
 import useProductFacets from '@/hooks/useProductFacets';
 import useFilters from '@/hooks/useFilters';
@@ -81,7 +82,7 @@ export default function SearchPage() {
             {error ? (
               <p className="py-20 text-center text-sm text-black/60">Something went wrong. Please refresh and try again.</p>
             ) : loading ? (
-              <p className="py-20 text-center text-sm text-black/60">Searching products…</p>
+              <LoadingState text="Searching products…" />
             ) : products.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-32 text-center">
                 <p className="font-['Archivo'] font-extrabold uppercase text-3xl text-black">No results found</p>

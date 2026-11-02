@@ -11,6 +11,7 @@ import InvoiceModal from '@/components/account/InvoiceModal';
 import { STATUS_STYLES } from '@/data/account/accountData';
 import useConfirm from '@/hooks/useConfirm';
 import { toast } from "sonner";
+import LoadingState from '@/components/ui/LoadingState';
 
 const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000; // FR-010: 12 hours
 
@@ -184,7 +185,7 @@ export default function OrdersPage() {
     }
   }, [session, status]);
 
-  if (isLoading) return <AccountLayout><p className="py-10 text-center">Loading orders...</p></AccountLayout>;
+  if (isLoading) return <AccountLayout><LoadingState text="Loading orders…" className="py-10" /></AccountLayout>;
 
   return (
      <>

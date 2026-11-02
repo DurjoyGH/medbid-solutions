@@ -3,38 +3,42 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { SessionProvider } from "next-auth/react";
 import Toaster from "@/components/ui/Toaster";
+import LoadingState from "@/components/ui/LoadingState";
 import "@/styles/globals.css";
 import "@/styles/products/product-page.css";
 import "@/styles/products/product-card.css";
 import "@/styles/products/filters.css";
 
-function PageLoader({ loading }) {
-  if (!loading) return null;
-  return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white">
-      <div className="flex gap-1.5 mb-4">
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="inline-block h-2.5 w-2.5 rounded-full bg-[#FFD400] animate-bounce"
-            style={{ animationDelay: `${i * 0.15}s` }}
-          />
-        ))}
-      </div>
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/50">Loading details…</p>
-    </div>
-  );
-}
-
 export default function App({ Component, pageProps: { session, ...pageProps } }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [loaderText, setLoaderText] = useState('Loading…');
   const getLayout = Component.getLayout || ((page) => page);
 
   useEffect(() => {
-    const handleStart = (url) => {
-      // Only show loader when navigating to product pages
-      if (url.startsWith('/products/')) setLoading(true);
+    const handleStart = (url, { shallow } = {}) => {
+      if (shallow) return;
+      // Do not show loader on any admin page or navigation to admin
+      if (url.startsWith('/admin') || (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin'))) return;
+
+      if (url.startsWith('/products/')) {
+        setLoaderText('Loading details…');
+      } else if (url.startsWith('/shop')) {
+        setLoaderText('Loading shop…');
+      } else if (url.startsWith('/bag')) {
+        setLoaderText('Loading bag…');
+      } else if (url.startsWith('/checkout')) {
+        setLoaderText('Loading checkout…');
+      } else if (url.startsWith('/wishlist')) {
+        setLoaderText('Loading wishlist…');
+      } else if (url.startsWith('/account')) {
+        setLoaderText('Loading account…');
+      } else if (url.startsWith('/search')) {
+        setLoaderText('Searching…');
+      } else {
+        setLoaderText('Loading…');
+      }
+      setLoading(true);
     };
     const handleComplete = () => setLoading(false);
     const handleError = () => setLoading(false);
@@ -51,7 +55,7 @@ export default function App({ Component, pageProps: { session, ...pageProps } })
 
   return (
     <SessionProvider session={session}>
-      <PageLoader loading={loading} />
+      {loading && <LoadingState fullScreen text={loaderText} />}
       {getLayout(<Component {...pageProps} />)}
       <Toaster />
     </SessionProvider>

@@ -151,8 +151,12 @@ export default function ProductQuickView({ product, onClose }) {
               <div className="text-sm leading-relaxed text-black/70">
                 {(() => {
                   const sd = product.shortDescription;
-                  if (!sd) return null;
-                  const text = Array.isArray(sd) ? sd.join(' ') : sd;
+                  let text = Array.isArray(sd) ? sd.filter(Boolean).join(' ') : (sd || '');
+                  if (!text.trim() && product.description) {
+                    const desc = product.description;
+                    text = Array.isArray(desc) ? desc.filter(Boolean).join(' ') : (desc || '');
+                  }
+                  if (!text.trim()) return null;
                   return <p>{text}</p>;
                 })()}
               </div>

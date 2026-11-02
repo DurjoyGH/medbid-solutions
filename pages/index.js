@@ -14,6 +14,7 @@ import Category from "@/models/Category";
 import Product from "@/models/Product";
 import Brand from "@/models/Brand";
 import BlogPost from "@/models/BlogPost";
+import { attachVariantsAndStock } from "@/lib/services/productService";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -140,8 +141,13 @@ export async function getServerSideProps() {
     bestSellers = [...bestSellers, ...fillers];
   }
 
+  const [shapedBestSellers, shapedNewArrivals] = await Promise.all([
+    attachVariantsAndStock(bestSellers),
+    attachVariantsAndStock(newArrivals),
+  ]);
+
   const formatProduct = p => ({
-    id: p._id.toString(),
+    id: (p._id || p.id).toString(),
     slug: p.slug,
     name: p.name,
     brand: typeof p.brand === 'object' && p.brand ? p.brand.name : (p.brand || ''),
@@ -152,6 +158,9 @@ export async function getServerSideProps() {
     colors: p.colors || [],
     images: p.images?.map(i => typeof i === 'object' ? i.url : i) || [],
     status: p.status,
+    shortDescription: p.shortDescription || [],
+    description: p.description || [],
+    sizes: p.sizes || [],
   });
 
   const homepageData = {
@@ -162,8 +171,8 @@ export async function getServerSideProps() {
     dealsPromo: hp.dealsPromo || null,
     trustBadges: hp.trustBadges || [],
     categories: mergedCategories,
-    bestSellers: bestSellers.map(formatProduct),
-    newArrivals: newArrivals.map(formatProduct),
+    bestSellers: shapedBestSellers.map(formatProduct),
+    newArrivals: shapedNewArrivals.map(formatProduct),
     brands: brandsList.map(b => ({ id: b._id.toString(), slug: b.slug, name: b.name, logo: b.logo || '' })),
     latestPosts: latestPosts.map(bp => ({ 
       id: bp._id.toString(), 

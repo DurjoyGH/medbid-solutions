@@ -12,6 +12,7 @@ import Footer from '@/components/layout/Footer';
 import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
 import WishlistCard from '@/components/wishlist/WishlistCard';
+import LoadingState from '@/components/ui/LoadingState';
 
 const breadcrumbItems = [
   { label: 'Home', href: '/' },
@@ -79,7 +80,9 @@ export default function WishlistPage() {
         <div className="mx-auto max-w-[1440px]">
           <ProductBreadcrumb items={breadcrumbItems} />
 
-          {isEmpty ? (
+          {isLoading ? (
+            <LoadingState text="Loading wishlist…" className="py-24" />
+          ) : isEmpty ? (
             <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-black/20 mt-10">
               <Heart size={48} strokeWidth={1} className="text-black/25" />
               <h2 className="mt-6 font-['Archivo'] font-extrabold uppercase text-2xl text-black">

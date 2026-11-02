@@ -8,6 +8,7 @@ import AccountLayout from '@/components/account/AccountLayout';
 import AuthInput from '@/components/auth/AuthInput';
 import CheckoutSelect from '@/components/checkout/CheckoutSelect';
 import { BD_CITIES } from '@/constants/checkout';
+import LoadingState from '@/components/ui/LoadingState';
 
 const EMPTY_ADDR = { label: '', recipientName: '', phone: '', addressLine1: '', city: '' };
 
@@ -91,7 +92,7 @@ export default function ManageAddressPage() {
     }
   };
 
-  if (isLoading) return <AccountLayout><p className="py-10 text-center">Loading...</p></AccountLayout>;
+  if (isLoading) return <AccountLayout><LoadingState text="Loading…" className="py-10" /></AccountLayout>;
 
 
   return (

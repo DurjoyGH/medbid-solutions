@@ -7,6 +7,7 @@ import AccountLayout from '@/components/account/AccountLayout';
 import WishlistCard from '@/components/wishlist/WishlistCard';
 import Link from 'next/link';
 import { Heart } from 'lucide-react';
+import LoadingState from '@/components/ui/LoadingState';
 
 export default function AccountWishlistPage() {
   const { data: session, status } = useSession();
@@ -51,7 +52,7 @@ export default function AccountWishlistPage() {
     }
   };
 
-  if (isLoading) return <AccountLayout><p className="py-10 text-center">Loading wishlist...</p></AccountLayout>;
+  if (isLoading) return <AccountLayout><LoadingState text="Loading wishlist…" className="py-10" /></AccountLayout>;
 
   return (
      <>

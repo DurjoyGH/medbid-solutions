@@ -7,6 +7,7 @@ import AccountLayout from '@/components/account/AccountLayout';
 import OrderTrackingTimeline from '@/components/account/OrderTrackingTimeline';
 import { STATUS_STYLES } from '@/data/account/accountData';
 import { toast } from 'sonner';
+import LoadingState from '@/components/ui/LoadingState';
 
 export default function TrackOrderPage() {
   const { data: session, status } = useSession();
@@ -105,7 +106,7 @@ export default function TrackOrderPage() {
         <div className="mb-8">
           <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.18em] text-black/60">All Orders</p>
           {isLoading ? (
-            <p className="text-sm text-black/40">Loading orders...</p>
+            <LoadingState text="Loading orders…" className="py-12" />
           ) : orders.length > 0 ? (
             <div className="overflow-x-auto border-2 border-black">
               <table className="w-full text-left text-sm text-black">

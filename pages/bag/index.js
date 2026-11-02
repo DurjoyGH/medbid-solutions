@@ -9,6 +9,7 @@ import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
 import BagItem from '@/components/bag/BagItem';
 import BagSummary from '@/components/bag/BagSummary';
+import LoadingState from '@/components/ui/LoadingState';
 import useCart from '@/hooks/useCart';
 
 const breadcrumbItems = [
@@ -58,7 +59,7 @@ export default function BagPage() {
 
           <div className="mt-10">
             {isLoading && items.length === 0 ? (
-              <p className="py-24 text-center text-sm text-black/60">Loading your bag…</p>
+              <LoadingState text="Loading your bag…" className="py-24" />
             ) : isEmpty ? (
               <div className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-[#272930]/25">
                 <ShoppingBag size={48} strokeWidth={1} className="text-black/25" />

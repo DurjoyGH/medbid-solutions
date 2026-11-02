@@ -7,6 +7,7 @@ import FilterSidebar from '@/components/products/filters/FilterSidebar';
 import SortDropdown from '@/components/products/filters/SortDropdown';
 import ProductGrid from '@/components/products/ProductGrid';
 import Pagination from '@/components/products/pagination/Pagination';
+import LoadingState from '@/components/ui/LoadingState';
 import useProducts from '@/hooks/useProducts';
 import useProductFacets from '@/hooks/useProductFacets';
 import useFilters from '@/hooks/useFilters';
@@ -63,7 +64,7 @@ export default function ShopPage() {
             {error ? (
               <p className="py-20 text-center text-sm text-black/60">Something went wrong. Please refresh and try again.</p>
             ) : loading ? (
-              <p className="py-20 text-center text-sm text-black/60">Loading products…</p>
+              <LoadingState text="Loading products…" />
             ) : products.length === 0 ? (
               <p className="py-20 text-center text-sm text-black/60">{filters.deals ? 'No products are on sale right now.' : 'No products match your filters.'}</p>
             ) : (

@@ -12,6 +12,7 @@ import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
 import CheckoutContactForm from '@/components/checkout/CheckoutContactForm';
 import CheckoutOrderSummary from '@/components/checkout/CheckoutOrderSummary';
+import LoadingState from '@/components/ui/LoadingState';
 import useCart from '@/hooks/useCart';
 
 const breadcrumbItems = [
@@ -451,7 +452,7 @@ export default function CheckoutPage() {
   if (isPageLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black">Loading Checkout...</p>
+        <LoadingState text="Loading checkout…" />
       </div>
     );
   }

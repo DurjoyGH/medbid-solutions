@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import Image from 'next/image';
 import AccountLayout from '@/components/account/AccountLayout';
 import AuthInput from '@/components/auth/AuthInput';
+import LoadingState, { DotsLoader } from '@/components/ui/LoadingState';
 
 export default function AccountDashboard() {
   const { data: session, status, update } = useSession();
@@ -112,7 +113,7 @@ export default function AccountDashboard() {
     }
   };
 
-  if (isLoading) return <AccountLayout><p className="py-10 text-center">Loading...</p></AccountLayout>;
+  if (isLoading) return <AccountLayout><LoadingState text="Loading…" className="py-10" /></AccountLayout>;
 
   return (
     <>
@@ -180,8 +181,8 @@ export default function AccountDashboard() {
                   profile?.name ? profile.name.charAt(0).toUpperCase() : 'U'
                 )}
                 {isUploading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                    <Loader2 size={20} strokeWidth={2} className="animate-spin text-white" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/60">
+                    <DotsLoader size="sm" />
                   </div>
                 )}
               </div>

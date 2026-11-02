@@ -8,6 +8,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { CheckCircle2 } from 'lucide-react';
 import AccountLayout from '@/components/account/AccountLayout';
+import LoadingState from '@/components/ui/LoadingState';
 
 const RETURN_REASONS = [
   'Item damaged or defective',
@@ -69,7 +70,7 @@ export default function RequestReturnPage() {
   };
 
   if (isLoading) {
-    return <AccountLayout><p className="py-10 text-center">Loading order...</p></AccountLayout>;
+    return <AccountLayout><LoadingState text="Loading order…" className="py-10" /></AccountLayout>;
   }
 
   if (!order) {

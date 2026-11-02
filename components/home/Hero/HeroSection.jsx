@@ -4,8 +4,54 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import {
   Search, ArrowRight, ChevronLeft, ChevronRight,
-  Truck, CreditCard, RotateCcw, ShieldCheck,
+  Truck, CreditCard, RotateCcw, ShieldCheck, Star,
 } from 'lucide-react';
+
+/* ─── Animated number counter component ───────────────────────────────────────── */
+function AnimatedCounter({ value, duration = 1600, decimals = 0, prefix = '', suffix = '' }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let startTime = null;
+    let frameId;
+    const target = typeof value === 'number' ? value : parseFloat(value) || 0;
+
+    const animate = (timestamp) => {
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      // Ease out cubic: 1 - (1 - progress)^3
+      const easeOut = 1 - Math.pow(1 - progress, 3);
+      const current = target * easeOut;
+
+      setCount(current);
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(animate);
+      } else {
+        setCount(target);
+      }
+    };
+
+    frameId = requestAnimationFrame(animate);
+    return () => {
+      if (frameId) cancelAnimationFrame(frameId);
+    };
+  }, [value, duration]);
+
+  const formatted = decimals > 0
+    ? count.toFixed(decimals)
+    : Math.floor(count).toLocaleString('en-US');
+
+  return (
+    <span>
+      {prefix}
+      {formatted}
+      {suffix}
+    </span>
+  );
+}
 
 /* ─── Inline styles scoped to the hero ─────────────────────────────────────── */
 const HERO_STYLES = `
@@ -26,6 +72,34 @@ const HERO_STYLES = `
 
   .hero-dot {
     transition: width 0.3s ease, background 0.3s ease;
+  }
+  .hero-headline {
+    white-space: normal;
+  }
+  @media (min-width: 640px) {
+    .hero-headline {
+      white-space: nowrap !important;
+    }
+  }
+
+  .hero-stats-capsule {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    max-width: 100%;
+  }
+  @media (max-width: 520px) {
+    .hero-stat-divider {
+      display: none !important;
+    }
+    .hero-stats-capsule {
+      gap: 16px !important;
+      justify-content: flex-start !important;
+      width: 100% !important;
+      margin-bottom: 24px !important;
+    }
   }
 `;
 
@@ -189,7 +263,7 @@ export default function HeroSection({ data }) {
             <div aria-hidden="true" style={{ position:'absolute', bottom:'-40px', left:'-40px', width:'180px', height:'180px', borderRadius:'50%', background:'radial-gradient(circle,rgba(255,255,255,0.03) 0%,transparent 70%)', pointerEvents:'none' }} />
 
             {/* Eyebrow badge / Logo */}
-            <div className="hero-fade-up hero-fade-up-1" style={{ marginBottom:'18px' }}>
+            <div className="hero-fade-up hero-fade-up-1" style={{ marginBottom:'22px' }}>
               {heroContent.eyebrow && heroContent.eyebrow !== "MedBid Solutions Marketplace" ? (
                 <span style={{ display:'inline-flex', alignItems:'center', background:'rgba(255,212,0,0.12)', border:'1.5px solid rgba(255,212,0,0.3)', borderRadius:'999px', padding:'4px 16px', fontSize:'11px', fontWeight:700, color:'#FFD400', letterSpacing:'0.04em', textTransform:'uppercase' }}>
                   {heroContent.eyebrow}
@@ -199,7 +273,7 @@ export default function HeroSection({ data }) {
                   <img
                     src="/medbidsolutions.png"
                     alt="MedBid Solutions"
-                    style={{ height:'46px', width:'auto', objectFit:'contain' }}
+                    style={{ height:'48px', width:'auto', objectFit:'contain' }}
                   />
                 </Link>
               )}
@@ -207,27 +281,90 @@ export default function HeroSection({ data }) {
 
             {/* Headline */}
             <h1
-              className="hero-fade-up hero-fade-up-2"
-              style={{ fontFamily:"'Inter','Segoe UI',sans-serif", fontSize:'clamp(30px,4vw,52px)', fontWeight:800, lineHeight:1.1, color:'#ffffff', margin:'0 0 10px 0', letterSpacing:'-0.02em' }}
+              className="hero-fade-up hero-fade-up-2 hero-headline"
+              style={{
+                fontFamily: "'Inter','Segoe UI',sans-serif",
+                fontSize: 'clamp(20px, 2.5vw, 38px)',
+                fontWeight: 800,
+                lineHeight: 1.15,
+                color: '#ffffff',
+                margin: '0 0 16px 0',
+                letterSpacing: '-0.02em',
+              }}
             >
-              {heroContent.headline ? (
-                <>
-                  {heroContent.headline.split(',').map((part, i, arr) => (
-                    <span key={i}>{part}{i < arr.length - 1 ? ',' : ''}{i < arr.length - 1 && <br />}</span>
-                  ))}
-                </>
-              ) : (
-                <>Online Shopping<br />in Bangladesh,<br /><span style={{ color:'#FFD400' }}>All in One Place</span></>
+              {heroContent.headline || (
+                <>Online Shopping in Bangladesh, <span style={{ color:'#FFD400' }}>All in One Place</span></>
               )}
             </h1>
 
             {/* Subcopy */}
-            <p className="hero-fade-up hero-fade-up-3" style={{ fontSize:'14px', color:'rgba(255,255,255,0.7)', lineHeight:1.65, margin:'0 0 22px 0', maxWidth:'440px' }}>
+            <p
+              className="hero-fade-up hero-fade-up-3"
+              style={{
+                fontSize: '14px',
+                color: 'rgba(255,255,255,0.7)',
+                lineHeight: 1.65,
+                margin: '0 0 28px 0',
+                maxWidth: '100%',
+              }}
+            >
               {heroContent.subcopy || 'Buy everything — pay Cash on Delivery'}
             </p>
 
+            {/* Live Stats: Ratings, Reviews & Product Count (Animated) */}
+            <div className="hero-fade-up hero-fade-up-3 hero-stats-capsule">
+              {/* Stat 1: Overall Rating */}
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                    <AnimatedCounter value={4.9} decimals={1} duration={1200} />
+                  </span>
+                  <div style={{ display: 'flex', gap: '2px' }}>
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} size={13} fill="#FFD400" stroke="#FFD400" />
+                    ))}
+                  </div>
+                </div>
+                <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.5)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '4px' }}>
+                  Overall Rating
+                </span>
+              </div>
+
+              {/* Divider */}
+              <div
+                className="hero-stat-divider"
+                style={{ width: '1px', height: '26px', background: 'rgba(255,255,255,0.12)' }}
+              />
+
+              {/* Stat 2: Total Reviews */}
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                  <AnimatedCounter value={12800} suffix="+" duration={1600} />
+                </span>
+                <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.5)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '4px' }}>
+                  Customer Reviews
+                </span>
+              </div>
+
+              {/* Divider */}
+              <div
+                className="hero-stat-divider"
+                style={{ width: '1px', height: '26px', background: 'rgba(255,255,255,0.12)' }}
+              />
+
+              {/* Stat 3: Total Products */}
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: '18px', fontWeight: 800, color: '#FFD400', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                  <AnimatedCounter value={3500} suffix="+" duration={1800} />
+                </span>
+                <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.5)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '4px' }}>
+                  Verified Products
+                </span>
+              </div>
+            </div>
+
             {/* Trust pills */}
-            <div className="hero-fade-up hero-fade-up-3" style={{ display:'flex', gap:'28px', flexWrap:'wrap', marginBottom:'26px' }}>
+            <div className="hero-fade-up hero-fade-up-3" style={{ display:'flex', gap:'32px', flexWrap:'wrap', marginBottom:'28px' }}>
               {TRUST_PILLS.map(({ label, sub }) => (
                 <div key={label} style={{ display:'flex', flexDirection:'column', gap:'2px' }}>
                   <span style={{ fontSize:'13px', fontWeight:800, color:'#ffffff', letterSpacing:'0.01em' }}>{label}</span>
@@ -236,59 +373,108 @@ export default function HeroSection({ data }) {
               ))}
             </div>
 
-            {/* Search bar */}
-            <form
-              onSubmit={handleSubmit}
+            {/* Search bar + Shop now button */}
+            <div
               className="hero-fade-up hero-fade-up-4"
-              style={{ display:'flex', border:'2px solid rgba(255,255,255,0.15)', borderRadius:'10px', overflow:'hidden', background:'#ffffff', maxWidth:'480px', marginBottom:'18px' }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#FFD400')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)')}
+              style={{
+                display: 'flex',
+                gap: '12px',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                marginBottom: '22px',
+                width: '100%',
+              }}
             >
-              <div style={{ display:'flex', alignItems:'center', flex:1, padding:'0 14px', gap:'10px' }}>
-                <Search size={15} strokeWidth={2} color="#94a3b8" />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={heroContent.searchPlaceholder || 'Search products, brands…'}
-                  style={{ background:'transparent', border:'none', outline:'none', width:'100%', fontSize:'13px', color:'#0f172a', padding:'12px 0' }}
-                />
-              </div>
-              <button
-                type="submit"
-                style={{ background:'#FFD400', border:'none', padding:'0 22px', cursor:'pointer', color:'#272930', fontWeight:800, fontSize:'12px', letterSpacing:'0.08em', textTransform:'uppercase', display:'flex', alignItems:'center', gap:'6px', transition:'background 0.2s', whiteSpace:'nowrap' }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = '#e6be00')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = '#FFD400')}
+              <form
+                onSubmit={handleSubmit}
+                style={{
+                  display: 'flex',
+                  border: '2px solid rgba(255,255,255,0.15)',
+                  borderRadius: '10px',
+                  overflow: 'hidden',
+                  background: '#ffffff',
+                  flex: '1 1 320px',
+                  maxWidth: '480px',
+                  height: '46px',
+                  boxSizing: 'border-box',
+                }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = '#FFD400')}
+                onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)')}
               >
-                Search <ArrowRight size={13} strokeWidth={2.5} />
-              </button>
-            </form>
+                <div style={{ display: 'flex', alignItems: 'center', flex: 1, padding: '0 14px', gap: '10px' }}>
+                  <Search size={15} strokeWidth={2} color="#94a3b8" />
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={heroContent.searchPlaceholder || 'Search products, brands…'}
+                    style={{ background: 'transparent', border: 'none', outline: 'none', width: '100%', fontSize: '13px', color: '#0f172a', padding: 0 }}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  style={{
+                    background: '#FFD400',
+                    border: 'none',
+                    padding: '0 22px',
+                    cursor: 'pointer',
+                    color: '#272930',
+                    fontWeight: 800,
+                    fontSize: '12px',
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    transition: 'background 0.2s',
+                    whiteSpace: 'nowrap',
+                    height: '100%',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = '#e6be00')}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = '#FFD400')}
+                >
+                  Search <ArrowRight size={13} strokeWidth={2.5} />
+                </button>
+              </form>
 
-            {/* CTA Buttons */}
-            <div className="hero-fade-up hero-fade-up-5" style={{ display:'flex', gap:'12px', flexWrap:'wrap', alignItems:'center' }}>
-              {/* Primary — yellow brand button */}
+              {/* Shop now button — styled same as browse category */}
               <Link
                 href="/shop"
-                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'#FFD400', color:'#272930', borderRadius:'8px', padding:'12px 24px', fontWeight:800, fontSize:'13px', textDecoration:'none', border:'2px solid #FFD400', transition:'background 0.2s, border-color 0.2s, box-shadow 0.2s', letterSpacing:'0.01em' }}
-                onMouseEnter={(e) => { e.currentTarget.style.background='#e6be00'; e.currentTarget.style.borderColor='#e6be00'; e.currentTarget.style.boxShadow='0 4px 14px rgba(255,212,0,0.4)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background='#FFD400'; e.currentTarget.style.borderColor='#FFD400'; e.currentTarget.style.boxShadow='none'; }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  background: 'transparent',
+                  color: '#ffffff',
+                  borderRadius: '8px',
+                  padding: '0 22px',
+                  fontWeight: 700,
+                  fontSize: '13px',
+                  textDecoration: 'none',
+                  border: '2px solid rgba(255,255,255,0.4)',
+                  transition: 'background 0.2s, border-color 0.2s, color 0.2s',
+                  height: '46px',
+                  boxSizing: 'border-box',
+                  whiteSpace: 'nowrap',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
+                  e.currentTarget.style.borderColor = '#FFD400';
+                  e.currentTarget.style.color = '#FFD400';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'transparent';
+                  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.4)';
+                  e.currentTarget.style.color = '#ffffff';
+                }}
               >
                 Shop now <ArrowRight size={14} strokeWidth={2.5} />
-              </Link>
-              {/* Secondary — outlined light button */}
-              <Link
-                href="/shop"
-                style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'transparent', color:'#ffffff', borderRadius:'8px', padding:'12px 24px', fontWeight:700, fontSize:'13px', textDecoration:'none', border:'2px solid rgba(255,255,255,0.4)', transition:'background 0.2s, border-color 0.2s, color 0.2s' }}
-                onMouseEnter={(e) => { e.currentTarget.style.background='rgba(255,255,255,0.1)'; e.currentTarget.style.borderColor='#FFD400'; e.currentTarget.style.color='#FFD400'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background='transparent'; e.currentTarget.style.borderColor='rgba(255,255,255,0.4)'; e.currentTarget.style.color='#ffffff'; }}
-              >
-                Browse categories
               </Link>
             </div>
 
             {/* Popular quick links */}
             {heroQuickLinks.length > 0 && (
-              <div className="hero-fade-up hero-fade-up-5" style={{ display:'flex', flexWrap:'wrap', gap:'8px', marginTop:'16px', alignItems:'center' }}>
+              <div className="hero-fade-up hero-fade-up-5" style={{ display:'flex', flexWrap:'wrap', gap:'8px', marginTop:'0px', alignItems:'center' }}>
                 <span style={{ fontSize:'11px', color:'rgba(255,255,255,0.5)', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>Popular:</span>
                 {heroQuickLinks.map((link) => (
                   <Link
@@ -311,9 +497,9 @@ export default function HeroSection({ data }) {
           <div
             style={{ background:'#fff', borderRadius:'16px', boxShadow:'0 2px 16px rgba(0,0,0,0.06)', display:'flex', flexDirection:'column', overflow:'hidden' }}
           >
-            {/* Popular Brands header */}
+            {/* Popular Products header */}
             <div style={{ display:'flex', alignItems:'center', gap:'6px', padding:'12px 16px 10px', borderBottom:'1px solid #f1f5f9' }}>
-              <span style={{ fontSize:'11px', fontWeight:800, color:'#0f172a', letterSpacing:'0.06em', textTransform:'uppercase' }}>Popular Brands</span>
+              <span style={{ fontSize:'11px', fontWeight:800, color:'#0f172a', letterSpacing:'0.06em', textTransform:'uppercase' }}>Popular Products</span>
             </div>
 
             {/* Product image area */}

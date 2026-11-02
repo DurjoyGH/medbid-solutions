@@ -13,6 +13,7 @@ import MobileMenu from './MobileMenu';
 import useScrollPosition from '@/hooks/useScrollPosition';
 import useNavbar from '@/hooks/useNavbar';
 import useCart from '@/hooks/useCart';
+import useWishlist from '@/hooks/useWishlist';
 import { navLinks } from '@/constants/navigation';
 
 const ANNOUNCEMENT_HEIGHT = 36;
@@ -73,6 +74,7 @@ export default function Navbar() {
   // Cart badge — works for guests (localStorage cart) and signed-in users
   // (/api/cart) alike, see hooks/useCart.js.
   const { itemCount: cartCount } = useCart();
+  const { itemCount: wishlistCount } = useWishlist();
 
   const navTop = Math.max(ANNOUNCEMENT_HEIGHT - scrollY, 0);
 
@@ -271,7 +273,7 @@ export default function Navbar() {
             <AccountDropdown />
 
             <div className="hidden md:block">
-              <IconButton icon={Heart} label="Wishlist" href="/wishlist" />
+              <IconButton icon={Heart} label="Wishlist" href="/wishlist" badge={wishlistCount} />
             </div>
             <IconButton icon={ShoppingBag} label="Bag" href="/bag" badge={cartCount} />
           </div>

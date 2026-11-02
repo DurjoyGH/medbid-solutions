@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ProductCard from './ProductCard';
 import ProductQuickView from './ProductQuickView';
 
-export default function ProductGrid({ products }) {
+export default function ProductGrid({ products, columns = 4 }) {
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   if (!products.length) {
@@ -15,9 +15,13 @@ export default function ProductGrid({ products }) {
     );
   }
 
+  const gridClass = columns === 6
+    ? 'grid grid-cols-2 gap-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6'
+    : 'grid grid-cols-2 gap-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4';
+
   return (
     <>
-      <div className="grid grid-cols-2 gap-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+      <div className={gridClass}>
         {products.map((product) => (
           <ProductCard key={product._id ?? product.id} product={product} onQuickView={setQuickViewProduct} />
         ))}

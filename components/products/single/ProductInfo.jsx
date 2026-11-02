@@ -136,12 +136,13 @@ export default function ProductInfo({ product }) {
         <p className="text-black/60">{product.shippingNotice}</p>
       </div>
 
-      <div className="mt-6 flex items-center gap-3 border-t border-[#272930]/20 pt-6">
+      <div className="mt-6 flex flex-col gap-2 border-t border-[#272930]/20 pt-6">
+        <p className="text-[11px] text-black/50 font-mono uppercase tracking-[0.1em]">Love this product? Share it with friends.</p>
         <button
           onClick={handleShare}
-          className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70 transition hover:text-black"
+          className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70 transition hover:text-black w-fit"
         >
-          <Share2 size={14} strokeWidth={1.75} /> Share
+          <Share2 size={14} strokeWidth={1.75} /> Share this product
         </button>
       </div>
     </div>

@@ -149,13 +149,12 @@ export default function ProductQuickView({ product, onClose }) {
               </div>
 
               <div className="text-sm leading-relaxed text-black/70">
-                {Array.isArray(product.description) ? (
-                  <ul className="list-disc space-y-1 pl-4">
-                    {product.description.map((line, i) => <li key={i}>{line}</li>)}
-                  </ul>
-                ) : (
-                  <p>{product.description}</p>
-                )}
+                {(() => {
+                  const sd = product.shortDescription;
+                  if (!sd) return null;
+                  const text = Array.isArray(sd) ? sd.join(' ') : sd;
+                  return <p>{text}</p>;
+                })()}
               </div>
 
               {hasColors && (

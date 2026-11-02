@@ -6,6 +6,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
   const hasDeliveryAndReturns = Boolean(product.estimatedDelivery || product.shippingNotice || product.returnPolicy);
   const hasCareInstructions = Array.isArray(product.care) && product.care.length > 0;
   const hasMaterials = Array.isArray(product.materials) ? product.materials.length > 0 : Boolean(product.materials);
+  const hasSpecifications = Array.isArray(product.specifications) && product.specifications.length > 0;
   const hasSizeGuide = product.sizeGuide && (
     (product.sizeGuide.headers?.length > 0 && product.sizeGuide.rows?.some(row => row.some(cell => cell?.trim() !== ''))) ||
     Boolean(product.sizeGuide.tips?.trim())
@@ -15,6 +16,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
   // Tabs built strictly from product added info from the admin page
   const tabs = [
     { id: 'details', label: 'Product Details' },
+    hasSpecifications && { id: 'specifications', label: 'Specifications' },
     hasDeliveryAndReturns && { id: 'delivery', label: 'Delivery & Returns' },
     hasMaterials && { id: 'materials', label: 'Materials' },
     hasCareInstructions && { id: 'care', label: 'Care Instructions' },
@@ -91,17 +93,17 @@ export default function ProductTabs({ product, reviews = [], summary = { average
             ) : (
               <p className="text-black/60">No details provided for this product.</p>
             )}
+          </div>
+        )}
 
-            {product.specifications?.length > 0 && (
-              <div className="pt-4">
-                <h4 className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-black">Specifications</h4>
-                <ul className="list-disc space-y-1 pl-5">
-                  {product.specifications.map((spec, i) => (
-                    <li key={i}>{spec}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+        {/* Specifications */}
+        {activeTab === 'specifications' && hasSpecifications && (
+          <div className="max-w-3xl">
+            <ul className="list-disc space-y-1.5 pl-5">
+              {product.specifications.map((spec, i) => (
+                <li key={i}>{spec}</li>
+              ))}
+            </ul>
           </div>
         )}
 

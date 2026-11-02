@@ -15,7 +15,7 @@ export default function NewArrivalsSection({ products }) {
         </div>
 
         <div className="mt-10">
-          <ProductGrid products={products} />
+          <ProductGrid products={products} columns={6} />
         </div>
       </div>
     </section>

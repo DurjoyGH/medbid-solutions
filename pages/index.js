@@ -112,11 +112,13 @@ export async function getServerSideProps() {
     Product.find({ isBestSeller: true, status: 'Active' })
       .populate('brand')
       .populate('category')
-      .limit(4).lean(),
+      .sort({ soldCount: -1 })
+      .limit(6).lean(),
     Product.find({ isNew: true, status: 'Active' })
       .populate('brand')
       .populate('category')
-      .limit(4).lean(),
+      .sort({ createdAt: -1 })
+      .limit(6).lean(),
     Brand.find({ isActive: true }).select('name slug logo').lean(),
     BlogPost.find({ status: 'Published' }).sort({ publishedAt: -1 }).limit(4).lean()
   ]);

@@ -1,6 +1,7 @@
 // components/products/ProductCard.jsx
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { Heart } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
@@ -10,6 +11,7 @@ import ProductBadge from './ProductBadge';
 import ProductColorSelector from './ProductColorSelector';
 
 export default function ProductCard({ product, onQuickView }) {
+  const router = useRouter();
   const { data: session } = useSession();
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || null);
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -40,6 +42,7 @@ export default function ProductCard({ product, onQuickView }) {
       await axios.post('/api/wishlist', { productId: product._id || product.id });
       setIsWishlisted((prev) => !prev);
       toast.success(isWishlisted ? 'Removed from wishlist.' : 'Added to wishlist.');
+      window.dispatchEvent(new Event('wishlistUpdated'));
     } catch (error) {
       toast.error('Failed to update wishlist.');
     } finally {
@@ -47,11 +50,17 @@ export default function ProductCard({ product, onQuickView }) {
     }
   };
 
+  const handleProductClick = (e) => {
+    if (product.status !== 'Active') return;
+    e.preventDefault();
+    router.push(`/products/${product.slug}`);
+  };
+
   return (
     <div className="product-card group relative flex flex-col h-full">
       <div className="relative">
         {product.status === 'Active' ? (
-          <Link href={`/products/${product.slug}`} className="block">
+          <Link href={`/products/${product.slug}`} className="block" onClick={handleProductClick}>
             <ProductImage images={product.images} alt={product.name} />
           </Link>
         ) : (
@@ -96,6 +105,7 @@ export default function ProductCard({ product, onQuickView }) {
           <Link
             href={`/products/${product.slug}`}
             className="font-['Archivo'] font-bold text-base text-black"
+            onClick={handleProductClick}
           >
             {product.name}
           </Link>

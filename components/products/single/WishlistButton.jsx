@@ -30,6 +30,7 @@ export default function WishlistButton({ productId }) {
       await axios.post('/api/wishlist', { productId });
       setIsWishlisted((prev) => !prev);
       toast.success(isWishlisted ? 'Removed from wishlist.' : 'Added to wishlist.');
+      window.dispatchEvent(new Event('wishlistUpdated'));
     } catch (error) {
       toast.error('Failed to update wishlist.');
     } finally {

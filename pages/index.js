@@ -77,7 +77,7 @@ export default function Home({ homepageData }) {
         <HeroSection data={homepageData} />
         <NewArrivalsSection products={homepageData.newArrivals} />
         <BestSellersSection products={homepageData.bestSellers} />
-        <CollectionSection collections={homepageData.categories} />
+        <CollectionSection categoryData={homepageData.categorySection} />
         <BrandsSection brands={homepageData.brands} />
         <TrustBadgesSection data={homepageData.trustBadges} />
         <ReadyToWearSection data={homepageData.dealsPromo} />
@@ -141,9 +141,29 @@ export async function getServerSideProps() {
     bestSellers = [...bestSellers, ...fillers];
   }
 
-  const [shapedBestSellers, shapedNewArrivals] = await Promise.all([
+  const medicalRoot = allCategories.find(c => c.slug === 'medical-equipment' && !c.parentCategory) || allCategories.find(c => !c.parentCategory);
+
+  const subcategories = allCategories
+    .filter(c => c.parentCategory && medicalRoot && c.parentCategory.toString() === medicalRoot._id.toString())
+    .map(c => ({
+      id: c._id.toString(),
+      name: c.name,
+      slug: c.slug,
+    }));
+
+  const rawCategoryProducts = await Product.find({
+    status: 'Active',
+    ...(medicalRoot ? { rootCategory: medicalRoot._id } : {}),
+  })
+    .populate('brand')
+    .populate('category')
+    .sort({ createdAt: -1 })
+    .lean();
+
+  const [shapedBestSellers, shapedNewArrivals, shapedCategoryProducts] = await Promise.all([
     attachVariantsAndStock(bestSellers),
     attachVariantsAndStock(newArrivals),
+    attachVariantsAndStock(rawCategoryProducts),
   ]);
 
   const formatProduct = p => ({
@@ -161,6 +181,9 @@ export async function getServerSideProps() {
     shortDescription: p.shortDescription || [],
     description: p.description || [],
     sizes: p.sizes || [],
+    categoryId: p.category?._id ? p.category._id.toString() : (p.category ? p.category.toString() : ''),
+    categoryName: typeof p.category === 'object' && p.category?.name ? p.category.name : '',
+    categorySlug: typeof p.category === 'object' && p.category?.slug ? p.category.slug : '',
   });
 
   const homepageData = {
@@ -171,6 +194,12 @@ export async function getServerSideProps() {
     dealsPromo: hp.dealsPromo || null,
     trustBadges: hp.trustBadges || [],
     categories: mergedCategories,
+    categorySection: {
+      categoryName: medicalRoot ? medicalRoot.name : 'Medical Equipment',
+      categorySlug: medicalRoot ? medicalRoot.slug : 'medical-equipment',
+      subcategories,
+      products: shapedCategoryProducts.map(formatProduct),
+    },
     bestSellers: shapedBestSellers.map(formatProduct),
     newArrivals: shapedNewArrivals.map(formatProduct),
     brands: brandsList.map(b => ({ id: b._id.toString(), slug: b.slug, name: b.name, logo: b.logo || '' })),

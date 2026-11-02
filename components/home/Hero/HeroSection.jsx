@@ -316,7 +316,7 @@ export default function HeroSection({ data }) {
             </div>
 
             {/* Product image area */}
-            <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'12px', background:'#f8fafc', minHeight:'180px', position:'relative', overflow:'hidden' }}>
+            <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'12px', background:'#fff', minHeight:'180px', position:'relative', overflow:'hidden' }}>
               {current?.images?.[0] ? (
                 <img
                   key={`${current.id}-${slide}`}
@@ -349,7 +349,7 @@ export default function HeroSection({ data }) {
             </div>
 
             {/* Dots */}
-            <div style={{ display:'flex', justifyContent:'center', gap:'5px', padding:'8px 0', background:'#f8fafc' }}>
+            <div style={{ display:'flex', justifyContent:'center', gap:'5px', padding:'8px 0', background:'#fff' }}>
               {slides.map((_, i) => (
                 <button key={i} aria-label={`Slide ${i + 1}`} onClick={() => goTo(i)} className="hero-dot" style={{ width: i === slide ? '18px' : '6px', height:'6px', borderRadius:'999px', background: i === slide ? '#E63946' : '#cbd5e1', border:'none', padding:0, cursor:'pointer' }} />
               ))}

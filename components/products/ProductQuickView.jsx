@@ -119,7 +119,7 @@ export default function ProductQuickView({ product, onClose }) {
               <X size={20} strokeWidth={1.75} />
             </button>
 
-            <div className="relative h-72 w-full md:h-full bg-[#F5F5F5]">
+            <div className="relative h-72 w-full md:h-full bg-white">
               <Image
                 src={product.images[0]}
                 alt={product.name}

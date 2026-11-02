@@ -11,7 +11,7 @@ export default function BagItem({ item, onQuantityChange, onRemove }) {
     <div className="flex gap-5 border-b border-[#272930]/20 py-7 sm:gap-8">
       <Link
         href={`/products/${item.slug}`}
-        className="relative h-[120px] w-[90px] flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5] sm:h-[150px] sm:w-[110px]"
+        className="relative h-[120px] w-[90px] flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-white sm:h-[150px] sm:w-[110px]"
       >
         <Image
           src={item.image}

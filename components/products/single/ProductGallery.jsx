@@ -24,7 +24,7 @@ export default function ProductGallery({ images = [], alt }) {
   return (
     <div className="w-full">
       <div
-        className="relative aspect-square w-full max-h-[480px] overflow-hidden border border-[#272930]/20 bg-[#F5F5F5] mx-auto"
+        className="relative aspect-square w-full max-h-[480px] overflow-hidden border border-[#272930]/20 bg-white mx-auto"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >

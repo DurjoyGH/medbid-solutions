@@ -35,7 +35,7 @@ export default function WishlistCard({ item, onRemove }) {
 
   return (
     <div className="group flex flex-col">
-      <div className="relative overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
+      <div className="relative overflow-hidden border border-[#272930]/20 bg-white">
         {item.status === 'Active' ? (
           <Link href={`/products/${item.slug}`} className="block">
             <div className="relative aspect-[3/4] w-full">

@@ -433,7 +433,7 @@ export default function HeroSection({ data }) {
                 onSubmit={handleSubmit}
                 style={{
                   display: 'flex',
-                  border: '2px solid rgba(255,255,255,0.15)',
+                  border: '2px solid #FFD400',
                   borderRadius: '10px',
                   overflow: 'hidden',
                   background: '#ffffff',
@@ -443,8 +443,6 @@ export default function HeroSection({ data }) {
                   height: '44px',
                   boxSizing: 'border-box',
                 }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = '#FFD400')}
-                onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)')}
               >
                 <div style={{ display: 'flex', alignItems: 'center', flex: 1, padding: '0 10px', gap: '8px', minWidth: 0 }}>
                   <Search size={14} strokeWidth={2} color="#94a3b8" style={{ flexShrink: 0 }} />

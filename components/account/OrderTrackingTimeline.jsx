@@ -123,7 +123,7 @@ export default function OrderTrackingTimeline({ order }) {
     <div className="space-y-6">
       {/* Top Header Card */}
       <div className="border-2 border-black bg-white p-6 shadow-[3px_3px_0px_0px_#272930]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-black/10 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#272930]/20/10 pb-5">
           <div>
             <div className="flex items-center gap-3">
               <span className="font-mono text-xl md:text-2xl font-black text-black tracking-tight">
@@ -291,7 +291,7 @@ export default function OrderTrackingTimeline({ order }) {
           </div>
 
           {order.pathao?.consignment_id && (
-            <div className="mt-6 border-t-2 border-black/10 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="mt-6 border-t border-[#272930]/20/10 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-black/60 font-medium">Courier Tracking Reference:</span>
               <span className="font-mono font-bold text-black bg-black/5 px-2.5 py-1 border border-black/15">
                 {order.pathao.consignment_id}
@@ -303,7 +303,7 @@ export default function OrderTrackingTimeline({ order }) {
 
       {/* Orders Summary Card */}
       <div className="border-2 border-black bg-white p-6 shadow-[3px_3px_0px_0px_#272930]">
-        <div className="flex items-center justify-between border-b-2 border-black/10 pb-4">
+        <div className="flex items-center justify-between border-b border-[#272930]/20/10 pb-4">
           <div className="flex items-center gap-2">
             <ShoppingBag size={18} className="text-black" />
             <h2 className="font-['Archivo'] text-base md:text-lg font-black uppercase tracking-tight text-black">
@@ -427,7 +427,7 @@ export default function OrderTrackingTimeline({ order }) {
         </div>
 
         {/* Total Taka Breakdown (Product + Shipping) */}
-        <div className="mt-6 border-t-2 border-black pt-4 space-y-2.5 font-mono text-sm">
+        <div className="mt-6 border-t border-[#272930]/20 pt-4 space-y-2.5 font-mono text-sm">
           <div className="flex justify-between text-black/70">
             <span>Product Subtotal</span>
             <span className="font-semibold text-black">৳{subtotal.toLocaleString()}</span>
@@ -445,7 +445,7 @@ export default function OrderTrackingTimeline({ order }) {
             </div>
           )}
 
-          <div className="flex items-center justify-between border-t-2 border-black pt-3 font-sans">
+          <div className="flex items-center justify-between border-t border-[#272930]/20 pt-3 font-sans">
             <div>
               <span className="text-base font-black text-black uppercase tracking-tight block">
                 Total Taka

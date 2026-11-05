@@ -194,7 +194,7 @@ export default function OrdersPage() {
                 key={s}
                 onClick={() => setFilterStatus(s)}
                 className={`border-2 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] transition ${
-                  filterStatus === s ? 'border-black bg-black text-white' : 'border-black/20 text-black/60 hover:border-black hover:text-black'
+                  filterStatus === s ? 'border-black bg-black text-white' : 'border-black/20 text-black/60 hover:border-[#272930] hover:text-black'
                 }`}
               >
                 {s === 'all' ? 'All' : s} ({count})
@@ -206,19 +206,19 @@ export default function OrdersPage() {
         {/* Filters — FR-020: filterable by status, date, payment method */}
         <AdminCard className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by order ID or customer name…" /></div>
-          <select value={filterPayment} onChange={(e) => setFilterPayment(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none lg:w-auto">
+          <select value={filterPayment} onChange={(e) => setFilterPayment(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none lg:w-auto">
             <option value="all">All Payment Methods</option>
             {PAYMENT_METHODS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
-            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none sm:w-auto" />
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none sm:w-auto" />
             <span className="hidden text-[11px] text-black/40 sm:inline">to</span>
-            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none sm:w-auto" />
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-2 py-2.5 text-[12px] text-black focus:outline-none sm:w-auto" />
             {(dateFrom || dateTo) && (
               <button onClick={clearDateFilters} className="text-[11px] text-black/50 underline hover:text-black">Clear</button>
             )}
           </div>
-          <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none lg:w-auto">
+          <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none lg:w-auto">
             <option value="newest">Newest First</option>
             <option value="older">Oldest First</option>
           </select>
@@ -254,7 +254,7 @@ export default function OrdersPage() {
                       <select
                         value=""
                         onChange={(e) => e.target.value && handleStatusChange(o.orderId, o.status, e.target.value)}
-                        className="border-2 border-black bg-white px-2 py-1.5 text-[11px] text-black focus:outline-none"
+                        className="border border-[#272930]/20 bg-white px-2 py-1.5 text-[11px] text-black focus:outline-none"
                       >
                         <option value="" disabled>{o.status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</option>
                         {allowed.length === 0 ? (
@@ -275,7 +275,7 @@ export default function OrdersPage() {
             </AdminTable>
 
             {totalPages > 1 && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-black/10 bg-white px-4 py-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#272930]/20/10 bg-white px-4 py-3">
                 <p className="text-[11px] text-black/60">
                   Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)} of {filtered.length}
                 </p>
@@ -285,7 +285,7 @@ export default function OrdersPage() {
                       key={page}
                       onClick={() => setCurrentPage(page)}
                       className={`flex h-7 w-7 items-center justify-center border-2 text-[11px] transition ${
-                        currentPage === page ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-black'
+                        currentPage === page ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-[#272930]'
                       }`}
                     >
                       {page}
@@ -303,13 +303,13 @@ export default function OrdersPage() {
           return (
             <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
               <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-                <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+                <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
                   <div>
                     <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Order Details</h3>
                     <p className="font-mono text-sm font-bold text-black">{viewing.orderId}</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <button onClick={() => handleToggleRead(viewing.orderId, viewing.isRead)} className="border-2 border-black px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-black hover:bg-black hover:text-white">
+                    <button onClick={() => handleToggleRead(viewing.orderId, viewing.isRead)} className="border border-[#272930]/20 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-black hover:bg-black hover:text-white">
                       {!viewing.isRead ? 'Mark Read' : 'Mark Unread'}
                     </button>
                     <button onClick={() => setViewing(null)} className="text-black/50 hover:text-black"><X size={20} /></button>
@@ -330,7 +330,7 @@ export default function OrdersPage() {
                         <button
                           key={s}
                           onClick={() => handleStatusChange(viewing.orderId, viewing.status, s)}
-                          className="border-2 border-black px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-black hover:text-white"
+                          className="border border-[#272930]/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-black transition hover:bg-black hover:text-white"
                         >
                           {s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
                         </button>
@@ -350,7 +350,7 @@ export default function OrdersPage() {
                           <AlertCircle size={12} strokeWidth={1.75} className="mt-0.5 flex-shrink-0" />
                           Bypasses the normal flow. A reason is required and is recorded in this order's status history.
                         </p>
-                        <select value={overrideStatus} onChange={(e) => setOverrideStatus(e.target.value)} className="w-full border-2 border-black bg-white px-2 py-1.5 text-[12px] focus:outline-none">
+                        <select value={overrideStatus} onChange={(e) => setOverrideStatus(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-2 py-1.5 text-[12px] focus:outline-none">
                           <option value="">Select status…</option>
                           {ALL_STATUSES.filter((s) => s !== viewing.status).map((s) => <option key={s} value={s}>{s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</option>)}
                         </select>
@@ -358,7 +358,7 @@ export default function OrdersPage() {
                           value={overrideNote}
                           onChange={(e) => setOverrideNote(e.target.value)}
                           placeholder="Reason for override (required)"
-                          className="w-full border-2 border-black bg-white px-2 py-1.5 text-[12px] focus:outline-none"
+                          className="w-full border border-[#272930]/20 bg-white px-2 py-1.5 text-[12px] focus:outline-none"
                         />
                         <AdminBtn variant="danger" onClick={handleOverrideSubmit} className="w-full justify-center !py-2">Apply Override</AdminBtn>
                       </div>
@@ -366,7 +366,7 @@ export default function OrdersPage() {
                   </div>
 
                   {/* Payment */}
-                  <div className="border-2 border-black/12 p-4 space-y-2">
+                  <div className="border border-[#272930]/20/12 p-4 space-y-2">
                     <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Payment</p>
                     <p className="text-[13px] text-black">{viewing.paymentMethod}</p>
                     <p className={`text-[12px] font-bold ${viewing.paymentStatus === 'Paid' ? 'text-[#2E6B34]' : viewing.paymentStatus === 'Refunded' ? 'text-[#6B46C1]' : viewing.paymentStatus === 'Failed' ? 'text-[#B3261E]' : 'text-[#8A6B00]'}`}>
@@ -380,7 +380,7 @@ export default function OrdersPage() {
                   </div>
 
                   {/* Delivery */}
-                  <div className="border-2 border-black/12 p-4 space-y-3">
+                  <div className="border border-[#272930]/20/12 p-4 space-y-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Delivery</p>
 
                     {viewing.pathao?.consignment_id ? (
@@ -389,7 +389,7 @@ export default function OrdersPage() {
                         <p className="mt-1">Status: {viewing.pathao.order_status}</p>
                       </div>
                     ) : viewing.trackingReference ? (
-                      <div className="border-2 border-black/20 bg-black/[0.02] p-3 text-[12px] text-black">
+                      <div className="border border-[#272930]/20/20 bg-black/[0.02] p-3 text-[12px] text-black">
                         Manual tracking reference: <strong className="font-mono">{viewing.trackingReference}</strong>
                       </div>
                     ) : (
@@ -402,7 +402,7 @@ export default function OrdersPage() {
                             value={manualTracking}
                             onChange={(e) => setManualTracking(e.target.value)}
                             placeholder="Or enter tracking ref manually"
-                            className="flex-1 border-2 border-black/20 bg-white px-2 py-1.5 text-[12px] focus:outline-none"
+                            className="flex-1 border border-[#272930]/20/20 bg-white px-2 py-1.5 text-[12px] focus:outline-none"
                           />
                           <AdminBtn variant="ghost" onClick={() => handleAttachManualTracking(viewing.orderId)} className="!px-3">Attach</AdminBtn>
                         </div>
@@ -432,7 +432,7 @@ export default function OrdersPage() {
                     const hasBilling = Boolean(billingName || billingPhone || billingAddress || billingCity);
 
                     return (
-                      <div className="border-2 border-black/12 p-4 space-y-2">
+                      <div className="border border-[#272930]/20/12 p-4 space-y-2">
                         <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Customer</p>
 
                         {customerName && <p className="font-bold text-black">{customerName}</p>}
@@ -483,7 +483,7 @@ export default function OrdersPage() {
                   })()}
 
                   {/* Items */}
-                  <div className="border-2 border-black/12 p-4 space-y-3">
+                  <div className="border border-[#272930]/20/12 p-4 space-y-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Order Items</p>
                     {viewing.items.map((item) => {
                       const sizeVal = item.sizeLabel || item.size;
@@ -508,17 +508,17 @@ export default function OrdersPage() {
                   </div>
 
                   {/* Summary */}
-                  <div className="space-y-2 border-t-2 border-black/12 pt-4">
+                  <div className="space-y-2 border-t border-[#272930]/20/12 pt-4">
                     <div className="flex justify-between text-[12px] text-black/60"><span>Subtotal</span><span>৳{(viewing.subtotal || viewing.total || 0).toLocaleString()}</span></div>
                     {viewing.discountTotal > 0 && <div className="flex justify-between text-[12px] text-black/60"><span>Discount {viewing.couponCode && `(${viewing.couponCode})`}</span><span>−৳{viewing.discountTotal.toLocaleString()}</span></div>}
                     <div className="flex justify-between text-[12px] text-black/60"><span>Shipping</span><span>৳{(viewing.shippingCost || 0).toLocaleString()}</span></div>
-                    <div className="flex justify-between border-t-2 border-black pt-2 font-bold text-black"><span>Total</span><span>৳{(viewing.total || viewing.grandTotal || 0).toLocaleString()}</span></div>
+                    <div className="flex justify-between border-t border-[#272930]/20 pt-2 font-bold text-black"><span>Total</span><span>৳{(viewing.total || viewing.grandTotal || 0).toLocaleString()}</span></div>
                   </div>
 
                   {/* Status history — FR-020 acceptance criterion: attributed + visible */}
                   <div>
                     <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Status History</p>
-                    <div className="space-y-2 border-l-2 border-black/15 pl-4">
+                    <div className="space-y-2 border-l border-[#272930]/20 pl-4">
                       {viewing.statusHistory.map((h, i) => (
                         <div key={i} className="relative">
                           <div className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-black" />

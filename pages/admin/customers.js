@@ -116,7 +116,7 @@ export default function CustomersPage() {
           />
 
           {/* Quick Segment Tabs */}
-          <div className="flex border-2 border-black bg-white shadow-[2px_2px_0px_0px_#272930] self-start sm:self-auto">
+          <div className="flex border border-[#272930]/20 bg-white shadow-[2px_2px_0px_0px_#272930] self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setFilterType('all')}
@@ -154,7 +154,7 @@ export default function CustomersPage() {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-40 font-medium"
+            className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-40 font-medium"
           >
             <option value="all">All Types</option>
             <option value="registered">Registered</option>
@@ -164,7 +164,7 @@ export default function CustomersPage() {
             <select
               value={filterVerified}
               onChange={(e) => setFilterVerified(e.target.value)}
-              className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-36 font-medium"
+              className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-36 font-medium"
             >
               <option value="all">All Statuses</option>
               <option value="verified">Verified</option>
@@ -174,7 +174,7 @@ export default function CustomersPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-44 font-medium"
+            className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-44 font-medium"
           >
             <option value="newest">Newest First</option>
             <option value="orders">Most Orders</option>
@@ -193,7 +193,7 @@ export default function CustomersPage() {
                 <Td>
                   <div className="flex items-center gap-3">
                     <div
-                      className={`flex h-9 w-9 items-center justify-center overflow-hidden border-2 border-black text-[11px] font-bold uppercase ${
+                      className={`flex h-9 w-9 items-center justify-center overflow-hidden border border-[#272930]/20 text-[11px] font-bold uppercase ${
                         c.isGuest ? 'bg-purple-900 text-[#FFD400]' : 'bg-black text-white'
                       }`}
                     >
@@ -246,7 +246,7 @@ export default function CustomersPage() {
         {viewing && (
           <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
             <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-              <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
                 <div>
                   <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Customer Profile</h3>
                   <div className="mt-0.5 flex items-center gap-2">
@@ -264,7 +264,7 @@ export default function CustomersPage() {
               <div className="flex-1 space-y-6 p-6">
                 <div className="flex items-center gap-4">
                   <div
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border-2 border-black text-xl font-bold uppercase ${
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-[#272930]/20 text-xl font-bold uppercase ${
                       viewing.isGuest ? 'bg-purple-900 text-[#FFD400]' : 'bg-black text-white'
                     }`}
                   >
@@ -317,7 +317,7 @@ export default function CustomersPage() {
                       value: new Date(viewing.joined).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
                     },
                   ].map((s) => (
-                    <div key={s.label} className="border-2 border-black/12 p-3 text-center">
+                    <div key={s.label} className="border border-[#272930]/20/12 p-3 text-center">
                       <p className="font-bold text-black">{s.value}</p>
                       <p className="text-[9px] uppercase tracking-[0.15em] text-black/50">{s.label}</p>
                     </div>
@@ -334,7 +334,7 @@ export default function CustomersPage() {
                   ) : (
                     <div className="space-y-2">
                       {viewing.addresses.map((a, i) => (
-                        <div key={i} className="border-2 border-black/12 p-3">
+                        <div key={i} className="border border-[#272930]/20/12 p-3">
                           <div className="mb-1 flex items-center justify-between">
                             <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-black">{a.label}</span>
                             {a.isDefault && <span className="border border-black px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-black">Default</span>}
@@ -364,7 +364,7 @@ export default function CustomersPage() {
                   ) : (
                     <div className="space-y-3">
                       {viewing.orders.map((o) => (
-                        <div key={o.orderId} className="flex items-center justify-between gap-2 border-2 border-black/12 p-3">
+                        <div key={o.orderId} className="flex items-center justify-between gap-2 border border-[#272930]/20/12 p-3">
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <Link

@@ -180,13 +180,13 @@ export default function PoliciesAdminPage() {
       <div className="mx-auto max-w-4xl space-y-6">
         <AdminPageHeader title="Policies & FAQs" subtitle="Legal content, FAQ entries, and the About page" />
 
-        <div className="flex gap-0 overflow-x-auto border-b-2 border-black">
+        <div className="flex gap-0 overflow-x-auto border-b border-[#272930]/20">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
               className={`whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
-                activeTab === t ? 'border-b-2 border-black bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
+                activeTab === t ? 'border-b border-[#272930]/20 bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
               }`}
               style={activeTab === t ? { marginBottom: '-2px' } : {}}
             >
@@ -204,7 +204,7 @@ export default function PoliciesAdminPage() {
                   key={p.id}
                   onClick={() => setActivePolicyId(p.id)}
                   className={`flex w-full items-center justify-between border-2 px-3 py-2.5 text-left text-[12px] font-bold transition ${
-                    activePolicyId === p.id ? 'border-black bg-black text-white' : 'border-black/15 text-black hover:border-black'
+                    activePolicyId === p.id ? 'border-black bg-black text-white' : 'border-black/15 text-black hover:border-[#272930]'
                   }`}
                 >
                   {p.title}
@@ -226,7 +226,7 @@ export default function PoliciesAdminPage() {
                 <AdminField label="Content">
                   <AdminTextarea value={activePolicy.content} onChange={(e) => updateActivePolicy('content', e.target.value)} rows={12} />
                 </AdminField>
-                <div className="flex justify-end border-t-2 border-black/10 pt-4">
+                <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
                   <AdminBtn onClick={handleSavePolicy}><Save size={13} strokeWidth={1.75} /> Save Policy</AdminBtn>
                 </div>
               </AdminCard>
@@ -244,7 +244,7 @@ export default function PoliciesAdminPage() {
 
             <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center py-3">
               <div className="flex-1"><AdminSearch value={faqSearch} onChange={(e) => setFaqSearch(e.target.value)} placeholder="Search FAQs…" /></div>
-              <select value={faqCategoryFilter} onChange={(e) => setFaqCategoryFilter(e.target.value)} className="border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
+              <select value={faqCategoryFilter} onChange={(e) => setFaqCategoryFilter(e.target.value)} className="border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
                 <option value="all">All Categories</option>
                 {FAQ_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
@@ -288,7 +288,7 @@ export default function PoliciesAdminPage() {
             <AdminField label="Subtitle"><AdminInput value={about.subtitle} onChange={(e) => setAbout({ ...about, subtitle: e.target.value })} /></AdminField>
             <AdminField label="Body"><AdminTextarea value={about.body} onChange={(e) => setAbout({ ...about, body: e.target.value })} rows={4} /></AdminField>
             <AdminField label="Mission Statement"><AdminTextarea value={about.missionStatement} onChange={(e) => setAbout({ ...about, missionStatement: e.target.value })} rows={2} /></AdminField>
-            <div className="flex justify-end border-t-2 border-black/10 pt-4">
+            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
               <AdminBtn onClick={handleSaveAbout}><Save size={13} strokeWidth={1.75} /> Save About Page</AdminBtn>
             </div>
           </AdminCard>
@@ -297,8 +297,8 @@ export default function PoliciesAdminPage() {
         {/* FAQ Form Modal */}
         {showFaqForm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md bg-white border-2 border-black">
-              <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+            <div className="w-full max-w-md bg-white border border-[#272930]/20">
+              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingFaqId ? 'Edit FAQ' : 'New FAQ'}</h3>
                 <button onClick={() => setShowFaqForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
               </div>
@@ -310,7 +310,7 @@ export default function PoliciesAdminPage() {
                   <AdminTextarea value={faqForm.answer} onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })} rows={4} />
                 </AdminField>
                 <AdminField label="Category">
-                  <select value={faqForm.category} onChange={(e) => setFaqForm({ ...faqForm, category: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                  <select value={faqForm.category} onChange={(e) => setFaqForm({ ...faqForm, category: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
                     {FAQ_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </AdminField>
@@ -318,7 +318,7 @@ export default function PoliciesAdminPage() {
                   <input type="checkbox" checked={faqForm.isActive} onChange={(e) => setFaqForm({ ...faqForm, isActive: e.target.checked })} className="accent-black" />
                   <span className="text-[11px] uppercase tracking-[0.1em] text-black">Active (visible on FAQ page)</span>
                 </label>
-                <div className="flex justify-end gap-3 border-t-2 border-black/10 pt-4">
+                <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
                   <AdminBtn variant="ghost" onClick={() => setShowFaqForm(false)}>Cancel</AdminBtn>
                   <AdminBtn onClick={handleSaveFaq}>{editingFaqId ? 'Save Changes' : 'Create FAQ'}</AdminBtn>
                 </div>

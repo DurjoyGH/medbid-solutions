@@ -41,7 +41,7 @@ export default async function handler(req, res) {
     if (body.name) { product.name = body.name.trim(); if (!body.slug) product.slug = slugify(body.name); }
     if (body.slug) product.slug = body.slug;
 
-    ['price', 'salePrice', 'weight', 'description', 'shortDescription', 'materials', 'care', 'specifications',
+    ['price', 'salePrice', 'weight', 'description', 'shortDescription', 'materials', 'care', 'specifications', 'benefits', 'useCases',
       'sizeGuide', 'estimatedDelivery', 'shippingNotice', 'returnPolicy', 'colors', 'status', 'isNew', 'isBestSeller']
       .forEach((f) => { if (body[f] !== undefined) product[f] = body[f]; });
 

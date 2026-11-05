@@ -83,7 +83,7 @@ export default function WishlistPage() {
           {isLoading ? (
             <LoadingState text="Loading wishlist…" className="py-24" />
           ) : isEmpty ? (
-            <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-black/20 mt-10">
+            <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-[#272930]/20 mt-10">
               <Heart size={48} strokeWidth={1} className="text-black/25" />
               <h2 className="mt-6 font-['Archivo'] font-extrabold uppercase text-2xl text-black">
                 Your wishlist is empty
@@ -100,7 +100,7 @@ export default function WishlistPage() {
             </div>
           ) : (
             <div className="mt-10">
-              <div className="flex flex-col items-start gap-3 border-b-2 border-black pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
+              <div className="flex flex-col items-start gap-3 border-b border-[#272930]/20 pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
                 <p className="text-sm text-black/60 font-mono">
                   {items.length} {items.length === 1 ? 'item' : 'items'} saved
                 </p>

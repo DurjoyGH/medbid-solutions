@@ -39,25 +39,25 @@ export default function ProductInfo({ product }) {
 
   return (
     <div className="flex flex-col">
-      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-black/50">{brandName}</p>
-      <h1 className="mt-2 font-['Archivo'] font-extrabold text-3xl text-black md:text-4xl">
+      <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.1em] text-black/50">{brandName}</p>
+      <h1 className="mt-1.5 sm:mt-2 font-['Archivo'] font-extrabold text-2xl sm:text-3xl md:text-4xl text-black leading-tight">
         {product.name}
       </h1>
 
       {(product.isNew || product.isBestSeller || isOutOfStock || product.status === 'Sold Out') && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center gap-2">
           {(isOutOfStock || product.status === 'Sold Out') && <ProductBadge label="Sold Out" variant="sale" />}
           {product.isNew && !(isOutOfStock || product.status === 'Sold Out') && <ProductBadge label="New Arrival" variant="new" />}
           {product.isBestSeller && !(isOutOfStock || product.status === 'Sold Out') && <ProductBadge label="Best Seller" variant="sale" />}
         </div>
       )}
 
-      <div className="mt-4">
+      <div className="mt-3 sm:mt-4">
         <ProductPrice price={product.price} salePrice={product.salePrice} />
       </div>
 
       <p
-        className={`mt-2 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.05em] ${
+        className={`mt-2 flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.05em] ${
           isOutOfStock ? 'text-black/50' : 'text-[#8A6B00]'
         }`}
       >
@@ -65,7 +65,7 @@ export default function ProductInfo({ product }) {
         {stockLabel}
       </p>
 
-      <div className="mt-5 text-sm leading-relaxed text-black/70">
+      <div className="mt-4 sm:mt-5 text-xs sm:text-sm leading-relaxed text-black/70">
         {Array.isArray(product.shortDescription) ? (
           <div className="space-y-1.5">
             {product.shortDescription.map((line, i) => <p key={i}>{line}</p>)}
@@ -76,8 +76,8 @@ export default function ProductInfo({ product }) {
       </div>
 
       {selection.hasColors && (
-        <div className="mt-6">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
+        <div className="mt-5 sm:mt-6">
+          <p className="mb-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
             Color {colorLabel && <span className="text-black">— {colorLabel}</span>}
           </p>
           <ProductColorSelector
@@ -89,7 +89,7 @@ export default function ProductInfo({ product }) {
       )}
 
       {selection.hasSizes && (
-        <div className="mt-6">
+        <div className="mt-5 sm:mt-6">
           <ProductSizeSelector
             sizes={selection.validSizes}
             selectedSize={selection.selectedSize}
@@ -98,7 +98,7 @@ export default function ProductInfo({ product }) {
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center gap-2.5">
+      <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
         <QuantitySelector
           quantity={selection.quantity}
           onIncrement={selection.increment}
@@ -107,40 +107,42 @@ export default function ProductInfo({ product }) {
         <AddToCartSection product={product} selection={selection} />
       </div>
 
-      <dl className="mt-8 space-y-2 border-t border-[#272930]/20 pt-6 font-mono text-sm text-black/80">
+      <dl className="mt-6 sm:mt-8 space-y-2 border-t border-[#272930]/20 pt-5 sm:pt-6 font-mono text-xs sm:text-sm text-black/80">
         <div className="flex justify-between gap-4">
           <dt>SKU</dt>
-          <dd>{product.sku}</dd>
+          <dd className="text-right break-all">{product.sku}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>Category</dt>
-          <dd>{rootCategoryName || '—'}</dd>
+          <dd className="text-right">{rootCategoryName || '—'}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>Product Type</dt>
-          <dd>{typeName || '—'}</dd>
+          <dd className="text-right">{typeName || '—'}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt>Tags</dt>
-          <dd className="text-right">{tags.join(', ') || '—'}</dd>
+          <dd className="text-right break-words">{tags.join(', ') || '—'}</dd>
         </div>
       </dl>
 
-      <div className="mt-6 space-y-3 border-t border-[#272930]/20 pt-6 text-sm text-black/80">
-        <p className="flex items-center gap-2">
-          <Truck size={16} strokeWidth={1.75} /> {product.estimatedDelivery}
+      <div className="mt-5 sm:mt-6 space-y-2.5 sm:space-y-3 border-t border-[#272930]/20 pt-5 sm:pt-6 text-xs sm:text-sm text-black/80">
+        <p className="flex items-start gap-2">
+          <Truck size={16} strokeWidth={1.75} className="shrink-0 mt-0.5" /> 
+          <span>{product.estimatedDelivery}</span>
         </p>
-        <p className="flex items-center gap-2">
-          <ShieldCheck size={16} strokeWidth={1.75} /> Secure checkout. Your information is protected.
+        <p className="flex items-start gap-2">
+          <ShieldCheck size={16} strokeWidth={1.75} className="shrink-0 mt-0.5" /> 
+          <span>Secure checkout. Your information is protected.</span>
         </p>
         <p className="text-black/60">{product.shippingNotice}</p>
       </div>
 
-      <div className="mt-6 flex flex-col gap-2 border-t border-[#272930]/20 pt-6">
-        <p className="text-[11px] text-black/50 font-mono uppercase tracking-[0.1em]">Love this product? Share it with friends.</p>
+      <div className="mt-5 sm:mt-6 flex flex-col gap-2 border-t border-[#272930]/20 pt-5 sm:pt-6">
+        <p className="text-[10px] sm:text-[11px] text-black/50 font-mono uppercase tracking-[0.1em]">Love this product? Share it with friends.</p>
         <button
           onClick={handleShare}
-          className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/70 transition hover:text-black w-fit"
+          className="flex items-center gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-black/70 transition hover:text-black w-fit"
         >
           <Share2 size={14} strokeWidth={1.75} /> Share this product
         </button>

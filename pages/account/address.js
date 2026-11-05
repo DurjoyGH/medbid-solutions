@@ -102,7 +102,7 @@ export default function ManageAddressPage() {
     </Head>
     <AccountLayout>
       <div className="space-y-6">
-        <div className="flex flex-col items-start gap-4 border-b-2 border-black pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
+        <div className="flex flex-col items-start gap-4 border-b border-[#272930]/20 pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
           <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">
             Manage Addresses
           </h1>

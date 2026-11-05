@@ -159,11 +159,11 @@ export default function BlogAdminPage() {
 
           <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search posts…" /></div>
-            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
+            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
               <option value="all">All Categories</option>
               {blogCategories.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-40">
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-40">
               <option value="all">All Statuses</option>
               <option value="Published">Published</option>
               <option value="Draft">Draft</option>
@@ -178,7 +178,7 @@ export default function BlogAdminPage() {
                 <tr key={p.id} className="transition hover:bg-black/[0.02]">
                   <Td>
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-14 shrink-0 overflow-hidden border-2 border-black bg-[#F5F5F5]">
+                      <div className="h-10 w-14 shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
                         {p.coverImage && <img src={p.coverImage} alt={p.title} className="h-full w-full object-cover" />}
                       </div>
                       <span className="max-w-xs truncate font-bold text-black">{p.title}</span>
@@ -218,7 +218,7 @@ export default function BlogAdminPage() {
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-col gap-4 border-b-2 border-black pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-[#272930]/20 pb-5 sm:flex-row sm:items-center sm:justify-between">
           <button onClick={() => setView('list')} className="flex w-fit items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black/60 hover:text-black">
             <ArrowLeft size={13} strokeWidth={1.75} /> Back to Blog
           </button>
@@ -238,13 +238,13 @@ export default function BlogAdminPage() {
             />
           </AdminField>
           <AdminField label="URL Slug">
-            <div className="border-2 border-black/15 bg-black/[0.02] px-3 py-2.5 font-mono text-[13px] text-black/60">
+            <div className="border border-[#272930]/20/15 bg-black/[0.02] px-3 py-2.5 font-mono text-[13px] text-black/60">
               /read-into/{form.slug || 'auto-generated-from-title'}
             </div>
           </AdminField>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AdminField label="Category">
-              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
                 {blogCategories.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </AdminField>
@@ -262,7 +262,7 @@ export default function BlogAdminPage() {
 
         <AdminCard className="space-y-4">
           <SectionTitle>Cover Image</SectionTitle>
-          <div className="group relative aspect-video max-w-md overflow-hidden border-2 border-black bg-[#F5F5F5]">
+          <div className="group relative aspect-video max-w-md overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
             {form.coverImage ? (
               <>
                 <img src={form.coverImage} alt="Cover" className="h-full w-full object-cover" />
@@ -289,7 +289,7 @@ export default function BlogAdminPage() {
             <AdminBtn variant="ghost" onClick={addSection}><Plus size={12} strokeWidth={2} /> Add Section</AdminBtn>
           </div>
           {form.sections.map((section, idx) => (
-            <div key={idx} className="relative border-2 border-black/12 bg-[#F5F5F5] p-5">
+            <div key={idx} className="relative border border-[#272930]/20/12 bg-[#F5F5F5] p-5">
               {form.sections.length > 1 && (
                 <button onClick={() => removeSection(idx)} className="absolute right-3 top-3 text-black/40 hover:text-[#B3261E]">
                   <Trash2 size={14} strokeWidth={1.75} />
@@ -304,7 +304,7 @@ export default function BlogAdminPage() {
                     <AdminTextarea value={section.content} onChange={(e) => updateSection(idx, 'content', e.target.value)} rows={5} placeholder="Paragraph text…" />
                   </AdminField>
                 </div>
-                <div className="group relative aspect-[3/4] overflow-hidden border-2 border-black bg-white">
+                <div className="group relative aspect-[3/4] overflow-hidden border border-[#272930]/20 bg-white">
                   {section.image ? (
                     <>
                       <img src={section.image} alt="" className="h-full w-full object-cover" />
@@ -345,7 +345,7 @@ export default function BlogAdminPage() {
           </AdminField>
         </AdminCard>
 
-        <div className="flex flex-col gap-3 border-t-2 border-black pt-5 sm:flex-row sm:justify-end">
+        <div className="flex flex-col gap-3 border-t border-[#272930]/20 pt-5 sm:flex-row sm:justify-end">
           <AdminBtn variant="ghost" onClick={() => setView('list')} className="justify-center">Cancel</AdminBtn>
           <AdminBtn variant="ghost" onClick={() => handleSave(false)} className="justify-center">Save as Draft</AdminBtn>
           <AdminBtn onClick={() => handleSave(true)} className="justify-center">Publish</AdminBtn>

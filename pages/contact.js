@@ -90,7 +90,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="bg-white p-8 md:p-12 border-2 border-black">
+            <div className="bg-white p-8 md:p-12 border border-[#272930]/20">
               <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
                 <AuthInput
                   label={<>Full Name <span className="text-[#B3261E]">*</span></>}

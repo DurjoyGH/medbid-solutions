@@ -107,7 +107,7 @@ export default function AdminDashboard() {
             <Link
               key={link.label}
               href={link.href}
-              className="flex flex-col items-center justify-center gap-2 border-2 border-black bg-white py-5 text-center transition hover:bg-black hover:text-white"
+              className="flex flex-col items-center justify-center gap-2 border border-[#272930]/20 bg-white py-5 text-center transition hover:bg-black hover:text-white"
             >
               <Icon size={18} strokeWidth={1.75} />
               <span className="text-[10px] font-bold uppercase tracking-[0.12em]">{link.label}</span>

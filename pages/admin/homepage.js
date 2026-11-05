@@ -105,13 +105,13 @@ export default function HomepageAdminPage() {
       <div className="mx-auto max-w-5xl space-y-6">
         <AdminPageHeader title="Homepage & Banners" subtitle="Manage editable homepage sections" />
 
-        <div className="flex gap-0 overflow-x-auto border-b-2 border-black">
+        <div className="flex gap-0 overflow-x-auto border-b border-[#272930]/20">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
               className={`whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
-                activeTab === t ? 'border-b-2 border-black bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
+                activeTab === t ? 'border-b border-[#272930]/20 bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
               }`}
               style={activeTab === t ? { marginBottom: '-2px' } : {}}
             >
@@ -131,7 +131,7 @@ export default function HomepageAdminPage() {
                 placeholder="e.g. Free delivery inside Dhaka on orders over ৳2,000"
               />
             </AdminField>
-            <div className="flex justify-end border-t-2 border-black/10 pt-4">
+            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
               <AdminBtn onClick={() => handleSave('announcement', announcement)}><Save size={13} strokeWidth={1.75} /> Save Announcement</AdminBtn>
             </div>
           </AdminCard>
@@ -215,8 +215,8 @@ export default function HomepageAdminPage() {
 
             <div className="space-y-4">
               {categories.map((cat, idx) => (
-                <div key={cat.id} className="flex gap-4 border-2 border-black/12 bg-white p-4 sm:gap-5">
-                  <div className="group relative aspect-[3/4] w-28 shrink-0 overflow-hidden border-2 border-black bg-[#F5F5F5]">
+                <div key={cat.id} className="flex gap-4 border border-[#272930]/20/12 bg-white p-4 sm:gap-5">
+                  <div className="group relative aspect-[3/4] w-28 shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
                     {cat.image && <img src={cat.image} alt={cat.title} className="h-full w-full object-cover" />}
                     <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
                       <label className="cursor-pointer bg-white p-2 text-black shadow-sm">
@@ -246,7 +246,7 @@ export default function HomepageAdminPage() {
               ))}
             </div>
 
-            <div className="flex justify-end border-t-2 border-black/10 pt-4">
+            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
               <AdminBtn onClick={() => handleSave('categories', categories)}><Save size={13} strokeWidth={1.75} /> Save Categories</AdminBtn>
             </div>
           </AdminCard>
@@ -266,8 +266,8 @@ export default function HomepageAdminPage() {
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.15em] text-black">Panel Images</p>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 {promo.panels.map((panel, idx) => (
-                  <div key={panel.id} className="border-2 border-black/12 bg-white p-4">
-                    <div className="group relative mb-3 aspect-[3/4] overflow-hidden border-2 border-black bg-[#F5F5F5]">
+                  <div key={panel.id} className="border border-[#272930]/20/12 bg-white p-4">
+                    <div className="group relative mb-3 aspect-[3/4] overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
                       {panel.image && <img src={panel.image} alt={panel.alt} className="h-full w-full object-cover" />}
                       <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
                         <label className="cursor-pointer bg-white px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-black shadow-sm">
@@ -284,7 +284,7 @@ export default function HomepageAdminPage() {
               </div>
             </div>
 
-            <div className="flex justify-end border-t-2 border-black/10 pt-4">
+            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
               <AdminBtn onClick={() => handleSave('deals-promo', promo)}><Save size={13} strokeWidth={1.75} /> Save Deals Promo</AdminBtn>
             </div>
           </AdminCard>
@@ -298,8 +298,8 @@ export default function HomepageAdminPage() {
               {trustBadges.map((badge, idx) => {
                 const IconComp = ICON_OPTIONS.find((o) => o.id === badge.icon)?.icon || ShieldCheck;
                 return (
-                  <div key={badge.id} className="flex gap-3 border-2 border-black/12 bg-white p-4 sm:gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-black">
+                  <div key={badge.id} className="flex gap-3 border border-[#272930]/20/12 bg-white p-4 sm:gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[#272930]/20">
                       <IconComp size={20} strokeWidth={1.75} />
                     </div>
                     <div className="flex-1 space-y-3 min-w-0">
@@ -307,7 +307,7 @@ export default function HomepageAdminPage() {
                         <select
                           value={badge.icon}
                           onChange={(e) => setTrustBadges(trustBadges.map((b, i) => (i === idx ? { ...b, icon: e.target.value } : b)))}
-                          className="border-2 border-black bg-white px-2 py-2 text-[12px] focus:outline-none"
+                          className="border border-[#272930]/20 bg-white px-2 py-2 text-[12px] focus:outline-none"
                         >
                           {ICON_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                         </select>
@@ -321,7 +321,7 @@ export default function HomepageAdminPage() {
             </div>
             <p className="text-[10px] text-black/40">Fixed at 4 badges to match the homepage's 4-column grid layout.</p>
 
-            <div className="flex justify-end border-t-2 border-black/10 pt-4">
+            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
               <AdminBtn onClick={() => handleSave('trust-badges', trustBadges)}><Save size={13} strokeWidth={1.75} /> Save Trust Badges</AdminBtn>
             </div>
           </AdminCard>
@@ -330,7 +330,7 @@ export default function HomepageAdminPage() {
         {/* ---------------- Auto-Generated Sections (read-only) ---------------- */}
         {activeTab === 'auto-generated' && (
           <div className="space-y-6">
-            <div className="border-2 border-dashed border-black/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
+            <div className="border-2 border-dashed border-[#272930]/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
               These four homepage sections aren&apos;t independently-curated content — they&apos;re computed live from your
               catalog, so there&apos;s nothing to edit here directly. This is a preview of what&apos;s currently showing.
             </div>
@@ -346,7 +346,7 @@ export default function HomepageAdminPage() {
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {autoGen.bestSellers.map((p) => (
-                  <div key={p.id} className="border-2 border-black/12 p-2">
+                  <div key={p.id} className="border border-[#272930]/20/12 p-2">
                     <div className="aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
                       {p.images?.[0] ? <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover" /> : null}
                     </div>
@@ -367,7 +367,7 @@ export default function HomepageAdminPage() {
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {autoGen.newArrivals.map((p) => (
-                  <div key={p.id} className="border-2 border-black/12 p-2">
+                  <div key={p.id} className="border border-[#272930]/20/12 p-2">
                     <div className="aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
                       {p.images?.[0] ? <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover" /> : null}
                     </div>
@@ -388,7 +388,7 @@ export default function HomepageAdminPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {autoGen.brands.map((b) => (
-                  <span key={b.id} className="border-2 border-black/15 px-3 py-1.5 text-[11px] font-bold text-black/70">{b.name}</span>
+                  <span key={b.id} className="border border-[#272930]/20/15 px-3 py-1.5 text-[11px] font-bold text-black/70">{b.name}</span>
                 ))}
               </div>
             </AdminCard>

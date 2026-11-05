@@ -83,7 +83,7 @@ function OrderRow({ order}) {
       </button>
 
       {isOpen && (
-        <div className="border-t-2 border-black px-5 py-5">
+        <div className="border-t border-[#272930]/20 px-5 py-5">
           <div className="space-y-4">
             {order.items.map((item) => (
               <div key={item._id} className="flex items-start gap-4">
@@ -110,7 +110,7 @@ function OrderRow({ order}) {
             ))}
           </div>
 
-          <div className="mt-5 flex flex-col items-stretch gap-3 border-t-2 border-black/10 pt-5 sm:flex-row sm:items-center sm:flex-wrap">
+          <div className="mt-5 flex flex-col items-stretch gap-3 border-t border-[#272930]/20 pt-5 sm:flex-row sm:items-center sm:flex-wrap">
             {order.status === 'Delivered' && (
               <Link
                 href={`/account/orders/${order.orderId}/return`}
@@ -194,13 +194,13 @@ export default function OrdersPage() {
     </Head>
     <AccountLayout>
       <div className="space-y-6">
-        <div className="border-b-2 border-black pb-5">
+        <div className="border-b border-[#272930]/20 pb-5">
           <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">My Orders</h1>
           <p className="mt-1 text-sm text-black/60">{orders.length} orders placed</p>
         </div>
 
         {orders.length === 0 ? (
-          <div className="py-16 text-center border-2 border-dashed border-black/20">
+          <div className="py-16 text-center border-2 border-dashed border-[#272930]/20">
             <p className="text-sm text-black/60">You haven&apos;t placed any orders yet.</p>
             <Link
               href="/shop"

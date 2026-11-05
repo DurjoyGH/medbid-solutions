@@ -76,7 +76,7 @@ export default function RequestReturnPage() {
   if (!order) {
     return (
       <AccountLayout>
-        <div className="border-2 border-dashed border-black/20 py-16 text-center">
+        <div className="border-2 border-dashed border-[#272930]/20 py-16 text-center">
           <p className="text-sm text-black/60">We couldn&apos;t find that order.</p>
           <Link href="/account/orders" className="mt-4 inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-black underline">
             Back to Orders
@@ -89,7 +89,7 @@ export default function RequestReturnPage() {
   if (order.status !== 'Delivered') {
     return (
       <AccountLayout>
-        <div className="border-2 border-black p-8 text-center">
+        <div className="border border-[#272930]/20 p-8 text-center">
           <p className="text-sm text-black/70">
             Returns can only be requested for orders that have been delivered. This order is currently marked as{' '}
             <strong>{order.status}</strong>.
@@ -107,7 +107,7 @@ export default function RequestReturnPage() {
       <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <AccountLayout>
-        <div className="flex flex-col items-center border-2 border-black p-10 text-center">
+        <div className="flex flex-col items-center border border-[#272930]/20 p-10 text-center">
           <CheckCircle2 size={40} strokeWidth={1.5} className="text-black" />
           <h1 className="mt-5 font-['Archivo'] font-extrabold uppercase text-2xl text-black">
             Return Request Submitted
@@ -116,7 +116,7 @@ export default function RequestReturnPage() {
             Your request for order <span className="font-mono font-bold text-black">{order.orderId}</span> is now
             pending review. We&apos;ll notify you by email once an administrator has made a decision.
           </p>
-          <Link href="/account/orders" className="mt-8 border-2 border-black px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-black hover:text-white">
+          <Link href="/account/orders" className="mt-8 border border-[#272930]/20 px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-black hover:text-white">
             Back to Orders
           </Link>
         </div>
@@ -130,7 +130,7 @@ export default function RequestReturnPage() {
     <Head><meta name="robots" content="noindex, nofollow" /></Head>
     <AccountLayout>
       <div className="space-y-6">
-        <div className="border-b-2 border-black pb-5">
+        <div className="border-b border-[#272930]/20 pb-5">
           <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">
             Request a Return
           </h1>

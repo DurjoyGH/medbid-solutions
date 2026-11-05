@@ -221,7 +221,7 @@ export function AdminLoading({ text = "Loading..." }) {
     <div className="flex h-[60vh] w-full flex-col items-center justify-center gap-4">
       {/* Top Shape */}
       <div className="relative flex h-16 w-16 items-center justify-center">
-        <div className="absolute inset-0 animate-[spin_3s_linear_infinite] border-4 border-black" />
+        <div className="absolute inset-0 animate-[spin_3s_linear_infinite] border-4 border-[#272930]" />
         <div className="absolute inset-2 animate-[spin_1.5s_linear_reverse_infinite] border-4 border-[#FFD400] bg-black" />
         <div className="absolute h-2 w-2 animate-pulse bg-[#FFD400]" />
       </div>

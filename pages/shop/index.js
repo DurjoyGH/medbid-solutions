@@ -33,7 +33,7 @@ export default function ShopPage() {
       <Head><title>{filters.deals ? "Today's Deals | MedBid Solutions" : 'Shop All Products | MedBid Solutions'}</title></Head>
       <ProductPageLayout title={filters.deals ? "Today's Deals" : 'Shop All'} breadcrumb={filters.deals ? 'Home / Deals' : 'Home / Shop'} resultCount={total}>
         {filters.deals && (
-          <div className="mx-auto mb-8 flex max-w-[1440px] items-center justify-between gap-3 border-2 border-black bg-[#FFD400] px-5 py-3.5">
+          <div className="mx-auto mb-8 flex max-w-[1440px] items-center justify-between gap-3 border border-[#272930]/20 bg-[#FFD400] px-5 py-3.5">
             <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-black"><Tag size={14} strokeWidth={1.75} /> Showing {total} products currently on sale</p>
             <button onClick={toggleDealsOnly} className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black underline hover:no-underline"><X size={13} strokeWidth={2} /> Clear</button>
           </div>
@@ -56,7 +56,7 @@ export default function ShopPage() {
           </div>
 
           <div className="flex-1">
-            <div className="mb-8 flex items-center justify-between border-b-2 border-black/10 pb-4">
+            <div className="mb-8 flex items-center justify-between border-b border-[#272930]/20 pb-4">
               <p className="text-sm text-black/60">{loading ? 'Loading...' : `${total} Products`}</p>
               <SortDropdown value={sortBy} onChange={setSortBy} />
             </div>

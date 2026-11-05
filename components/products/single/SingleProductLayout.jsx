@@ -10,10 +10,10 @@ export default function SingleProductLayout({ breadcrumbItems = [], children, re
 
       <Navbar />
 
-      <main className="px-6 py-10 pt-32 lg:px-10">
+      <main className="px-4 sm:px-6 py-6 sm:py-10 pt-24 sm:pt-28 lg:pt-32 lg:px-10">
         <div className="mx-auto max-w-[1440px]">
           <ProductBreadcrumb items={breadcrumbItems} />
-          <div className="mt-8">{children}</div>
+          <div className="mt-6 sm:mt-8">{children}</div>
         </div>
       </main>
 

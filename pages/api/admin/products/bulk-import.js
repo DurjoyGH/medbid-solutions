@@ -44,6 +44,7 @@ export default async function handler(req, res) {
         shortDescription: row.shortDescription || '', description: row.description || '',
         materials: row.materials || '', colors: row.colors || [],
         care: row.care || [], specifications: row.specifications || [],
+        benefits: row.benefits || [], useCases: row.useCases || [],
         status: 'Draft',
       });
 

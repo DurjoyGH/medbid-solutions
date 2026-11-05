@@ -26,10 +26,22 @@ const emptyForm = {
   rootCategoryId: '', categoryId: '', brandId: '',
   price: '', salePrice: '',
   description: '', shortDescription: '', materials: '', care: '', specifications: '',
+  benefits: '', useCases: '',
   sizeGuide: { headers: ['Option', 'Details'], rows: [['', '']], tips: '' },
   estimatedDelivery: DEFAULT_ESTIMATED_DELIVERY, shippingNotice: DEFAULT_SHIPPING_NOTICE, returnPolicy: DEFAULT_RETURN_POLICY,
   status: 'Active', colors: [], sizes: [], hasSizes: true, baseQuantity: 0, images: [], isNew: false, isBestSeller: false,
 };
+
+const WIZARD_STEPS = [
+  { id: 1, label: 'Basic Info', icon: '📝' },
+  { id: 2, label: 'Category', icon: '🏷️' },
+  { id: 3, label: 'Variants', icon: '🎨' },
+  { id: 4, label: 'Details', icon: '📄' },
+  { id: 5, label: 'Benefits', icon: '✨' },
+  { id: 6, label: 'Size Guide', icon: '📏' },
+  { id: 7, label: 'Shipping', icon: '🚚' },
+  { id: 8, label: 'Media', icon: '🖼️' },
+];
 
 // NOTE: `categoryId` sent to the backend is always the LEAF/subcategory's
 // real _id (e.g. "Audio") — rootCategory is derived server-side from its
@@ -55,6 +67,7 @@ export default function ProductsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [viewingProduct, setViewingProduct] = useState(null);
   const [viewingStats, setViewingStats] = useState(null);
+  const [currentStep, setCurrentStep] = useState(1);
 
   const [colorInput, setColorInput] = useState('');
   const [colorSuggestions, setColorSuggestions] = useState([]);
@@ -96,7 +109,7 @@ export default function ProductsPage() {
     }
   };
 
-  const openNew = () => { setForm(emptyForm); setEditingId(null); setShowForm(true); };
+  const openNew = () => { setForm(emptyForm); setEditingId(null); setCurrentStep(1); setShowForm(true); };
 
   const openEdit = async (p) => {
     try {
@@ -120,10 +133,13 @@ export default function ProductsPage() {
         materials: Array.isArray(product.materials) ? product.materials.join('\n') : (product.materials || ''),
         care: Array.isArray(product.care) ? product.care.join('\n') : '',
         specifications: Array.isArray(product.specifications) ? product.specifications.join('\n') : '',
+        benefits: Array.isArray(product.benefits) ? product.benefits.join('\n') : (product.benefits || ''),
+        useCases: Array.isArray(product.useCases) ? product.useCases.join('\n') : (product.useCases || ''),
         images: (product.images || []).map((img) => (typeof img === 'string' ? img : img.url)),
         sizeGuide: product.sizeGuide?.headers?.length > 0 ? product.sizeGuide : { headers: ['Option', 'Details'], rows: [['', '']], tips: '' },
       });
       setEditingId(product._id);
+      setCurrentStep(1);
       setShowForm(true);
     } catch (err) {
       console.error(err);
@@ -157,6 +173,8 @@ export default function ProductsPage() {
       materials: typeof form.materials === 'string' ? form.materials.split('\n').filter(Boolean) : form.materials,
       care: typeof form.care === 'string' ? form.care.split('\n').filter(Boolean) : form.care,
       specifications: typeof form.specifications === 'string' ? form.specifications.split('\n').filter(Boolean) : form.specifications,
+      benefits: typeof form.benefits === 'string' ? form.benefits.split('\n').filter(Boolean) : form.benefits,
+      useCases: typeof form.useCases === 'string' ? form.useCases.split('\n').filter(Boolean) : form.useCases,
       sizeGuide: form.sizeGuide, estimatedDelivery: form.estimatedDelivery, shippingNotice: form.shippingNotice, returnPolicy: form.returnPolicy,
       colors: form.colors, images: form.images, status: form.status, isNew: form.isNew, isBestSeller: form.isBestSeller,
       sizes: form.hasSizes ? form.sizes : [{ size: 'No Size', quantity: form.baseQuantity }],
@@ -239,6 +257,24 @@ export default function ProductsPage() {
 
   const currentStockStatus = computeStockStatus(form.hasSizes ? form.sizes : [{ quantity: form.baseQuantity }]);
 
+  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, WIZARD_STEPS.length));
+  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
+  const goToStep = (step) => setCurrentStep(step);
+  const handleNext = () => {
+    if (!canProceedFromStep(currentStep)) {
+      return toast.error(currentStep === 1 ? 'Name, SKU and Price are required.' : 'Please select a category, type and brand.');
+    }
+    nextStep();
+  };
+
+  const canProceedFromStep = (step) => {
+    switch (step) {
+      case 1: return form.name && form.sku && form.price;
+      case 2: return form.categoryId && form.brandId;
+      default: return true;
+    }
+  };
+
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
@@ -261,7 +297,7 @@ export default function ProductsPage() {
                 <tr key={p._id} className="hover:bg-black/[0.02] transition">
                   <Td>
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 shrink-0 overflow-hidden border-2 border-black bg-[#F5F5F5]">
+                      <div className="h-10 w-10 shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
                         {p.images?.[0] ? <img src={typeof p.images[0] === 'string' ? p.images[0] : p.images[0].url} alt={p.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center"><ImageOff size={14} className="text-black/25" /></div>}
                       </div>
                       <span className="font-bold text-black">{p.name}</span>
@@ -286,7 +322,7 @@ export default function ProductsPage() {
             {totalPages > 1 && (
               <div className="mt-4 flex justify-center gap-1">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button key={page} onClick={() => setCurrentPage(page)} className={`flex h-8 w-8 items-center justify-center border-2 text-[11px] ${currentPage === page ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-black'}`}>{page}</button>
+                  <button key={page} onClick={() => setCurrentPage(page)} className={`flex h-8 w-8 items-center justify-center border-2 text-[11px] ${currentPage === page ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-[#272930]'}`}>{page}</button>
                 ))}
               </div>
             )}
@@ -296,13 +332,30 @@ export default function ProductsPage() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
-          <div className="w-full max-w-4xl bg-white mb-20 border-2 border-black shadow-xl">
-            <div className="flex items-center justify-between border-b-2 border-black bg-white px-6 py-4">
+          <div className="w-full max-w-4xl bg-white mb-20 border border-[#272930]/20 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#272930]/20 bg-white px-6 py-4">
               <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingId ? 'Edit Product' : 'Add New Product'}</h3>
               <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
             </div>
-
+            <div className="border-b border-[#272930]/20 bg-[#F5F5F5] px-4 py-4 sm:px-6">
+              <ol className="flex items-center gap-1 overflow-x-auto theme-scrollbar">
+                {WIZARD_STEPS.map((s, i) => {
+                  const done = currentStep > s.id;
+                  const active = currentStep === s.id;
+                  return (
+                    <li key={s.id} className="flex items-center">
+                      <button type="button" onClick={() => goToStep(s.id)} disabled={s.id > currentStep && !(editingId)} className={`flex items-center gap-2 border-2 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] transition ${active ? 'border-black bg-black text-white' : done ? 'border-black bg-white text-black' : 'border-black/20 bg-white text-black/50'} ${s.id > currentStep && !editingId ? 'cursor-not-allowed' : 'hover:border-black'}`}>
+                        <span>{done ? '✓' : s.icon}</span><span className="whitespace-nowrap">{s.label}</span>
+                      </button>
+                      {i < WIZARD_STEPS.length - 1 && <span className={`mx-1 h-0.5 w-3 shrink-0 ${done ? 'bg-black' : 'bg-black/20'}`} />}
+                    </li>
+                  );
+                })}
+              </ol>
+              <p className="mt-2 text-[11px] text-black/50">Step {currentStep} of {WIZARD_STEPS.length}</p>
+            </div>
             <div className="space-y-8 p-6 lg:p-8">
+              {currentStep === 1 && (
               <div>
                 <SectionTitle>Basic Information</SectionTitle>
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -315,7 +368,7 @@ export default function ProductsPage() {
                   <AdminField label="Price (৳)" required><AdminInput type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></AdminField>
                   <AdminField label="Sale Price (৳)"><AdminInput type="number" value={form.salePrice} onChange={(e) => setForm({ ...form, salePrice: e.target.value })} placeholder="Leave blank if no sale" /></AdminField>
                   <AdminField label="Status">
-                    <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                    <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
                       <option value="Active">Active</option>
                       <option value="Draft">Draft</option>
                       {form.status === 'Coming Soon' && <option value="Coming Soon" disabled>Coming Soon</option>}
@@ -324,7 +377,7 @@ export default function ProductsPage() {
                     </select>
                   </AdminField>
                   <AdminField label="Stock Status (auto-calculated)">
-                    <div className={`flex h-[42px] items-center border-2 border-black/15 bg-black/[0.02] px-3 text-[13px] font-bold ${currentStockStatus === 'out-of-stock' ? 'text-[#B3261E]' : currentStockStatus === 'low-stock' ? 'text-[#8A6B00]' : 'text-[#2E6B34]'}`}>
+                    <div className={`flex h-[42px] items-center border border-[#272930]/20/15 bg-black/[0.02] px-3 text-[13px] font-bold ${currentStockStatus === 'out-of-stock' ? 'text-[#B3261E]' : currentStockStatus === 'low-stock' ? 'text-[#8A6B00]' : 'text-[#2E6B34]'}`}>
                       {currentStockStatus === 'in-stock' ? 'In Stock' : currentStockStatus === 'low-stock' ? 'Low Stock' : 'Out of Stock'}
                     </div>
                   </AdminField>
@@ -334,7 +387,8 @@ export default function ProductsPage() {
                   <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} className="accent-black" /><span className="text-[11px] uppercase tracking-[0.1em] text-black">Best Seller</span></label>
                 </div>
               </div>
-
+              )}
+              {currentStep === 2 && (
               <div>
                 <SectionTitle>Taxonomy</SectionTitle>
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -342,27 +396,28 @@ export default function ProductsPage() {
                     <select
                       value={form.rootCategoryId}
                       onChange={(e) => setForm({ ...form, rootCategoryId: e.target.value, categoryId: subcategoriesOf(e.target.value)[0]?._id || '' })}
-                      className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none"
+                      className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none"
                     >
                       <option value="">Select category</option>
                       {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
                     </select>
                   </AdminField>
                   <AdminField label="Type (Subcategory)" required>
-                    <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} disabled={!form.rootCategoryId} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none disabled:opacity-50">
+                    <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} disabled={!form.rootCategoryId} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none disabled:opacity-50">
                       <option value="">Select type</option>
                       {subcategoriesOf(form.rootCategoryId).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}
                     </select>
                   </AdminField>
                   <AdminField label="Brand" required>
-                    <select value={form.brandId} onChange={(e) => setForm({ ...form, brandId: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                    <select value={form.brandId} onChange={(e) => setForm({ ...form, brandId: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
                       <option value="">Select brand</option>
                       {brands.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
                     </select>
                   </AdminField>
                 </div>
               </div>
-
+              )}
+              {currentStep === 3 && (
               <div>
                 <SectionTitle>Variants (Colors & Sizes)</SectionTitle>
                 <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -371,7 +426,7 @@ export default function ProductsPage() {
                       <div className="relative">
                         <AdminInput value={colorInput} onChange={handleColorInputChange} placeholder="Type a color (e.g. Teal)..." />
                         {colorSuggestions.length > 0 && (
-                          <div className="absolute top-full left-0 z-50 mt-1 w-full border-2 border-black bg-white shadow-lg">
+                          <div className="absolute top-full left-0 z-50 mt-1 w-full border border-[#272930]/20 bg-white shadow-lg">
                             {colorSuggestions.map((item) => (
                               <div key={item.hex + item.name} onClick={() => handleAddColor(item)} className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-black/5">
                                 <div className="h-4 w-4 rounded-full border border-black/20" style={{ backgroundColor: item.hex }} /><span className="text-[12px] text-black">{item.name}</span>
@@ -382,7 +437,7 @@ export default function ProductsPage() {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {form.colors.map((cName) => (
-                          <div key={cName} className="flex items-center gap-2 border-2 border-black/20 bg-black/[0.02] px-2 py-1 pr-1">
+                          <div key={cName} className="flex items-center gap-2 border border-[#272930]/20/20 bg-black/[0.02] px-2 py-1 pr-1">
                             <div className="h-3 w-3 rounded-full border border-black/20" style={{ backgroundColor: getHex(cName) }} />
                             <span className="text-[11px] uppercase tracking-[0.05em] text-black">{cName}</span>
                             <button type="button" onClick={() => handleRemoveColor(cName)} className="ml-1 text-black/50 hover:text-[#B3261E]"><X size={12} /></button>
@@ -406,7 +461,7 @@ export default function ProductsPage() {
                       </div>
 
                       {!form.hasSizes ? (
-                        <div className="flex items-center gap-2 border-2 border-black/15 bg-white px-3 py-2 w-full sm:w-1/2">
+                        <div className="flex items-center gap-2 border border-[#272930]/20/15 bg-white px-3 py-2 w-full sm:w-1/2">
                           <span className="w-20 text-[11px] font-bold uppercase tracking-[0.05em] text-black">Quantity</span>
                           <input type="number" value={form.baseQuantity} onChange={(e) => setForm({ ...form, baseQuantity: parseInt(e.target.value) || 0 })} className="w-full text-[13px] text-black focus:outline-none" min="0" />
                         </div>
@@ -414,13 +469,13 @@ export default function ProductsPage() {
                         <>
                           <div className="flex flex-wrap gap-2">
                             {['Standard', 'Small', 'Medium', 'Large', 'XL'].map((s) => (
-                              <button key={s} type="button" onClick={() => toggleSize(s)} className={`border-2 px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition ${form.sizes.some((x) => x.size === s) ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-black'}`}>{s}</button>
+                              <button key={s} type="button" onClick={() => toggleSize(s)} className={`border-2 px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition ${form.sizes.some((x) => x.size === s) ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-[#272930]'}`}>{s}</button>
                             ))}
                           </div>
                           {form.sizes.length > 0 && (
                             <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
                               {form.sizes.map((obj) => (
-                                <div key={obj.size} className="flex items-center gap-2 border-2 border-black/15 bg-white px-3 py-2">
+                                <div key={obj.size} className="flex items-center gap-2 border border-[#272930]/20/15 bg-white px-3 py-2">
                                   <span className="w-16 truncate text-[11px] font-bold uppercase tracking-[0.05em] text-black">{obj.size}</span>
                                   <input type="number" value={obj.quantity} onChange={(e) => updateSizeQuantity(obj.size, e.target.value)} className="w-full text-[13px] text-black focus:outline-none" min="0" />
                                 </div>
@@ -433,7 +488,8 @@ export default function ProductsPage() {
                   </AdminField>
                 </div>
               </div>
-
+              )}
+              {currentStep === 4 && (
               <div>
                 <SectionTitle>Product Details</SectionTitle>
                 <div className="mt-4 space-y-4">
@@ -446,10 +502,25 @@ export default function ProductsPage() {
                   </div>
                 </div>
               </div>
-
+              )}
+              {currentStep === 5 && (
+              <div>
+                <SectionTitle>Benefits & Use Cases</SectionTitle>
+                <p className="mt-2 text-[12px] text-black/50">Shown on the product page. Enter one item per line.</p>
+                <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <AdminField label="Benefits (one per line)">
+                    <AdminTextarea value={form.benefits} onChange={(e) => setForm({ ...form, benefits: e.target.value })} rows={6} placeholder={'e.g. 30-hour battery life\nActive noise cancellation'} />
+                  </AdminField>
+                  <AdminField label="Use Cases (one per line)">
+                    <AdminTextarea value={form.useCases} onChange={(e) => setForm({ ...form, useCases: e.target.value })} rows={6} placeholder={'e.g. Daily commute\nOffice & remote work'} />
+                  </AdminField>
+                </div>
+              </div>
+              )}
+              {currentStep === 6 && (
               <div>
                 <SectionTitle>Product-Specific Size / Spec Guide</SectionTitle>
-                <div className="mt-4 border-2 border-black/15 bg-white p-4">
+                <div className="mt-4 border border-[#272930]/20/15 bg-white p-4">
                   <div className="overflow-x-auto pb-4 theme-scrollbar">
                     <div className="min-w-max space-y-2">
                       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${form.sizeGuide.headers.length}, minmax(140px, 1fr)) 32px` }}>
@@ -476,7 +547,8 @@ export default function ProductsPage() {
                   <AdminField label="Tip / Note"><AdminTextarea value={form.sizeGuide.tips} onChange={(e) => setForm({ ...form, sizeGuide: { ...form.sizeGuide, tips: e.target.value } })} rows={2} /></AdminField>
                 </div>
               </div>
-
+              )}
+              {currentStep === 7 && (
               <div>
                 <SectionTitle>Shipping & Extras</SectionTitle>
                 <div className="mt-4 space-y-4">
@@ -487,12 +559,13 @@ export default function ProductsPage() {
                   <AdminField label="Return Policy"><AdminInput value={form.returnPolicy} onChange={(e) => setForm({ ...form, returnPolicy: e.target.value })} /></AdminField>
                 </div>
               </div>
-
+              )}
+              {currentStep === 8 && (
               <div>
                 <div className="flex items-center justify-between"><SectionTitle>Media (Max 10 images)</SectionTitle><span className="text-[11px] text-black/50">{form.images.length} / 10</span></div>
                 <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                   {form.images.map((img, idx) => (
-                    <div key={idx} className="group relative aspect-[3/4] border-2 border-black/15 bg-[#F5F5F5]">
+                    <div key={idx} className="group relative aspect-[3/4] border border-[#272930]/20/15 bg-[#F5F5F5]">
                       <img src={img} alt={`Product ${idx}`} className="h-full w-full object-cover" />
                       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
                         <button type="button" onClick={() => removeImage(idx)} className="rounded-full bg-white p-2 text-[#B3261E] transition hover:bg-black hover:text-white"><Trash2 size={16} /></button>
@@ -501,7 +574,7 @@ export default function ProductsPage() {
                     </div>
                   ))}
                   {form.images.length < 10 && (
-                    <label className={`relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-black/30 text-black/50 transition hover:border-black hover:bg-black/5 hover:text-black ${uploading ? 'pointer-events-none opacity-70' : ''}`}>
+                    <label className={`relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-black/30 text-black/50 transition hover:border-[#272930] hover:bg-black/5 hover:text-black ${uploading ? 'pointer-events-none opacity-70' : ''}`}>
                       {uploading ? (
                         <>
                           <span className="text-[10px] font-bold uppercase tracking-wide">{uploadProgress}%</span>
@@ -515,10 +588,15 @@ export default function ProductsPage() {
                   )}
                 </div>
               </div>
+              )}
 
-              <div className="-mx-6 mt-8 flex justify-end gap-3 border-t-2 border-black bg-white px-6 py-4 lg:-mx-8 lg:px-8">
+              <div className="-mx-6 mt-8 flex items-center justify-between gap-3 border-t border-[#272930]/20 bg-white px-6 py-4 lg:-mx-8 lg:px-8">
                 <AdminBtn variant="ghost" onClick={() => setShowForm(false)} disabled={isSaving}>Cancel</AdminBtn>
-                <AdminBtn onClick={handleSave} disabled={isSaving}>{isSaving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Product'}</AdminBtn>
+                <div className="flex gap-3">
+                  {currentStep > 1 && <AdminBtn variant="ghost" onClick={prevStep} disabled={isSaving}>← Back</AdminBtn>}
+                  {currentStep < WIZARD_STEPS.length && <AdminBtn onClick={handleNext}>Next →</AdminBtn>}
+                  {(currentStep === WIZARD_STEPS.length || editingId) && <AdminBtn onClick={handleSave} disabled={isSaving}>{isSaving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Product'}</AdminBtn>}
+                </div>
               </div>
             </div>
           </div>
@@ -528,7 +606,7 @@ export default function ProductsPage() {
       {viewingProduct && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
           <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
               <div><h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Inventory Details</h3><p className="font-mono text-sm font-bold text-black">{viewingProduct.sku}</p></div>
               <button onClick={() => setViewingProduct(null)} className="text-black/50 hover:text-black"><X size={20} /></button>
             </div>
@@ -536,13 +614,13 @@ export default function ProductsPage() {
               {!viewingStats ? <AdminLoading /> : (
                 <>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="border-2 border-black/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Total Added</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.totalAdded}</p></div>
-                    <div className="border-2 border-black/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Total Sold</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.totalSold}</p></div>
-                    <div className="border-2 border-black/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Current Stock</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.currentStock}</p></div>
-                    <div className="border-2 border-black/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Revenue Gen.</p><p className="mt-1 text-xl font-bold text-black">৳{viewingStats.totalRevenue.toLocaleString()}</p></div>
+                    <div className="border border-[#272930]/20/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Total Added</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.totalAdded}</p></div>
+                    <div className="border border-[#272930]/20/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Total Sold</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.totalSold}</p></div>
+                    <div className="border border-[#272930]/20/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Current Stock</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.currentStock}</p></div>
+                    <div className="border border-[#272930]/20/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Revenue Gen.</p><p className="mt-1 text-xl font-bold text-black">৳{viewingStats.totalRevenue.toLocaleString()}</p></div>
                   </div>
-                  <div className="border-2 border-black/15">
-                    <div className="border-b-2 border-black/15 bg-black/[0.03] px-4 py-2"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black">Size / Variant Breakdown</p></div>
+                  <div className="border border-[#272930]/20/15">
+                    <div className="border-b border-[#272930]/20/15 bg-black/[0.03] px-4 py-2"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black">Size / Variant Breakdown</p></div>
                     <div className="space-y-3 p-4">
                       {viewingStats.sizesStats.map((s) => (
                         <div key={s.size} className="flex items-center justify-between text-[12px] text-black">

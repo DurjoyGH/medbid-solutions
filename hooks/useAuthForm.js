@@ -51,8 +51,8 @@ export default function useAuthForm({ defaultValues, successMessage, redirectTo 
           const sessionData = await getSession();
           if (sessionData?.user?.role === 'admin') {
             router.push('/admin');
-          } else if (redirectTo) {
-            router.push(redirectTo);
+          } else {
+            router.push(redirectTo || '/account');
           }
         } catch (error) {
           toast.error('A connection error occurred. Please try again.');

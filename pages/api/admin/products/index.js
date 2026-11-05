@@ -75,6 +75,7 @@ export default async function handler(req, res) {
       price: body.price, salePrice: body.salePrice || null, weight: body.weight || null,
       description: body.description || [], shortDescription: body.shortDescription || [],
       materials: body.materials || [], care: body.care || [], specifications: body.specifications || [],
+      benefits: body.benefits || [], useCases: body.useCases || [],
       sizeGuide: body.sizeGuide || { headers: [], rows: [], tips: '' },
       estimatedDelivery: body.estimatedDelivery || '', shippingNotice: body.shippingNotice || '', returnPolicy: body.returnPolicy || '',
       colors: body.colors || [],

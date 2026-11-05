@@ -132,7 +132,7 @@ export default function ContactInquiriesPage() {
 
         <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email, or subject…" /></div>
-          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-44">
+          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-44">
             <option value="all">All Statuses</option>
             {INQUIRY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
@@ -164,7 +164,7 @@ export default function ContactInquiriesPage() {
         {viewing && (
           <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
             <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-              <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
                 <div>
                   <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Inquiry</h3>
                   <p className="font-mono text-sm font-bold text-black">{viewing.id}</p>
@@ -181,7 +181,7 @@ export default function ContactInquiriesPage() {
                         key={s}
                         onClick={() => handleStatusChange(viewing, s)}
                         className={`border-2 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] transition ${
-                          viewing.status === s ? 'border-black bg-black text-white' : 'border-black/20 text-black/60 hover:border-black hover:text-black'
+                          viewing.status === s ? 'border-[#272930] bg-[#272930] text-white' : 'border-black/20 text-black/60 hover:border-[#272930] hover:text-black'
                         }`}
                       >
                         {s}
@@ -190,7 +190,7 @@ export default function ContactInquiriesPage() {
                   </div>
                 </div>
 
-                <div className="border-2 border-black/12 p-4 space-y-2">
+                <div className="border border-[#272930]/20/12 p-4 space-y-2">
                   <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">From</p>
                   <p className="font-bold text-black">{viewing.name}</p>
                   <p className="flex items-center gap-1.5 text-[12px] text-black/60"><Mail size={12} strokeWidth={1.75} /> {viewing.email}</p>
@@ -210,7 +210,7 @@ export default function ContactInquiriesPage() {
                   <p className="text-[13px] text-black">{viewing.assignedTo || 'Unassigned'}</p>
                 </div>
 
-                <div className="border-2 border-black/12 p-4 space-y-2">
+                <div className="border border-[#272930]/20/12 p-4 space-y-2">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">{viewing.subject}</p>
                   <p className="text-[13px] leading-relaxed text-black/80">{viewing.message}</p>
                 </div>
@@ -220,7 +220,7 @@ export default function ContactInquiriesPage() {
                     <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Reply History</p>
                     <div className="space-y-2">
                       {viewing.replies.map((r, i) => (
-                        <div key={i} className="border-2 border-black bg-[#F5F5F5] p-3">
+                        <div key={i} className="border border-[#272930]/20 bg-[#F5F5F5] p-3">
                           <p className="text-[12px] leading-relaxed text-black">{r.message}</p>
                           <p className="mt-1.5 text-[10px] text-black/50">{r.by} — {new Date(r.at).toLocaleString()}</p>
                         </div>
@@ -230,14 +230,14 @@ export default function ContactInquiriesPage() {
                 )}
 
                 {viewing.status !== 'Resolved' && (
-                  <div className="space-y-2 border-t-2 border-black pt-4">
+                  <div className="space-y-2 border-t border-[#272930]/20 pt-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/70">Send Reply</p>
                     <textarea
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       rows={4}
                       placeholder={`Reply to ${viewing.name}…`}
-                      className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none resize-none"
+                      className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none resize-none"
                     />
                     <AdminBtn onClick={handleSendReply} disabled={isSending} className="w-full justify-center">
                       <Send size={13} strokeWidth={1.75} /> {isSending ? 'Sending…' : 'Send Reply'}

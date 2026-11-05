@@ -16,6 +16,7 @@ const UserSchema = new mongoose.Schema(
     resetToken: { type: String, select: false },
     resetTokenExpiry: { type: Date, select: false },
     autoLoginToken: { type: String, select: false },
+    autoLoginTokenExpiresAt: { type: Date, select: false },
 
     // FR-001: social login identity linking (Google/Facebook)
     oauthAccounts: [

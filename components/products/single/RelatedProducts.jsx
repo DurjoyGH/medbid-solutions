@@ -15,9 +15,9 @@ export default function RelatedProducts({ products = [] }) {
   if (!products.length) return null;
 
   return (
-    <section className="border-t border-[#272930]/20 px-6 py-16 lg:px-10">
+    <section className="border-t border-[#272930]/20 px-4 sm:px-6 py-12 sm:py-16 lg:px-10">
       <div className="mx-auto max-w-[1440px]">
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-baseline sm:justify-between">
+        <div className="flex flex-col items-start gap-3 sm:gap-4 sm:flex-row sm:items-baseline sm:justify-between">
           <SectionTitle eyebrow="Frequently Bought Together" />
           <div className="flex items-center gap-2">
             <CarouselArrow direction="prev" onClick={scrollPrev} disabled={!canScrollPrev} />
@@ -25,11 +25,11 @@ export default function RelatedProducts({ products = [] }) {
           </div>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-6 sm:mt-8">
           <div ref={emblaRef} className="overflow-hidden">
-            <div className="flex gap-6 pb-6 items-stretch">
+            <div className="flex gap-4 sm:gap-5 md:gap-6 pb-4 sm:pb-6 items-stretch">
             {products.map((product) => (
-              <div key={product._id ?? product.id} className="w-[220px] flex-shrink-0 md:w-[260px] flex">
+              <div key={product._id ?? product.id} className="w-[180px] sm:w-[220px] md:w-[260px] flex-shrink-0 flex">
                 <div className="w-full h-full">
                   <ProductCard product={product} onQuickView={setQuickViewProduct} />
                 </div>

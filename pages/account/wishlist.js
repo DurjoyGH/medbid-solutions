@@ -61,7 +61,7 @@ export default function AccountWishlistPage() {
      </Head>
     <AccountLayout>
       <div className="space-y-6">
-        <div className="flex flex-col items-start gap-4 border-b-2 border-black pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
+        <div className="flex flex-col items-start gap-4 border-b border-[#272930]/20 pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
           <div>
             <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">Wishlist</h1>
             {items.length > 0 && (
@@ -77,7 +77,7 @@ export default function AccountWishlistPage() {
         </div>
 
         {items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-black/20">
+          <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-[#272930]/20">
             <Heart size={40} strokeWidth={1} className="text-black/25" />
             <h2 className="mt-5 font-['Archivo'] font-extrabold uppercase text-xl text-black">Your wishlist is empty</h2>
             <p className="mt-2 text-sm text-black/60">Save what catches your eye and find it here whenever you&apos;re ready.</p>

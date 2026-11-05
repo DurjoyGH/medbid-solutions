@@ -55,7 +55,7 @@ export default function SettingsPage() {
     </Head>
     <AccountLayout>
       <div className="space-y-8">
-        <div className="border-b-2 border-black pb-5">
+        <div className="border-b border-[#272930]/20 pb-5">
           <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">Settings</h1>
         </div>
 

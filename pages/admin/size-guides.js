@@ -115,7 +115,7 @@ export default function SizeGuideTemplatesPage() {
           action={<AdminBtn onClick={openNew}><Plus size={13} strokeWidth={2} /> New Template</AdminBtn>}
         />
 
-        <div className="flex items-start gap-2.5 border-2 border-dashed border-black/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
+        <div className="flex items-start gap-2.5 border-2 border-dashed border-[#272930]/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
           <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
           <p>
             Templates are reusable starting points. Click <strong>Copy JSON</strong> on a template, then paste it into a
@@ -149,13 +149,13 @@ export default function SizeGuideTemplatesPage() {
                 </div>
 
                 {expandedId === t.id && (
-                  <div className="space-y-4 border-t-2 border-black/10 px-5 pb-5 pt-4">
+                  <div className="space-y-4 border-t border-[#272930]/20/10 px-5 pb-5 pt-4">
                     {t.description && <p className="text-[12px] text-black/70">{t.description}</p>}
 
-                    <div className="overflow-x-auto border-2 border-black/10">
+                    <div className="overflow-x-auto border border-[#272930]/20/10">
                       <table className="w-full text-left text-[13px]">
                         <thead>
-                          <tr className="border-b-2 border-black/10 bg-black/[0.02]">
+                          <tr className="border-b border-[#272930]/20/10 bg-black/[0.02]">
                             {t.headers.map((h, i) => (
                               <th key={i} className="px-3 py-2 text-[9px] font-bold uppercase tracking-[0.2em] text-black/50">{h}</th>
                             ))}
@@ -189,8 +189,8 @@ export default function SizeGuideTemplatesPage() {
         {/* Form Modal */}
         {showForm && (
           <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
-            <div className="w-full max-w-3xl bg-white border-2 border-black my-10">
-              <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+            <div className="w-full max-w-3xl bg-white border border-[#272930]/20 my-10">
+              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">
                   {editingId ? 'Edit Template' : 'New Template'}
                 </h3>
@@ -203,7 +203,7 @@ export default function SizeGuideTemplatesPage() {
                     <AdminInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Storage Capacity Comparison" />
                   </AdminField>
                   <AdminField label="Category Tag (optional)">
-                    <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none">
+                    <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none">
                       <option value="">No tag</option>
                       {CATEGORY_TAXONOMY.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}
                     </select>
@@ -254,7 +254,7 @@ export default function SizeGuideTemplatesPage() {
                   <AdminTextarea value={form.tips} onChange={(e) => setForm({ ...form, tips: e.target.value })} rows={2} placeholder="e.g. Choose the larger option if you expect to upgrade later…" />
                 </AdminField>
 
-                <div className="flex justify-end gap-3 border-t-2 border-black/10 pt-4">
+                <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
                   <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
                   <AdminBtn onClick={handleSave}>{editingId ? 'Save Changes' : 'Create Template'}</AdminBtn>
                 </div>

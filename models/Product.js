@@ -28,6 +28,8 @@ const ProductSchema = new mongoose.Schema(
     materials: [{ type: String }],
     care: [{ type: String }],
     specifications: [{ type: String }],
+    benefits: [{ type: String }],
+    useCases: [{ type: String }],
 
     // Per-product size/spec guide (NOT a shared per-category chart — a
     // laptop's storage comparison and a jacket's size chart share nothing).

@@ -163,7 +163,7 @@ export default function CategoriesPage() {
         {filtered.length === 0 ? (
           <EmptyState message="No categories found." />
         ) : (
-          <div className="border-2 border-black">
+          <div className="border border-[#272930]/20">
             <div className="grid grid-cols-[32px_28px_2fr_1.2fr_1fr_100px_110px] items-center gap-2 bg-black px-4 py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-white">
               <span /><span /><span>Name</span><span>Slug</span><span>Products</span><span>Status</span><span className="text-right">Actions</span>
             </div>
@@ -171,7 +171,7 @@ export default function CategoriesPage() {
             {filtered.map((cat) => {
               const isExpanded = expanded[cat._id];
               return (
-                <div key={cat._id} className="border-t-2 border-black/10">
+                <div key={cat._id} className="border-t border-[#272930]/20/10">
                   <div
                     draggable={!search}
                     onDragStart={() => setDraggedId(cat._id)}
@@ -228,8 +228,8 @@ export default function CategoriesPage() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white border-2 border-black">
-            <div className="flex items-center justify-between border-b-2 border-black px-6 py-4">
+          <div className="w-full max-w-md bg-white border border-[#272930]/20">
+            <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
               <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">
                 {formMode === 'category' ? (editingCategoryId ? 'Edit Category' : 'New Category') : (editingSubId ? 'Edit Subcategory' : 'New Subcategory')}
               </h3>
@@ -245,14 +245,14 @@ export default function CategoriesPage() {
                     <AdminTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
                   </AdminField>
                   <AdminField label="Status">
-                    <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border-2 border-black bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                    <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
                     </select>
                   </AdminField>
                 </>
               )}
-              <div className="flex justify-end gap-3 border-t-2 border-black/10 pt-4">
+              <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
                 <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
                 <AdminBtn onClick={handleSave}>{editingCategoryId || editingSubId ? 'Save Changes' : 'Create'}</AdminBtn>
               </div>

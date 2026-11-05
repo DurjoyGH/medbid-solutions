@@ -76,7 +76,7 @@ export default function TrackOrderPage() {
     </Head>
     <AccountLayout>
       <div className="space-y-8">
-        <div className="border-b-2 border-black pb-5">
+        <div className="border-b border-[#272930]/20 pb-5">
           <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">Track Order</h1>
           <p className="mt-1 text-sm text-black/60">Enter your order ID to track your shipment.</p>
         </div>
@@ -108,7 +108,7 @@ export default function TrackOrderPage() {
           {isLoading ? (
             <LoadingState text="Loading orders…" className="py-12" />
           ) : orders.length > 0 ? (
-            <div className="overflow-x-auto border-2 border-black">
+            <div className="overflow-x-auto border border-[#272930]/20">
               <table className="w-full text-left text-sm text-black">
                 <thead className="bg-black text-white text-[10px] font-bold uppercase tracking-[0.1em]">
                   <tr>
@@ -163,7 +163,7 @@ export default function TrackOrderPage() {
               </table>
 
               {totalPages > 1 && (
-                <div className="flex items-center justify-between border-t-2 border-black px-4 py-3 bg-black/2">
+                <div className="flex items-center justify-between border-t border-[#272930]/20 px-4 py-3 bg-black/2">
                   <span className="text-[11px] text-black/60">
                     Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, orders.length)} of {orders.length}
                   </span>
@@ -187,7 +187,7 @@ export default function TrackOrderPage() {
               )}
             </div>
           ) : (
-            <div className="border-2 border-dashed border-black/20 p-8 text-center">
+            <div className="border-2 border-dashed border-[#272930]/20 p-8 text-center">
               <p className="text-sm text-black/60">You have no orders yet.</p>
             </div>
           )}

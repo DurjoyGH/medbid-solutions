@@ -28,6 +28,22 @@ export default function ProductAccordion({ product }) {
         )}
       </ProductAccordionItem>
 
+      {product.benefits?.length > 0 && (
+        <ProductAccordionItem title="Benefits">
+          <ul className="list-disc space-y-1 pl-5">
+            {product.benefits.map((b, i) => <li key={i}>{b}</li>)}
+          </ul>
+        </ProductAccordionItem>
+      )}
+
+      {product.useCases?.length > 0 && (
+        <ProductAccordionItem title="Use Cases">
+          <ul className="list-disc space-y-1 pl-5">
+            {product.useCases.map((u, i) => <li key={i}>{u}</li>)}
+          </ul>
+        </ProductAccordionItem>
+      )}
+
       {hasDeliveryAndReturns && (
         <ProductAccordionItem title="Delivery & Returns">
           <ul className="list-disc space-y-2 pl-5">
@@ -65,7 +81,7 @@ export default function ProductAccordion({ product }) {
           <div className="overflow-x-auto pb-2 theme-scrollbar">
             <table className="w-full text-left min-w-[300px]">
               <thead>
-                <tr className="border-b-2 border-black">
+                <tr className="border-b border-[#272930]/20">
                   {product.sizeGuide.headers.map((h, i) => (
                     <th key={i} className="py-2 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-black/60">
                       {h}

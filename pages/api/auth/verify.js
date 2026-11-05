@@ -23,6 +23,7 @@ export default async function handler(req, res) {
 
   const autoLoginToken = crypto.randomBytes(32).toString('hex');
   user.autoLoginToken = autoLoginToken;
+  user.autoLoginTokenExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
   user.isVerified = true;
   user.verificationCode = undefined;
   user.verificationCodeExpiresAt = undefined;

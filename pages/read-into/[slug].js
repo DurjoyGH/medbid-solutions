@@ -87,7 +87,7 @@ export default function ReadIntoSinglePage({ post, relatedPosts }) {
         })}
 
         {post.closingText && (
-          <section className="mx-auto max-w-4xl px-6 py-16 text-center border-t-2 border-black">
+          <section className="mx-auto max-w-4xl px-6 py-16 text-center border-t border-[#272930]/20">
             <p className="font-['Archivo'] font-bold text-2xl md:text-3xl text-black leading-relaxed">
               {post.closingText}
             </p>
@@ -95,7 +95,7 @@ export default function ReadIntoSinglePage({ post, relatedPosts }) {
         )}
 
         {relatedPosts.length > 0 && (
-          <section className="mx-auto mt-10 max-w-[1440px] border-t-2 border-black px-6 pt-16 lg:px-10">
+          <section className="mx-auto mt-10 max-w-[1440px] border-t border-[#272930]/20 px-6 pt-16 lg:px-10">
             <h2 className="mb-10 text-center font-['Archivo'] font-extrabold uppercase text-2xl text-black">
               More From Guides &amp; Specs
             </h2>

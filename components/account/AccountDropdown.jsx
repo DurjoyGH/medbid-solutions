@@ -52,9 +52,8 @@ export default function AccountDropdown() {
 
   const handleSignOut = async () => {
     setIsOpen(false);
-    await signOut({ redirect: false });
     toast.success('Signed out successfully');
-    router.push('/');
+    await signOut({ callbackUrl: '/' });
   };
 
   const firstName = session?.user?.name ? session.user.name.split(' ')[0] : '';

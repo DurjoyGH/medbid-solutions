@@ -68,6 +68,8 @@ export default async function handler(req, res) {
           sizes: row.sizes ? row.sizes.split("|").map((s) => s.trim()) : [],
           care: row.care ? row.care.split("|").map((s) => s.trim()) : [],
           specifications: row.specifications ? row.specifications.split("|").map((s) => s.trim()) : [],
+          benefits: row.benefits ? row.benefits.split("|").map((s) => s.trim()) : [],
+          useCases: row.useCases ? row.useCases.split("|").map((s) => s.trim()) : [],
           images: [],
           status: "Draft",
           source: "bulk",

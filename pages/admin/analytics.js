@@ -137,7 +137,7 @@ export default function AnalyticsPage() {
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <SectionTitle>Sales Overview</SectionTitle>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap border-2 border-black">
+            <div className="flex flex-wrap border border-[#272930]/20">
               {PERIODS.map((p) => (
                 <button
                   key={p.id}

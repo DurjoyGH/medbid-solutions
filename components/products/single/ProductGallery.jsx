@@ -24,7 +24,7 @@ export default function ProductGallery({ images = [], alt }) {
   return (
     <div className="w-full">
       <div
-        className="relative aspect-square w-full max-h-[480px] overflow-hidden border border-[#272930]/20 bg-white mx-auto"
+        className="relative aspect-square w-full max-w-full sm:max-h-[400px] md:max-h-[450px] lg:max-h-[480px] overflow-hidden border border-[#272930]/20 bg-white mx-auto"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -35,7 +35,7 @@ export default function ProductGallery({ images = [], alt }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35, ease: 'easeInOut' }}
-            className="absolute inset-0 p-3 sm:p-5 flex items-center justify-center"
+            className="absolute inset-0 p-2 sm:p-3 md:p-4 lg:p-5 flex items-center justify-center"
           >
             <ProductImageZoom 
               src={images[activeIndex]} 
@@ -51,7 +51,7 @@ export default function ProductGallery({ images = [], alt }) {
               type="button"
               onClick={prev}
               aria-label="Previous image"
-              className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
+              className="absolute left-2 sm:left-3 top-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
             >
               <ChevronLeft size={18} strokeWidth={1.75} />
             </button>
@@ -59,7 +59,7 @@ export default function ProductGallery({ images = [], alt }) {
               type="button"
               onClick={next}
               aria-label="Next image"
-              className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
+              className="absolute right-2 sm:right-3 top-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
             >
               <ChevronRight size={18} strokeWidth={1.75} />
             </button>
@@ -68,7 +68,7 @@ export default function ProductGallery({ images = [], alt }) {
       </div>
 
       {images.length > 1 && (
-        <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+        <div className="mt-3 sm:mt-4 flex gap-2 sm:gap-3 overflow-x-auto pb-1 theme-scrollbar">
           {images.map((image, index) => (
             <ProductThumbnail
               key={`${image}-${index}`}

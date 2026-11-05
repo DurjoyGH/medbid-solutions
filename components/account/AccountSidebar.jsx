@@ -37,9 +37,8 @@ export default function AccountSidebar() {
   }, [session]);
 
   const handleSignOut = async () => {
-    await signOut({ redirect: false });
     toast.success('Signed out successfully');
-    router.push('/');
+    await signOut({ callbackUrl: '/' });
   };
 
   const active = NAV_ITEMS.find((item) =>
@@ -92,7 +91,7 @@ export default function AccountSidebar() {
               key={item.href}
               href={item.href}
               onClick={() => setIsMobileOpen(false)}
-              className={`flex items-center gap-3 border-b-2 border-black/10 px-5 py-4 text-[11px] font-bold uppercase tracking-[0.1em] transition last:border-b-0 ${
+              className={`flex items-center gap-3 border-b border-[#272930]/20/10 px-5 py-4 text-[11px] font-bold uppercase tracking-[0.1em] transition last:border-b-0 ${
                 isActive
                   ? 'bg-black text-[#FFD400]'
                   : 'text-black/70 hover:bg-black/5 hover:text-black'
@@ -107,7 +106,7 @@ export default function AccountSidebar() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full items-center gap-3 border-t-2 border-black px-5 py-4 text-[11px] font-bold uppercase tracking-[0.1em] text-black/70 transition hover:bg-black/5 hover:text-black"
+          className="flex w-full items-center gap-3 border-t border-[#272930]/20 px-5 py-4 text-[11px] font-bold uppercase tracking-[0.1em] text-black/70 transition hover:bg-black/5 hover:text-black"
         >
           <LogOut size={14} strokeWidth={1.75} />
           Logout

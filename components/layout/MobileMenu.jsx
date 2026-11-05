@@ -193,7 +193,7 @@ export default function MobileMenu({ isOpen, onClose, navLinks = defaultNavLinks
                   type="button"
                   onClick={() => {
                     onClose();
-                    signOut();
+                    signOut({ callbackUrl: '/' });
                   }}
                   className="font-sans text-left text-[11px] uppercase tracking-[0.2em] text-black/70 transition hover:text-black"
                 >

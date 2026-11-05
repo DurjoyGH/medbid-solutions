@@ -244,7 +244,7 @@ export default function AdminLayout({ children }) {
       )}
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-white border-b-2 border-black px-4 sm:px-5 h-[72px]">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-white border-b border-[#272930]/20 px-4 sm:px-5 h-[72px]">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               className="rounded p-1.5 text-black/60 transition hover:bg-black/5 hover:text-black md:hidden shrink-0"
@@ -271,7 +271,7 @@ export default function AdminLayout({ children }) {
 
             <Link
               href="/"
-              className="flex items-center justify-center border-2 border-black px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-black transition hover:bg-black hover:text-white sm:px-3"
+              className="flex items-center justify-center border border-[#272930]/20 px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-black transition hover:bg-black hover:text-white sm:px-3"
             >
               <span className="sm:hidden">Site</span>
               <span className="hidden sm:inline">← Back to Site</span>

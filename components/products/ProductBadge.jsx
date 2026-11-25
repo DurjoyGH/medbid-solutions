@@ -1,14 +1,11 @@
-export default function ProductBadge({ label, variant = 'sale', className = '' }) {
-  const variantClasses =
-    variant === 'sale'
-      ? 'bg-black text-white'
-      : 'border border-[#272930]/30 bg-[#FFD400] text-[#272930]';
+// components/products/ProductBadge.jsx
+const VARIANTS = {
+  new: 'bg-signal text-ink',
+  sale: 'bg-ink text-white',
+  muted: 'bg-white text-ink/70 ring-1 ring-inset ring-ink/15',
+  deal: 'bg-danger text-white',
+};
 
-  return (
-    <span
-      className={`inline-flex items-center px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.1em] ${variantClasses} ${className}`}
-    >
-      {label}
-    </span>
-  );
+export default function ProductBadge({ label, variant = 'sale', className = '' }) {
+  return <span className={`badge ${VARIANTS[variant] || VARIANTS.sale} ${className}`}>{label}</span>;
 }

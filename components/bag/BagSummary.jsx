@@ -1,59 +1,68 @@
 // components/bag/BagSummary.jsx
 import Link from 'next/link';
+import { ShieldCheck, Truck, Banknote } from 'lucide-react';
+import { formatPrice } from '@/utils/format';
+
+export function bagSubtotal(items) {
+  return items.reduce((sum, item) => sum + (item.salePrice ?? item.price) * item.quantity, 0);
+}
 
 export default function BagSummary({ items }) {
-  const subtotal = items.reduce((sum, item) => {
-    return sum + (item.salePrice ?? item.price) * item.quantity;
-  }, 0);
-
+  const subtotal = bagSubtotal(items);
+  const savings = items.reduce((sum, item) => sum + (item.salePrice ? (item.price - item.salePrice) * item.quantity : 0), 0);
   const total = subtotal;
 
   return (
-    <div className="border border-[#272930]/25 p-6 lg:p-8">
-      <h2 className="font-['Archivo'] font-extrabold uppercase text-xl text-black">
+    <section aria-labelledby="summary-heading" className="card p-5 sm:p-6">
+      <h2 id="summary-heading" className="font-display text-xl font-extrabold tracking-tight text-ink">
         Order Summary
       </h2>
 
-      <div className="mt-6 space-y-3 border-t border-[#272930]/15 pt-6 text-sm text-black font-mono">
+      <dl className="mt-5 space-y-3 text-sm">
         <div className="flex items-center justify-between">
-          <span className="text-black/60 font-sans">Subtotal</span>
-          <span>৳{subtotal.toLocaleString()}</span>
+          <dt className="text-ink/65">Subtotal</dt>
+          <dd className="price font-semibold text-ink">{formatPrice(subtotal)}</dd>
         </div>
-
-        <div className="flex items-start justify-between gap-4 text-[11px] uppercase tracking-[0.1em] text-black/50 font-sans">
-          <span className="flex-shrink-0">Shipping</span>
-          <span className="text-right">Calculated at checkout</span>
+        {savings > 0 ? (
+          <div className="flex items-center justify-between text-success">
+            <dt>You save</dt>
+            <dd className="price font-semibold">−{formatPrice(savings)}</dd>
+          </div>
+        ) : null}
+        <div className="flex items-start justify-between gap-4">
+          <dt className="text-ink/65">Shipping</dt>
+          <dd className="text-right text-ink/55">Calculated at checkout</dd>
         </div>
-
-        <div className="flex items-start justify-between gap-4 text-[11px] uppercase tracking-[0.1em] text-black/50 font-sans">
-          <span className="flex-shrink-0">Have a coupon?</span>
-          <span className="text-right">Apply at checkout</span>
+        <div className="flex items-start justify-between gap-4">
+          <dt className="text-ink/65">Have a coupon?</dt>
+          <dd className="text-right text-ink/55">Apply at checkout</dd>
         </div>
-
-        <div className="flex items-center justify-between border-t border-[#272930]/20 pt-4 text-base font-bold">
-          <span className="uppercase tracking-[0.1em] text-[11px] font-sans">Total</span>
-          <span className="text-xl">৳{total.toLocaleString()}</span>
+        <div className="flex items-baseline justify-between border-t border-ink/10 pt-4">
+          <dt className="font-semibold text-ink">Total</dt>
+          <dd className="price font-display text-2xl font-extrabold text-ink">{formatPrice(total)}</dd>
         </div>
-      </div>
+      </dl>
 
-      <div className="mt-6 flex flex-col gap-3">
-        <Link
-          href="/checkout"
-          className="block w-full bg-[#272930] py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
-        >
+      <div className="mt-6 flex flex-col gap-2.5">
+        <Link href="/checkout" className="btn btn-primary btn-lg btn-block">
           Proceed to Checkout
         </Link>
-        <Link
-          href="/shop"
-          className="block w-full border border-[#272930]/30 py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] transition hover:bg-[#272930] hover:text-white hover:border-[#272930]"
-        >
+        <Link href="/shop" className="btn btn-outline btn-block">
           Continue Shopping
         </Link>
       </div>
 
-      <p className="mt-5 text-center text-[10px] uppercase tracking-[0.1em] text-black/40">
-        Secure checkout · Multiple payment options · Cash on Delivery available
-      </p>
-    </div>
+      <ul className="mt-6 space-y-2.5 border-t border-ink/10 pt-5 text-[13px] text-ink/60">
+        <li className="flex items-center gap-2.5">
+          <ShieldCheck size={16} aria-hidden="true" className="shrink-0 text-ink" /> Secure checkout
+        </li>
+        <li className="flex items-center gap-2.5">
+          <Banknote size={16} aria-hidden="true" className="shrink-0 text-ink" /> Cash on Delivery available
+        </li>
+        <li className="flex items-center gap-2.5">
+          <Truck size={16} aria-hidden="true" className="shrink-0 text-ink" /> Multiple payment options
+        </li>
+      </ul>
+    </section>
   );
 }

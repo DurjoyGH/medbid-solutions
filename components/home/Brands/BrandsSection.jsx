@@ -1,60 +1,72 @@
 // components/home/Brands/BrandsSection.jsx
-'use client';
-
+// CSS marquee (no JS animation library); pauses on hover/focus and is static
+// under prefers-reduced-motion.
 import Link from 'next/link';
-import { useRef } from 'react';
-import { motion } from 'framer-motion';
-import SectionTitle from '../shared/SectionTitle';
+import SectionHeader from '@/components/ui/SectionHeader';
+
+function BrandTile({ brand, hidden }) {
+  return (
+    <li aria-hidden={hidden || undefined}>
+      <Link
+        href={`/shop?brand=${brand.slug}`}
+        tabIndex={hidden ? -1 : undefined}
+        className="group flex h-20 w-44 items-center justify-center rounded-xl border border-ink/10 bg-white px-5 transition-colors hover:border-ink/40"
+      >
+        {brand.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={brand.logo} alt={brand.name} width={136} height={48} loading="lazy" className="h-full max-h-12 w-full object-contain opacity-60 grayscale transition-[filter,opacity] group-hover:opacity-100 group-hover:grayscale-0" />
+        ) : (
+          <span className="text-center font-display text-[15px] font-extrabold tracking-tight text-ink/55 transition-colors group-hover:text-ink">{brand.name}</span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
 export default function BrandsSection({ brands = [] }) {
   if (!brands.length) return null;
-
-  // Ensure the ticker is wide enough to fill the screen to prevent animation snapping
-  const multiplier = Math.max(1, Math.ceil(12 / brands.length));
-  const baseArray = Array(multiplier).fill(brands).flat();
-  const ticker = [...baseArray, ...baseArray];
+  const multiplier = Math.max(1, Math.ceil(10 / brands.length));
+  const base = Array(multiplier).fill(brands).flat();
 
   return (
-    <section className="bg-[#F5F5F5] py-16 overflow-hidden">
-      <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
-        <div className="mx-auto max-w-xl">
-          <SectionTitle eyebrow="Trusted Brands" title="Shop by Brand" align="center" />
-        </div>
+    <section aria-labelledby="brands-heading" className="overflow-hidden bg-mist py-16 sm:py-20">
+      <div className="container-page">
+        <SectionHeader title={<span id="brands-heading">Shop by Brand</span>} description="Trusted brands, verified sellers." href="/shop" linkLabel="All products" />
       </div>
-
-      {/* Marquee wrapper — no side padding so cards bleed to viewport edges */}
-      <div className="relative mt-10">
-        {/* Left fade */}
-        <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-24 bg-gradient-to-r from-[#F5F5F5] to-transparent" />
-        {/* Right fade */}
-        <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-24 bg-gradient-to-l from-[#F5F5F5] to-transparent" />
-
-        <motion.div
-          className="flex gap-4"
-          animate={{ x: ['0%', '-50%'] }}
-          transition={{
-            duration: 28,
-            ease: 'linear',
-            repeat: Infinity,
-          }}
-          style={{ width: 'max-content' }}
-        >
-          {ticker.map((brand, i) => (
-            <Link
-              key={`${brand.id}-${i}`}
-              href={`/shop?brand=${brand.slug}`}
-              className="group flex h-20 w-[180px] flex-shrink-0 items-center justify-center border border-[#272930]/15 bg-white px-6 transition-colors duration-200 hover:border-[#FFD400] hover:bg-[#FFD400]/5"
-            >
-              {brand.logo ? (
-                <img src={brand.logo} alt={brand.name} className="h-full w-full object-contain p-2 grayscale opacity-50 transition-all duration-200 group-hover:grayscale-0 group-hover:opacity-100" />
-              ) : (
-                <span className="font-['Archivo'] font-extrabold text-sm tracking-[0.08em] text-black/50 transition-colors duration-200 group-hover:text-black text-center">
-                  {brand.name}
-                </span>
-              )}
-            </Link>
+      <div className="marquee group relative mt-10 flex [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+        <ul className="marquee-track flex shrink-0 gap-4 pr-4">
+          {base.map((brand, i) => (
+            <BrandTile key={`a-${brand.id}-${i}`} brand={brand} hidden={i >= brands.length} />
           ))}
-        </motion.div>
+        </ul>
+        <ul className="marquee-track flex shrink-0 gap-4 pr-4" aria-hidden="true">
+          {base.map((brand, i) => (
+            <BrandTile key={`b-${brand.id}-${i}`} brand={brand} hidden />
+          ))}
+        </ul>
       </div>
+      <style jsx>{`
+        .marquee-track {
+          animation: marquee 40s linear infinite;
+        }
+        .marquee:hover .marquee-track,
+        .marquee:focus-within .marquee-track {
+          animation-play-state: paused;
+        }
+        @keyframes marquee {
+          to {
+            transform: translateX(-100%);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .marquee-track {
+            animation: none;
+          }
+          .marquee {
+            overflow-x: auto;
+          }
+        }
+      `}</style>
     </section>
   );
 }

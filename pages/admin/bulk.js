@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import axios from 'axios';
 import {
   AdminPageHeader, AdminCard, AdminBtn, AdminField, SectionTitle, AdminTable, Td, AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -145,7 +146,7 @@ export default function BulkImportPage() {
     }
   };
 
-  if (loadingTaxonomy) return <AdminLoading />;
+  if (loadingTaxonomy) return <AdminLoading variant="form" />;
 
   return (
     <>
@@ -156,13 +157,13 @@ export default function BulkImportPage() {
         <AdminCard>
           <SectionTitle>1. Select Category for This Batch</SectionTitle>
           <AdminField label="Category" required>
-            <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setResult(null); setImportResult(null); }} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+            <AdminSelect value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setResult(null); setImportResult(null); }} className="w-full">
               <option value="">Select category</option>
               {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-            </select>
+            </AdminSelect>
           </AdminField>
           {selectedCategory && (
-            <p className="mt-3 border border-[#272930]/20 bg-[#F5F5F5] px-3 py-2 text-[12px] text-black">
+            <p className="mt-3 border border-ink/20 bg-mist px-3 py-2 text-[12px] text-black">
               Every row in this batch must use one of these types: <strong>{selectedCategory.subcategories.map((s) => s.name).join(', ')}</strong>
             </p>
           )}
@@ -179,9 +180,9 @@ export default function BulkImportPage() {
 
         <AdminCard>
           <SectionTitle>3. Upload CSV File</SectionTitle>
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-black/30 py-10 text-black/50 transition hover:border-[#272930] hover:bg-black/5 hover:text-black">
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-black/30 py-10 text-black/50 transition hover:border-ink hover:bg-black/5 hover:text-black">
             <Upload size={22} strokeWidth={1.75} />
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em]">{file ? file.name : 'Click to select CSV file'}</span>
+            <span className="text-[13px] font-semibold">{file ? file.name : 'Click to select CSV file'}</span>
             <input type="file" accept=".csv" className="hidden" onChange={(e) => { setFile(e.target.files[0]); setResult(null); setImportResult(null); }} />
           </label>
           <div className="mt-5 flex justify-end">
@@ -194,11 +195,11 @@ export default function BulkImportPage() {
             <AdminCard>
               <SectionTitle>Validation Result</SectionTitle>
               <div className="mb-4 flex gap-6">
-                <p className="flex items-center gap-2 text-[13px] text-[#2E6B34]"><CheckCircle2 size={15} strokeWidth={1.75} /> {result.validRows.length} valid</p>
-                <p className="flex items-center gap-2 text-[13px] text-[#B3261E]"><XCircle size={15} strokeWidth={1.75} /> {result.invalidRows.length} with errors</p>
+                <p className="flex items-center gap-2 text-[13px] text-success"><CheckCircle2 size={15} strokeWidth={1.75} /> {result.validRows.length} valid</p>
+                <p className="flex items-center gap-2 text-[13px] text-danger"><XCircle size={15} strokeWidth={1.75} /> {result.invalidRows.length} with errors</p>
               </div>
               {result.invalidRows.length > 0 && (
-                <div className="max-h-56 divide-y divide-black/10 overflow-y-auto border border-[#272930]/20/15">
+                <div className="max-h-56 divide-y divide-black/10 overflow-y-auto border border-ink/15">
                   {result.invalidRows.map((r) => (
                     <div key={r.row} className="px-3 py-2 text-[11px] text-black/70"><span className="font-bold text-black">Row {r.row}:</span> {r.errors.join('; ')}</div>
                   ))}
@@ -228,16 +229,16 @@ export default function BulkImportPage() {
               <AdminCard>
                 <SectionTitle>Import Result</SectionTitle>
                 <div className="mb-4 flex gap-6">
-                  <p className="flex items-center gap-2 text-[13px] text-[#2E6B34]"><CheckCircle2 size={15} strokeWidth={1.75} /> {importResult.created.length} created</p>
-                  <p className="flex items-center gap-2 text-[13px] text-[#B3261E]"><XCircle size={15} strokeWidth={1.75} /> {importResult.failed.length} failed</p>
+                  <p className="flex items-center gap-2 text-[13px] text-success"><CheckCircle2 size={15} strokeWidth={1.75} /> {importResult.created.length} created</p>
+                  <p className="flex items-center gap-2 text-[13px] text-danger"><XCircle size={15} strokeWidth={1.75} /> {importResult.failed.length} failed</p>
                 </div>
                 {importResult.failed.length > 0 && (
-                  <div className="max-h-56 divide-y divide-black/10 overflow-y-auto border border-[#272930]/20/15 mb-4">
+                  <div className="max-h-56 divide-y divide-black/10 overflow-y-auto border border-ink/15 mb-4">
                     {importResult.failed.map((f, i) => <div key={i} className="px-3 py-2 text-[11px] text-black/70"><span className="font-bold text-black">Row {f.row}:</span> {f.error}</div>)}
                   </div>
                 )}
-                <p className="flex items-start gap-2 border-2 border-dashed border-[#272930]/20 bg-white p-3 text-[11px] text-black/60">
-                  <AlertTriangle size={13} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
+                <p className="flex items-start gap-2 border-2 border-dashed border-ink/20 bg-white p-3 text-[11px] text-black/60">
+                  <AlertTriangle size={13} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-ochre" />
                   Imported products are saved as <strong className="mx-1">Draft</strong> — review and activate them from the Products page.
                 </p>
               </AdminCard>

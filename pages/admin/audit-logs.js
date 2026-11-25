@@ -9,7 +9,8 @@ import {
   Td,
   StatusBadge,
   EmptyState,
-  AdminLoading
+  AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -90,15 +91,16 @@ export default function AuditLogsPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <AdminPageHeader title="Audit Logs" subtitle={`${actionLogs.length} recorded actions, ${failedLoginCount} failed login attempts`} />
 
-        <div className="flex gap-0 overflow-x-auto border-b border-[#272930]/20">
+        <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink/10">
           {['login', 'actions'].map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
-              className={`whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
-                activeTab === t ? 'border-b border-[#272930]/20 bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
-              }`}
-              style={activeTab === t ? { marginBottom: '-2px' } : {}}
+              role="tab"
+              aria-selected={activeTab === t}
+              className={`relative h-11 whitespace-nowrap px-4 text-[14px] font-semibold capitalize transition-colors ${
+ activeTab === t ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-signal' : 'text-ink/55 hover:text-ink'
+ }`}
             >
               {t === 'login' ? 'Login Activity' : 'Action Audit Log'}
             </button>
@@ -110,11 +112,11 @@ export default function AuditLogsPage() {
           <div className="space-y-5">
             <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="flex-1"><AdminSearch value={loginSearch} onChange={(e) => setLoginSearch(e.target.value)} placeholder="Search by email…" /></div>
-              <select value={loginResultFilter} onChange={(e) => setLoginResultFilter(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-44">
+              <AdminSelect aria-label="Filter by login result" value={loginResultFilter} onChange={(e) => setLoginResultFilter(e.target.value)} className="sm:w-44 w-full">
                 <option value="all">All Attempts</option>
                 <option value="success">Successful</option>
                 <option value="failed">Failed</option>
-              </select>
+              </AdminSelect>
             </AdminCard>
 
             {filteredLogins.length === 0 ? (
@@ -125,9 +127,9 @@ export default function AuditLogsPage() {
                   <tr key={l.id} className="transition hover:bg-black/[0.02]">
                     <Td>
                       {l.success ? (
-                        <span className="flex items-center gap-1.5 text-[#2E6B34]"><CheckCircle2 size={14} strokeWidth={1.75} /> Success</span>
+                        <span className="flex items-center gap-1.5 text-success"><CheckCircle2 size={14} strokeWidth={1.75} /> Success</span>
                       ) : (
-                        <span className="flex items-center gap-1.5 text-[#B3261E]"><XCircle size={14} strokeWidth={1.75} /> Failed</span>
+                        <span className="flex items-center gap-1.5 text-danger"><XCircle size={14} strokeWidth={1.75} /> Failed</span>
                       )}
                     </Td>
                     <Td className="font-bold">{l.email}</Td>
@@ -147,14 +149,14 @@ export default function AuditLogsPage() {
           <div className="space-y-5">
             <AdminCard className="flex flex-col gap-3 lg:flex-row lg:items-center">
               <div className="flex-1"><AdminSearch value={actionSearch} onChange={(e) => setActionSearch(e.target.value)} placeholder="Search by admin, action, or target ID…" /></div>
-              <select value={actionCategoryFilter} onChange={(e) => setActionCategoryFilter(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none lg:w-44">
+              <AdminSelect aria-label="Filter by action category" value={actionCategoryFilter} onChange={(e) => setActionCategoryFilter(e.target.value)} className="lg:w-44 w-full">
                 <option value="all">All Categories</option>
                 {ACTION_CATEGORIES.map((c) => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
-              </select>
+              </AdminSelect>
               <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
-                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-2 py-2.5 text-[12px] focus:outline-none sm:w-auto" />
+                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="field h-10 text-[13.5px] sm:w-auto w-full" />
                 <span className="hidden text-[11px] text-black/40 sm:inline">to</span>
-                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-2 py-2.5 text-[12px] focus:outline-none sm:w-auto" />
+                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="field h-10 text-[13.5px] sm:w-auto w-full" />
               </div>
             </AdminCard>
 
@@ -169,7 +171,7 @@ export default function AuditLogsPage() {
                     <Td><span className="text-black/70">{a.targetEntity}</span> <span className="font-mono text-[11px] text-black/50">{a.targetId}</span></Td>
                     <Td className="whitespace-nowrap text-black/50">{new Date(a.createdAt).toLocaleString()}</Td>
                     <Td>
-                      <button onClick={() => setViewing(a)} className="text-[10px] font-bold uppercase tracking-[0.1em] text-black/50 underline hover:text-black">
+                      <button onClick={() => setViewing(a)} className="text-xs font-semibold text-black/50 underline hover:text-black">
                         View Changes
                       </button>
                     </Td>
@@ -182,37 +184,37 @@ export default function AuditLogsPage() {
 
         {/* Diff Drawer */}
         {viewing && (
-          <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
-            <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Action Detail</h3>
+          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex justify-end bg-ink/55">
+            <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-pop overscroll-contain">
+              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+                <h3 className="text-[13px] font-semibold text-black">Action Detail</h3>
                 <button onClick={() => setViewing(null)} className="text-black/50 hover:text-black"><X size={20} /></button>
               </div>
 
               <div className="flex-1 space-y-5 p-6">
-                <div className="border border-[#272930]/20/12 p-4 space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Action</p>
+                <div className="border border-ink/12 p-4 space-y-1">
+                  <p className="text-xs font-semibold text-black/50">Action</p>
                   <p className="font-mono font-bold text-black">{viewing.action}</p>
                   <p className="text-[12px] text-black/60">by {viewing.adminName}</p>
                   <p className="text-[11px] text-black/40">{new Date(viewing.createdAt).toLocaleString()}</p>
                 </div>
 
-                <div className="border border-[#272930]/20/12 p-4 space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Target</p>
+                <div className="border border-ink/12 p-4 space-y-1">
+                  <p className="text-xs font-semibold text-black/50">Target</p>
                   <p className="text-[13px] text-black">{viewing.targetEntity}</p>
                   <p className="font-mono text-[12px] text-black/60">{viewing.targetId}</p>
                 </div>
 
                 <div>
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Previous Value</p>
-                  <pre className="overflow-x-auto border-2 border-[#B3261E]/30 bg-[#B3261E]/5 p-3 text-[11px] text-black/80">
+                  <p className="mb-2 text-xs font-semibold text-black/50">Previous Value</p>
+                  <pre className="overflow-x-auto border-2 border-danger/30 bg-danger/5 p-3 text-[11px] text-black/80">
                     {viewing.previousValue ? JSON.stringify(viewing.previousValue, null, 2) : '(none — newly created)'}
                   </pre>
                 </div>
 
                 <div>
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">New Value</p>
-                  <pre className="overflow-x-auto border-2 border-[#2E6B34]/30 bg-[#2E6B34]/5 p-3 text-[11px] text-black/80">
+                  <p className="mb-2 text-xs font-semibold text-black/50">New Value</p>
+                  <pre className="overflow-x-auto border-2 border-success/30 bg-success/5 p-3 text-[11px] text-black/80">
                     {JSON.stringify(viewing.newValue, null, 2)}
                   </pre>
                 </div>

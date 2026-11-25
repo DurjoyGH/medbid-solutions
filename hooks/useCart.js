@@ -2,7 +2,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
-import { products as mockProducts } from '@/data/products/productsData';
 import { getHex } from '@/utils/getHex';
 
 const GUEST_CART_KEY = 'novamart_guest_cart';
@@ -23,8 +22,10 @@ function writeGuestCart(lines) {
   window.dispatchEvent(new Event('cartUpdated'));
 }
 
+// Guest lines store their own display snapshot (name, image, price…) when
+// added via addItem(), so no catalogue lookup is needed to render them.
 function hydrateGuestLine(line) {
-  const mockProduct = mockProducts.find((p) => (p._id || p.id) === line.productId) || {};
+  const mockProduct = {};
 
   return {
     id: line.localId,

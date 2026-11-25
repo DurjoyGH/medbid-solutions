@@ -64,7 +64,7 @@ export default function AdminDashboard() {
     return () => { isMounted = false; };
   }, []);
 
-  if (isLoading) return <AdminLoading />;
+  if (isLoading) return <AdminLoading variant="dashboard" />;
   return (
     <>
       <Head>
@@ -107,10 +107,10 @@ export default function AdminDashboard() {
             <Link
               key={link.label}
               href={link.href}
-              className="flex flex-col items-center justify-center gap-2 border border-[#272930]/20 bg-white py-5 text-center transition hover:bg-black hover:text-white"
+              className="flex flex-col items-center justify-center gap-2 border border-ink/20 bg-white py-5 text-center transition hover:bg-ink hover:text-white"
             >
               <Icon size={18} strokeWidth={1.75} />
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em]">{link.label}</span>
+              <span className="text-xs font-semibold">{link.label}</span>
             </Link>
           );
         })}
@@ -133,7 +133,7 @@ export default function AdminDashboard() {
             ))}
           </AdminTable>
           <div className="mt-3 text-right">
-            <Link href="/admin/orders" className="text-[11px] font-bold uppercase tracking-[0.15em] text-black underline hover:text-[#B58900]">
+            <Link href="/admin/orders" className="text-[13px] font-semibold text-black underline hover:text-ochre">
               View All Orders →
             </Link>
           </div>
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
             <AdminCard className="divide-y divide-black/10 !p-0">
               {bestSellingProducts.map((product) => (
                 <div key={product.id} className="flex items-center gap-3 p-3.5">
-                  <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
+                  <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden border border-ink/20 bg-mist">
                     <Image src={product.images[0]} alt={product.name} fill sizes="44px" className="object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -171,7 +171,7 @@ export default function AdminDashboard() {
                   return (
                     <div key={product.id} className="flex items-center justify-between gap-3 p-3.5">
                       <p className="truncate text-[12px] font-bold text-black">{product.name}</p>
-                      <span className={`flex-shrink-0 font-mono text-[11px] font-bold ${totalQty === 0 ? 'text-[#B3261E]' : 'text-[#8A6B00]'}`}>
+                      <span className={`flex-shrink-0 font-mono text-[11px] font-bold ${totalQty === 0 ? 'text-danger' : 'text-ochre'}`}>
                         {totalQty === 0 ? 'Out of stock' : `${totalQty} left`}
                       </span>
                     </div>
@@ -180,7 +180,7 @@ export default function AdminDashboard() {
               </AdminCard>
             )}
             <div className="mt-3 text-right">
-              <Link href="/admin/products" className="text-[11px] font-bold uppercase tracking-[0.15em] text-black underline hover:text-[#B58900]">
+              <Link href="/admin/products" className="text-[13px] font-semibold text-black underline hover:text-ochre">
                 Manage Inventory →
               </Link>
             </div>

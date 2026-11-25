@@ -77,13 +77,13 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
   return (
     <>
       <Head>
-        <title>{product.name} | MedBid Solutions</title>
+        <title>{`${product.name} | MedBid Solutions`}</title>
         <meta name="description" content={metaDesc.slice(0, 160)} />
         <link rel="canonical" href={productUrl} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </Head>
       <SingleProductLayout breadcrumbItems={breadcrumbItems} relatedProducts={<RelatedProducts products={relatedProducts} />}>
-        <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-[1fr_1fr] lg:gap-10 xl:grid-cols-[480px_1fr] xl:gap-12 2xl:grid-cols-[500px_1fr] 2xl:gap-16 items-start">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12 xl:gap-16">
           <ProductGallery images={product.images} alt={product.name} />
           <ProductInfo product={product} />
         </div>

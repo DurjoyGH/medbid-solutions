@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { loadNavMenu } from '@/lib/client/siteData';
 
 export default function useNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [navData, setNavData] = useState({ categories: [], brands: [] });
   const router = useRouter();
 
-  const toggleMobileMenu = useCallback(() => {
-    setIsMobileMenuOpen((prev) => !prev);
-  }, []);
-
-  const openMobileMenu = useCallback(() => {
-    setIsMobileMenuOpen(true);
-  }, []);
-
-  const closeMobileMenu = useCallback(() => {
-    setIsMobileMenuOpen(false);
-  }, []);
+  const toggleMobileMenu = useCallback(() => setIsMobileMenuOpen((prev) => !prev), []);
+  const openMobileMenu = useCallback(() => setIsMobileMenuOpen(true), []);
+  const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
   useEffect(() => {
     router.events.on('routeChangeStart', closeMobileMenu);
@@ -29,13 +23,12 @@ export default function useNavbar() {
     };
   }, [isMobileMenuOpen]);
 
-  const [navData, setNavData] = useState({ categories: [], brands: [] });
-
   useEffect(() => {
-    fetch('/api/nav/menu')
-      .then((res) => res.json())
-      .then((data) => setNavData(data))
-      .catch((err) => console.error('Failed to load nav data', err));
+    let alive = true;
+    loadNavMenu().then((data) => alive && data && setNavData(data));
+    return () => {
+      alive = false;
+    };
   }, []);
 
   return { isMobileMenuOpen, toggleMobileMenu, openMobileMenu, closeMobileMenu, navData };

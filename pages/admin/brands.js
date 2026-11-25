@@ -7,6 +7,7 @@ import useConfirm from '@/hooks/useConfirm';
 import {
   AdminPageHeader, AdminCard, AdminBtn, AdminSearch, AdminTable, Td, StatusBadge,
   AdminField, AdminInput, AdminTextarea, EmptyState, AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -116,8 +117,8 @@ export default function BrandsPage() {
             {filtered.map((b) => (
               <tr key={b._id} className="hover:bg-black/[0.02] transition">
                 <Td>
-                  <div className="flex h-10 w-10 items-center justify-center overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
-                    {b.logo ? <img src={b.logo} alt={b.name} className="h-full w-full object-cover" /> : <span className="font-['Archivo'] text-[10px] font-extrabold text-black/40">{b.name.slice(0, 2).toUpperCase()}</span>}
+                  <div className="flex h-10 w-10 items-center justify-center overflow-hidden border border-ink/20 bg-mist">
+                    {b.logo ? <img src={b.logo} alt={b.name} className="h-full w-full object-cover" /> : <span className="font-display text-[10px] font-extrabold text-black/40">{b.name.slice(0, 2).toUpperCase()}</span>}
                   </div>
                 </Td>
                 <Td><span className="font-bold text-black">{b.name}</span></Td>
@@ -128,7 +129,7 @@ export default function BrandsPage() {
                 <Td>
                   <div className="flex items-center gap-3">
                     <button onClick={() => openEdit(b)} className="text-black/40 hover:text-black"><Pencil size={14} strokeWidth={1.75} /></button>
-                    <button onClick={() => handleDelete(b)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={14} strokeWidth={1.75} /></button>
+                    <button onClick={() => handleDelete(b)} className="text-black/40 hover:text-danger"><Trash2 size={14} strokeWidth={1.75} /></button>
                   </div>
                 </Td>
               </tr>
@@ -138,10 +139,10 @@ export default function BrandsPage() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white border border-[#272930]/20">
-            <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingId ? 'Edit Brand' : 'New Brand'}</h3>
+        <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-center justify-center bg-ink/55 p-4">
+          <div className="w-full max-w-md bg-white overflow-hidden rounded-2xl shadow-pop">
+            <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+              <h3 className="text-[13px] font-semibold text-black">{editingId ? 'Edit Brand' : 'New Brand'}</h3>
               <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
             </div>
             <div className="space-y-4 p-6">
@@ -152,15 +153,15 @@ export default function BrandsPage() {
 
               <AdminField label="Logo">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
+                  <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden border border-ink/20 bg-mist">
                     {form.logo ? <img src={form.logo} alt="Logo preview" className="h-full w-full object-cover" /> : <ImageOff size={18} className="text-black/25" />}
                   </div>
                   <div className="flex flex-col gap-2">
-                    <label className="inline-flex w-fit cursor-pointer items-center gap-2 border border-[#272930]/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-black transition hover:bg-black hover:text-white">
+                    <label className="inline-flex w-fit cursor-pointer items-center gap-2 border border-ink/20 px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-ink hover:text-white">
                       <Upload size={12} strokeWidth={1.75} /> {uploading ? 'Uploading…' : form.logo ? 'Replace' : 'Upload Logo'}
                       <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} disabled={uploading} />
                     </label>
-                    {form.logo && <button type="button" onClick={removeLogo} className="text-left text-[10px] font-bold uppercase tracking-[0.1em] text-[#B3261E] hover:underline">Remove</button>}
+                    {form.logo && <button type="button" onClick={removeLogo} className="text-left text-xs font-semibold text-danger hover:underline">Remove</button>}
                   </div>
                 </div>
               </AdminField>
@@ -170,13 +171,13 @@ export default function BrandsPage() {
               </AdminField>
 
               <AdminField label="Status">
-                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                <AdminSelect value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full">
                   <option value="Active">Active</option>
                   <option value="Inactive">Inactive</option>
-                </select>
+                </AdminSelect>
               </AdminField>
 
-              <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
+              <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
                 <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
                 <AdminBtn onClick={handleSave}>{editingId ? 'Save Changes' : 'Create'}</AdminBtn>
               </div>

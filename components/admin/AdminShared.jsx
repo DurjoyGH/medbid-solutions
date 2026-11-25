@@ -1,184 +1,176 @@
 // components/admin/AdminShared.jsx
-import { useState } from "react";
-import { Loader2, Eye, EyeOff } from "lucide-react";
+// Admin design-system primitives. Signatures are unchanged from the previous
+// version so every admin page keeps working; extra props pass through.
+import { createContext, useContext, useId, useState } from 'react';
+import { Eye, EyeOff, Inbox, Search } from 'lucide-react';
+import Select from '@/components/ui/Select';
+import StatusPill from '@/components/ui/StatusPill';
+import { AdminPageSkeleton, SkeletonRegion, TableSkeleton } from '@/components/ui/Skeleton';
 
-/** Page section header with optional action button */
+const FieldContext = createContext(null);
+
+/** Page header with optional action slot */
 export function AdminPageHeader({ title, subtitle, action }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-[#272930]/20 pb-5 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h2 className="font-['Archivo'] font-extrabold uppercase text-2xl text-[#272930]">{title}</h2>
-        {subtitle && (
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#272930]/50">{subtitle}</p>
-        )}
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">{title}</h2>
+        {subtitle && <p className="mt-1 text-sm text-ink/55">{subtitle}</p>}
       </div>
-      {action && <div>{action}</div>}
+      {action && <div className="flex shrink-0 flex-wrap gap-2">{action}</div>}
     </div>
   );
 }
 
-/** Primary action button */
-export function AdminBtn({ children, onClick, type = "button", variant = "primary", disabled = false, className = "" }) {
-  const base = "inline-flex items-center gap-2 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.15em] transition disabled:cursor-not-allowed";
-  const variants = {
-    primary: "bg-[#272930] text-white hover:bg-[#FFD400] hover:text-[#272930] disabled:opacity-50",
-    ghost: "border border-[#272930]/30 text-[#272930] hover:bg-[#272930] hover:text-white disabled:opacity-50",
-    danger: "border border-[#B3261E] text-[#B3261E] hover:bg-[#B3261E] hover:text-white disabled:opacity-50",
-  };
+const BTN_VARIANTS = {
+  primary: 'btn-primary',
+  ghost: 'btn-outline',
+  danger: 'btn-danger',
+  signal: 'btn-signal',
+  subtle: 'btn-ghost',
+};
+
+/** Button */
+export function AdminBtn({ children, onClick, type = 'button', variant = 'primary', disabled = false, className = '', ...rest }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${variants[variant]} ${className}`}>
+    <button type={type} onClick={onClick} disabled={disabled} className={`btn btn-sm h-10 ${BTN_VARIANTS[variant] || BTN_VARIANTS.primary} ${className}`} {...rest}>
       {children}
     </button>
   );
 }
 
 /** Card wrapper */
-export function AdminCard({ children, className = "" }) {
-  return (
-    <div className={`bg-white border border-[#272930]/25 p-5 ${className}`}>
-      {children}
-    </div>
-  );
+export function AdminCard({ children, className = '' }) {
+  return <div className={`card p-5 ${className}`}>{children}</div>;
 }
 
-/** Stat card */
+/** KPI card */
 export function StatCard({ label, value, icon: Icon, delta }) {
+  const positive = typeof delta === 'string' && delta.startsWith('+');
   return (
-    <AdminCard className="flex items-center justify-between gap-4">
+    <div className="card relative flex items-start justify-between gap-4 overflow-hidden p-5">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-mono text-[10px] uppercase tracking-[0.2em] text-black/50" title={label}>{label}</p>
-        <p className="mt-1 truncate font-['Archivo'] font-extrabold text-3xl text-black" title={value}>{value}</p>
+        <p className="truncate text-[13px] font-medium text-ink/55" title={label}>
+          {label}
+        </p>
+        <p className="tabular mt-2 truncate font-display text-[28px] font-extrabold leading-none tracking-tight text-ink" title={String(value)}>
+          {value}
+        </p>
         {delta && (
-          <p className={`mt-1 truncate text-[10px] font-bold ${delta.startsWith("+") ? "text-[#2E6B34]" : "text-[#B3261E]"}`}>
-            {delta} vs last month
+          <p className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${positive ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
+            {delta} <span className="font-normal text-ink/55">vs last month</span>
           </p>
         )}
       </div>
       {Icon && (
-        <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center border border-[#272930]/30 text-[#272930]">
-          <Icon size={18} strokeWidth={1.75} />
-        </div>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mist text-ink">
+          <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
+        </span>
       )}
-    </AdminCard>
+    </div>
   );
 }
 
-/** Status badge */
+/** Status badge (shared vocabulary with the storefront) */
 export function StatusBadge({ status }) {
-  const map = {
-    active:       "text-[#2E6B34] border-[#2E6B34]",
-    inactive:     "text-black/40 border-black/25",
-    pending:      "text-[#8A6B00] border-[#FFD400]",
-    placed:       "text-[#8A6B00] border-[#FFD400]",
-    confirmed:    "text-[#0284C7] border-[#0284C7]",
-    delivered:    "text-[#2E6B34] border-[#2E6B34]",
-    shipped:      "text-[#1D4ED8] border-[#1D4ED8]",
-    processing:   "bg-[#FFD400] text-black border-black",
-    cancelled:    "text-[#B3261E] border-[#B3261E]",
-    returned:     "text-[#6B46C1] border-[#6B46C1]",
-    "coming soon": "text-[#8A6B00] border-[#FFD400]",
-    "sold out":   "bg-black text-white border-black",
-    draft:        "text-black/40 border-black/25",
-    scheduled:    "text-[#6B46C1] border-[#6B46C1]",
-    exhausted:    "text-black/50 border-black/30 bg-black/5",
-    published:    "text-[#2E6B34] border-[#2E6B34]",
-    guest:        "text-[#6B46C1] border-[#6B46C1] bg-purple-50",
-    verified:     "text-[#2E6B34] border-[#2E6B34] bg-emerald-50",
-  };
-  const cls = map[status?.toLowerCase()] || "text-black/40 border-black/25";
-  return (
-    <span className={`inline-block border bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.15em] ${cls}`}>
-      {status}
-    </span>
-  );
+  return <StatusPill status={status} />;
 }
 
-/** Responsive table wrapper */
+/** Responsive table: scrolls horizontally on small screens, sticky header row. */
 export function AdminTable({ headers, children }) {
   return (
-    <div className="overflow-x-auto border border-[#272930]/25">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-[#272930] text-white">
-          <tr>
-            {headers.map((h) => (
-              <th key={h} className="px-4 py-3 text-[9px] font-bold uppercase tracking-[0.2em] whitespace-nowrap">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-black/10">{children}</tbody>
-      </table>
+    <div className="card overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-ink/10 bg-mist">
+            <tr>
+              {headers.map((h, i) => (
+                <th key={`${h}-${i}`} scope="col" className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-ink/60">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-ink/[0.07] [&>tr]:transition-colors [&>tr:hover]:bg-mist/60">{children}</tbody>
+        </table>
+      </div>
     </div>
   );
 }
 
-export function Td({ children, className = "" }) {
-  return <td className={`px-4 py-3 text-black/80 ${className}`}>{children}</td>;
+export function Td({ children, className = '', ...rest }) {
+  return (
+    <td className={`px-4 py-3 align-middle text-ink/80 ${className}`} {...rest}>
+      {children}
+    </td>
+  );
 }
+
+const controlBase = 'field h-10 text-[13.5px]';
 
 /** Search input */
-export function AdminSearch({ value, onChange, placeholder = "Search…" }) {
+export function AdminSearch({ value, onChange, placeholder = 'Search…', ...rest }) {
   return (
-    <input
-      type="text"
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-white px-3 py-2.5 text-[13px] text-[#272930] placeholder:text-[#272930]/40 focus:outline-none transition-colors"
-    />
-  );
-}
-
-/** Select dropdown */
-export function AdminSelect({ value, onChange, options, className = "" }) {
-  return (
-    <select
-      value={value}
-      onChange={onChange}
-      className={`border border-[#272930]/30 focus:border-[#272930]/70 bg-white px-3 py-2.5 text-[13px] text-[#272930] focus:outline-none transition-colors ${className}`}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>{o.label}</option>
-      ))}
-    </select>
-  );
-}
-
-/** Form field wrapper */
-export function AdminField({ label, required, children }) {
-  return (
-    <div className="space-y-1.5">
-      <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-black/70">
-        {label}{required && <span className="ml-0.5 text-[#B3261E]">*</span>}
-      </label>
-      {children}
+    <div className="relative w-full">
+      <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" />
+      <input type="search" value={value} onChange={onChange} placeholder={placeholder} aria-label={rest['aria-label'] || placeholder} autoComplete="off" className={`${controlBase} pl-9`} {...rest} />
     </div>
   );
 }
 
-/** Text input */
-export function AdminInput({ value, onChange, placeholder, type = "text", className = "" }) {
+/** Select: takes an `options` array or <option> children. */
+export function AdminSelect({ id, className = '', ...rest }) {
+  const fieldId = useContext(FieldContext);
+  return <Select id={id || fieldId || undefined} className={`h-10 text-[13.5px] ${className}`} {...rest} />;
+}
+
+/** Field wrapper: label is associated with the control inside it. */
+export function AdminField({ label, required, children, hint }) {
+  const id = useId();
+  return (
+    <FieldContext.Provider value={id}>
+      <div>
+        <label htmlFor={id} className="field-label">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-danger" aria-hidden="true">
+              *
+            </span>
+          )}
+        </label>
+        {children}
+        {hint ? <p className="field-hint">{hint}</p> : null}
+      </div>
+    </FieldContext.Provider>
+  );
+}
+
+/** Text input (password type gets a reveal toggle) */
+export function AdminInput({ value, onChange, placeholder, type = 'text', className = '', id, ...rest }) {
+  const fieldId = useContext(FieldContext);
   const [showPassword, setShowPassword] = useState(false);
-  const isPassword = type === "password";
-  const currentType = isPassword ? (showPassword ? "text" : "password") : type;
+  const isPassword = type === 'password';
+  const currentType = isPassword ? (showPassword ? 'text' : 'password') : type;
 
   return (
     <div className="relative w-full">
       <input
+        id={id || fieldId || undefined}
         type={currentType}
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-white px-3 py-2.5 text-[13px] text-[#272930] placeholder:text-[#272930]/40 focus:outline-none transition-colors ${isPassword ? "pr-10" : ""} ${className}`}
+        className={`${controlBase} ${isPassword ? 'pr-11' : ''} ${className}`}
+        {...rest}
       />
       {isPassword && (
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-black/50 hover:text-black"
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-ink/50 hover:text-ink"
         >
-          {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+          {showPassword ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
         </button>
       )}
     </div>
@@ -186,57 +178,40 @@ export function AdminInput({ value, onChange, placeholder, type = "text", classN
 }
 
 /** Textarea */
-export function AdminTextarea({ value, onChange, placeholder, rows = 4, className = "" }) {
-  return (
-    <textarea
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      rows={rows}
-      className={`w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-white px-3 py-2.5 text-[13px] text-[#272930] placeholder:text-[#272930]/40 focus:outline-none resize-none transition-colors ${className}`}
-    />
-  );
+export function AdminTextarea({ value, onChange, placeholder, rows = 4, className = '', id, ...rest }) {
+  const fieldId = useContext(FieldContext);
+  return <textarea id={id || fieldId || undefined} value={value} onChange={onChange} placeholder={placeholder} rows={rows} className={`field text-[13.5px] ${className}`} {...rest} />;
 }
 
 /** Empty state */
-export function EmptyState({ message = "No data found." }) {
+export function EmptyState({ message = 'No data found.' }) {
   return (
-    <div className="border border-dashed border-[#272930]/20 py-16 text-center">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930]/40">{message}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 bg-white px-6 py-14 text-center">
+      <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink/45">
+        <Inbox size={20} aria-hidden="true" />
+      </span>
+      <p className="text-sm font-medium text-ink/60">{message}</p>
     </div>
   );
 }
 
-/** Section title within a page */
+/** Section title inside a page */
 export function SectionTitle({ children }) {
-  return (
-    <h3 className="mb-4 border-b border-[#272930]/20 pb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#272930]/70">
-      {children}
-    </h3>
-  );
+  return <h3 className="mb-3 font-display text-base font-extrabold tracking-tight text-ink">{children}</h3>;
 }
 
-export function AdminLoading({ text = "Loading..." }) {
-  return (
-    <div className="flex h-[60vh] w-full flex-col items-center justify-center gap-4">
-      {/* Top Shape */}
-      <div className="relative flex h-16 w-16 items-center justify-center">
-        <div className="absolute inset-0 animate-[spin_3s_linear_infinite] border-4 border-[#272930]" />
-        <div className="absolute inset-2 animate-[spin_1.5s_linear_reverse_infinite] border-4 border-[#FFD400] bg-black" />
-        <div className="absolute h-2 w-2 animate-pulse bg-[#FFD400]" />
-      </div>
-      
-      {/* Middle Text (pl-[0.3em] compensates for tracking offset) */}
-      <p className="animate-pulse pl-[0.3em] font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-black">
-        {text}
-      </p>
-      
-      {/* Bottom Shape */}
-      <div className="flex gap-1.5">
-        <div className="h-1.5 w-1.5 animate-bounce bg-black" style={{ animationDelay: '0ms' }} />
-        <div className="h-1.5 w-1.5 animate-bounce bg-black" style={{ animationDelay: '150ms' }} />
-        <div className="h-1.5 w-1.5 animate-bounce bg-black" style={{ animationDelay: '300ms' }} />
-      </div>
-    </div>
-  );
+/**
+ * Loading state. `variant` matches the page layout so content doesn't jump:
+ * dashboard | analytics | table | form | cards — or `rows` for an inline
+ * table placeholder inside an already-rendered page.
+ */
+export function AdminLoading({ text = 'Loading…', variant = 'table' }) {
+  if (variant === 'rows') {
+    return (
+      <SkeletonRegion label={text}>
+        <TableSkeleton rows={6} />
+      </SkeletonRegion>
+    );
+  }
+  return <AdminPageSkeleton variant={variant} label={text} />;
 }

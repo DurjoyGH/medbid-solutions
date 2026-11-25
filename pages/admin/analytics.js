@@ -107,7 +107,7 @@ export default function AnalyticsPage() {
     return () => { isMounted = false; };
   }, []);
 
-  if (isLoading) return <AdminLoading />;
+  if (isLoading) return <AdminLoading variant="analytics" />;
 
   const salesData = salesByPeriod[period] || [];
 
@@ -137,15 +137,15 @@ export default function AnalyticsPage() {
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <SectionTitle>Sales Overview</SectionTitle>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap border border-[#272930]/20">
+            <div className="flex flex-wrap border border-ink/20">
               {PERIODS.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setPeriod(p.id)}
-                  className={`px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] transition ${
-                    period === p.id ? 'bg-black text-white' : 'text-black hover:bg-black/5'
-                  }`}
+                  className={`px-3.5 py-1.5 text-xs font-semibold transition ${
+ period === p.id ? 'bg-black text-white' : 'text-black hover:bg-black/5'
+ }`}
                 >
                   {p.label}
                 </button>
@@ -171,7 +171,7 @@ export default function AnalyticsPage() {
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#272930', opacity: 0.5 }} tickFormatter={(v) => `৳${(v / 1000).toFixed(0)}k`} />
                 <Tooltip
                   cursor={{ fill: '#272930', opacity: 0.05 }}
-                  contentStyle={{ backgroundColor: '#fff', border: '2px solid #272930', borderRadius: 0, fontSize: '12px', color: '#272930' }}
+                  contentStyle={{ backgroundColor: '#fff', border: '1px solid rgba(39,41,48,0.12)', borderRadius: 10, boxShadow: '0 12px 32px -16px rgba(39,41,48,0.3)', fontSize: '12px', color: '#272930' }}
                   formatter={(value, name, props) => [
                     `৳${value.toLocaleString()}${props.payload.provisional ? ' (provisional)' : ''}`,
                     'Revenue',
@@ -201,7 +201,7 @@ export default function AnalyticsPage() {
                     <p className="shrink-0 text-[11px] text-black/50">{t.clicks.toLocaleString()} clicks</p>
                   </div>
                   <div className="h-1.5 w-full bg-black/8">
-                    <div className="h-full bg-black" style={{ width: `${t.percent}%` }} />
+                    <div className="h-full bg-ink" style={{ width: `${t.percent}%` }} />
                   </div>
                 </div>
               ))}
@@ -217,7 +217,7 @@ export default function AnalyticsPage() {
                 <div key={p.name}>
                   <div className="mb-1 flex items-start justify-between gap-2 sm:items-center">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="shrink-0 font-['Archivo'] text-base text-black/25">0{i + 1}</span>
+                      <span className="shrink-0 font-display text-base text-black/25">0{i + 1}</span>
                       <div className="min-w-0">
                         <p className="truncate text-[12px] font-bold text-black" title={p.name}>{p.name}</p>
                         <p className="text-[10px] text-black/50">{p.units} units sold</p>
@@ -226,7 +226,7 @@ export default function AnalyticsPage() {
                     <p className="shrink-0 text-[12px] font-bold text-black">৳{p.revenue.toLocaleString()}</p>
                   </div>
                   <div className="h-1 w-full bg-black/8">
-                    <div className="h-full bg-[#FFD400] border-t border-black/20" style={{ width: `${p.percent}%` }} />
+                    <div className="h-full bg-signal border-t border-black/20" style={{ width: `${p.percent}%` }} />
                   </div>
                 </div>
               ))}
@@ -271,7 +271,7 @@ export default function AnalyticsPage() {
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#272930', opacity: 0.5 }} dy={10} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#272930', opacity: 0.5 }} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#fff', border: '2px solid #272930', borderRadius: 0, fontSize: '12px', color: '#272930' }}
+                    contentStyle={{ backgroundColor: '#fff', border: '1px solid rgba(39,41,48,0.12)', borderRadius: 10, boxShadow: '0 12px 32px -16px rgba(39,41,48,0.3)', fontSize: '12px', color: '#272930' }}
                     formatter={(value, name, props) => [
                       `${value} new customers${props.payload.provisional ? ' (provisional)' : ''}`,
                       '',
@@ -305,7 +305,7 @@ export default function AnalyticsPage() {
                   <p className="text-[11px] text-black/50 text-right">{p.orders} orders · ৳{p.revenue.toLocaleString()}</p>
                 </div>
                 <div className="h-2 w-full bg-black/8">
-                  <div className="h-full bg-black" style={{ width: `${p.percent}%` }} />
+                  <div className="h-full bg-ink" style={{ width: `${p.percent}%` }} />
                 </div>
               </div>
             ))}
@@ -343,7 +343,7 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {Object.entries(orderStatusBreakdown).map(([status, count]) => (
             <AdminCard key={status} className="text-center">
-              <p className="font-['Archivo'] font-extrabold text-2xl text-black">{count}</p>
+              <p className="font-display font-extrabold text-2xl text-black">{count}</p>
               <div className="mt-2"><StatusBadge status={status} /></div>
             </AdminCard>
           ))}

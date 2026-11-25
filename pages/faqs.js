@@ -2,8 +2,9 @@
 import Head from 'next/head';
 import { useState } from 'react';
 import { Plus, Minus, MessageCircle } from 'lucide-react';
-import Link from 'next/link';
 import Layout from '@/components/layout/Layout';
+import ContentHero from '@/components/content/ContentHero';
+import CtaBand from '@/components/content/CtaBand';
 
 const faqGroups = [
   {
@@ -102,76 +103,48 @@ export default function FaqsPage() {
       </Head>
 
       <Layout>
-        {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Help Centre</span>
-            <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
-              Frequently Asked Questions
-            </h1>
-          </div>
-        </div>
-
-        {/* ── Intro notice ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
-          <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75 text-center">
-            Answers to the questions we hear most. If you can't find what you're looking for, our support team is one message away.
-          </p>
-        </div>
-
-        {/* ── FAQ groups ── */}
-        <div className="bg-white px-6 py-16 lg:px-10">
-          <div className="mx-auto max-w-3xl space-y-14">
+        <ContentHero label="FAQs" title="Frequently Asked Questions" intro="Answers to the questions we hear most. If you can't find what you're looking for, our support team is one message away." />
+        <div className="container-page py-14 sm:py-20">
+          <div className="mx-auto max-w-3xl space-y-12">
             {faqGroups.map((group) => (
-              <div key={group.group}>
-                <h2 className="mb-3 font-['Archivo'] font-extrabold uppercase text-[11px] tracking-[0.3em] text-[#B58900]">
+              <section key={group.group} aria-labelledby={`faq-${group.group}`}>
+                <h2 id={`faq-${group.group}`} className="font-display text-xl font-extrabold tracking-tight text-ink">
                   {group.group}
                 </h2>
-                <div className="border-t border-[#272930]/20">
+                <div className="card mt-4 divide-y divide-ink/10">
                   {group.items.map((item, idx) => {
                     const key = `${group.group}-${idx}`;
                     const isOpen = openKey === key;
                     return (
-                      <div key={key} className="border-b border-[#272930]/20">
-                        <button
-                          onClick={() => toggle(key)}
-                          className="flex w-full items-center justify-between py-5 text-left group"
-                        >
-                          <span className="font-['Archivo'] font-bold text-base text-black group-hover:text-[#B58900] transition-colors">
+                      <div key={key}>
+                        <h3>
+                          <button
+                            type="button"
+                            onClick={() => toggle(key)}
+                            aria-expanded={isOpen}
+                            aria-controls={`${key}-panel`}
+                            className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-ink transition-colors hover:bg-mist/60"
+                          >
                             {item.q}
-                          </span>
-                          <span className="ml-4 flex-shrink-0 text-black">
-                            {isOpen ? <Minus size={16} strokeWidth={2} /> : <Plus size={16} strokeWidth={2} />}
-                          </span>
-                        </button>
-                        <div className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-96 pb-5 opacity-100' : 'max-h-0 opacity-0'}`}>
-                          <p className="text-sm leading-relaxed text-black/65 pr-8">{item.a}</p>
+                            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen ? 'bg-signal' : 'bg-mist'}`} aria-hidden="true">
+                              {isOpen ? <Minus size={15} strokeWidth={2.5} /> : <Plus size={15} strokeWidth={2.5} />}
+                            </span>
+                          </button>
+                        </h3>
+                        <div id={`${key}-panel`} className={`grid transition-[grid-template-rows] duration-200 ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                          <div className="overflow-hidden">
+                            <p className="px-5 pb-5 pr-12 text-[15px] leading-relaxed text-ink/70">{item.a}</p>
+                          </div>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-              </div>
+              </section>
             ))}
           </div>
         </div>
-
-        {/* ── Still have questions ── */}
-        <div className="border-t border-b border-[#272930]/20 bg-[#FFD400] px-6 py-12 lg:px-10">
-          <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 sm:flex-row">
-            <MessageCircle size={32} strokeWidth={1.5} className="flex-shrink-0 text-black" />
-            <div className="flex-1">
-              <p className="font-['Archivo'] font-extrabold uppercase text-lg text-black">Still have questions?</p>
-              <p className="mt-1 text-sm text-black/70">Our support team responds to every inquiry — no bots, no scripts.</p>
-            </div>
-            <Link
-              href="/contact"
-              className="border border-[#272930] bg-[#272930] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-[#272930] whitespace-nowrap"
-            >
-              Contact Us
-            </Link>
-          </div>
-        </div>
+        <CtaBand icon={MessageCircle} title="Still have questions?" body="Our support team responds to every inquiry — no bots, no scripts." href="/contact" label="Contact Us" />
       </Layout>
     </>
   );

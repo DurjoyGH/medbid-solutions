@@ -2,7 +2,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { Tag, Truck, CheckCircle } from 'lucide-react';
+import { Tag, Truck, CheckCircle2 } from 'lucide-react';
+import { formatPrice } from '@/utils/format';
 import axios from 'axios';
 import { toast } from 'sonner';
 import PaymentMethodSelector from './PaymentMethodSelector';
@@ -69,173 +70,154 @@ export default function CheckoutOrderSummary({
     }
   };
 
+  const linkCls = 'font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-signal hover:decoration-2';
+
   return (
-    <div className="space-y-6">
-      <div className="border border-[#272930]/25 p-6">
-        <div className="flex items-center justify-between border-b border-[#272930]/15 pb-4">
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
+    <div className="space-y-3">
+      <section aria-labelledby="checkout-summary-heading" className="card p-5 sm:p-6">
+        <div className="flex items-center justify-between">
+          <h2 id="checkout-summary-heading" className="font-display text-lg font-extrabold tracking-tight">
             Order Summary
           </h2>
-          <Link
-            href="/bag"
-            className="text-[11px] uppercase tracking-[0.1em] text-black/50 underline transition hover:text-black"
-          >
+          <Link href="/bag" className="text-sm font-medium text-ink/60 underline underline-offset-4 hover:text-ink">
             Modify
           </Link>
         </div>
 
-        <div className="mt-5 space-y-4">
+        <ul className="mt-4 max-h-72 space-y-3.5 overflow-y-auto overscroll-contain pr-1" data-lenis-prevent="true">
           {items.map((item) => {
             const displayPrice = item.salePrice ?? item.price;
             return (
-              <div key={item.id} className="flex items-start gap-4">
-                <div className="relative h-[70px] w-[54px] flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-white">
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    sizes="54px"
-                    className="object-contain"
-                  />
-                  {item.quantity > 1 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#272930] text-[9px] font-bold text-[#FFD400]">
-                      {item.quantity}
-                    </span>
-                  )}
+              <li key={item.id} className="flex items-start gap-3.5">
+                <div className="relative h-16 w-14 shrink-0 rounded-lg bg-mist">
+                  <Image src={item.image} alt="" fill sizes="56px" className="rounded-lg object-contain p-1 mix-blend-multiply" />
+                  <span className="tabular absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold text-signal" aria-label={`Quantity ${item.quantity}`}>
+                    {item.quantity}
+                  </span>
                 </div>
-                <div className="flex flex-1 items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm leading-snug text-black">{item.name}</p>
-                    <p className="mt-1 font-mono text-[11px] text-black/50">
+                <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="line-clamp-2 text-sm leading-snug text-ink">{item.name}</p>
+                    <p className="mt-0.5 text-xs text-ink/55">
                       {item.sizeLabel ? `${item.sizeLabel} · ` : ''}Qty: {item.quantity}
                     </p>
                   </div>
-                  <div className="text-right flex-shrink-0 font-mono">
-                    {item.salePrice && (
-                      <p className="text-[10px] text-black/40 line-through">
-                        ৳{(item.price * item.quantity).toLocaleString()}
-                      </p>
-                    )}
-                    <p className="text-sm font-bold text-black">
-                      ৳{(displayPrice * item.quantity).toLocaleString()}
-                    </p>
+                  <div className="shrink-0 text-right">
+                    {item.salePrice && <p className="price text-[11px] text-ink/40 line-through">{formatPrice(item.price * item.quantity)}</p>}
+                    <p className="price text-sm font-semibold">{formatPrice(displayPrice * item.quantity)}</p>
                   </div>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        <div className="mt-5 flex gap-2 border-t border-[#272930]/15 pt-5">
-          <div className="relative flex-1">
-            <Tag size={12} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" />
-            <input
-              type="text"
-              value={promoCode}
-              onChange={(e) => setPromoCode(e.target.value)}
-              placeholder="Enter coupon code"
-              className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent py-2.5 pl-8 pr-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#272930] placeholder:text-[#272930]/40 placeholder:normal-case focus:outline-none transition-colors"
-            />
+        <div className="mt-5 border-t border-ink/10 pt-5">
+          <label htmlFor="coupon-code" className="field-label">
+            Coupon code
+          </label>
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Tag size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" />
+              <input
+                id="coupon-code"
+                type="text"
+                value={promoCode}
+                onChange={(e) => setPromoCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleApplyPromo();
+                  }
+                }}
+                placeholder="Enter coupon code"
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={promoError ? 'true' : undefined}
+                aria-describedby={promoError ? 'coupon-error' : undefined}
+                className="field pl-9 font-mono uppercase placeholder:font-sans placeholder:normal-case"
+              />
+            </div>
+            <button type="button" onClick={handleApplyPromo} disabled={isApplying} aria-busy={isApplying || undefined} className="btn btn-outline">
+              {isApplying ? 'Applying…' : 'Apply'}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleApplyPromo}
-            disabled={isApplying}
-            className="border border-[#272930]/30 px-4 text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930] transition hover:bg-[#272930] hover:text-[#FFD400] disabled:opacity-50"
-          >
-            {isApplying ? '...' : 'Apply'}
-          </button>
+          {promoError && (
+            <p id="coupon-error" role="alert" className="field-error">
+              {promoError}
+            </p>
+          )}
+          {appliedCoupon && (
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-success" role="status">
+              <CheckCircle2 size={15} aria-hidden="true" />
+              {appliedCoupon.code} applied — {appliedCoupon.type === 'Percentage' ? `${appliedCoupon.value}%` : formatPrice(appliedCoupon.value)} off
+            </p>
+          )}
         </div>
-        {promoError && <p className="mt-1.5 text-[11px] text-[#B3261E]">{promoError}</p>}
-        {appliedCoupon && (
-          <p className="mt-1.5 text-[11px] text-[#2E6B34] font-bold uppercase tracking-[0.05em]">
-            {appliedCoupon.code} applied — {appliedCoupon.type === 'Percentage' ? `${appliedCoupon.value}%` : `৳${appliedCoupon.value}`} off
-          </p>
-        )}
 
-        <div className="mt-5 space-y-2.5 border-t border-[#272930]/15 pt-5 text-sm text-black font-mono">
-          <div className="flex items-start justify-between gap-4">
-            <span className="text-black/60 font-sans flex-shrink-0">Subtotal</span>
-            <span className="text-right">৳{subtotal.toLocaleString()}</span>
+        <dl className="mt-5 space-y-2.5 border-t border-ink/10 pt-5 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-ink/65">Subtotal</dt>
+            <dd className="price">{formatPrice(subtotal)}</dd>
           </div>
           {finalDiscount > 0 && (
-            <div className="flex items-start justify-between gap-4">
-              <span className="text-black/60 font-sans flex-shrink-0">Discount ({appliedCoupon?.code})</span>
-              <span className="text-[#2E6B34] text-right">−৳{finalDiscount.toLocaleString()}</span>
+            <div className="flex justify-between gap-4 text-success">
+              <dt>Discount ({appliedCoupon?.code})</dt>
+              <dd className="price">−{formatPrice(finalDiscount)}</dd>
             </div>
           )}
-          <div className="flex items-start justify-between gap-4">
-            <span className="text-black/60 font-sans flex-shrink-0">
-              Shipping {shippingLabel ? `(${shippingLabel})` : ''}
-            </span>
-            <span className="text-right">
-               {loadingFee ? 'Calculating...' : shippingPrice !== null ? `৳${shippingPrice}` : '—'}
-            </span>
+          <div className="flex justify-between gap-4">
+            <dt className="text-ink/65">Shipping {shippingLabel ? `(${shippingLabel})` : ''}</dt>
+            <dd className="price">{loadingFee ? 'Calculating…' : shippingPrice !== null ? formatPrice(shippingPrice) : <span className="text-ink/45">Select district</span>}</dd>
           </div>
-          <div className="flex items-start justify-between gap-4 border-t border-[#272930]/20 pt-3">
-            <span className="text-[11px] uppercase tracking-[0.1em] font-sans font-bold flex-shrink-0">Total</span>
-            <span className="text-xl font-bold text-right">৳{total.toLocaleString()}</span>
+          <div className="flex items-baseline justify-between gap-4 border-t border-ink/10 pt-3">
+            <dt className="font-semibold">Total</dt>
+            <dd className="price font-display text-2xl font-extrabold" aria-live="polite">
+              {formatPrice(total)}
+            </dd>
           </div>
-        </div>
+        </dl>
 
         {shippingPrice !== null && (
-          <div className="mt-4 flex items-center gap-2 border border-[#272930]/20 bg-[#F5F5F5] px-3 py-2.5">
-            <Truck size={13} strokeWidth={1.75} className="flex-shrink-0 text-black/60" />
-            <p className="text-[11px] text-black/70">
-             {shippingPrice !== null ? `Delivery to ${cityName} within ${cityName?.toLowerCase().includes('dhaka') ? '1–2' : '3–5'} business days` : ''}
-            </p>
-          </div>
+          <p className="mt-4 flex items-center gap-2 rounded-lg bg-mist px-3 py-2.5 text-[13px] text-ink/70">
+            <Truck size={15} aria-hidden="true" className="shrink-0" />
+            Delivery to {cityName} within {cityName?.toLowerCase().includes('dhaka') ? '1–2' : '3–5'} business days
+          </p>
         )}
-      </div>
+      </section>
 
-      <div className="border border-[#272930]/25 p-6">
-        <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.25em] text-black">
+      <section aria-labelledby="ship-method-heading" className="card p-5 sm:p-6">
+        <h2 id="ship-method-heading" className="mb-4 font-display text-lg font-extrabold tracking-tight">
           Shipping Method
         </h2>
         <ShippingMethodSelector value={shippingMethod} onChange={onShippingMethodChange} />
-      </div>
+      </section>
 
-      <div className="border border-[#272930]/25 p-6">
-        <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.25em] text-black">
+      <section aria-labelledby="pay-method-heading" className="card p-5 sm:p-6">
+        <h2 id="pay-method-heading" className="mb-4 font-display text-lg font-extrabold tracking-tight">
           Payment Method
         </h2>
         <PaymentMethodSelector value={paymentMethod} onChange={onPaymentMethodChange} />
-      </div>
+      </section>
 
-      <div className="border border-[#272930]/25 p-6">
-        <label className="flex cursor-pointer items-start gap-3">
-          <div className="relative mt-0.5 flex-shrink-0">
-            <input
-              type="checkbox"
-              checked={agreedToTerms}
-              onChange={(e) => onAgreeChange(e.target.checked)}
-              className="sr-only"
-            />
-            <div
-              className={`flex h-4 w-4 items-center justify-center border transition ${
-                agreedToTerms ? 'border-[#272930] bg-[#272930]' : 'border-[#272930]/40'
-              }`}
-            >
-              {agreedToTerms && <CheckCircle size={10} strokeWidth={2.5} className="text-[#FFD400]" />}
-            </div>
-          </div>
-          <p className="text-[12px] leading-relaxed text-black/70">
-            I agree to the{' '}
-            <Link href="/terms-of-service" className="text-black underline hover:text-[#B58900]">
-              Terms & Conditions
-            </Link>
-            ,{' '}
-            <Link href="/returns" className="text-black underline hover:text-[#B58900]">
-              Refund Policy
-            </Link>{' '}
-            and{' '}
-            <Link href="/privacy-policy" className="text-black underline hover:text-[#B58900]">
-              Privacy Policy
-            </Link>{' '}
-            of MedBid Solutions.
-          </p>
-        </label>
-      </div>
+      <label className="card flex cursor-pointer items-start gap-3 p-4 sm:p-5">
+        <input type="checkbox" checked={agreedToTerms} onChange={(e) => onAgreeChange(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
+        <span className="text-[13px] leading-relaxed text-ink/70">
+          I agree to the{' '}
+          <Link href="/terms-of-service" className={linkCls}>
+            Terms & Conditions
+          </Link>
+          ,{' '}
+          <Link href="/returns" className={linkCls}>
+            Refund Policy
+          </Link>{' '}
+          and{' '}
+          <Link href="/privacy-policy" className={linkCls}>
+            Privacy Policy
+          </Link>{' '}
+          of MedBid Solutions.
+        </span>
+      </label>
     </div>
   );
 }

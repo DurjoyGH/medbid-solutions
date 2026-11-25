@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
         subtitle="Enter the email associated with your account and we'll send you a 4-digit code to reset your password."
       />
 
-      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         <AuthInput
           label="Email"
           type="email"
@@ -66,10 +66,10 @@ export default function ForgotPasswordPage() {
 
         <AuthButton loading={isSubmitting}>Send Reset Code</AuthButton>
 
-        <div className="mt-6 flex items-center justify-center gap-2 text-[10px] tracking-wide text-black/70 sm:text-xs sm:tracking-wider">
+        <div className="mt-6 flex items-center justify-center gap-2 text-sm text-ink/65">
           <p>
             Remembered your password?{' '}
-            <Link href="/auth/login" className="text-black font-bold transition hover:text-[#B58900]">
+            <Link href="/auth/login" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 hover:text-ochre">
               Sign In
             </Link>
           </p>

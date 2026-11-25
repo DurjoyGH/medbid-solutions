@@ -25,11 +25,12 @@ export default function LoginForm() {
   const onSubmit = handleLoginSubmit();
 
   return (
-    <form onSubmit={onSubmit} className="mt-7 space-y-4">
+    <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
       <AuthInput
         label="Email"
         type="email"
-        placeholder="Enter your email address"
+        placeholder="you@example.com"
+        autoComplete="email"
         error={errors.email?.message}
         {...register('email', {
           required: 'Email is required',
@@ -40,6 +41,7 @@ export default function LoginForm() {
       <PasswordInput
         label="Password"
         placeholder="Enter your password"
+        autoComplete="current-password"
         error={errors.password?.message}
         {...register('password', { required: 'Password is required' })}
       />
@@ -47,7 +49,7 @@ export default function LoginForm() {
       <div className="flex justify-end">
         <Link
           href="/auth/forgot-password"
-          className="text-[11px] uppercase tracking-[0.2em] text-black/60 transition hover:text-black"
+          className="rounded-sm text-sm font-medium text-ink/65 underline-offset-4 transition-colors hover:text-ink hover:underline"
         >
           Forgot Password?
         </Link>
@@ -58,10 +60,10 @@ export default function LoginForm() {
       <AuthDivider />
       <SocialLoginButtons />
 
-      <div className="mt-6 flex items-center justify-center gap-2 text-[10px] tracking-wide text-black/70 sm:text-xs sm:tracking-wider">
+      <div className="mt-6 flex items-center justify-center text-sm text-ink/65">
         <p>
           {content.switchPrompt}{' '}
-          <Link href={content.switchHref} className="text-black font-bold transition hover:text-[#B58900]">
+          <Link href={content.switchHref} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 hover:text-ochre">
             {content.switchLabel}
           </Link>
         </p>

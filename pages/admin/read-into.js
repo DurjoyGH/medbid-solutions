@@ -17,7 +17,8 @@ import {
   AdminTextarea,
   SectionTitle,
   EmptyState,
-  AdminLoading
+  AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import { Plus, Pencil, Trash2, X, Upload, Eye, ArrowLeft } from 'lucide-react';
 import axios from 'axios';
@@ -90,7 +91,7 @@ export default function BlogAdminPage() {
 
   const handleTogglePublish = async (post) => {
     const newStatus = post.status === 'Published' ? 'Draft' : 'Published';
-    const toastId = toast.loading(newStatus === 'Published' ? 'Publishing...' : 'Unpublishing...');
+    const toastId = toast.loading(newStatus === 'Published' ? 'Publishing…' : 'Unpublishing...');
     try {
       await axios.put(`/api/admin/read-into/${post.id}`, { ...post, status: newStatus });
       toast.success(newStatus === 'Published' ? 'Post published.' : 'Post unpublished — no longer visible on the live blog.', { id: toastId });
@@ -159,15 +160,15 @@ export default function BlogAdminPage() {
 
           <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search posts…" /></div>
-            <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
+            <AdminSelect aria-label="Filter by category" value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="sm:w-52 w-full">
               <option value="all">All Categories</option>
               {blogCategories.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-40">
+            </AdminSelect>
+            <AdminSelect aria-label="Filter by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="sm:w-40 w-full">
               <option value="all">All Statuses</option>
               <option value="Published">Published</option>
               <option value="Draft">Draft</option>
-            </select>
+            </AdminSelect>
           </AdminCard>
 
           {filtered.length === 0 ? (
@@ -178,7 +179,7 @@ export default function BlogAdminPage() {
                 <tr key={p.id} className="transition hover:bg-black/[0.02]">
                   <Td>
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-14 shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
+                      <div className="h-10 w-14 shrink-0 overflow-hidden border border-ink/20 bg-mist">
                         {p.coverImage && <img src={p.coverImage} alt={p.title} className="h-full w-full object-cover" />}
                       </div>
                       <span className="max-w-xs truncate font-bold text-black">{p.title}</span>
@@ -195,11 +196,11 @@ export default function BlogAdminPage() {
                           <Eye size={14} strokeWidth={1.75} />
                         </a>
                       )}
-                      <button onClick={() => handleTogglePublish(p)} className="text-[10px] font-bold uppercase tracking-[0.1em] text-black/50 underline hover:text-black">
+                      <button onClick={() => handleTogglePublish(p)} className="text-xs font-semibold text-black/50 underline hover:text-black">
                         {p.status === 'Published' ? 'Unpublish' : 'Publish'}
                       </button>
                       <button onClick={() => openEdit(p)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
-                      <button onClick={() => handleDelete(p.id)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                      <button onClick={() => handleDelete(p.id)} className="text-black/40 hover:text-danger"><Trash2 size={13} strokeWidth={1.75} /></button>
                     </div>
                   </Td>
                 </tr>
@@ -218,8 +219,8 @@ export default function BlogAdminPage() {
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-col gap-4 border-b border-[#272930]/20 pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <button onClick={() => setView('list')} className="flex w-fit items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black/60 hover:text-black">
+        <div className="flex flex-col gap-4 border-b border-ink/20 pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <button onClick={() => setView('list')} className="flex w-fit items-center gap-1.5 text-[13px] font-semibold text-black/60 hover:text-black">
             <ArrowLeft size={13} strokeWidth={1.75} /> Back to Blog
           </button>
           <div className="flex gap-3">
@@ -238,15 +239,15 @@ export default function BlogAdminPage() {
             />
           </AdminField>
           <AdminField label="URL Slug">
-            <div className="border border-[#272930]/20/15 bg-black/[0.02] px-3 py-2.5 font-mono text-[13px] text-black/60">
+            <div className="border border-ink/15 bg-black/[0.02] px-3 py-2.5 font-mono text-[13px] text-black/60">
               /read-into/{form.slug || 'auto-generated-from-title'}
             </div>
           </AdminField>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AdminField label="Category">
-              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+              <AdminSelect value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full">
                 {blogCategories.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
+              </AdminSelect>
             </AdminField>
             <AdminField label="Author">
               <AdminInput value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
@@ -262,12 +263,12 @@ export default function BlogAdminPage() {
 
         <AdminCard className="space-y-4">
           <SectionTitle>Cover Image</SectionTitle>
-          <div className="group relative aspect-video max-w-md overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
+          <div className="group relative aspect-video max-w-md overflow-hidden border border-ink/20 bg-mist">
             {form.coverImage ? (
               <>
                 <img src={form.coverImage} alt="Cover" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                  <label className="cursor-pointer bg-white px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-black shadow-sm">
+                <div className="absolute inset-0 flex items-center justify-center bg-ink/55 opacity-0 transition-opacity group-hover:opacity-100">
+                  <label className="cursor-pointer bg-white px-4 py-2 text-xs font-semibold text-black shadow-sm">
                     {uploading ? 'Uploading…' : 'Change Image'}
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (url) => setForm({ ...form, coverImage: url }))} disabled={uploading} />
                   </label>
@@ -276,7 +277,7 @@ export default function BlogAdminPage() {
             ) : (
               <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 text-black/50 hover:text-black">
                 <Upload size={22} strokeWidth={1.75} />
-                <span className="text-[10px] font-bold uppercase tracking-wide">{uploading ? 'Uploading…' : 'Upload Cover Image'}</span>
+                <span className="text-xs font-semibold">{uploading ? 'Uploading…' : 'Upload Cover Image'}</span>
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (url) => setForm({ ...form, coverImage: url }))} disabled={uploading} />
               </label>
             )}
@@ -289,9 +290,9 @@ export default function BlogAdminPage() {
             <AdminBtn variant="ghost" onClick={addSection}><Plus size={12} strokeWidth={2} /> Add Section</AdminBtn>
           </div>
           {form.sections.map((section, idx) => (
-            <div key={idx} className="relative border border-[#272930]/20/12 bg-[#F5F5F5] p-5">
+            <div key={idx} className="relative border border-ink/12 bg-mist p-5">
               {form.sections.length > 1 && (
-                <button onClick={() => removeSection(idx)} className="absolute right-3 top-3 text-black/40 hover:text-[#B3261E]">
+                <button onClick={() => removeSection(idx)} className="absolute right-3 top-3 text-black/40 hover:text-danger">
                   <Trash2 size={14} strokeWidth={1.75} />
                 </button>
               )}
@@ -304,12 +305,12 @@ export default function BlogAdminPage() {
                     <AdminTextarea value={section.content} onChange={(e) => updateSection(idx, 'content', e.target.value)} rows={5} placeholder="Paragraph text…" />
                   </AdminField>
                 </div>
-                <div className="group relative aspect-[3/4] overflow-hidden border border-[#272930]/20 bg-white">
+                <div className="group relative aspect-[3/4] overflow-hidden border border-ink/20 bg-white">
                   {section.image ? (
                     <>
                       <img src={section.image} alt="" className="h-full w-full object-cover" />
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                        <label className="cursor-pointer bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-black shadow-sm">
+                      <div className="absolute inset-0 flex items-center justify-center bg-ink/55 opacity-0 transition-opacity group-hover:opacity-100">
+                        <label className="cursor-pointer bg-white px-3 py-2 text-xs font-semibold text-black shadow-sm">
                           Change
                           <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (url) => updateSection(idx, 'image', url))} />
                         </label>
@@ -318,7 +319,7 @@ export default function BlogAdminPage() {
                   ) : (
                     <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 text-black/40 hover:text-black">
                       <Upload size={18} strokeWidth={1.75} />
-                      <span className="text-[10px] font-bold uppercase tracking-wide">Upload</span>
+                      <span className="text-xs font-semibold">Upload</span>
                       <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (url) => updateSection(idx, 'image', url))} />
                     </label>
                   )}
@@ -345,7 +346,7 @@ export default function BlogAdminPage() {
           </AdminField>
         </AdminCard>
 
-        <div className="flex flex-col gap-3 border-t border-[#272930]/20 pt-5 sm:flex-row sm:justify-end">
+        <div className="flex flex-col gap-3 border-t border-ink/20 pt-5 sm:flex-row sm:justify-end">
           <AdminBtn variant="ghost" onClick={() => setView('list')} className="justify-center">Cancel</AdminBtn>
           <AdminBtn variant="ghost" onClick={() => handleSave(false)} className="justify-center">Save as Draft</AdminBtn>
           <AdminBtn onClick={() => handleSave(true)} className="justify-center">Publish</AdminBtn>

@@ -1,37 +1,24 @@
-import { useState, useEffect } from 'react';
+// components/products/single/WishlistButton.jsx
+import { useState } from 'react';
 import { Heart } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
-import axios from 'axios';
+import useWishlist from '@/hooks/useWishlist';
 
 export default function WishlistButton({ productId }) {
-  const { data: session } = useSession();
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const { isWishlisted, toggle, isSignedIn } = useWishlist();
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (session) {
-      axios.get('/api/wishlist').then((res) => {
-        if (res.data?.items?.some((item) => (item._id || item) === productId)) {
-          setIsWishlisted(true);
-        }
-      }).catch(() => {});
-    }
-  }, [session, productId]);
+  const wishlisted = isWishlisted(productId);
 
   const handleToggle = async () => {
-    if (!session) {
+    if (!isSignedIn) {
       toast.error('Please log in to save items to your wishlist.');
       return;
     }
-
     setIsLoading(true);
     try {
-      await axios.post('/api/wishlist', { productId });
-      setIsWishlisted((prev) => !prev);
-      toast.success(isWishlisted ? 'Removed from wishlist.' : 'Added to wishlist.');
-      window.dispatchEvent(new Event('wishlistUpdated'));
-    } catch (error) {
+      const added = await toggle(productId);
+      toast.success(added ? 'Added to wishlist.' : 'Removed from wishlist.');
+    } catch {
       toast.error('Failed to update wishlist.');
     } finally {
       setIsLoading(false);
@@ -43,11 +30,14 @@ export default function WishlistButton({ productId }) {
       type="button"
       onClick={handleToggle}
       disabled={isLoading}
-      aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+      aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+      aria-pressed={wishlisted}
       data-product-id={productId}
-      className={`flex h-[36px] w-[36px] sm:h-[38px] sm:w-[38px] flex-shrink-0 items-center justify-center border transition ${isWishlisted ? 'border-[#272930] text-[#272930]' : 'border-[#272930]/30 text-[#272930] hover:border-[#272930]'}`}
+      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border transition-colors disabled:opacity-60 ${
+        wishlisted ? 'border-ink bg-signal/20 text-ink' : 'border-ink/20 text-ink hover:border-ink'
+      }`}
     >
-      <Heart size={16} strokeWidth={1.75} fill={isWishlisted ? '#FFD400' : 'none'} className={isLoading ? 'opacity-50' : ''} />
+      <Heart size={19} strokeWidth={1.75} aria-hidden="true" className={wishlisted ? 'fill-signal' : ''} />
     </button>
   );
 }

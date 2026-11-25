@@ -3,15 +3,18 @@ import Head from 'next/head';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, Package, FileText, RotateCcw, XCircle, Truck } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import AccountLayout from '@/components/account/AccountLayout';
 import InvoiceModal from '@/components/account/InvoiceModal';
-import { STATUS_STYLES } from '@/data/account/accountData';
+import StatusPill from '@/components/ui/StatusPill';
+import EmptyState from '@/components/ui/EmptyState';
+import AccountPageHeader from '@/components/account/AccountPageHeader';
+import { AccountSkeletonContent } from '@/components/account/AccountSkeletons';
+import { formatDate, formatPrice } from '@/utils/format';
 import useConfirm from '@/hooks/useConfirm';
 import { toast } from "sonner";
-import LoadingState from '@/components/ui/LoadingState';
 
 const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000; // FR-010: 12 hours
 
@@ -56,112 +59,86 @@ function OrderRow({ order}) {
     }, "Are you sure you want to cancel this order? This action cannot be undone.", "Cancel Order", "Cancel");
   };
 
+  const panelId = `order-${order.orderId}`;
+
   return (
-    <div className="border border-[#272930]/25">
+    <li className="card overflow-hidden">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-start justify-between gap-4 p-5 text-left transition hover:bg-black/3"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        className="flex w-full items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-mist/60 sm:p-5"
       >
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
-          <div>
-            <p className="font-mono text-base font-bold text-black">{order.orderId}</p>
-            <p className="text-[11px] text-black/50">{new Date(order.createdAt).toLocaleDateString()}</p>
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
+          <div className="min-w-0">
+            <p className="truncate font-mono text-[15px] font-bold text-ink">{order.orderId}</p>
+            <p className="mt-0.5 text-xs text-ink/55">
+              {formatDate(order.createdAt)} · {order.items?.length || 0} {order.items?.length === 1 ? 'item' : 'items'}
+            </p>
           </div>
-          <span className={`w-fit px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] ${STATUS_STYLES[order.status] || STATUS_STYLES['Processing']}`}>
-            {order.status}
-          </span>
+          <StatusPill status={order.status} className="w-fit" />
         </div>
-        <div className="flex flex-shrink-0 items-center gap-4">
-          <p className="text-sm font-mono font-bold text-black">৳{order.total.toLocaleString()}</p>
-          {isOpen ? (
-            <ChevronUp size={14} strokeWidth={1.75} className="text-black/60" />
-          ) : (
-            <ChevronDown size={14} strokeWidth={1.75} className="text-black/60" />
-          )}
+        <div className="flex shrink-0 items-center gap-3">
+          <p className="price font-display text-lg font-bold text-ink">{formatPrice(order.total)}</p>
+          <ChevronDown size={18} aria-hidden="true" className={`text-ink/50 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
         </div>
       </button>
 
       {isOpen && (
-        <div className="border-t border-[#272930]/20 px-5 py-5">
-          <div className="space-y-4">
+        <div id={panelId} className="border-t border-ink/10 p-4 sm:p-5">
+          <ul className="divide-y divide-ink/10">
             {order.items.map((item) => (
-              <div key={item._id} className="flex items-start gap-4">
-                <div className="relative h-[72px] w-[56px] flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-white">
-                  <Image src={item.image} alt={item.name} fill sizes="56px" className="object-contain" />
+              <li key={item._id} className="flex items-start gap-4 py-3 first:pt-0">
+                <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-mist">
+                  <Image src={item.image} alt="" fill sizes="56px" className="object-contain p-1 mix-blend-multiply" />
                 </div>
-                <div className="flex flex-1 items-start justify-between gap-2">
-                  <div>
-                    <Link
-                      href={`/products/${item.slug}`}
-                      className="text-sm text-black transition hover:text-[#B58900]"
-                    >
+                <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link href={`/products/${item.slug}`} className="line-clamp-2 text-sm font-medium text-ink hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4">
                       {item.name}
                     </Link>
-                    <p className="mt-0.5 text-[11px] text-black/50">
+                    <p className="mt-0.5 text-xs text-ink/55">
                       {item.colorLabel ? `${item.colorLabel} · ${item.sizeLabel}` : item.sizeLabel} · Qty: {item.quantity}
                     </p>
                   </div>
-                  <p className="text-sm font-mono text-black">
-                    ৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}
-                  </p>
+                  <p className="price shrink-0 text-sm font-semibold text-ink">{formatPrice((item.salePrice ?? item.price) * item.quantity)}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
-          <div className="mt-5 flex flex-col items-stretch gap-3 border-t border-[#272930]/20 pt-5 sm:flex-row sm:items-center sm:flex-wrap">
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-ink/10 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
             {order.status === 'Delivered' && (
-              <Link
-                href={`/account/orders/${order.orderId}/return`}
-                className="w-full text-center border border-[#272930]/30 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#272930] transition hover:bg-[#272930]/5 sm:w-auto"
-              >
-                Request Return
+              <Link href={`/account/orders/${order.orderId}/return`} className="btn btn-outline btn-sm">
+                <RotateCcw size={14} aria-hidden="true" /> Request Return
               </Link>
             )}
-            {order.status === 'Processing' && (
-              isWithinCancelWindow ? (
-                <button
-                  type="button"
-                  onClick={handleCancelOrder}
-                  disabled={isCancelling}
-                  className="w-full border-2 border-[#B3261E] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#B3261E] transition hover:bg-[#B3261E]/5 disabled:opacity-50 sm:w-auto"
-                >
-                  {isCancelling ? 'Cancelling...' : 'Cancel Order'}
+            {order.status === 'Processing' &&
+              (isWithinCancelWindow ? (
+                <button type="button" onClick={handleCancelOrder} disabled={isCancelling} className="btn btn-danger btn-sm">
+                  <XCircle size={14} aria-hidden="true" /> {isCancelling ? 'Cancelling…' : 'Cancel Order'}
                 </button>
               ) : (
-                <span className="w-full text-center text-[11px] text-black/40 sm:w-auto sm:text-left">
-                  Cancellation window (12 hrs) has passed
-                </span>
-              )
-            )}
-            <button
-              onClick={() => setShowInvoice(true)}
-              className="w-full border border-[#272930]/30 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#272930] transition hover:bg-[#272930] hover:text-white sm:w-auto"
-            >
-              View Invoice
+                <span className="text-xs text-ink/50">Cancellation window (12 hrs) has passed</span>
+              ))}
+            <button type="button" onClick={() => setShowInvoice(true)} className="btn btn-outline btn-sm">
+              <FileText size={14} aria-hidden="true" /> View Invoice
             </button>
             {order.pathao?.consignment_id ? (
-              <button
-                type="button"
-                onClick={handleTrack}
-                disabled={isTracking}
-                className="w-full text-[11px] uppercase tracking-[0.1em] text-black/60 underline transition hover:text-black disabled:opacity-50 sm:w-auto sm:ml-auto"
-              >
-                {isTracking ? 'Checking...' : trackingStatus || 'Track Order'}
+              <button type="button" onClick={handleTrack} disabled={isTracking} className="btn btn-ghost btn-sm sm:ml-auto">
+                <Truck size={14} aria-hidden="true" /> {isTracking ? 'Checking…' : trackingStatus || 'Track Order'}
               </button>
             ) : order.status !== 'Cancelled' ? (
-              <span className="w-full text-center text-[11px] text-black/40 sm:w-auto sm:ml-auto sm:text-right">Not yet dispatched</span>
+              <span className="text-xs text-ink/50 sm:ml-auto">Not yet dispatched</span>
             ) : null}
           </div>
         </div>
       )}
 
-      {showInvoice && (
-        <InvoiceModal order={order} onClose={() => setShowInvoice(false)} />
-      )}
+      {showInvoice && <InvoiceModal order={order} onClose={() => setShowInvoice(false)} />}
       <ConfirmModal />
-    </div>
+    </li>
   );
 }
 
@@ -185,39 +162,32 @@ export default function OrdersPage() {
     }
   }, [session, status]);
 
-  if (isLoading) return <AccountLayout><LoadingState text="Loading orders…" className="py-10" /></AccountLayout>;
+  if (isLoading) {
+    return (
+      <AccountLayout>
+        <AccountSkeletonContent variant="list" label="Loading orders…" />
+      </AccountLayout>
+    );
+  }
 
   return (
-     <>
-    <Head>
-      <meta name="robots" content="noindex, nofollow" />
-    </Head>
-    <AccountLayout>
-      <div className="space-y-6">
-        <div className="border-b border-[#272930]/20 pb-5">
-          <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">My Orders</h1>
-          <p className="mt-1 text-sm text-black/60">{orders.length} orders placed</p>
-        </div>
-
+    <>
+      <Head>
+        <title>My Orders | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <AccountLayout>
+        <AccountPageHeader title="My Orders" description={`${orders.length} orders placed`} />
         {orders.length === 0 ? (
-          <div className="py-16 text-center border-2 border-dashed border-[#272930]/20">
-            <p className="text-sm text-black/60">You haven&apos;t placed any orders yet.</p>
-            <Link
-              href="/shop"
-              className="mt-6 inline-block bg-black px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black"
-            >
-              Shop Now
-            </Link>
-          </div>
+          <EmptyState icon={Package} title="No orders yet" description="You haven't placed any orders yet." action={{ label: 'Shop Now', href: '/shop' }} />
         ) : (
-          <div className="space-y-3">
+          <ul className="space-y-3">
             {orders.map((order) => (
               <OrderRow key={order._id} order={order} />
             ))}
-          </div>
+          </ul>
         )}
-      </div>
-    </AccountLayout>
-   </>
+      </AccountLayout>
+    </>
   );
 }

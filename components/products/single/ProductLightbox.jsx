@@ -93,7 +93,7 @@ export default function ProductLightbox({
     }
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     };
   }, [isOpen, onClose, onNext, onPrev, isZoomed]);
 
@@ -105,13 +105,20 @@ export default function ProductLightbox({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 overflow-hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${alt} — image ${activeIndex + 1} of ${images.length}`}
+          data-lenis-prevent="true"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-ink/95 overscroll-contain"
         >
-          <div className="absolute right-6 top-6 z-50 flex items-center gap-3">
+          <p className="tabular absolute left-5 top-6 z-50 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium text-white sm:left-6">
+            {activeIndex + 1} / {images.length}
+          </p>
+          <div className="absolute right-4 top-4 z-50 flex items-center gap-2 sm:right-6 sm:top-6">
             <button
               type="button"
               onClick={toggleZoom}
-              className="flex h-12 w-12 items-center justify-center border-2 border-[#FFD400] bg-black text-[#FFD400] transition hover:bg-[#FFD400] hover:text-black"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-signal hover:text-ink"
               aria-label={isZoomed ? "Zoom out" : "Zoom in"}
             >
               {isZoomed ? <ZoomOut size={22} strokeWidth={1.75} /> : <ZoomIn size={22} strokeWidth={1.75} />}
@@ -119,7 +126,7 @@ export default function ProductLightbox({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-12 w-12 items-center justify-center border-2 border-[#FFD400] bg-black text-[#FFD400] transition hover:bg-[#FFD400] hover:text-black"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-signal hover:text-ink"
               aria-label="Close"
             >
               <X size={22} strokeWidth={1.75} />
@@ -131,14 +138,16 @@ export default function ProductLightbox({
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onPrev(); }}
-                className="absolute left-6 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center border-2 border-[#FFD400] bg-black text-[#FFD400] transition hover:bg-[#FFD400] hover:text-black"
+                aria-label="Previous image"
+                className="absolute left-3 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-signal hover:text-ink sm:left-6"
               >
                 <ChevronLeft size={24} strokeWidth={1.75} />
               </button>
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onNext(); }}
-                className="absolute right-6 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center border-2 border-[#FFD400] bg-black text-[#FFD400] transition hover:bg-[#FFD400] hover:text-black"
+                aria-label="Next image"
+                className="absolute right-3 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-signal hover:text-ink sm:right-6"
               >
                 <ChevronRight size={24} strokeWidth={1.75} />
               </button>

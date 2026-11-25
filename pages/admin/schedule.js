@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { AdminPageHeader, AdminCard, AdminBtn, AdminField,
   AdminInput, AdminTextarea, SectionTitle, StatusBadge,
-  AdminTable, Td, EmptyState, AdminLoading } from "@/components/admin/AdminShared";
+  AdminTable, Td, EmptyState, AdminLoading,
+  AdminSelect,
+} from "@/components/admin/AdminShared";
 import { FiPlus, FiEdit2, FiTrash2, FiX, FiCalendar, FiClock } from "react-icons/fi";
 import { toast } from "sonner";
 import useConfirm from "@/hooks/useConfirm";
@@ -127,9 +129,9 @@ export default function SchedulePage() {
                 { value: "Sold Out", label: "Sold Out — visible, purchase blocked" },
                 { value: "Draft", label: "Draft — hidden from site" },
               ].map((s) => (
-                <div key={s.value} className="border border-[#4A1D11]/12 p-3">
+                <div key={s.value} className="border border-ink/12 p-3">
                   <StatusBadge status={s.value} />
-                  <p className="mt-2 text-[11px] text-[#4A1D11]/60">{s.label}</p>
+                  <p className="mt-2 text-[11px] text-ink/60">{s.label}</p>
                 </div>
               ))}
             </div>
@@ -143,20 +145,20 @@ export default function SchedulePage() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-4">
                     {/* Date badge */}
-                    <div className="flex-shrink-0 w-14 border border-[#4A1D11]/15 text-center p-2">
+                    <div className="flex-shrink-0 w-14 border border-ink/15 text-center p-2">
                       {s.productStatus === "Sold Out" ? (
-                        <p className="font-['PP_New_Editorial'] text-lg leading-none text-[#4A1D11]">
+                        <p className="font-['PP_New_Editorial'] text-lg leading-none text-ink">
                           N/A
                         </p>
                       ) : (
                         <>
-                          <p className="text-[9px] uppercase tracking-[0.15em] text-[#4A1D11]/50">
+                          <p className="text-xs text-ink/50">
                             {new Date(s.launchDate).toLocaleString("en-US", { month: "short" })}
                           </p>
-                          <p className="font-['PP_New_Editorial'] text-2xl leading-none text-[#4A1D11]">
+                          <p className="font-['PP_New_Editorial'] text-2xl leading-none text-ink">
                             {new Date(s.launchDate).getDate()}
                           </p>
-                          <p className="mt-1 text-[9px] text-[#4A1D11]/40">{s.launchTime}</p>
+                          <p className="mt-1 text-[9px] text-ink/40">{s.launchTime}</p>
                         </>
                       )}
                     </div>
@@ -164,10 +166,10 @@ export default function SchedulePage() {
                     {/* Info */}
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <p className="font-medium text-[#4A1D11]">{s.name}</p>
+                        <p className="font-medium text-ink">{s.name}</p>
                         <StatusBadge status={s.productStatus === "Sold Out" ? "Sold Out" : s.status} />
                       </div>
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-[#4A1D11]/50 mb-2">
+                      <p className="text-[13px] text-ink/50 mb-2">
                         {categories.find(c => c._id === s.category)?.name || "No Category"} 
                         {s.collection && ` • ${collections.find(c => c._id === s.collection)?.name}`}
                       </p>
@@ -175,19 +177,19 @@ export default function SchedulePage() {
                         <div className="flex flex-wrap gap-1.5 mb-2">
                           {s.products.map((pId) => {
                             const p = allProducts.find(x => x._id === pId);
-                            return <span key={pId} className="border border-[#4A1D11]/15 px-2 py-0.5 text-[10px] text-[#4A1D11]/70">{p ? p.name : pId}</span>
+                            return <span key={pId} className="border border-ink/15 px-2 py-0.5 text-[10px] text-ink/70">{p ? p.name : pId}</span>
                           })}
                         </div>
                       )}
-                      {s.notes && <p className="text-[11px] italic text-[#4A1D11]/50">{s.notes}</p>}
+                      {s.notes && <p className="text-[11px] italic text-ink/50">{s.notes}</p>}
                     </div>
                   </div>
 
                   <div className="flex flex-col items-end gap-2 shrink-0">
-                    <span className="text-[10px] font-medium text-violet-600">{getDaysUntil(s.launchDate, s.productStatus)}</span>
+                    <span className="text-[10px] font-medium text-ink">{getDaysUntil(s.launchDate, s.productStatus)}</span>
                     <div className="flex gap-2">
-                      <button onClick={() => openEdit(s)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiEdit2 size={14} /></button>
-                      <button onClick={() => handleDelete(s.id)} className="text-[#4A1D11]/50 hover:text-red-600"><FiTrash2 size={14} /></button>
+                      <button onClick={() => openEdit(s)} className="text-ink/50 hover:text-ink"><FiEdit2 size={14} /></button>
+                      <button onClick={() => handleDelete(s.id)} className="text-ink/50 hover:text-danger"><FiTrash2 size={14} /></button>
                     </div>
                   </div>
                 </div>
@@ -197,11 +199,11 @@ export default function SchedulePage() {
 
           {/* Form Modal */}
           {showForm && (
-            <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#4A1D11]/30 backdrop-blur-sm p-4 pt-10">
-              <div className="w-full max-w-lg bg-white">
-                <div className="flex items-center justify-between border-b border-[#4A1D11]/15 px-6 py-4">
-                  <h3 className="text-[10px] uppercase tracking-[0.22em] text-[#4A1D11]">{editingId ? "Edit Schedule" : "Schedule Launch"}</h3>
-                  <button onClick={() => setShowForm(false)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiX size={18} /></button>
+            <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-start justify-center overflow-y-auto bg-ink/55 p-4 pt-10">
+              <div className="w-full max-w-lg bg-white overflow-hidden rounded-2xl shadow-pop">
+                <div className="flex items-center justify-between border-b border-ink/15 px-6 py-4">
+                  <h3 className="text-xs text-ink">{editingId ? "Edit Schedule" : "Schedule Launch"}</h3>
+                  <button onClick={() => setShowForm(false)} className="text-ink/50 hover:text-ink"><FiX size={18} /></button>
                 </div>
                 <div className="space-y-4 p-6">
                   <AdminField label="Launch Name" required>
@@ -209,13 +211,13 @@ export default function SchedulePage() {
                   </AdminField>
                   <div className="grid grid-cols-2 gap-4">
                     <AdminField label="Collection">
-                      <select value={form.collection} onChange={(e) => setForm({ ...form, collection: e.target.value, category: "" })} className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] focus:outline-none">
+                      <AdminSelect value={form.collection} onChange={(e) => setForm({ ...form, collection: e.target.value, category: "" })} className="w-full">
                         <option value="">Select collection</option>
                         {collections.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-                      </select>
+                      </AdminSelect>
                     </AdminField>
                     <AdminField label="Category" required>
-                      <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] focus:outline-none">
+                      <AdminSelect value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full">
                         <option value="">Select category</option>
                         {categories
                           .filter(cat => {
@@ -225,21 +227,21 @@ export default function SchedulePage() {
                           })
                           .map((c) => <option key={c._id} value={c._id}>{c.name}</option>)
                         }
-                      </select>
+                      </AdminSelect>
                     </AdminField>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <AdminField label="Mark Linked Products As">
-                      <select value={form.productStatus} onChange={(e) => setForm({ ...form, productStatus: e.target.value })} className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] focus:outline-none">
+                      <AdminSelect value={form.productStatus} onChange={(e) => setForm({ ...form, productStatus: e.target.value })} className="w-full">
                         <option value="Coming Soon">Coming Soon</option>
                         <option value="Sold Out">Sold Out</option>
-                      </select>
+                      </AdminSelect>
                     </AdminField>
                     {form.productStatus === "Coming Soon" && (
                       <AdminField label="Schedule Status">
-                        <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] focus:outline-none">
+                        <AdminSelect value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full">
                           {["Draft", "Scheduled"].map((s) => <option key={s}>{s}</option>)}
-                        </select>
+                        </AdminSelect>
                       </AdminField>
                     )}
                   </div>
@@ -262,7 +264,7 @@ export default function SchedulePage() {
                         placeholder="Search products by name to link..." 
                       />
                       {productSearch && (
-                        <div className="absolute top-full left-0 right-0 mt-1 max-h-40 overflow-y-auto border border-[#4A1D11]/15 bg-white z-10 shadow-lg">
+                        <div className="menu-panel absolute top-full left-0 right-0 z-10 mt-1 max-h-48 !overflow-y-auto">
                           {allProducts
                             .filter(p => p.status !== "Active")
                             .filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase()))
@@ -271,15 +273,15 @@ export default function SchedulePage() {
                               <button 
                                 key={p._id}
                                 type="button" 
-                                className="w-full text-left px-3 py-2 text-[12px] text-[#4A1D11] hover:bg-[#4A1D11]/5 border-b border-[#4A1D11]/5 last:border-0"
+                                className="menu-item"
                                 onClick={() => addProduct(p._id)}
                               >
-                                {p.name} <span className="text-[10px] text-[#4A1D11]/50">({p.sku})</span>
+                                {p.name} <span className="text-[10px] text-ink/50">({p.sku})</span>
                               </button>
                             ))
                           }
                           {allProducts.filter(p => p.status !== "Active" && p.name.toLowerCase().includes(productSearch.toLowerCase()) && !form.products.includes(p._id)).length === 0 && (
-                            <div className="px-3 py-2 text-[11px] text-[#4A1D11]/50">No products found.</div>
+                            <div className="px-3 py-2 text-[11px] text-ink/50">No products found.</div>
                           )}
                         </div>
                       )}
@@ -289,9 +291,9 @@ export default function SchedulePage() {
                         {form.products.map((pId) => {
                           const p = allProducts.find(x => x._id === pId);
                           return (
-                            <div key={pId} className="flex justify-between items-center border border-[#4A1D11]/15 px-3 py-2 text-[11px] text-[#4A1D11] bg-[#4A1D11]/2">
+                            <div key={pId} className="flex justify-between items-center border border-ink/15 px-3 py-2 text-[11px] text-ink bg-ink/2">
                               <span>{p ? p.name : pId}</span>
-                              <button onClick={() => setForm((f) => ({ ...f, products: f.products.filter((x) => x !== pId) }))} className="text-[#4A1D11]/40 hover:text-red-500">
+                              <button onClick={() => setForm((f) => ({ ...f, products: f.products.filter((x) => x !== pId) }))} className="text-ink/40 hover:text-danger">
                                 <FiX size={12} />
                               </button>
                             </div>
@@ -305,10 +307,10 @@ export default function SchedulePage() {
                     <AdminTextarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={3} placeholder="Any notes for the team…" />
                   </AdminField>
 
-                  <div className="flex justify-end gap-3 border-t border-[#4A1D11]/12 pt-4">
+                  <div className="flex justify-end gap-3 border-t border-ink/12 pt-4">
                     <AdminBtn variant="ghost" onClick={() => setShowForm(false)} disabled={isSaving}>Cancel</AdminBtn>
                     <AdminBtn onClick={handleSave} disabled={isSaving}>
-                      {isSaving ? "Saving..." : editingId ? "Save Changes" : "Save"}
+                      {isSaving ? "Saving…" : editingId ? "Save Changes" : "Save"}
                     </AdminBtn>
                   </div>
                 </div>

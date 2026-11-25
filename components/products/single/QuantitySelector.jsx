@@ -1,26 +1,31 @@
+// components/products/single/QuantitySelector.jsx
 import { Minus, Plus } from 'lucide-react';
 
-export default function QuantitySelector({ quantity, onIncrement, onDecrement }) {
+export default function QuantitySelector({ quantity, onIncrement, onDecrement, size = 'lg', min = 1, max }) {
+  const h = size === 'sm' ? 'h-9' : 'h-12';
+  const w = size === 'sm' ? 'w-9' : 'w-11';
   return (
-    <div className="flex h-[36px] sm:h-[38px] shrink-0 items-center border border-[#272930]/30">
+    <div className={`inline-flex ${h} w-fit shrink-0 items-center self-start rounded-lg border border-ink/20 bg-white xl:self-auto`} role="group" aria-label="Quantity">
       <button
         type="button"
         onClick={onDecrement}
+        disabled={quantity <= min}
         aria-label="Decrease quantity"
-        className="flex h-full w-8 sm:w-9 items-center justify-center text-black transition hover:bg-black hover:text-[#FFD400]"
+        className={`flex h-full ${w} items-center justify-center rounded-l-lg text-ink transition-colors hover:bg-mist disabled:opacity-30`}
       >
-        <Minus size={14} strokeWidth={1.75} />
+        <Minus size={16} aria-hidden="true" />
       </button>
-      <span className="flex h-full w-9 sm:w-10 items-center justify-center font-mono text-xs sm:text-sm text-black">
+      <output aria-live="polite" className={`tabular flex h-full min-w-9 items-center justify-center px-1 text-sm font-semibold text-ink`}>
         {quantity}
-      </span>
+      </output>
       <button
         type="button"
         onClick={onIncrement}
+        disabled={max != null && quantity >= max}
         aria-label="Increase quantity"
-        className="flex h-full w-8 sm:w-9 items-center justify-center text-black transition hover:bg-black hover:text-[#FFD400]"
+        className={`flex h-full ${w} items-center justify-center rounded-r-lg text-ink transition-colors hover:bg-mist disabled:opacity-30`}
       >
-        <Plus size={14} strokeWidth={1.75} />
+        <Plus size={16} aria-hidden="true" />
       </button>
     </div>
   );

@@ -1,89 +1,49 @@
 // components/products/single/ProductSizeSelector.jsx
-
-import { useState, useRef, useEffect } from 'react';
+// Variants as a visible option grid instead of a hidden dropdown: stock state
+// is readable at a glance and each option is a single tap.
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
 
 export default function ProductSizeSelector({ sizes = [], selectedSize, onSelect }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
-
-  const normalizedSizes = sizes.map(s => typeof s === 'string' ? { size: s, quantity: 1 } : s);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const isSelected = (size) =>
-    selectedSize != null && selectedSize.toLowerCase() === size.toLowerCase();
-
   if (sizes.length === 0) return null;
+  const normalized = sizes.map((s) => (typeof s === 'string' ? { size: s, quantity: 1 } : s));
+  const isSelected = (size) => selectedSize != null && selectedSize.toLowerCase() === size.toLowerCase();
 
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">Size / Variant</p>
-        <Link
-          href="#size-guide"
-          className="text-[11px] uppercase tracking-[0.18em] text-black/50 underline hover:text-black"
-        >
+    <fieldset>
+      <div className="mb-2.5 flex items-center justify-between">
+        <legend className="text-sm font-semibold text-ink">
+          Size / Variant
+          {selectedSize ? <span className="ml-1.5 font-normal text-ink/60">— {selectedSize}</span> : null}
+        </legend>
+        <Link href="#size-guide" className="text-sm text-ink/60 underline underline-offset-4 hover:text-ink">
           Size Guide
         </Link>
       </div>
-
-      <div className="relative" ref={dropdownRef}>
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex w-full items-center justify-between border border-[#272930]/30 bg-transparent px-4 py-3 text-sm text-[#272930] transition-colors focus:outline-none"
-        >
-          <span className={!selectedSize ? 'text-black/50' : ''}>
-            {selectedSize ?? 'Select size'}
-          </span>
-          <ChevronDown
-            size={16}
-            strokeWidth={1.75}
-            className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-          />
-        </button>
-
-        {isOpen && (
-          <div className="absolute top-full left-0 z-50 mt-1 flex w-full max-h-60 flex-col overflow-y-auto border border-[#272930]/30 bg-white shadow-lg">
-            {normalizedSizes.map((item) => {
-              const sizeName = item.size;
-              const isOut = item.quantity === 0;
-              return (
-              <button
-                key={sizeName}
-                type="button"
-                disabled={isOut}
-                onClick={() => {
-                  if (isOut) return;
-                  onSelect?.(sizeName);
-                  setIsOpen(false);
-                }}
-                className={`flex items-center justify-between w-full px-4 py-3 text-left text-sm transition-colors ${
-                  isOut ? 'text-black/30 cursor-not-allowed bg-white' :
-                  isSelected(sizeName)
-                    ? 'bg-black text-[#FFD400]'
-                    : 'text-black hover:bg-black hover:text-[#FFD400]'
-                }`}
-              >
-                <span>{sizeName}</span>
-                <span className={`text-[11px] ${isSelected(sizeName) && !isOut ? 'text-[#FFD400]/70' : 'opacity-70'}`}>
-                  {isOut ? "(Out of stock)" : "(In stock)"}
-                </span>
-              </button>
-            )})}
-          </div>
-        )}
+      <div className="flex flex-wrap gap-2">
+        {normalized.map((item) => {
+          const isOut = item.quantity === 0;
+          const active = isSelected(item.size);
+          return (
+            <button
+              key={item.size}
+              type="button"
+              disabled={isOut}
+              aria-pressed={active}
+              onClick={() => !isOut && onSelect?.(item.size)}
+              className={`min-h-11 min-w-14 rounded-lg border px-4 text-sm font-medium transition-colors ${
+                isOut
+                  ? 'cursor-not-allowed border-dashed border-ink/15 text-ink/35'
+                  : active
+                    ? 'border-ink bg-ink text-white'
+                    : 'border-ink/20 bg-white text-ink hover:border-ink'
+              }`}
+            >
+              <span className={isOut ? 'line-through' : ''}>{item.size}</span>
+              <span className="sr-only">{isOut ? ' (Out of stock)' : ' (In stock)'}</span>
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </fieldset>
   );
 }

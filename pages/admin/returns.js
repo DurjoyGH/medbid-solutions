@@ -11,7 +11,8 @@ import {
   StatusBadge,
   EmptyState,
   AdminBtn,
-  AdminLoading
+  AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -197,11 +198,11 @@ export default function ReturnsPage() {
               <button
                 key={s}
                 onClick={() => setFilterStatus(s)}
-                className={`border-2 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] transition ${
-                  filterStatus === s ? 'border-black bg-black text-white' : 'border-black/20 text-black/60 hover:border-[#272930] hover:text-black'
-                }`}
+                className={`inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold capitalize transition-colors ${
+ filterStatus === s ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70 hover:border-ink hover:text-ink'
+ }`}
               >
-                {s === 'all' ? 'All' : s} ({count})
+                {s === 'all' ? 'All' : s.replace(/_/g, ' ')} <span className="tabular ml-1 opacity-60">{count}</span>
               </button>
             );
           })}
@@ -211,7 +212,7 @@ export default function ReturnsPage() {
           <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by order ID or customer name…" />
         </AdminCard>
 
-        {isLoading ? <AdminLoading /> : (
+        {isLoading ? <AdminLoading variant="rows" /> : (
           <AdminTable headers={['Request ID', 'Order ID', 'Customer', 'Reason', 'Amount', 'Status', 'Requested', '']}>
             {filtered.map((r) => (
               <tr key={r.id} className="transition hover:bg-black/[0.02]">
@@ -234,11 +235,11 @@ export default function ReturnsPage() {
 
         {/* Detail Drawer */}
         {viewing && (
-          <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
-            <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
+          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex justify-end bg-ink/55">
+            <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-pop overscroll-contain">
+              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
                 <div>
-                  <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Return Request</h3>
+                  <h3 className="text-[13px] font-semibold text-black">Return Request</h3>
                   <p className="font-mono text-sm font-bold text-black">{viewing.id}</p>
                 </div>
                 <button onClick={() => { setViewing(null); setShowApprove(false); setShowReject(false); }} className="text-black/50 hover:text-black">
@@ -248,20 +249,20 @@ export default function ReturnsPage() {
 
               <div className="flex-1 space-y-5 p-6">
                 <div>
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Status</p>
+                  <p className="mb-2 text-xs font-semibold text-black/50">Status</p>
                   <StatusBadge status={viewing.status} />
                 </div>
 
-                <div className="border border-[#272930]/20/12 p-4 space-y-1">
-                  <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Order & Customer</p>
+                <div className="border border-ink/12 p-4 space-y-1">
+                  <p className="mb-1 text-xs font-semibold text-black/50">Order & Customer</p>
                   <p className="font-mono text-[13px] font-bold text-black">{viewing.orderId}</p>
                   <p className="text-[13px] text-black">{viewing.customerName}</p>
                   <p className="break-all text-[12px] text-black/60">{viewing.customerEmail}</p>
                   <p className="text-[12px] text-black/60">Original payment: {viewing.originalPaymentMethod}</p>
                 </div>
 
-                <div className="border border-[#272930]/20/12 p-4 space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Items in Question</p>
+                <div className="border border-ink/12 p-4 space-y-3">
+                  <p className="text-xs font-semibold text-black/50">Items in Question</p>
                   {viewing.items.map((item, i) => (
                     <div key={i} className="flex items-center justify-between gap-2 text-[13px]">
                       <div className="min-w-0">
@@ -273,8 +274,8 @@ export default function ReturnsPage() {
                   ))}
                 </div>
 
-                <div className="border border-[#272930]/20/12 p-4 space-y-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Reason</p>
+                <div className="border border-ink/12 p-4 space-y-2">
+                  <p className="text-xs font-semibold text-black/50">Reason</p>
                   <p className="text-[13px] font-bold text-black">{viewing.reason}</p>
                   <p className="text-[12px] text-black/60">{viewing.details}</p>
                 </div>
@@ -294,24 +295,25 @@ export default function ReturnsPage() {
                     )}
 
                     {showApprove && (
-                      <div className="space-y-2 border border-[#272930]/20 p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/70">Select Refund Method</p>
+                      <div className="space-y-2 border border-ink/20 p-4">
+                        <p className="text-xs font-semibold text-black/70">Select Refund Method</p>
                         {viewing.originalPaymentMethod === 'Cash on Delivery' && (
-                          <p className="flex items-start gap-1.5 text-[10px] text-[#8A6B00]">
+                          <p className="flex items-start gap-1.5 text-[10px] text-ochre">
                             <AlertCircle size={12} strokeWidth={1.75} className="mt-0.5 flex-shrink-0" />
                             This order was paid Cash on Delivery — Gateway Reversal isn&apos;t available since no gateway transaction exists to reverse.
                           </p>
                         )}
-                        <select
+                        <AdminSelect
+                          aria-label="Refund method"
                           value={refundMethod}
                           onChange={(e) => setRefundMethod(e.target.value)}
-                          className="w-full border border-[#272930]/20 bg-white px-3 py-2 text-[13px] focus:outline-none"
+                          className="w-full"
                         >
                           <option value="">Select method…</option>
                           {getAllowedRefundMethods(viewing.originalPaymentMethod).map((m) => (
                             <option key={m} value={m}>{m}</option>
                           ))}
-                        </select>
+                        </AdminSelect>
                         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
                           <AdminBtn variant="ghost" onClick={() => setShowApprove(false)} className="flex-1 justify-center">Cancel</AdminBtn>
                           <AdminBtn onClick={handleApproveSubmit} className="flex-1 justify-center">Confirm Approval</AdminBtn>
@@ -320,14 +322,14 @@ export default function ReturnsPage() {
                     )}
 
                     {showReject && (
-                      <div className="space-y-2 border-2 border-[#B3261E] p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#B3261E]">Reason for Rejection</p>
+                      <div className="space-y-2 border-2 border-danger p-4">
+                        <p className="text-xs font-semibold text-danger">Reason for Rejection</p>
                         <textarea
                           value={rejectReason}
                           onChange={(e) => setRejectReason(e.target.value)}
                           rows={3}
                           placeholder="Explain why this request doesn't qualify…"
-                          className="w-full border border-[#272930]/20 bg-white px-3 py-2 text-[13px] focus:outline-none resize-none"
+                          className="field text-[13.5px] w-full"
                         />
                         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
                           <AdminBtn variant="ghost" onClick={() => setShowReject(false)} className="flex-1 justify-center">Cancel</AdminBtn>
@@ -339,8 +341,8 @@ export default function ReturnsPage() {
                 )}
 
                 {viewing.status === 'Approved' && (
-                  <div className="border border-[#272930]/20 p-4 space-y-2">
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-black/70">
+                  <div className="border border-ink/20 p-4 space-y-2">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-black/70">
                       <Wallet size={12} strokeWidth={1.75} /> Refund pending — {viewing.refundMethod}
                     </p>
                     <p className="text-[12px] text-black/60">
@@ -351,7 +353,7 @@ export default function ReturnsPage() {
                 )}
 
                 {isTerminal(viewing.status) && (
-                  <div className="border border-[#272930]/20/15 bg-black/[0.02] p-4 text-[12px] text-black/60">
+                  <div className="border border-ink/15 bg-black/[0.02] p-4 text-[12px] text-black/60">
                     This request has reached a terminal state
                     {viewing.reviewedBy && <> — reviewed by <strong className="text-black">{viewing.reviewedBy}</strong></>}.
                   </div>
@@ -359,11 +361,11 @@ export default function ReturnsPage() {
 
                 {/* History */}
                 <div>
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">History</p>
-                  <div className="space-y-2 border-l border-[#272930]/20 pl-4">
+                  <p className="mb-2 text-xs font-semibold text-black/50">History</p>
+                  <div className="space-y-2 border-l border-ink/20 pl-4">
                     {viewing.history.map((h, i) => (
                       <div key={i} className="relative">
-                        <div className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-black" />
+                        <div className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-ink" />
                         <p className="text-[12px] font-bold text-black">{h.action}</p>
                         <p className="text-[11px] text-black/50">{h.note} — {h.by}</p>
                         <p className="text-[10px] text-black/35">{new Date(h.at).toLocaleString()}</p>

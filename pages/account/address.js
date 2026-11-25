@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useState, useEffect } from 'react';
-import { Pencil, Trash2, Plus, Check, X, Star } from 'lucide-react';
+import { Pencil, Trash2, Plus, Check, Star, MapPin } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -8,7 +8,10 @@ import AccountLayout from '@/components/account/AccountLayout';
 import AuthInput from '@/components/auth/AuthInput';
 import CheckoutSelect from '@/components/checkout/CheckoutSelect';
 import { BD_CITIES } from '@/constants/checkout';
-import LoadingState from '@/components/ui/LoadingState';
+import EmptyState from '@/components/ui/EmptyState';
+import AccountPageHeader from '@/components/account/AccountPageHeader';
+import { AccountSkeletonContent } from '@/components/account/AccountSkeletons';
+import useConfirm from '@/hooks/useConfirm';
 
 const EMPTY_ADDR = { label: '', recipientName: '', phone: '', addressLine1: '', city: '' };
 
@@ -72,7 +75,10 @@ export default function ManageAddressPage() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const { confirmDelete, ConfirmModal } = useConfirm();
+
+  const handleDelete = (id) =>
+    confirmDelete(async () => {
     try {
       const res = await axios.delete(`/api/users/addresses/${id}`);
       setAddresses(res.data);
@@ -80,7 +86,7 @@ export default function ManageAddressPage() {
     } catch (err) {
       toast.error('Failed to remove address.');
     }
-  };
+    }, 'Remove this address from your account? You can add it again later.', 'Remove Address', 'Remove');
 
   const setDefault = async (id) => {
     try {
@@ -92,153 +98,104 @@ export default function ManageAddressPage() {
     }
   };
 
-  if (isLoading) return <AccountLayout><LoadingState text="Loading…" className="py-10" /></AccountLayout>;
+  if (isLoading) return <AccountLayout><AccountSkeletonContent variant="cards" label="Loading addresses…" /></AccountLayout>;
 
 
   return (
     <>
-    <Head>
-      <meta name="robots" content="noindex, nofollow" />
-    </Head>
-    <AccountLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col items-start gap-4 border-b border-[#272930]/20 pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
-          <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">
-            Manage Addresses
-          </h1>
-          {editing === null && (
-            <button
-              type="button"
-              onClick={openNew}
-              className="flex items-center gap-1.5 bg-[#272930] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
-            >
-              <Plus size={12} strokeWidth={2} />
-              Add New
-            </button>
-          )}
-        </div>
+      <Head>
+        <title>Manage Addresses | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <AccountLayout>
+        <AccountPageHeader
+          title="Manage Addresses"
+          description="Saved addresses fill in automatically at checkout."
+          action={
+            editing === null ? (
+              <button type="button" onClick={openNew} className="btn btn-primary btn-sm">
+                <Plus size={15} aria-hidden="true" /> Add New
+              </button>
+            ) : null
+          }
+        />
 
         {editing !== null && (
-          <div className="border border-[#272930]/25 p-6 md:p-8">
-            <h2 className="mb-6 text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">
-              {editing === 'new' ? 'New Address' : 'Edit Address'}
-            </h2>
+          <form
+            className="card mb-6 p-5 sm:p-7"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSave();
+            }}
+          >
+            <h2 className="mb-6 font-display text-lg font-extrabold tracking-tight">{editing === 'new' ? 'New Address' : 'Edit Address'}</h2>
             <div className="space-y-5">
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <AuthInput
-                  label={<>Label <span className="text-black/40">(Home, Office…)</span></>}
-                  value={form.label}
-                  onChange={(e) => setForm({ ...form, label: e.target.value })}
-                  placeholder="Home"
-                />
-                <AuthInput
-                  label={<>Full Name <span className="text-[#B3261E]">*</span></>}
-                  value={form.recipientName}
-                  onChange={(e) => setForm({ ...form, recipientName: e.target.value })}
-                  placeholder="Your name"
-                />
+                <AuthInput label={<>Label <span className="font-normal text-ink/45">(Home, Office…)</span></>} value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="Home" autoComplete="off" />
+                <AuthInput label={<>Full Name <span className="text-danger" aria-hidden="true">*</span></>} value={form.recipientName} onChange={(e) => setForm({ ...form, recipientName: e.target.value })} placeholder="Your name" autoComplete="name" required />
               </div>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <AuthInput
-                  label={<>Phone <span className="text-[#B3261E]">*</span></>}
-                  type="tel"
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="01XXXXXXXXX"
-                />
-                <CheckoutSelect
-                  label={<>City / District <span className="text-[#B3261E]">*</span></>}
-                  value={form.city}
-                  onChange={(val) => setForm({ ...form, city: val })}
-                  options={BD_CITIES.map(c => ({ value: c, label: c }))}
-                  placeholder="Select city"
-                />
+                <AuthInput label={<>Phone <span className="text-danger" aria-hidden="true">*</span></>} type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01XXXXXXXXX" required />
+                <CheckoutSelect label={<>City / District <span className="text-danger" aria-hidden="true">*</span></>} value={form.city} onChange={(val) => setForm({ ...form, city: val })} options={BD_CITIES.map((c) => ({ value: c, label: c }))} placeholder="Select city" />
               </div>
-              <AuthInput
-                label={<>Detailed Address <span className="text-[#B3261E]">*</span></>}
-                value={form.addressLine1}
-                onChange={(e) => setForm({ ...form, addressLine1: e.target.value })}
-                placeholder="House, Road, Area"
-              />
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className="flex items-center gap-1.5 bg-[#272930] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
-                >
-                  <Check size={12} strokeWidth={2} />
-                  Save Address
+              <AuthInput label={<>Detailed Address <span className="text-danger" aria-hidden="true">*</span></>} value={form.addressLine1} onChange={(e) => setForm({ ...form, addressLine1: e.target.value })} placeholder="House, Road, Area" autoComplete="street-address" required />
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button type="submit" className="btn btn-primary">
+                  <Check size={15} aria-hidden="true" /> Save Address
                 </button>
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="text-[11px] font-bold uppercase tracking-[0.18em] text-black/60 transition hover:text-black"
-                >
+                <button type="button" onClick={handleCancel} className="btn btn-ghost">
                   Cancel
                 </button>
               </div>
             </div>
-          </div>
+          </form>
         )}
 
         {addresses.length === 0 ? (
-          <div className="py-16 text-center border border-dashed border-[#272930]/20">
-            <p className="text-sm text-black/60">No saved addresses yet.</p>
-          </div>
+          editing === null ? (
+            <EmptyState icon={MapPin} title="No saved addresses yet." description="Add an address to check out faster next time." action={{ label: 'Add New', onClick: openNew }} />
+          ) : null
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {addresses.map((addr) => (
-              <div
-                key={addr._id}
-                className={`relative border p-5 ${addr.isDefault ? 'border-[#272930]' : 'border-[#272930]/20'}`}
-              >
-                {addr.isDefault && (
-                  <span className="absolute right-3 top-3 flex items-center gap-1 bg-[#272930] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#FFD400]">
-                    <Star size={8} fill="#FFD400" strokeWidth={0} />
-                    Default
-                  </span>
-                )}
-                {addr.label && (
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-black/50">{addr.label}</p>
-                )}
-                <p className="text-sm text-black font-bold">{addr.recipientName}</p>
-                <p className="mt-1 text-sm text-black/70">{addr.addressLine1}</p>
-                <p className="text-sm text-black/70">{addr.city}</p>
-                <p className="text-sm text-black/70">{addr.phone}</p>
-
-                <div className="mt-4 flex items-center gap-4 border-t border-[#272930]/15 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(addr)}
-                    className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-black/60 transition hover:text-black"
-                  >
-                    <Pencil size={11} strokeWidth={1.75} /> Edit
+              <li key={addr._id} className={`card relative flex flex-col p-5 ${addr.isDefault ? '!border-ink ring-1 ring-ink' : ''}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[13px] font-semibold text-ink/55">{addr.label || 'Address'}</p>
+                  {addr.isDefault && (
+                    <span className="badge bg-ink text-signal">
+                      <Star size={10} aria-hidden="true" className="fill-signal" /> Default
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 font-semibold text-ink">{addr.recipientName}</p>
+                <address className="mt-1 text-sm not-italic leading-relaxed text-ink/70">
+                  {addr.addressLine1}
+                  <br />
+                  {addr.city}
+                  <br />
+                  <span className="tabular">{addr.phone}</span>
+                </address>
+                <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-ink/10 pt-3">
+                  <button type="button" onClick={() => openEdit(addr)} className="btn btn-ghost btn-sm">
+                    <Pencil size={14} aria-hidden="true" /> Edit
                   </button>
                   {!addr.isDefault && (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => setDefault(addr._id)}
-                        className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-black/60 transition hover:text-black"
-                      >
-                        <Star size={11} strokeWidth={1.75} /> Set Default
+                      <button type="button" onClick={() => setDefault(addr._id)} className="btn btn-ghost btn-sm">
+                        <Star size={14} aria-hidden="true" /> Set Default
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(addr._id)}
-                        className="ml-auto flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#B3261E]/80 transition hover:text-[#B3261E]"
-                      >
-                        <Trash2 size={11} strokeWidth={1.75} /> Delete
+                      <button type="button" onClick={() => handleDelete(addr._id)} className="btn btn-ghost btn-sm ml-auto !text-danger hover:!bg-danger/10">
+                        <Trash2 size={14} aria-hidden="true" /> Delete
                       </button>
                     </>
                   )}
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
-    </AccountLayout>
+        <ConfirmModal />
+      </AccountLayout>
     </>
   );
 }

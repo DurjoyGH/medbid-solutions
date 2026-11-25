@@ -1,11 +1,12 @@
 // components/products/filters/FilterSidebar.jsx
-
 import FilterSection from './FilterSection';
 import CategoryFilter from './CategoryFilter';
 import BrandFilter from './BrandFilter';
 import ColorFilter from './ColorFilter';
 import SizeFilter from './SizeFilter';
 import PriceFilter from './PriceFilter';
+import CheckRow from './CheckRow';
+import { PRICE_RANGE } from '@/constants/productFilters';
 
 export default function FilterSidebar({
   filters,
@@ -18,33 +19,28 @@ export default function FilterSidebar({
   onToggleDealsOnly,
   onPriceChange,
   onClearAll,
+  hideHeader = false,
 }) {
-  return (
-    <aside className="w-full lg:w-64 lg:flex-shrink-0">
-      <div className="flex items-center justify-between border-b border-[#272930]/20 pb-4">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-black">Filters</p>
-        <button
-          type="button"
-          onClick={onClearAll}
-          className="text-[11px] font-bold uppercase tracking-[0.18em] text-black/60 underline hover:text-black"
-        >
-          Clear All
-        </button>
-      </div>
+  const priceActive = filters.priceRange[0] !== PRICE_RANGE.min || filters.priceRange[1] !== PRICE_RANGE.max;
 
-      <FilterSection title="Availability">
-        <label className="flex items-center gap-2.5 text-sm text-black">
-          <input
-            type="checkbox"
-            checked={filters.dealsOnly}
-            onChange={onToggleDealsOnly}
-            className="h-3.5 w-3.5 accent-[#272930]"
-          />
+  return (
+    <div>
+      {!hideHeader && (
+        <div className="flex items-center justify-between border-b border-ink/10 pb-3">
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-ink">Filters</h2>
+          <button type="button" onClick={onClearAll} className="rounded-md px-1 text-sm font-medium text-ink/60 underline underline-offset-4 hover:text-ink">
+            Clear All
+          </button>
+        </div>
+      )}
+
+      <FilterSection title="Availability" count={filters.dealsOnly ? 1 : 0}>
+        <CheckRow checked={filters.dealsOnly} onChange={onToggleDealsOnly}>
           On Sale Only
-        </label>
+        </CheckRow>
       </FilterSection>
 
-      <FilterSection title="Category">
+      <FilterSection title="Category" count={filters.categories.length + filters.types.length}>
         <CategoryFilter
           products={products}
           selectedCategories={filters.categories}
@@ -54,25 +50,21 @@ export default function FilterSidebar({
         />
       </FilterSection>
 
-      <FilterSection title="Brand">
-        <BrandFilter
-          products={products}
-          selectedBrands={filters.brands}
-          onToggleBrand={onToggleBrand}
-        />
+      <FilterSection title="Brand" count={filters.brands.length}>
+        <BrandFilter products={products} selectedBrands={filters.brands} onToggleBrand={onToggleBrand} />
       </FilterSection>
 
-      <FilterSection title="Color">
+      <FilterSection title="Color" count={filters.colors.length} defaultOpen={false}>
         <ColorFilter selectedColors={filters.colors} onToggleColor={onToggleColor} />
       </FilterSection>
 
-      <FilterSection title="Size / Variant">
+      <FilterSection title="Size / Variant" count={filters.sizes.length} defaultOpen={false}>
         <SizeFilter selectedSizes={filters.sizes} onToggleSize={onToggleSize} products={products} />
       </FilterSection>
 
-      <FilterSection title="Price">
+      <FilterSection title="Price" count={priceActive ? 1 : 0}>
         <PriceFilter priceRange={filters.priceRange} onChange={onPriceChange} />
       </FilterSection>
-    </aside>
+    </div>
   );
 }

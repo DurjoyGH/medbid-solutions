@@ -4,6 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ShieldCheck, Truck, Star, Users } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
+import ContentHero from '@/components/content/ContentHero';
+import HighlightStrip from '@/components/content/HighlightStrip';
 
 const stats = [
   { icon: ShieldCheck, label: 'Secure Payments', value: '100%' },
@@ -45,89 +47,36 @@ export default function AboutPage() {
       </Head>
 
       <Layout>
-        {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Our Story</span>
-            <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
-              About Us
-            </h1>
-            <p className="mt-4 text-sm leading-relaxed text-black/60">
-              MedBid Solutions was built to bring everyday essentials — electronics, home goods, beauty, sports, and more — into one place, backed by secure payments and dependable delivery across Bangladesh.
-            </p>
-          </div>
-        </div>
+        <ContentHero label="About Us" title="About Us" intro={`MedBid Solutions was built to bring everyday essentials — electronics, home goods, beauty, sports, and more — into one place, backed by secure payments and dependable delivery across Bangladesh.`} />
+        <HighlightStrip items={stats} />
 
-        {/* ── Stats strip ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400]">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4">
-            {stats.map(({ icon: Icon, label, value }, i) => (
-              <div
-                key={label}
-                className={`flex flex-col items-center gap-2 px-6 py-8 text-center ${i < stats.length - 1 ? 'border-r border-[#272930]/20' : ''}`}
-              >
-                <Icon size={20} strokeWidth={1.75} className="text-black" />
-                <p className="font-['Archivo'] font-extrabold text-2xl text-black">{value}</p>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60">{label}</p>
-              </div>
-            ))}
+        <section className="container-page grid grid-cols-1 gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div>
+            <h2 className="heading-section mt-4">Shopping Should Be Simple.</h2>
+            <p className="mt-5 text-[15px] leading-relaxed text-ink/70">{`Too many shoppers in Bangladesh deal with unreliable sellers, hidden fees, and deliveries that never show up. We started MedBid Solutions to fix that — to build a marketplace where every transaction is straightforward, every product is real, and every customer is treated fairly.`}</p>
+            <p className="mt-4 text-[15px] leading-relaxed text-ink/70">{`Our catalog is growing every week. If there's a category or brand you'd like to see, our support team is always happy to hear about it.`}</p>
+            <Link href="/shop" className="btn btn-primary btn-lg mt-8">
+              Browse the Catalog
+            </Link>
           </div>
-        </div>
-
-        {/* ── Mission ── */}
-        <div className="bg-white px-6 py-20 lg:px-10 lg:py-24 border-b border-[#272930]/20">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-16 lg:grid-cols-2 lg:items-center">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Why We Exist</span>
-              <h2 className="mt-4 font-['Archivo'] font-extrabold uppercase text-3xl text-black md:text-4xl">
-                Shopping Should Be Simple.
-              </h2>
-              <p className="mt-5 text-sm leading-relaxed text-black/70">
-                Too many shoppers in Bangladesh deal with unreliable sellers, hidden fees, and deliveries that never show up. We started MedBid Solutions to fix that — to build a marketplace where every transaction is straightforward, every product is real, and every customer is treated fairly.
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-black/70">
-                Our catalog is growing every week. If there's a category or brand you'd like to see, our support team is always happy to hear about it.
-              </p>
-              <Link
-                href="/shop"
-                className="mt-8 inline-flex items-center gap-2 border border-[#272930] bg-[#272930] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-[#FFD400] hover:text-[#272930]"
-              >
-                Browse the Catalog
-              </Link>
-            </div>
-            <div className="relative aspect-[4/3] w-full border border-[#272930]/20 overflow-hidden">
-              <Image
-                src="https://picsum.photos/seed/novamart-about/900/700"
-                alt="MedBid Solutions warehouse"
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-              />
-            </div>
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-mist">
+            <Image src="https://picsum.photos/seed/novamart-about/900/700" alt="MedBid Solutions warehouse" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
-        </div>
+        </section>
 
-        {/* ── Values grid ── */}
-        <div className="bg-white px-6 py-20 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-[1440px]">
-            <div className="mb-12">
-              <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">What We Stand For</span>
-              <h2 className="mt-3 font-['Archivo'] font-extrabold uppercase text-3xl text-black md:text-4xl">Our Values</h2>
-            </div>
-            <div className="grid grid-cols-1 gap-px border border-[#272930]/20 sm:grid-cols-2">
-              {values.map((v, i) => (
-                <div
-                  key={v.title}
-                  className={`bg-white p-8 md:p-10 ${i % 2 === 0 ? 'sm:border-r border-[#272930]/20' : ''} ${i < 2 ? 'border-b border-[#272930]/20' : ''}`}
-                >
-                  <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#B58900]">0{i + 1}</span>
-                  <h3 className="mt-3 font-['Archivo'] font-extrabold uppercase text-xl text-black">{v.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-black/65">{v.body}</p>
-                </div>
+        <section aria-labelledby="values-h" className="bg-mist py-16 sm:py-20">
+          <div className="container-page">
+            <h2 id="values-h" className="heading-section mt-4">Our Values</h2>
+            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {values.map((v) => (
+                <li key={v.title} className="card p-6 sm:p-8">
+                  <h3 className="font-display text-xl font-extrabold tracking-tight text-ink">{v.title}</h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-ink/70">{v.body}</p>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
-        </div>
+        </section>
       </Layout>
     </>
   );

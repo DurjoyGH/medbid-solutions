@@ -34,10 +34,11 @@ export default function SignupForm() {
   const onSubmit = handleSignupSubmit();
 
   return (
-    <form onSubmit={onSubmit} className="mt-7 space-y-4">
+    <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
       <AuthInput
         label="Full Name"
         placeholder="Enter your full name"
+        autoComplete="name"
         error={errors.fullName?.message}
         {...register('fullName', { required: 'Full name is required' })}
       />
@@ -45,7 +46,8 @@ export default function SignupForm() {
       <AuthInput
         label="Email"
         type="email"
-        placeholder="Enter your email address"
+        placeholder="you@example.com"
+        autoComplete="email"
         error={errors.email?.message}
         {...register('email', {
           required: 'Email is required',
@@ -65,6 +67,8 @@ export default function SignupForm() {
         type="tel"
         prefix={DEFAULT_COUNTRY_CODE}
         placeholder="1XX XXX XXXX"
+        autoComplete="tel-national"
+        inputMode="tel"
         error={errors.phone?.message}
         {...register('phone', {
           required: 'Invalid Phone Number',
@@ -75,6 +79,7 @@ export default function SignupForm() {
       <PasswordInput
         label="Password"
         placeholder="Create a password"
+        autoComplete="new-password"
         error={errors.password?.message}
         {...register('password', {
           required: 'Password is required',
@@ -92,6 +97,7 @@ export default function SignupForm() {
       <PasswordInput
         label="Confirm Password"
         placeholder="Re-enter your password"
+        autoComplete="new-password"
         error={errors.confirmPassword?.message}
         {...register('confirmPassword', {
           required: 'Please confirm your password',
@@ -104,10 +110,10 @@ export default function SignupForm() {
       <AuthDivider />
       <SocialLoginButtons />
 
-      <div className="mt-6 flex items-center justify-center gap-2 text-[10px] tracking-wide text-black/70 sm:text-xs sm:tracking-wider">
+      <div className="mt-6 flex items-center justify-center text-sm text-ink/65">
         <p>
           {content.switchPrompt}{' '}
-          <Link href={content.switchHref} className="text-black font-bold transition hover:text-[#B58900]">
+          <Link href={content.switchHref} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 hover:text-ochre">
             {content.switchLabel}
           </Link>
         </p>

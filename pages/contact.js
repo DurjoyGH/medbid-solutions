@@ -3,6 +3,8 @@ import Layout from '@/components/layout/Layout';
 import Head from 'next/head';
 import AuthInput from '@/components/auth/AuthInput';
 import { toast } from 'sonner';
+import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import ContentHero from '@/components/content/ContentHero';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
@@ -53,103 +55,50 @@ export default function ContactPage() {
       <meta property="og:type" content="website" />
     </Head>
     <Layout>
-
-      <div className="bg-white min-h-screen py-24 px-6 md:py-32 lg:px-10">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24">
-
-            <div className="flex flex-col justify-center">
-              <h1 className="font-['Archivo'] font-extrabold uppercase text-4xl md:text-5xl text-black mb-8">
-                Get in Touch
-              </h1>
-              <p className="font-['Inter'] text-lg text-black/70 leading-relaxed mb-12 max-w-md">
-                Whether you need a spec sheet, help sourcing a part, or want to place a bulk order, our team is ready to help.
-              </p>
-
-              <div className="space-y-8">
-                <div className="border-l-4 border-[#FFD400] pl-4">
-                  <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/50 mb-2">Email</h3>
-                  <a href="mailto:support@medbidsolutions.com" className="font-['Inter'] text-xl text-black transition hover:text-[#B58900]">
-                    support@medbidsolutions.com
-                  </a>
+      <ContentHero label="Contact Us" title="Get in Touch" intro="Whether you need a spec sheet, help sourcing a part, or want to place a bulk order, our team is ready to help." />
+      <div className="container-page py-12 sm:py-16">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+          <ul className="space-y-3">
+            {[
+              { icon: Mail, label: 'Email', value: 'support@medbidsolutions.com', href: 'mailto:support@medbidsolutions.com' },
+              { icon: Phone, label: 'Phone', value: '+880 1570-237565', href: 'tel:+8801570237565' },
+              { icon: MapPin, label: 'Warehouse', value: 'Dhaka, Bangladesh' },
+            ].map(({ icon: Icon, label, value, href }) => (
+              <li key={label} className="card flex items-center gap-4 p-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-signal text-ink">
+                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-[13px] text-ink/55">{label}</h2>
+                  {href ? (
+                    <a href={href} translate="no" className="break-words text-lg font-semibold text-ink underline decoration-ink/20 underline-offset-4 hover:decoration-signal hover:decoration-2">
+                      {value}
+                    </a>
+                  ) : (
+                    <p className="text-lg font-semibold text-ink">{value}</p>
+                  )}
                 </div>
+              </li>
+            ))}
+          </ul>
 
-                <div className="border-l-4 border-[#FFD400] pl-4">
-                  <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/50 mb-2">Phone</h3>
-                  <a href="tel:+8801570237565" className="font-['Inter'] text-xl text-black transition hover:text-[#B58900]">
-                    +880 1570-237565
-                  </a>
-                </div>
-
-                <div className="border-l-4 border-[#FFD400] pl-4">
-                  <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/50 mb-2">Warehouse</h3>
-                  <p className="font-['Inter'] text-xl text-black">
-                    Dhaka, Bangladesh
-                  </p>
-                </div>
-              </div>
+          <form className="card flex flex-col gap-5 p-5 sm:p-8" onSubmit={handleSubmit}>
+            <h2 className="font-display text-xl font-extrabold tracking-tight">Send us a message</h2>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <AuthInput label={<>Full Name <span className="text-danger" aria-hidden="true">*</span></>} id="name" name="name" required autoComplete="name" placeholder="Enter your full name" value={formData.name} onChange={handleChange} />
+              <AuthInput label={<>Email Address <span className="text-danger" aria-hidden="true">*</span></>} type="email" id="email" name="email" required autoComplete="email" placeholder="you@example.com" value={formData.email} onChange={handleChange} />
             </div>
-
-            <div className="bg-white p-8 md:p-12 border border-[#272930]/20">
-              <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-                <AuthInput
-                  label={<>Full Name <span className="text-[#B3261E]">*</span></>}
-                  id="name"
-                  name="name"
-                  required
-                  placeholder="Enter your full name"
-                  value={formData.name}
-                  onChange={handleChange}
-                />
-
-                <AuthInput
-                  label={<>Email Address <span className="text-[#B3261E]">*</span></>}
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  placeholder="your@email.com"
-                  value={formData.email}
-                  onChange={handleChange}
-                />
-
-                <AuthInput
-                  label={<>Subject <span className="text-[#B3261E]">*</span></>}
-                  id="subject"
-                  name="subject"
-                  required
-                  placeholder="What is this regarding?"
-                  value={formData.subject}
-                  onChange={handleChange}
-                />
-
-                <div>
-                  <label htmlFor="message" className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
-                    Message <span className="text-[#B3261E]">*</span>
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows="5"
-                    required
-                    placeholder="How can we help you?"
-                    value={formData.message}
-                    onChange={handleChange}
-                    className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none resize-none theme-scrollbar transition-colors"
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="mt-4 w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] transition hover:bg-[#FFD400] hover:text-black disabled:opacity-50"
-                >
-                  {isLoading ? 'Sending...' : 'Send Message'}
-                </button>
-              </form>
+            <AuthInput label={<>Subject <span className="text-danger" aria-hidden="true">*</span></>} id="subject" name="subject" required autoComplete="off" placeholder="What is this regarding?" value={formData.subject} onChange={handleChange} />
+            <div>
+              <label htmlFor="message" className="field-label">
+                Message <span className="text-danger" aria-hidden="true">*</span>
+              </label>
+              <textarea id="message" name="message" rows={6} required placeholder="How can we help you?" value={formData.message} onChange={handleChange} className="field" />
             </div>
-
-          </div>
+            <button type="submit" disabled={isLoading} aria-busy={isLoading || undefined} className="btn btn-primary btn-lg sm:self-start">
+              <Send size={16} aria-hidden="true" /> {isLoading ? 'Sending…' : 'Send Message'}
+            </button>
+          </form>
         </div>
       </div>
     </Layout>

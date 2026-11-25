@@ -107,7 +107,7 @@ export default function VerifyPage() {
     <AuthLayout>
       <AuthHeader eyebrow="Verification" title="Verify Email" subtitle="Enter the 4-digit code sent to your email to verify your account." />
       
-      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         <AuthInput
           label="Email"
           type="email"
@@ -116,7 +116,7 @@ export default function VerifyPage() {
           placeholder="Enter your email address"
           required
           readOnly={!!router.query.email}
-          className={router.query.email ? "opacity-70 cursor-not-allowed" : ""}
+          className={router.query.email ? "!bg-mist cursor-not-allowed text-ink/70" : ""}
         />
 
         <AuthInput
@@ -125,26 +125,29 @@ export default function VerifyPage() {
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="e.g. 1234"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          className="tabular tracking-[0.5em] text-lg font-semibold"
           maxLength={4}
           required
         />
 
         <AuthButton loading={isSubmitting}>Verify Email</AuthButton>
 
-        <div className="mt-6 flex flex-col items-center gap-3 text-[10px] tracking-wide text-black/70 sm:text-xs sm:tracking-wider">
+        <div className="mt-6 flex flex-col items-center gap-2 text-sm text-ink/65">
           <p>Didn't receive the code?</p>
           <button
             type="button"
             disabled={resendTimer > 0 || isResending}
             onClick={handleResend}
-            className={`font-bold transition ${
+            className={`min-h-10 rounded-md px-2 font-semibold underline decoration-signal decoration-2 underline-offset-4 transition-colors ${
               resendTimer > 0 || isResending
                 ? 'cursor-not-allowed opacity-50'
-                : 'text-black hover:text-[#B58900]'
+                : 'text-ink hover:text-ochre'
             }`}
           >
             {isResending 
-              ? 'Sending...' 
+              ? 'Sending…' 
               : resendTimer > 0 
                 ? `Resend available in ${resendTimer}s` 
                 : 'Resend Code'}

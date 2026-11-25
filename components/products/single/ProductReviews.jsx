@@ -37,89 +37,97 @@ export default function ProductReviews({ reviews = [], summary = { average: 0, t
       setIsSubmitting(false);
     }
   };
+  const distribution = [5, 4, 3, 2, 1].map((star) => ({
+    star,
+    count: reviews.filter((r) => Math.round(r.rating) === star).length,
+  }));
+
   return (
-    <section className={embedded ? "w-full" : "border-t border-[#272930]/20 py-16"}>
-      <div className={embedded ? "w-full" : "mx-auto max-w-3xl"}>
-        {reviews.length === 0 ? (
-          <div className="flex w-full flex-col items-center justify-center py-16 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-black/5 text-black/40">
-              <MessageSquareOff size={22} strokeWidth={1.5} />
-            </div>
-            <p className="text-base font-semibold text-black">No reviews yet.</p>
-            <p className="mt-1 text-sm text-black/50">Be the first to share your experience with this product.</p>
-          </div>
-        ) : (
-          <div className="max-w-4xl">
-            <h2 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black">Customer Reviews</h2>
-
-            <div className="mt-4 flex items-center gap-4">
-              <span className="font-mono text-3xl font-bold text-black">
-                {summary.average.toFixed(1)}
+    <section className={embedded ? 'w-full' : 'border-t border-ink/10 py-16'} aria-labelledby="reviews-heading">
+      <div className={`grid gap-10 ${session ? 'lg:grid-cols-[minmax(0,1fr)_380px]' : ''}`}>
+        <div className="min-w-0">
+          {reviews.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 bg-mist/60 px-6 py-14 text-center">
+              <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink/50 shadow-lift">
+                <MessageSquareOff size={22} strokeWidth={1.5} aria-hidden="true" />
               </span>
-              <div>
-                <RatingStars rating={summary.average} />
-                <p className="mt-1 text-xs font-bold uppercase tracking-[0.15em] text-black/60">
-                  {summary.total} Reviews
-                </p>
+              <h2 id="reviews-heading" className="text-base font-semibold text-ink">No reviews yet.</h2>
+              <p className="mt-1 text-sm text-ink/55">Be the first to share your experience with this product.</p>
+              {!session ? (
+                <a href="/auth/login" className="btn btn-outline btn-sm mt-5">
+                  Sign in to write a review
+                </a>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              <h2 id="reviews-heading" className="font-display text-2xl font-extrabold tracking-tight text-ink">Customer Reviews</h2>
+              <div className="mt-5 flex flex-col gap-6 rounded-xl bg-mist p-5 sm:flex-row sm:items-center sm:gap-10">
+                <div className="flex items-center gap-4">
+                  <span className="price font-display text-5xl font-extrabold leading-none text-ink">{summary.average.toFixed(1)}</span>
+                  <div>
+                    <RatingStars rating={summary.average} size={16} />
+                    <p className="mt-1.5 text-sm text-ink/60">{summary.total} Reviews</p>
+                  </div>
+                </div>
+                <ul className="min-w-0 flex-1 space-y-1.5" aria-label="Rating breakdown">
+                  {distribution.map(({ star, count }) => (
+                    <li key={star} className="flex items-center gap-3 text-[13px] text-ink/65">
+                      <span className="tabular w-3 shrink-0">{star}</span>
+                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10">
+                        <span className="block h-full rounded-full bg-ink" style={{ width: `${reviews.length ? (count / reviews.length) * 100 : 0}%` }} />
+                      </span>
+                      <span className="tabular w-6 shrink-0 text-right">{count}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-
-            <div className="mt-8">
-              {reviews.map((review) => (
-                <ReviewCard key={review.id} review={review} isAdmin={isAdmin} />
-              ))}
-            </div>
-          </div>
-        )}
+              <div className="mt-4 divide-y divide-ink/10">
+                {reviews.map((review) => (
+                  <ReviewCard key={review.id} review={review} isAdmin={isAdmin} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
 
         {session && (
-          <form onSubmit={handleSubmit} className="mt-10 border border-[#272930]/25 p-6 max-w-2xl mx-auto">
-            <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-black">Write a Review</h3>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">Rating</label>
-                <div className="flex items-center gap-1">
+          <form onSubmit={handleSubmit} className="card h-fit p-5 sm:p-6 lg:sticky lg:top-24" noValidate>
+            <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">Write a Review</h3>
+            <div className="mt-5 space-y-5">
+              <fieldset>
+                <legend className="field-label">Rating</legend>
+                <div className="flex items-center gap-1" onMouseLeave={() => setHoverRating(0)}>
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
                       onClick={() => setForm({ ...form, rating: star })}
                       onMouseEnter={() => setHoverRating(star)}
-                      onMouseLeave={() => setHoverRating(0)}
-                      className="transition-transform hover:scale-110 focus:outline-none"
+                      aria-label={`${star} star${star > 1 ? 's' : ''}`}
+                      aria-pressed={form.rating === star}
+                      className="flex h-10 w-10 items-center justify-center rounded-lg transition-transform hover:scale-110"
                     >
-                      <Star
-                        size={20}
-                        strokeWidth={1.5}
-                        className={
-                          star <= (hoverRating || form.rating)
-                            ? "fill-[#FFD400] text-black"
-                            : "text-black/30"
-                        }
-                      />
+                      <Star size={24} strokeWidth={1.5} aria-hidden="true" className={star <= (hoverRating || form.rating) ? 'fill-signal text-ink' : 'text-ink/25'} />
                     </button>
                   ))}
                 </div>
-              </div>
-
+              </fieldset>
               <div>
-                <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">Review</label>
+                <label htmlFor="review-text" className="field-label">
+                  Review
+                </label>
                 <textarea
+                  id="review-text"
                   value={form.text}
                   onChange={(e) => setForm({ ...form, text: e.target.value })}
                   placeholder="What did you like or dislike?"
-                  rows="4"
-                  className="w-full resize-none border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] focus:outline-none transition-colors"
+                  rows={5}
+                  className="field"
                 />
               </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-[#272930] px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] disabled:opacity-50"
-              >
-                {isSubmitting ? 'Submitting...' : 'Submit Review'}
+              <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="btn btn-primary btn-block">
+                {isSubmitting ? 'Submitting…' : 'Submit Review'}
               </button>
             </div>
           </form>

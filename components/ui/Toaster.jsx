@@ -1,25 +1,25 @@
+// components/ui/Toaster.jsx
 import { Toaster as SonnerToaster } from 'sonner';
 
 export default function Toaster() {
   return (
     <SonnerToaster
-      duration={3000}
       position="top-center"
       toastOptions={{
         duration: 3000,
         style: {
           background: '#272930',
           color: '#FFFFFF',
-          borderColor: '#FFD400',
-          borderRadius: 0,
+          border: '1px solid rgba(255,255,255,0.08)',
+          borderRadius: '12px',
         },
         classNames: {
-          toast: 'group shadow-xl font-sans rounded-none px-5 py-4 items-center border-l-4',
-          title: 'font-bold tracking-widest uppercase text-[11px] m-0',
-          description: 'text-[12px] opacity-80 mt-1',
-          actionButton: 'bg-[#FFD400] text-black text-xs px-3 py-1 font-bold',
-          cancelButton: 'bg-transparent text-white text-xs',
-          icon: 'group-data-[type=error]:text-[#FFD400] group-data-[type=success]:text-[#FFD400] group-data-[type=warning]:text-[#FFD400] group-data-[type=info]:text-[#FFD400]',
+          toast: 'group shadow-pop font-sans px-4 py-3.5 items-center gap-3',
+          title: 'font-semibold text-[13.5px] m-0 leading-snug',
+          description: 'text-[12.5px] opacity-75 mt-0.5',
+          actionButton: '!bg-signal !text-ink !text-xs !font-semibold !rounded-md',
+          cancelButton: '!bg-transparent !text-white !text-xs',
+          icon: 'group-data-[type=error]:text-[#FF8A80] group-data-[type=success]:text-signal group-data-[type=warning]:text-signal group-data-[type=info]:text-signal',
         },
       }}
     />

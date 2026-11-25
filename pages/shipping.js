@@ -1,8 +1,11 @@
 // pages/shipping.js
 import Head from 'next/head';
-import Link from 'next/link';
-import { Truck, Clock, MapPin, Package, Check } from 'lucide-react';
+import { Truck, Clock, MapPin, Package } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
+import ContentHero from '@/components/content/ContentHero';
+import HighlightStrip from '@/components/content/HighlightStrip';
+import PolicySections from '@/components/content/PolicySections';
+import CtaBand from '@/components/content/CtaBand';
 
 const highlights = [
   { icon: Truck,   title: 'Nationwide Coverage',      body: 'We deliver to all 64 districts of Bangladesh via trusted courier partners.' },
@@ -63,68 +66,10 @@ export default function ShippingPage() {
       </Head>
 
       <Layout>
-        {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Delivery Info</span>
-            <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
-              Shipping &amp; Delivery
-            </h1>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-black/40">Last Updated: August 2026</p>
-          </div>
-        </div>
-
-        {/* ── Highlight cards ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400]">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4">
-            {highlights.map(({ icon: Icon, title, body }, i) => (
-              <div key={title} className={`p-6 ${i < highlights.length - 1 ? 'border-r border-[#272930]/20' : ''}`}>
-                <Icon size={20} strokeWidth={1.75} className="mb-3 text-black" />
-                <p className="font-['Archivo'] font-extrabold text-sm uppercase tracking-wide text-black">{title}</p>
-                <p className="mt-1 text-[11px] text-black/65 leading-relaxed">{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Policy sections ── */}
-        <div className="bg-white px-6 py-16 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl space-y-12">
-            {sections.map((section) => (
-              <div key={section.title}>
-                <h2 className="mb-5 border-b border-[#272930]/20 pb-3 font-['Archivo'] font-extrabold uppercase text-xl text-black">
-                  {section.title}
-                </h2>
-                <div className="space-y-5">
-                  {section.content.map((item) => (
-                    <div key={item.heading} className="flex items-center gap-3">
-                      <Check size={20} strokeWidth={2.5} className="flex-shrink-0 text-[#FFD400] self-start mt-[2px]" />
-                      <div>
-                        <p className="font-['Archivo'] font-bold text-sm text-black">{item.heading}</p>
-                        <p className="mt-0.5 text-sm leading-relaxed text-black/65">{item.body}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── CTA ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-10 lg:px-10">
-          <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 sm:flex-row">
-            <p className="flex-1 font-['Archivo'] font-bold uppercase text-black text-lg">
-              Need to track an order right now?
-            </p>
-            <Link
-              href="/track-order"
-              className="border border-[#272930] bg-[#272930] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-[#272930] whitespace-nowrap"
-            >
-              Track Your Order
-            </Link>
-          </div>
-        </div>
+        <ContentHero label="Shipping & Delivery" title="Shipping & Delivery" updated="August 2026" intro="Nationwide delivery, clear costs and real-time tracking for every order." />
+        <HighlightStrip items={highlights} />
+        <PolicySections sections={sections} itemsKey="content" bodyKey="body" />
+        <CtaBand icon={Truck} title="Need to track an order right now?" href="/track-order" label="Track Your Order" />
       </Layout>
     </>
   );

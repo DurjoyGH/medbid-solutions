@@ -54,27 +54,39 @@ export default function ProductTabs({ product, reviews = [], summary = { average
   }, [hasSizeGuide]);
 
   return (
-    <div id="size-guide" className="mt-12 sm:mt-16 lg:mt-20">
-      {/* Navbar Type Tab Header */}
-      <div className="border-b border-[#272930]/15">
-        <div className="flex items-center gap-4 sm:gap-6 md:gap-8 lg:gap-10 overflow-x-auto theme-scrollbar -mb-[1px]">
+    <section id="size-guide" aria-label="Product information" className="mt-14 sm:mt-20">
+      <span id="reviews" className="block" aria-hidden="true" />
+      <div className="border-b border-ink/10">
+        <div
+          role="tablist"
+          aria-label="Product information"
+          className="no-scrollbar -mb-px flex items-center gap-1 overflow-x-auto"
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            const i = tabs.findIndex((t) => t.id === activeTab);
+            const nextIndex = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            setActiveTab(tabs[nextIndex].id);
+            document.getElementById(`tab-${tabs[nextIndex].id}`)?.focus();
+          }}
+        >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                id={`tab-${tab.id}`}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls="product-tabpanel"
+                tabIndex={isActive ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative pb-3 sm:pb-3.5 pt-2 text-xs sm:text-sm md:text-base whitespace-nowrap transition-colors ${
-                  isActive
-                    ? 'font-bold text-black'
-                    : 'font-medium text-black/50 hover:text-black'
+                className={`relative h-12 whitespace-nowrap rounded-t-md px-3 text-[15px] transition-colors sm:px-4 ${
+                  isActive ? 'font-semibold text-ink' : 'font-medium text-ink/55 hover:text-ink'
                 }`}
               >
                 {tab.label}
-                {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] sm:h-[2.5px] bg-black" />
-                )}
+                <span aria-hidden="true" className={`absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-signal transition-transform sm:inset-x-4 ${isActive ? 'scale-x-100' : 'scale-x-0'}`} />
               </button>
             );
           })}
@@ -82,10 +94,10 @@ export default function ProductTabs({ product, reviews = [], summary = { average
       </div>
 
       {/* Tab Panels — Only original data from admin/product */}
-      <div className="py-6 sm:py-8 text-xs sm:text-sm md:text-base leading-relaxed text-black/80">
+      <div id="product-tabpanel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={0} className="rounded-sm py-7 text-[15px] leading-relaxed text-ink/80 outline-none sm:py-9">
         {/* Product Details (Description + Specifications if any) */}
         {activeTab === 'details' && (
-          <div className="max-w-4xl space-y-3 sm:space-y-4">
+          <div className="max-w-3xl space-y-4">
             {Array.isArray(product.description) ? (
               <div className="space-y-3">
                 {product.description.map((line, i) => (
@@ -95,7 +107,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
             ) : product.description ? (
               <p className="whitespace-pre-line">{product.description}</p>
             ) : (
-              <p className="text-black/60">No details provided for this product.</p>
+              <p className="text-ink/60">No details provided for this product.</p>
             )}
           </div>
         )}
@@ -103,7 +115,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
         {/* Benefits */}
         {activeTab === 'benefits' && hasBenefits && (
           <div className="max-w-3xl">
-            <ul className="list-disc space-y-1.5 pl-4 sm:pl-5">
+            <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
               {product.benefits.map((b, i) => <li key={i}>{b}</li>)}
             </ul>
           </div>
@@ -112,7 +124,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
         {/* Use Cases */}
         {activeTab === 'useCases' && hasUseCases && (
           <div className="max-w-3xl">
-            <ul className="list-disc space-y-1.5 pl-4 sm:pl-5">
+            <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
               {product.useCases.map((u, i) => <li key={i}>{u}</li>)}
             </ul>
           </div>
@@ -121,7 +133,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
         {/* Specifications */}
         {activeTab === 'specifications' && hasSpecifications && (
           <div className="max-w-3xl">
-            <ul className="list-disc space-y-1.5 pl-4 sm:pl-5">
+            <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
               {product.specifications.map((spec, i) => (
                 <li key={i}>{spec}</li>
               ))}
@@ -132,7 +144,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
         {/* Delivery & Returns */}
         {activeTab === 'delivery' && hasDeliveryAndReturns && (
           <div className="max-w-3xl">
-            <ul className="list-disc space-y-2 sm:space-y-2.5 pl-4 sm:pl-5">
+            <ul className="list-disc space-y-2.5 pl-5 marker:text-ink/40">
               {product.estimatedDelivery && <li>{product.estimatedDelivery}</li>}
               {product.shippingNotice && <li>{product.shippingNotice}</li>}
               {product.returnPolicy && <li>{product.returnPolicy}</li>}
@@ -144,7 +156,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
         {activeTab === 'materials' && hasMaterials && (
           <div className="max-w-3xl">
             {Array.isArray(product.materials) ? (
-              <ul className="list-disc space-y-1.5 pl-4 sm:pl-5">
+              <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
                 {product.materials.map((line, i) => <li key={i}>{line}</li>)}
               </ul>
             ) : (
@@ -156,7 +168,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
         {/* Care Instructions */}
         {activeTab === 'care' && hasCareInstructions && (
           <div className="max-w-3xl">
-            <ul className="list-disc space-y-1.5 pl-4 sm:pl-5">
+            <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
               {product.care.map((instruction, i) => (
                 <li key={i}>{instruction}</li>
               ))}
@@ -167,22 +179,22 @@ export default function ProductTabs({ product, reviews = [], summary = { average
         {/* Size / Spec Guide */}
         {activeTab === 'sizeGuide' && hasSizeGuide && (
           <div className="max-w-4xl">
-            <div className="overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 theme-scrollbar">
-              <table className="w-full text-left min-w-[500px]">
+            <div className="overflow-x-auto rounded-xl border border-ink/10">
+              <table className="w-full min-w-[500px] text-left">
                 <thead>
-                  <tr className="border-b border-[#272930]/20">
+                  <tr className="bg-mist">
                     {product.sizeGuide.headers.map((h, i) => (
-                      <th key={i} className="py-2 sm:py-2.5 px-2 sm:px-3 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em] text-black/60">
+                      <th key={i} scope="col" className="px-4 py-3 text-[13px] font-semibold text-ink/70">
                         {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/10">
+                <tbody className="divide-y divide-ink/10">
                   {(product.sizeGuide.rows || []).map((row, ri) => (
-                    <tr key={ri} className="hover:bg-black/5 transition duration-200">
+                    <tr key={ri} className="transition-colors hover:bg-mist/70">
                       {row.map((cell, ci) => (
-                        <td key={ci} className={`py-2.5 sm:py-3 px-2 sm:px-3 font-mono text-xs sm:text-sm ${ci === 0 ? 'text-black font-bold' : 'text-black/70'}`}>
+                        <td key={ci} className={`tabular px-4 py-3 text-sm ${ci === 0 ? 'font-semibold text-ink' : 'text-ink/70'}`}>
                           {cell}
                         </td>
                       ))}
@@ -192,9 +204,9 @@ export default function ProductTabs({ product, reviews = [], summary = { average
               </table>
             </div>
             {product.sizeGuide.tips && (
-              <div className="bg-[#F5F5F5] p-2.5 sm:p-3 border-l-4 border-[#FFD400] mt-4">
-                <p className="text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.2em] text-black mb-1">Spec Tip</p>
-                <p className="text-xs sm:text-sm text-black/70">{product.sizeGuide.tips}</p>
+              <div className="mt-4 rounded-xl border-l-4 border-signal bg-mist p-4">
+                <p className="mb-1 text-sm font-semibold text-ink">Spec Tip</p>
+                <p className="text-sm text-ink/70">{product.sizeGuide.tips}</p>
               </div>
             )}
           </div>
@@ -202,11 +214,11 @@ export default function ProductTabs({ product, reviews = [], summary = { average
 
         {/* FAQ */}
         {activeTab === 'faq' && hasFaq && (
-          <div className="max-w-3xl space-y-3 sm:space-y-4">
+          <div className="max-w-3xl divide-y divide-ink/10">
             {product.faq.map((item, i) => (
-              <div key={i} className="border-b border-[#272930]/10 pb-3 sm:pb-4 last:border-b-0">
-                <p className="font-bold text-black">{item.question}</p>
-                <p className="mt-1 text-black/70">{item.answer}</p>
+              <div key={i} className="py-4 first:pt-0">
+                <p className="font-semibold text-ink">{item.question}</p>
+                <p className="mt-1.5 text-ink/70">{item.answer}</p>
               </div>
             ))}
           </div>
@@ -225,6 +237,6 @@ export default function ProductTabs({ product, reviews = [], summary = { average
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

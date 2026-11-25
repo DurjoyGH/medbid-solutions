@@ -2,7 +2,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { toast } from 'sonner';
+import { ShoppingBag, Zap } from 'lucide-react';
 import useCart from '@/hooks/useCart';
+import Button from '@/components/ui/Button';
 import WishlistButton from './WishlistButton';
 
 export default function AddToCartSection({ product, selection }) {
@@ -16,7 +18,6 @@ export default function AddToCartSection({ product, selection }) {
   const isComingSoon = product.status === 'Coming Soon';
   const isDisabled = isOutOfStock || isComingSoon || isAdding || isBuying;
 
-  /* Shared validation */
   const validate = () => {
     if (selection.hasSizes && !selection.selectedSize) {
       toast.error('Please select a size.');
@@ -29,18 +30,20 @@ export default function AddToCartSection({ product, selection }) {
     return true;
   };
 
-  /* Add to Bag */
+  const add = () =>
+    addItem({
+      productId: product._id || product.id,
+      product,
+      quantity: selection.quantity || 1,
+      size: selection.selectedSize || 'No Size',
+      color: selection.selectedColor || '',
+    });
+
   const handleAddToCart = async () => {
     if (!validate()) return;
     setIsAdding(true);
     try {
-      await addItem({
-        productId: product._id || product.id,
-        product,
-        quantity: selection.quantity || 1,
-        size: selection.selectedSize || 'No Size',
-        color: selection.selectedColor || '',
-      });
+      await add();
       toast.success(`${product.name} added to your bag.`);
     } catch {
       toast.error('Failed to add to bag. Please try again.');
@@ -49,18 +52,11 @@ export default function AddToCartSection({ product, selection }) {
     }
   };
 
-  /* Buy Now — add to cart then go straight to checkout */
   const handleBuyNow = async () => {
     if (!validate()) return;
     setIsBuying(true);
     try {
-      await addItem({
-        productId: product._id || product.id,
-        product,
-        quantity: selection.quantity || 1,
-        size: selection.selectedSize || 'No Size',
-        color: selection.selectedColor || '',
-      });
+      await add();
       router.push('/checkout');
     } catch {
       toast.error('Something went wrong. Please try again.');
@@ -71,27 +67,15 @@ export default function AddToCartSection({ product, selection }) {
   const statusLabel = isComingSoon ? 'Coming Soon' : isOutOfStock ? 'Sold Out' : null;
 
   return (
-    <div className="flex flex-1 items-center gap-2 sm:gap-2.5 min-w-0">
-      {/* Buy Now — primary yellow CTA */}
-      <button
-        type="button"
-        onClick={handleBuyNow}
-        disabled={isDisabled}
-        className="flex-1 bg-[#FFD400] h-[36px] sm:h-[38px] px-3 sm:px-4 flex items-center justify-center text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930] transition hover:bg-[#e6be00] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
-      >
+    <div className="flex w-full min-w-0 flex-1 items-center gap-2.5">
+      <Button variant="signal" size="lg" className="min-w-0 flex-1 px-3 sm:px-5" onClick={handleBuyNow} disabled={isDisabled} loading={isBuying}>
+        {!isBuying && !statusLabel ? <Zap size={17} aria-hidden="true" className="hidden sm:block" /> : null}
         {isBuying ? 'Please wait…' : statusLabel || 'Buy Now'}
-      </button>
-
-      {/* Add to Bag — secondary dark CTA */}
-      <button
-        type="button"
-        onClick={handleAddToCart}
-        disabled={isDisabled}
-        className="flex-1 border border-[#272930] bg-[#272930] h-[36px] sm:h-[38px] px-3 sm:px-4 flex items-center justify-center text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-transparent hover:text-[#272930] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
-      >
+      </Button>
+      <Button variant="primary" size="lg" className="min-w-0 flex-1 px-3 sm:px-5" onClick={handleAddToCart} disabled={isDisabled} loading={isAdding}>
+        {!isAdding && !statusLabel ? <ShoppingBag size={17} aria-hidden="true" className="hidden sm:block" /> : null}
         {isAdding ? 'Adding…' : statusLabel || 'Add to Bag'}
-      </button>
-
+      </Button>
       <WishlistButton productId={product._id || product.id} />
     </div>
   );

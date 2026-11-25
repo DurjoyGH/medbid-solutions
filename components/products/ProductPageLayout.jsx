@@ -1,19 +1,10 @@
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import AnnouncementBar from '@/components/layout/AnnouncementBar';
+// components/products/ProductPageLayout.jsx
+import Layout from '@/components/layout/Layout';
 
-export default function ProductPageLayout({ title, breadcrumb, resultCount, children }) {
+export default function ProductPageLayout({ children }) {
   return (
-    <div className="min-h-screen bg-white font-['Inter'] text-black">
-      <AnnouncementBar />
-
-      <Navbar />
-
-
-
-      <main className="px-6 pt-32 pb-12 lg:px-10">{children}</main>
-
-      <Footer />
-    </div>
+    <Layout>
+      <div className="container-page pb-16 pt-6 sm:pt-8 lg:pb-24">{children}</div>
+    </Layout>
   );
 }

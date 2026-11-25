@@ -1,8 +1,10 @@
 // pages/returns.js
 import Head from 'next/head';
-import Link from 'next/link';
-import { RefreshCcw, CheckCircle, XCircle, Clock, Check } from 'lucide-react';
+import { RefreshCcw, CheckCircle, XCircle, Clock, Check, X } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
+import ContentHero from '@/components/content/ContentHero';
+import HighlightStrip from '@/components/content/HighlightStrip';
+import CtaBand from '@/components/content/CtaBand';
 
 const highlights = [
   { icon: Clock,       title: '7-Day Window',       body: 'You have 7 days from your delivery date to request a return.' },
@@ -46,106 +48,80 @@ export default function ReturnsPage() {
       </Head>
 
       <Layout>
-        {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Returns Policy</span>
-            <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
-              Returns &amp; Refunds
-            </h1>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-black/40">Last Updated: August 2026</p>
-          </div>
-        </div>
+        <ContentHero label="Returns & Refunds" title="Returns & Refunds" updated="August 2026" intro="7-day returns, simple online requests and clear refund timelines." />
+        <HighlightStrip items={highlights} />
 
-        {/* ── Highlight cards ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400]">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4">
-            {highlights.map(({ icon: Icon, title, body }, i) => (
-              <div key={title} className={`p-6 ${i < highlights.length - 1 ? 'border-r border-[#272930]/20' : ''}`}>
-                <Icon size={20} strokeWidth={1.75} className="mb-3 text-black" />
-                <p className="font-['Archivo'] font-extrabold text-sm uppercase tracking-wide text-black">{title}</p>
-                <p className="mt-1 text-[11px] text-black/65 leading-relaxed">{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-white px-6 py-16 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl space-y-12">
-
-            {/* ── Eligible / Not Eligible ── */}
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="border border-[#272930]/25 p-6">
-                <h2 className="mb-4 font-['Archivo'] font-extrabold uppercase text-sm text-[#272930]">✓ Eligible for Return</h2>
+        <div className="container-page py-14 sm:py-20">
+          <div className="mx-auto max-w-4xl space-y-16">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <section aria-labelledby="eligible-h" className="card p-6">
+                <h2 id="eligible-h" className="mb-4 flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-success/10 text-success" aria-hidden="true">
+                    <Check size={15} strokeWidth={3} />
+                  </span>
+                  Eligible for Return
+                </h2>
                 <ul className="space-y-3">
                   {eligible.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-black/65">
-                      <Check size={20} strokeWidth={2.5} className="mt-[2px] flex-shrink-0 text-[#FFD400]" />
+                    <li key={item} className="flex items-start gap-2.5 text-[15px] text-ink/75">
+                      <Check size={17} strokeWidth={2.5} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />
                       {item}
                     </li>
                   ))}
                 </ul>
-              </div>
-              <div className="border border-[#272930]/15 p-6 bg-black/[0.02]">
-                <h2 className="mb-4 font-['Archivo'] font-extrabold uppercase text-sm text-[#272930]">✗ Not Eligible</h2>
+              </section>
+              <section aria-labelledby="not-eligible-h" className="panel-muted p-6">
+                <h2 id="not-eligible-h" className="mb-4 flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-danger/10 text-danger" aria-hidden="true">
+                    <X size={15} strokeWidth={3} />
+                  </span>
+                  Not Eligible
+                </h2>
                 <ul className="space-y-3">
                   {notEligible.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-black/65">
-                      <Check size={20} strokeWidth={2.5} className="mt-[2px] flex-shrink-0 text-black/50" />
+                    <li key={item} className="flex items-start gap-2.5 text-[15px] text-ink/70">
+                      <X size={17} strokeWidth={2.5} aria-hidden="true" className="mt-0.5 shrink-0 text-ink/40" />
                       {item}
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             </div>
 
-            {/* ── Steps ── */}
-            <div>
-              <h2 className="mb-8 border-b border-black/30 pb-4 font-['Archivo'] font-extrabold uppercase text-xl text-black">How to Request a Return</h2>
-              <div className="space-y-8">
+            <section aria-labelledby="steps-h">
+              <h2 id="steps-h" className="heading-section">How to Request a Return</h2>
+              <ol className="mt-8 grid gap-4 sm:grid-cols-2">
                 {steps.map((step) => (
-                  <div key={step.n} className="flex gap-5">
-                    <span className="flex-shrink-0 font-['Archivo'] font-extrabold text-4xl text-[#FFD400] leading-none">{step.n}</span>
+                  <li key={step.n} className="card flex gap-4 p-5">
+                    <span className="tabular flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink font-display text-sm font-extrabold text-signal">{step.n}</span>
                     <div>
-                      <h3 className="font-['Archivo'] font-bold text-sm text-black">{step.heading}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-black/65">{step.body}</p>
+                      <h3 className="text-[15px] font-semibold text-ink">{step.heading}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-ink/65">{step.body}</p>
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ol>
+            </section>
 
-            {/* ── Refund timelines ── */}
-            <div>
-              <h2 className="mb-6 border-b border-black/30 pb-4 font-['Archivo'] font-extrabold uppercase text-xl text-black">Refund Timelines</h2>
-              <div className="space-y-4">
+            <section aria-labelledby="timelines-h">
+              <h2 id="timelines-h" className="heading-section">Refund Timelines</h2>
+              <dl className="card mt-6 divide-y divide-ink/10">
                 {[
-                  { method: 'bKash / Nagad / Rocket',          timeline: '5–7 business days to original wallet' },
+                  { method: 'bKash / Nagad / Rocket', timeline: '5–7 business days to original wallet' },
                   { method: 'Credit / Debit Card (SSLCommerz)', timeline: '7–10 business days to card issuer' },
-                  { method: 'Cash on Delivery',                 timeline: '5–10 business days via mobile wallet or bank transfer' },
+                  { method: 'Cash on Delivery', timeline: '5–10 business days via mobile wallet or bank transfer' },
                 ].map((row) => (
-                  <div key={row.method} className="flex items-center justify-between border-b border-black/10 pb-4">
-                    <span className="text-sm font-bold text-black">{row.method}</span>
-                    <span className="text-sm text-black/60">{row.timeline}</span>
+                  <div key={row.method} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    <dt className="text-[15px] font-semibold text-ink">{row.method}</dt>
+                    <dd className="text-sm text-ink/65">{row.timeline}</dd>
                   </div>
                 ))}
-              </div>
-            </div>
+              </dl>
+            </section>
           </div>
         </div>
 
-        {/* ── CTA ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-10 lg:px-10">
-          <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 sm:flex-row">
-            <p className="flex-1 font-['Archivo'] font-bold uppercase text-black text-lg">Ready to start a return?</p>
-            <Link
-              href="/account/orders"
-              className="border border-[#272930] bg-[#272930] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD400] transition hover:bg-white hover:text-[#272930] whitespace-nowrap"
-            >
-              Go to My Orders
-            </Link>
-          </div>
-        </div>
+        <CtaBand icon={RefreshCcw} title="Ready to start a return?" href="/account/orders" label="Go to My Orders" />
       </Layout>
     </>
   );

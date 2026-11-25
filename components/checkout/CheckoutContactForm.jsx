@@ -1,6 +1,6 @@
 // components/checkout/CheckoutContactForm.jsx
 import Link from 'next/link';
-import { User, MapPin, Receipt } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import AuthInput from '@/components/auth/AuthInput';
 import CheckoutSelect from './CheckoutSelect';
 
@@ -14,15 +14,15 @@ export default function CheckoutContactForm({
   billingForm, billingErrors, onBillingChange,
 }) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       {isGuest && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-[#272930]/20 bg-[#F5F5F5] px-4 py-3">
-          <p className="text-[12px] text-black/70">
-            Checking out as a guest — no account needed.
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3.5">
+          <p className="flex items-center gap-2 text-sm text-ink/75">
+            <UserRound size={16} aria-hidden="true" /> Checking out as a guest — no account needed.
           </p>
           <Link
             href="/auth/login"
-            className="text-[11px] font-bold uppercase tracking-[0.15em] text-black underline hover:text-[#B58900]"
+            className="text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 hover:text-ochre"
           >
             Log in for faster checkout
           </Link>
@@ -30,17 +30,16 @@ export default function CheckoutContactForm({
       )}
 
       <section>
-        <div className="flex items-center gap-2.5 border-b border-[#272930]/20 pb-4">
-          <User size={15} strokeWidth={1.75} className="text-black/60" />
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
-            Contact Information
-          </h2>
+        <div className="flex items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink font-display text-sm font-extrabold text-signal" aria-hidden="true">1</span>
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-ink">Contact Information</h2>
         </div>
 
-        <div className="mt-6 space-y-5">
+        <div className="mt-5 space-y-5">
           <AuthInput
-            label={<>Full Name <span className="text-[#B3261E]">*</span></>}
+            label={<>Full Name <span className="text-danger" aria-hidden="true">*</span></>}
             placeholder="Enter your full name"
+            autoComplete="name"
             value={form.fullName}
             onChange={(e) => onChange('fullName', e.target.value)}
             error={errors.fullName}
@@ -49,9 +48,11 @@ export default function CheckoutContactForm({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <AuthInput
-                label={<>Phone Number <span className="text-[#B3261E]">*</span></>}
+                label={<>Phone Number <span className="text-danger" aria-hidden="true">*</span></>}
                 type="tel"
                 placeholder="01XXXXXXXXX"
+                autoComplete="tel"
+                inputMode="tel"
                 value={form.phone}
                 onChange={(e) => onChange('phone', e.target.value)}
                 error={errors.phone}
@@ -59,7 +60,7 @@ export default function CheckoutContactForm({
             </div>
             <div>
               <AuthInput
-                label={<>WhatsApp Number <span className="text-black/40 normal-case">(optional)</span></>}
+                label={<>WhatsApp Number <span className="font-normal text-ink/45">(optional)</span></>}
                 type="tel"
                 placeholder="01XXXXXXXXX"
                 value={form.whatsapp}
@@ -74,14 +75,15 @@ export default function CheckoutContactForm({
                 <>
                   Email{' '}
                   {isGuest ? (
-                    <span className="text-black/40 normal-case">(optional)</span>
+                    <span className="font-normal text-ink/45">(optional)</span>
                   ) : (
-                    <span className="text-[#B3261E]">*</span>
+                    <span className="text-danger" aria-hidden="true">*</span>
                   )}
                 </>
               }
               type="email"
-              placeholder="your@email.com"
+              placeholder="you@example.com"
+              autoComplete="email"
               value={form.email}
               onChange={(e) => onChange('email', e.target.value)}
               error={errors.email}
@@ -91,18 +93,17 @@ export default function CheckoutContactForm({
       </section>
 
       <section>
-        <div className="flex items-center gap-2.5 border-b border-[#272930]/20 pb-4">
-          <MapPin size={15} strokeWidth={1.75} className="text-black/60" />
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
-            Shipping Address
-          </h2>
+        <div className="flex items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink font-display text-sm font-extrabold text-signal" aria-hidden="true">2</span>
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-ink">Shipping Address</h2>
         </div>
 
-        <div className="mt-6 space-y-5">
+        <div className="mt-5 space-y-5">
           <div>
             <AuthInput
-              label={<>Detailed Address <span className="text-[#B3261E]">*</span></>}
+              label={<>Detailed Address <span className="text-danger" aria-hidden="true">*</span></>}
               placeholder="House, Road, Area"
+              autoComplete="street-address"
               value={form.address}
               onChange={(e) => onChange('address', e.target.value)}
               error={errors.address}
@@ -112,7 +113,7 @@ export default function CheckoutContactForm({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <CheckoutSelect
-                label={<>City / District <span className="text-[#B3261E]">*</span></>}
+                label={<>City / District <span className="text-danger" aria-hidden="true">*</span></>}
                 value={location.cityId || ''}
                 onChange={onCityChange}
                 options={
@@ -123,19 +124,19 @@ export default function CheckoutContactForm({
                       }))
                     : []
                 }
-                placeholder={loadingCities ? 'Loading districts...' : 'Select City / District'}
+                placeholder={loadingCities ? 'Loading districts…' : 'Select City / District'}
                 disabled={loadingCities || !!citiesError}
                 error={errors.city || citiesError}
               />
               {citiesError ? (
-                <p className="mt-1 text-[11px] text-[#B3261E]">
+                <p className="field-error" role="alert">
                   {citiesError}{' '}
                   <button type="button" onClick={onRetryCities} className="font-bold underline">
                     Retry
                   </button>
                 </p>
               ) : (
-                errors.city && <p className="mt-1 text-[11px] text-[#B3261E]">{errors.city}</p>
+                errors.city && <p className="field-error" role="alert">{errors.city}</p>
               )}
             </div>
             <div>
@@ -152,7 +153,7 @@ export default function CheckoutContactForm({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <CheckoutSelect
-                label={<>Zone <span className="text-[#B3261E]">*</span></>}
+                label={<>Zone <span className="text-danger" aria-hidden="true">*</span></>}
                 value={location.zoneId || ''}
                 onChange={onZoneChange}
                 options={
@@ -163,11 +164,11 @@ export default function CheckoutContactForm({
                       }))
                     : []
                 }
-                placeholder={loadingZones ? 'Loading zones...' : location.cityId ? 'Select Zone' : 'Select a district first'}
+                placeholder={loadingZones ? 'Loading zones…' : location.cityId ? 'Select Zone' : 'Select a district first'}
                 disabled={!location.cityId || loadingZones}
                 error={errors.zone}
               />
-              {errors.zone && <p className="mt-1 text-[11px] text-[#B3261E]">{errors.zone}</p>}
+              {errors.zone && <p className="field-error" role="alert">{errors.zone}</p>}
             </div>
 
             {(loadingAreas || areas.length > 0) && (
@@ -184,7 +185,7 @@ export default function CheckoutContactForm({
                         }))
                       : []
                   }
-                  placeholder={loadingAreas ? 'Loading unions...' : 'Select Union (Area)'}
+                  placeholder={loadingAreas ? 'Loading unions…' : 'Select Union (Area)'}
                   disabled={loadingAreas}
                 />
               </div>
@@ -192,51 +193,36 @@ export default function CheckoutContactForm({
           </div>
 
           <div>
-            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
-              Note for Delivery
+            <label htmlFor="checkout-note" className="field-label">
+              Note for Delivery <span className="font-normal text-ink/45">(optional)</span>
             </label>
             <textarea
+              id="checkout-note"
               rows={3}
               placeholder="Special instructions (optional)"
               value={form.note}
               onChange={(e) => onChange('note', e.target.value)}
-              className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none resize-none transition-colors"
+              className="field"
             />
           </div>
         </div>
       </section>
 
       <section>
-        <div className="flex items-center gap-2.5 border-b border-[#272930]/20 pb-4">
-          <Receipt size={15} strokeWidth={1.75} className="text-black/60" />
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-black">
-            Billing Address
-          </h2>
+        <div className="flex items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink font-display text-sm font-extrabold text-signal" aria-hidden="true">3</span>
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-ink">Billing Address</h2>
         </div>
 
-        <label className="mt-5 flex cursor-pointer items-center gap-3">
-          <div className="relative flex-shrink-0">
-            <input
-              type="checkbox"
-              checked={billingSameAsShipping}
-              onChange={(e) => onBillingToggle(e.target.checked)}
-              className="sr-only"
-            />
-            <div
-              className={`flex h-4 w-4 items-center justify-center border transition ${
-                billingSameAsShipping ? 'border-[#272930] bg-[#272930]' : 'border-[#272930]/40'
-              }`}
-            >
-              {billingSameAsShipping && <div className="h-1.5 w-1.5 bg-[#FFD400]" />}
-            </div>
-          </div>
-          <span className="text-sm text-black/80">Same as shipping address</span>
+        <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-ink/15 px-4 hover:border-ink/40">
+          <input type="checkbox" checked={billingSameAsShipping} onChange={(e) => onBillingToggle(e.target.checked)} className="h-4 w-4 shrink-0" />
+          <span className="text-sm text-ink/85">Same as shipping address</span>
         </label>
 
         {!billingSameAsShipping && (
           <div className="mt-5 space-y-5">
             <AuthInput
-              label={<>Full Name <span className="text-[#B3261E]">*</span></>}
+              label={<>Full Name <span className="text-danger" aria-hidden="true">*</span></>}
               placeholder="Enter billing full name"
               value={billingForm.fullName}
               onChange={(e) => onBillingChange('fullName', e.target.value)}
@@ -244,7 +230,7 @@ export default function CheckoutContactForm({
             />
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <AuthInput
-                label={<>Phone Number <span className="text-[#B3261E]">*</span></>}
+                label={<>Phone Number <span className="text-danger" aria-hidden="true">*</span></>}
                 type="tel"
                 placeholder="01XXXXXXXXX"
                 value={billingForm.phone}
@@ -252,7 +238,7 @@ export default function CheckoutContactForm({
                 error={billingErrors.phone}
               />
               <AuthInput
-                label={<>City <span className="text-[#B3261E]">*</span></>}
+                label={<>City <span className="text-danger" aria-hidden="true">*</span></>}
                 placeholder="e.g. Dhaka"
                 value={billingForm.city}
                 onChange={(e) => onBillingChange('city', e.target.value)}
@@ -260,7 +246,7 @@ export default function CheckoutContactForm({
               />
             </div>
             <AuthInput
-              label={<>Billing Address <span className="text-[#B3261E]">*</span></>}
+              label={<>Billing Address <span className="text-danger" aria-hidden="true">*</span></>}
               placeholder="House, Road, Area"
               value={billingForm.address}
               onChange={(e) => onBillingChange('address', e.target.value)}

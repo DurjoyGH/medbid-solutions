@@ -6,13 +6,12 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import AnnouncementBar from '@/components/layout/AnnouncementBar';
-import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
+import { Check, Lock } from 'lucide-react';
+import Layout from '@/components/layout/Layout';
+import PageHeader from '@/components/ui/PageHeader';
+import { FormSkeleton, Skeleton, SkeletonRegion } from '@/components/ui/Skeleton';
 import CheckoutContactForm from '@/components/checkout/CheckoutContactForm';
 import CheckoutOrderSummary from '@/components/checkout/CheckoutOrderSummary';
-import LoadingState from '@/components/ui/LoadingState';
 import useCart from '@/hooks/useCart';
 
 const breadcrumbItems = [
@@ -330,7 +329,16 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate()) {
+      // Move focus to the first invalid field (after React commits the errors)
+      // so keyboard/screen-reader users land on it.
+      setTimeout(() => {
+        const first = [...document.querySelectorAll('form [aria-invalid="true"]')].find((el) => !el.disabled);
+        first?.focus();
+        first?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 0);
+      return;
+    }
 
     if (!agreedToTerms) {
       toast.error('Please agree to the Terms & Conditions, Refund Policy and Privacy Policy.');
@@ -400,135 +408,128 @@ export default function CheckoutPage() {
   if (orderPlaced) {
     return (
       <>
-      <Head>
-      <meta name="robots" content="noindex, nofollow" />
-     </Head>
-      <div className="min-h-screen bg-white font-['Inter'] text-black">
-        <AnnouncementBar />
-        <Navbar />
-        <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 pt-28 py-24 text-center">
-          <div className="flex h-20 w-20 items-center justify-center border border-[#272930]/30 bg-[#FFD400]">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#272930" strokeWidth="2">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+        <Head>
+          <title>Order Confirmed | MedBid Solutions</title>
+          <meta name="robots" content="noindex, nofollow" />
+        </Head>
+        <Layout>
+          <div className="container-page flex justify-center py-14 sm:py-20">
+            <div className="card w-full max-w-lg overflow-hidden text-center" role="status">
+              <div className="px-6 py-10 sm:px-10">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-signal text-ink">
+                  <Check size={32} strokeWidth={2.5} aria-hidden="true" />
+                </span>
+                <h1 className="heading-display mt-6 text-3xl sm:text-4xl">Order Confirmed</h1>
+                <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-ink/65">
+                  Thank you, {form.fullName.split(' ')[0]}. Your order has been placed and will be delivered within 2–3 business days.
+                </p>
+                {orderNumber && (
+                  <p className="mt-5 inline-flex items-center gap-2 rounded-lg bg-mist px-4 py-2 text-sm">
+                    <span className="text-ink/55">Order No.</span>
+                    <span className="font-mono font-bold">{orderNumber}</span>
+                  </p>
+                )}
+                <p className="mt-4 text-[13px] text-ink/55">You&apos;ll receive a confirmation call shortly.</p>
+                <div className="mt-8 flex flex-col justify-center gap-2.5 sm:flex-row">
+                  <Link href="/shop" className="btn btn-primary btn-lg">
+                    Continue Shopping
+                  </Link>
+                  <Link href="/" className="btn btn-outline btn-lg">
+                    Go to Home
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
-          <h1 className="mt-6 font-['Archivo'] font-extrabold uppercase text-3xl md:text-4xl">
-            Order Confirmed
-          </h1>
-          <p className="mt-4 max-w-sm text-sm text-black/70">
-            Thank you, {form.fullName.split(' ')[0]}. Your order has been placed and will be delivered within 2–3 business days.
-          </p>
-          {orderNumber && (
-            <p className="mt-3 font-mono text-sm font-bold text-black">
-              Order No. {orderNumber}
-            </p>
-          )}
-          <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.15em] text-black/50">
-            You'll receive a confirmation call shortly.
-          </p>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/shop"
-              className="bg-[#272930] px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
-            >
-              Continue Shopping
-            </Link>
-            <Link
-              href="/"
-              className="border border-[#272930]/30 px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930] transition hover:bg-[#272930] hover:text-white hover:border-[#272930]"
-            >
-              Go to Home
-            </Link>
-          </div>
-        </div>
-        <Footer />
-      </div>
-       </>
+        </Layout>
+      </>
     );
   }
 
   const isPageLoading = status === 'loading' || cartLoading || isProfileLoading;
 
-  if (isPageLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
-        <LoadingState text="Loading checkout…" />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-white font-['Inter'] text-black">
-      <AnnouncementBar />
-      <Navbar />
+    <>
+      <Head>
+        <title>Checkout | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <Layout>
+        <div className="container-page pb-20 pt-6 sm:pt-8">
+          <PageHeader
+            title="Checkout"
+            breadcrumb={breadcrumbItems}
+            meta={
+              <span className="inline-flex items-center gap-1.5">
+                <Lock size={14} aria-hidden="true" /> Secure checkout
+              </span>
+            }
+          />
 
-      <main className="px-6 pt-32 pb-12 lg:px-10">
-        <div className="mx-auto max-w-[1440px]">
-          <ProductBreadcrumb items={breadcrumbItems} />
-
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_420px] xl:grid-cols-[1fr_460px]">
-              <div className="border border-[#272930]/25 p-6 md:p-8">
-                <CheckoutContactForm
-                  form={form}
-                  errors={errors}
-                  onChange={handleChange}
-                  isGuest={isGuest}
-                  cities={cities}
-                  loadingCities={loadingCities}
-                  citiesError={citiesError}
-                  onRetryCities={loadCities}
-                  zones={zones}
-                  areas={areas}
-                  location={location}
-                  onCityChange={handleCityChange}
-                  onZoneChange={handleZoneChange}
-                  onAreaChange={handleAreaChange}
-                  loadingZones={loadingZones}
-                  loadingAreas={loadingAreas}
-                  billingSameAsShipping={billingSameAsShipping}
-                  onBillingToggle={setBillingSameAsShipping}
-                  billingForm={billingForm}
-                  billingErrors={billingErrors}
-                  onBillingChange={handleBillingChange}
-                />
+          {isPageLoading ? (
+            <SkeletonRegion label="Loading checkout…">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
+                <div className="card space-y-6 p-5 sm:p-7">
+                  <Skeleton className="h-5 w-48" />
+                  <FormSkeleton fields={6} />
+                  <Skeleton className="h-24 w-full rounded-lg" />
+                </div>
+                <Skeleton className="h-[460px] rounded-xl" />
               </div>
-
-              <div className="lg:sticky lg:top-6 lg:self-start space-y-4">
-                <CheckoutOrderSummary
-                  items={items}
-                  shippingFee={shippingFee}
-                  loadingFee={loadingFee}
-                  cityName={location.cityName}
-                  agreedToTerms={agreedToTerms}
-                  onAgreeChange={setAgreedToTerms}
-                  onSummaryChange={setOrderSummary}
-                  paymentMethod={paymentMethod}
-                  onPaymentMethodChange={setPaymentMethod}
-                  shippingMethod={shippingMethod}
-                  onShippingMethodChange={setShippingMethod}
-                />
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-[#272930] py-4 text-[11px] font-bold uppercase tracking-[0.25em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {isSubmitting ? 'Placing Order...' : 'Confirm Order'}
-                </button>
-
-                {!agreedToTerms && (
-                  <p className="text-center text-[11px] text-black/50">
-                    Please agree to the policies above to confirm.
-                  </p>
-                )}
+            </SkeletonRegion>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
+                <div className="card p-5 sm:p-7">
+                  <CheckoutContactForm
+                    form={form}
+                    errors={errors}
+                    onChange={handleChange}
+                    isGuest={isGuest}
+                    cities={cities}
+                    loadingCities={loadingCities}
+                    citiesError={citiesError}
+                    onRetryCities={loadCities}
+                    zones={zones}
+                    areas={areas}
+                    location={location}
+                    onCityChange={handleCityChange}
+                    onZoneChange={handleZoneChange}
+                    onAreaChange={handleAreaChange}
+                    loadingZones={loadingZones}
+                    loadingAreas={loadingAreas}
+                    billingSameAsShipping={billingSameAsShipping}
+                    onBillingToggle={setBillingSameAsShipping}
+                    billingForm={billingForm}
+                    billingErrors={billingErrors}
+                    onBillingChange={handleBillingChange}
+                  />
+                </div>
+                <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
+                  <CheckoutOrderSummary
+                    items={items}
+                    shippingFee={shippingFee}
+                    loadingFee={loadingFee}
+                    cityName={location.cityName}
+                    agreedToTerms={agreedToTerms}
+                    onAgreeChange={setAgreedToTerms}
+                    onSummaryChange={setOrderSummary}
+                    paymentMethod={paymentMethod}
+                    onPaymentMethodChange={setPaymentMethod}
+                    shippingMethod={shippingMethod}
+                    onShippingMethodChange={setShippingMethod}
+                  />
+                  <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="btn btn-signal btn-lg btn-block h-14 text-base">
+                    <Lock size={17} aria-hidden="true" />
+                    {isSubmitting ? 'Placing Order…' : 'Confirm Order'}
+                  </button>
+                  {!agreedToTerms && <p className="text-center text-[13px] text-ink/55">Please agree to the policies above to confirm.</p>}
+                </div>
               </div>
-            </div>
-          </form>
+            </form>
+          )}
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </Layout>
+    </>
   );
 }

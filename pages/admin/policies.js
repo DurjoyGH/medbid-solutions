@@ -12,7 +12,8 @@ import {
   AdminTextarea,
   SectionTitle,
   EmptyState,
-  AdminLoading
+  AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -180,15 +181,16 @@ export default function PoliciesAdminPage() {
       <div className="mx-auto max-w-4xl space-y-6">
         <AdminPageHeader title="Policies & FAQs" subtitle="Legal content, FAQ entries, and the About page" />
 
-        <div className="flex gap-0 overflow-x-auto border-b border-[#272930]/20">
+        <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink/10">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
-              className={`whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
-                activeTab === t ? 'border-b border-[#272930]/20 bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
-              }`}
-              style={activeTab === t ? { marginBottom: '-2px' } : {}}
+              role="tab"
+              aria-selected={activeTab === t}
+              className={`relative h-11 whitespace-nowrap px-4 text-[14px] font-semibold capitalize transition-colors ${
+ activeTab === t ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-signal' : 'text-ink/55 hover:text-ink'
+ }`}
             >
               {t}
             </button>
@@ -204,7 +206,7 @@ export default function PoliciesAdminPage() {
                   key={p.id}
                   onClick={() => setActivePolicyId(p.id)}
                   className={`flex w-full items-center justify-between border-2 px-3 py-2.5 text-left text-[12px] font-bold transition ${
-                    activePolicyId === p.id ? 'border-black bg-black text-white' : 'border-black/15 text-black hover:border-[#272930]'
+                    activePolicyId === p.id ? 'border-black bg-black text-white' : 'border-black/15 text-black hover:border-ink'
                   }`}
                 >
                   {p.title}
@@ -217,7 +219,7 @@ export default function PoliciesAdminPage() {
                 <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <SectionTitle>{activePolicy.title}</SectionTitle>
                   <div className="mb-4">
-                    <a href={activePolicy.route} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-black/50 hover:text-black">
+                    <a href={activePolicy.route} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[13px] font-semibold text-black/50 hover:text-black">
                       View Live <ExternalLink size={11} strokeWidth={1.75} />
                     </a>
                   </div>
@@ -226,7 +228,7 @@ export default function PoliciesAdminPage() {
                 <AdminField label="Content">
                   <AdminTextarea value={activePolicy.content} onChange={(e) => updateActivePolicy('content', e.target.value)} rows={12} />
                 </AdminField>
-                <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
+                <div className="flex justify-end border-t border-ink/10 pt-4">
                   <AdminBtn onClick={handleSavePolicy}><Save size={13} strokeWidth={1.75} /> Save Policy</AdminBtn>
                 </div>
               </AdminCard>
@@ -244,10 +246,10 @@ export default function PoliciesAdminPage() {
 
             <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center py-3">
               <div className="flex-1"><AdminSearch value={faqSearch} onChange={(e) => setFaqSearch(e.target.value)} placeholder="Search FAQs…" /></div>
-              <select value={faqCategoryFilter} onChange={(e) => setFaqCategoryFilter(e.target.value)} className="border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] focus:outline-none sm:w-52">
+              <AdminSelect aria-label="Filter by FAQ category" value={faqCategoryFilter} onChange={(e) => setFaqCategoryFilter(e.target.value)} className="sm:w-52">
                 <option value="all">All Categories</option>
                 {FAQ_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
+              </AdminSelect>
             </AdminCard>
 
             {filteredFaqs.length === 0 ? (
@@ -258,8 +260,8 @@ export default function PoliciesAdminPage() {
                   <AdminCard key={f.id} className={`flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between ${!f.isActive ? 'opacity-50' : ''}`}>
                     <div className="flex-1 min-w-0">
                       <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                        <span className="border border-black/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-black/50">{f.category}</span>
-                        {!f.isActive && <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-black/30">Inactive</span>}
+                        <span className="border border-black/20 px-2 py-0.5 text-xs font-semibold text-black/50">{f.category}</span>
+                        {!f.isActive && <span className="text-xs font-semibold text-black/30">Inactive</span>}
                       </div>
                       <p className="font-bold text-black">{f.question}</p>
                       <p className="mt-1 text-[12px] text-black/60">{f.answer}</p>
@@ -267,11 +269,11 @@ export default function PoliciesAdminPage() {
                     <div className="flex flex-wrap flex-shrink-0 items-center gap-3 sm:gap-2.5">
                       <button onClick={() => moveFaq(f.id, 'up')} disabled={i === 0} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowUp size={13} /></button>
                       <button onClick={() => moveFaq(f.id, 'down')} disabled={i === filteredFaqs.length - 1} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowDown size={13} /></button>
-                      <button onClick={() => toggleFaqActive(f.id)} className="text-[10px] font-bold uppercase tracking-[0.1em] text-black/50 underline hover:text-black">
+                      <button onClick={() => toggleFaqActive(f.id)} className="text-xs font-semibold text-black/50 underline hover:text-black">
                         {f.isActive ? 'Deactivate' : 'Activate'}
                       </button>
                       <button onClick={() => openEditFaq(f)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
-                      <button onClick={() => handleDeleteFaq(f.id)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                      <button onClick={() => handleDeleteFaq(f.id)} className="text-black/40 hover:text-danger"><Trash2 size={13} strokeWidth={1.75} /></button>
                     </div>
                   </AdminCard>
                 ))}
@@ -288,7 +290,7 @@ export default function PoliciesAdminPage() {
             <AdminField label="Subtitle"><AdminInput value={about.subtitle} onChange={(e) => setAbout({ ...about, subtitle: e.target.value })} /></AdminField>
             <AdminField label="Body"><AdminTextarea value={about.body} onChange={(e) => setAbout({ ...about, body: e.target.value })} rows={4} /></AdminField>
             <AdminField label="Mission Statement"><AdminTextarea value={about.missionStatement} onChange={(e) => setAbout({ ...about, missionStatement: e.target.value })} rows={2} /></AdminField>
-            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
+            <div className="flex justify-end border-t border-ink/10 pt-4">
               <AdminBtn onClick={handleSaveAbout}><Save size={13} strokeWidth={1.75} /> Save About Page</AdminBtn>
             </div>
           </AdminCard>
@@ -296,10 +298,10 @@ export default function PoliciesAdminPage() {
 
         {/* FAQ Form Modal */}
         {showFaqForm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md bg-white border border-[#272930]/20">
-              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingFaqId ? 'Edit FAQ' : 'New FAQ'}</h3>
+          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-center justify-center bg-ink/55 p-4">
+            <div className="w-full max-w-md bg-white overflow-hidden rounded-2xl shadow-pop">
+              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+                <h3 className="text-[13px] font-semibold text-black">{editingFaqId ? 'Edit FAQ' : 'New FAQ'}</h3>
                 <button onClick={() => setShowFaqForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
               </div>
               <div className="space-y-4 p-6">
@@ -310,15 +312,15 @@ export default function PoliciesAdminPage() {
                   <AdminTextarea value={faqForm.answer} onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })} rows={4} />
                 </AdminField>
                 <AdminField label="Category">
-                  <select value={faqForm.category} onChange={(e) => setFaqForm({ ...faqForm, category: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                  <AdminSelect value={faqForm.category} onChange={(e) => setFaqForm({ ...faqForm, category: e.target.value })} className="w-full">
                     {FAQ_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  </AdminSelect>
                 </AdminField>
                 <label className="flex cursor-pointer items-center gap-2">
                   <input type="checkbox" checked={faqForm.isActive} onChange={(e) => setFaqForm({ ...faqForm, isActive: e.target.checked })} className="accent-black" />
-                  <span className="text-[11px] uppercase tracking-[0.1em] text-black">Active (visible on FAQ page)</span>
+                  <span className="text-[13px] text-black">Active (visible on FAQ page)</span>
                 </label>
-                <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
+                <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
                   <AdminBtn variant="ghost" onClick={() => setShowFaqForm(false)}>Cancel</AdminBtn>
                   <AdminBtn onClick={handleSaveFaq}>{editingFaqId ? 'Save Changes' : 'Create FAQ'}</AdminBtn>
                 </div>

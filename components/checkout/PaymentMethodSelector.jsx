@@ -1,3 +1,4 @@
+import OptionCard from './OptionCard';
 // components/checkout/PaymentMethodSelector.jsx
 import { Banknote, Smartphone, CreditCard, ShieldCheck } from 'lucide-react';
 
@@ -18,51 +19,26 @@ const PAYMENT_METHODS = [
 
 export default function PaymentMethodSelector({ value, onChange }) {
   return (
-    <div className="space-y-3">
-      {PAYMENT_METHODS.map((method) => {
-        const Icon = method.icon;
-        const isSelected = value === method.id;
-        return (
-          <label
-            key={method.id}
-            className={`flex cursor-pointer items-center justify-between border p-4 transition ${
-              isSelected ? 'border-[#272930] bg-[#F5F5F5]' : 'border-[#272930]/20 hover:border-[#272930]/40'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-[#272930]' : 'border-[#272930]/30'}`}>
-                {isSelected && <div className="h-2 w-2 rounded-full bg-[#272930]" />}
-              </div>
-              <Icon size={20} strokeWidth={1.75} className="flex-shrink-0 text-black" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-black">{method.label}</span>
-                  {method.badge && (
-                    <span className="bg-[#FFD400] px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-[#272930] border border-[#272930]/30">
-                      {method.badge}
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] text-black/60">{method.description}</p>
-              </div>
-            </div>
-            <input
-              type="radio"
-              name="paymentMethod"
-              value={method.id}
-              checked={isSelected}
-              onChange={() => onChange(method.id)}
-              className="sr-only"
-            />
-          </label>
-        );
-      })}
-
+    <fieldset className="space-y-2.5">
+      <legend className="sr-only">Payment Method</legend>
+      {PAYMENT_METHODS.map((method) => (
+        <OptionCard
+          key={method.id}
+          name="paymentMethod"
+          value={method.id}
+          checked={value === method.id}
+          onChange={() => onChange(method.id)}
+          icon={method.icon}
+          label={method.label}
+          description={method.description}
+          badge={method.badge ? <span className="badge bg-signal text-ink">{method.badge}</span> : null}
+        />
+      ))}
       {value !== 'cod' && (
-        <p className="border border-[#272930]/15 bg-[#F5F5F5] p-3 text-[11px] leading-relaxed text-black/60">
+        <p className="rounded-lg bg-mist p-3 text-[13px] leading-relaxed text-ink/65" role="status">
           You&apos;ll be redirected to complete payment securely after confirming your order.
         </p>
       )}
-    </div>
+    </fieldset>
   );
 }

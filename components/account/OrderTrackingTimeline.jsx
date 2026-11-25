@@ -14,7 +14,8 @@ import {
   CreditCard,
   AlertCircle,
 } from 'lucide-react';
-import { STATUS_STYLES } from '@/data/account/accountData';
+import StatusPill from '@/components/ui/StatusPill';
+import { formatPrice } from '@/utils/format';
 
 const TRACK_STEPS = [
   { id: 'placed', label: 'Order Placed', icon: Clock, desc: 'We have received your order' },
@@ -119,348 +120,238 @@ export default function OrderTrackingTimeline({ order }) {
   const discountTotal = Number(order.discountTotal || 0);
   const grandTotal = Number(order.grandTotal ?? order.total ?? (subtotal + shippingCost - discountTotal));
 
+  const stepEntry = (step) =>
+    historyList
+      .filter((h) => {
+        const st = (h.status || '').toLowerCase();
+        if (step.id === 'placed') return st === 'placed';
+        if (step.id === 'confirmed') return st === 'confirmed' || st === 'processing';
+        if (step.id === 'shipped') return st === 'shipped' || st === 'out_for_delivery';
+        if (step.id === 'delivered') return st === 'delivered';
+        return st === step.id;
+      })
+      .slice(-1)[0];
+
   return (
-    <div className="space-y-6">
-      {/* Top Header Card */}
-      <div className="border-2 border-black bg-white p-6 shadow-[3px_3px_0px_0px_#272930]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#272930]/20/10 pb-5">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xl md:text-2xl font-black text-black tracking-tight">
+    <div className="space-y-5">
+      <section aria-labelledby="tracking-heading" className="card overflow-hidden">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink/10 bg-mist/60 p-5 sm:p-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 id="tracking-heading" className="font-mono text-xl font-bold tracking-tight text-ink sm:text-2xl">
                 {order.orderId}
-              </span>
-              <span
-                className={`px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-none ${
-                  STATUS_STYLES[order.status] || STATUS_STYLES[order.status?.toLowerCase()] || 'bg-black text-white'
-                }`}
-              >
-                {order.status}
-              </span>
+              </h2>
+              <StatusPill status={order.status} />
             </div>
             {orderPlacedTime && (
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-black/60 font-mono">
-                <Clock size={13} className="text-black/40" />
-                <span>Order Placed: </span>
-                <strong className="text-black font-semibold">{formatDateTime(orderPlacedTime)}</strong>
+              <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-ink/60">
+                <Clock size={14} aria-hidden="true" /> Order Placed: <strong className="font-semibold text-ink">{formatDateTime(orderPlacedTime)}</strong>
               </p>
             )}
           </div>
-
           {order.paymentMethod && (
-            <div className="text-right">
-              <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-black/50 block">
-                Payment Method
-              </span>
-              <span className="text-xs font-bold text-black uppercase font-mono">
-                {order.paymentMethod}
-              </span>
+            <div className="sm:text-right">
+              <p className="text-xs text-ink/55">Payment Method</p>
+              <p className="text-sm font-semibold text-ink">{order.paymentMethod}</p>
             </div>
           )}
         </div>
 
-        {/* Status Timeline */}
-        <div className="pt-6">
-          <h2 className="mb-6 font-['Archivo'] text-xs font-black uppercase tracking-[0.2em] text-black/50">
-            Order Progress & Status Timeline
-          </h2>
+        <div className="p-5 sm:p-6">
+          <h3 className="mb-5 text-sm font-semibold text-ink/60">Order Progress & Status Timeline</h3>
 
           {isCancelled ? (
-            <div className="mb-6 border-2 border-rose-500 bg-rose-50 p-4 text-rose-950">
-              <div className="flex items-start gap-3">
-                <XCircle className="mt-0.5 text-rose-600 flex-shrink-0" size={20} />
-                <div className="space-y-1">
-                  <p className="font-bold text-sm">Order Cancelled</p>
-                  {cancelTime && (
-                    <p className="text-xs text-rose-800 font-mono">
-                      Cancelled on: <strong>{formatDateTime(cancelTime)}</strong>
-                    </p>
-                  )}
-                  {cancelEntry?.note && (
-                    <p className="text-xs text-rose-700 mt-1 italic">
-                      Reason: &ldquo;{cancelEntry.note}&rdquo;
-                    </p>
-                  )}
-                </div>
+            <div className="mb-6 flex items-start gap-3 rounded-xl bg-danger/[0.06] p-4 text-ink ring-1 ring-inset ring-danger/25" role="status">
+              <XCircle className="mt-0.5 shrink-0 text-danger" size={20} aria-hidden="true" />
+              <div className="space-y-1 text-sm">
+                <p className="font-semibold text-danger">Order Cancelled</p>
+                {cancelTime && (
+                  <p className="text-[13px] text-ink/70">
+                    Cancelled on: <strong>{formatDateTime(cancelTime)}</strong>
+                  </p>
+                )}
+                {cancelEntry?.note && <p className="text-[13px] text-ink/70">Reason: &ldquo;{cancelEntry.note}&rdquo;</p>}
               </div>
             </div>
           ) : isReturned ? (
-            <div className="mb-6 border-2 border-purple-500 bg-purple-50 p-4 text-purple-950">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 text-purple-600 flex-shrink-0" size={20} />
-                <div className="space-y-1">
-                  <p className="font-bold text-sm">Order Returned</p>
-                  <p className="text-xs text-purple-800">
-                    This order has been marked as returned. Please contact support if you have questions regarding your refund.
-                  </p>
-                </div>
+            <div className="mb-6 flex items-start gap-3 rounded-xl bg-mist p-4 ring-1 ring-inset ring-ink/10" role="status">
+              <AlertCircle className="mt-0.5 shrink-0 text-ink/60" size={20} aria-hidden="true" />
+              <div className="space-y-1 text-sm">
+                <p className="font-semibold">Order Returned</p>
+                <p className="text-[13px] text-ink/65">This order has been marked as returned. Please contact support if you have questions regarding your refund.</p>
               </div>
             </div>
           ) : null}
 
-          {/* Stepper */}
-          <div className="relative pl-2 md:pl-4">
-            {/* Vertical connector line */}
-            <div className="absolute left-[23px] md:left-[31px] top-4 h-[calc(100%-48px)] w-[3px] bg-black/15" />
+          <ol className="relative">
+            {TRACK_STEPS.map((step, index) => {
+              const Icon = step.icon;
+              const isStepPassed = !isCancelled && index <= currentStep;
+              const isCurrentActive = !isCancelled && index === currentStep;
+              const matchHistory = stepEntry(step);
+              let stepTimestamp = matchHistory?.at;
+              if (step.id === 'placed' && !stepTimestamp) stepTimestamp = order.placedAt || order.createdAt;
+              if (isStepPassed && !stepTimestamp && index === currentStep) stepTimestamp = order.updatedAt || order.placedAt;
+              const formattedStepTime = formatDateTime(stepTimestamp);
+              const isLast = index === TRACK_STEPS.length - 1;
 
-            <div className="space-y-7">
-              {TRACK_STEPS.map((step, index) => {
-                const Icon = step.icon;
-                const isStepPassed = !isCancelled && index <= currentStep;
-                const isCurrentActive = !isCancelled && index === currentStep;
-
-                // Find matching history entry for this step
-                const matchHistory = historyList
-                  .filter((h) => {
-                    const s = (h.status || '').toLowerCase();
-                    if (step.id === 'placed') return s === 'placed';
-                    if (step.id === 'confirmed') return s === 'confirmed' || s === 'processing';
-                    if (step.id === 'shipped') return s === 'shipped' || s === 'out_for_delivery';
-                    if (step.id === 'delivered') return s === 'delivered';
-                    return s === step.id;
-                  })
-                  .slice(-1)[0];
-
-                let stepTimestamp = matchHistory?.at;
-                if (step.id === 'placed' && !stepTimestamp) {
-                  stepTimestamp = order.placedAt || order.createdAt;
-                }
-                if (isStepPassed && !stepTimestamp && index === currentStep) {
-                  stepTimestamp = order.updatedAt || order.placedAt;
-                }
-
-                const formattedStepTime = formatDateTime(stepTimestamp);
-
-                return (
-                  <div key={step.id} className="relative flex items-start gap-4 md:gap-5">
-                    {/* Step Icon Indicator */}
-                    <div
-                      className={`relative z-10 flex h-9 w-9 md:h-10 md:w-10 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all ${
-                        isCurrentActive
-                          ? 'border-black bg-[#FFD400] text-black shadow-[2px_2px_0px_0px_#272930]'
-                          : isStepPassed
-                          ? 'border-black bg-black text-[#FFD400]'
-                          : 'border-black/20 bg-white text-black/30'
-                      }`}
-                    >
-                      <Icon size={18} strokeWidth={2.2} />
+              return (
+                <li key={step.id} className="relative flex gap-4 pb-7 last:pb-0" aria-current={isCurrentActive ? 'step' : undefined}>
+                  {!isLast ? (
+                    <span aria-hidden="true" className={`absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 ${!isCancelled && index < currentStep ? 'bg-ink' : 'bg-ink/15'}`} />
+                  ) : null}
+                  <span
+                    className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                      isCurrentActive ? 'bg-signal text-ink ring-4 ring-signal/30' : isStepPassed ? 'bg-ink text-signal' : 'bg-white text-ink/30 ring-1 ring-inset ring-ink/15'
+                    }`}
+                  >
+                    <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1 pt-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className={`text-[15px] font-semibold ${isStepPassed ? 'text-ink' : 'text-ink/40'}`}>{step.label}</p>
+                      {isCurrentActive && <span className="badge bg-signal text-ink">Current Status</span>}
                     </div>
-
-                    {/* Step Content */}
-                    <div className="flex-1 pt-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p
-                          className={`text-sm md:text-base font-bold ${
-                            isStepPassed ? 'text-black' : 'text-black/40'
-                          }`}
-                        >
-                          {step.label}
-                        </p>
-
-                        {isCurrentActive && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#FFD400] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#272930] border border-[#272930]/30 shadow-[1px_1px_0px_0px_#272930]">
-                            Current Status
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Status Date & Time Changed */}
-                      {formattedStepTime ? (
-                        <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-black/80 font-mono">
-                          <Calendar size={13} className="text-black/50" />
-                          <span>{formattedStepTime}</span>
-                        </div>
-                      ) : (
-                        <p className="mt-1 text-xs text-black/40 italic">
-                          {isStepPassed ? 'Completed' : 'Pending'}
-                        </p>
-                      )}
-
-                      {/* Note or description */}
-                      {matchHistory?.note &&
-                        matchHistory.note !== 'Order placed' &&
-                        !matchHistory.note.startsWith('Status changed from') && (
-                          <p className="mt-1.5 text-xs text-black/70 bg-black/5 border border-black/10 px-2.5 py-1.5 rounded inline-block">
-                            {matchHistory.note}
-                          </p>
-                        )}
-                    </div>
+                    {formattedStepTime ? (
+                      <p className="mt-1 flex items-center gap-1.5 text-[13px] text-ink/65">
+                        <Calendar size={13} aria-hidden="true" /> {formattedStepTime}
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-[13px] text-ink/40">{isStepPassed ? 'Completed' : 'Pending'}</p>
+                    )}
+                    {matchHistory?.note && matchHistory.note !== 'Order placed' && !matchHistory.note.startsWith('Status changed from') && (
+                      <p className="mt-2 inline-block rounded-lg bg-mist px-3 py-1.5 text-[13px] text-ink/75">{matchHistory.note}</p>
+                    )}
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                </li>
+              );
+            })}
+          </ol>
 
           {order.pathao?.consignment_id && (
-            <div className="mt-6 border-t border-[#272930]/20/10 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-black/60 font-medium">Courier Tracking Reference:</span>
-              <span className="font-mono font-bold text-black bg-black/5 px-2.5 py-1 border border-black/15">
-                {order.pathao.consignment_id}
-              </span>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-4 text-sm">
+              <span className="text-ink/60">Courier Tracking Reference:</span>
+              <span className="rounded-md bg-mist px-2.5 py-1 font-mono font-semibold text-ink">{order.pathao.consignment_id}</span>
             </div>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* Orders Summary Card */}
-      <div className="border-2 border-black bg-white p-6 shadow-[3px_3px_0px_0px_#272930]">
-        <div className="flex items-center justify-between border-b border-[#272930]/20/10 pb-4">
-          <div className="flex items-center gap-2">
-            <ShoppingBag size={18} className="text-black" />
-            <h2 className="font-['Archivo'] text-base md:text-lg font-black uppercase tracking-tight text-black">
-              Order Summary
-            </h2>
-          </div>
-          <span className="text-xs font-bold text-black/50 uppercase tracking-wider font-mono">
+      <section aria-labelledby="summary-heading-track" className="card p-5 sm:p-6">
+        <div className="flex items-center justify-between border-b border-ink/10 pb-4">
+          <h2 id="summary-heading-track" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
+            <ShoppingBag size={18} aria-hidden="true" /> Order Summary
+          </h2>
+          <span className="text-[13px] text-ink/55">
             {order.items?.length || 0} {(order.items?.length || 0) === 1 ? 'Item' : 'Items'}
           </span>
         </div>
 
-        {/* Customer & Order Metadata */}
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-black/[0.02] border border-black/10 p-4 text-xs">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-black/70">
-              <User size={14} className="text-black/50 flex-shrink-0" />
-              <span>Customer Name:</span>
-              <strong className="text-black font-semibold">{customerName}</strong>
+        <dl className="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-mist p-4 text-[13px] md:grid-cols-2">
+          <div className="flex items-center gap-2">
+            <User size={14} aria-hidden="true" className="shrink-0 text-ink/50" />
+            <dt className="text-ink/60">Customer Name:</dt>
+            <dd className="font-semibold">{customerName}</dd>
+          </div>
+          {orderPlacedTime && (
+            <div className="flex items-center gap-2">
+              <Calendar size={14} aria-hidden="true" className="shrink-0 text-ink/50" />
+              <dt className="text-ink/60">Order Time:</dt>
+              <dd className="font-semibold">{formatDateTime(orderPlacedTime)}</dd>
             </div>
+          )}
+          {customerPhone && (
+            <div className="flex items-center gap-2">
+              <Phone size={14} aria-hidden="true" className="shrink-0 text-ink/50" />
+              <dt className="text-ink/60">Phone:</dt>
+              <dd className="tabular font-semibold">{customerPhone}</dd>
+            </div>
+          )}
+          {formattedAddress && (
+            <div className="flex items-start gap-2">
+              <MapPin size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-ink/50" />
+              <dt className="text-ink/60">Delivery:</dt>
+              <dd className="font-medium">{formattedAddress}</dd>
+            </div>
+          )}
+        </dl>
 
-            {customerPhone && (
-              <div className="flex items-center gap-2 text-black/70 font-mono">
-                <Phone size={14} className="text-black/50 flex-shrink-0" />
-                <span>Phone:</span>
-                <span className="text-black font-semibold">{customerPhone}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            {orderPlacedTime && (
-              <div className="flex items-center gap-2 text-black/70 font-mono">
-                <Calendar size={14} className="text-black/50 flex-shrink-0" />
-                <span>Order Time:</span>
-                <span className="text-black font-semibold">{formatDateTime(orderPlacedTime)}</span>
-              </div>
-            )}
-
-            {formattedAddress && (
-              <div className="flex items-start gap-2 text-black/70">
-                <MapPin size={14} className="text-black/50 mt-0.5 flex-shrink-0" />
-                <span>Delivery:</span>
-                <span className="text-black font-medium">{formattedAddress}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Products List */}
-        <div className="mt-5 divide-y divide-black/10">
+        <ul className="mt-4 divide-y divide-ink/10">
           {(order.items || []).map((item, idx) => {
             const { size, color } = getItemVariants(item);
             const itemPrice = Number(item.price || 0);
             const itemQty = Number(item.quantity || 1);
-            const lineTotal = itemPrice * itemQty;
             const itemImage = item.image || item.product?.images?.[0]?.url || item.product?.images?.[0] || '/placeholder.png';
-
             return (
-              <div key={item.id || item._id || idx} className="py-4 flex items-start gap-4">
-                {/* Product Thumbnail */}
-                <div className="h-16 w-16 flex-shrink-0 overflow-hidden border border-[#272930]/20 bg-black/5">
+              <li key={item.id || item._id || idx} className="flex items-start gap-4 py-4">
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-mist">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={itemImage}
-                    alt={item.name || 'Product'}
-                    className="h-full w-full object-cover"
+                    alt=""
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    className="h-full w-full object-contain p-1 mix-blend-multiply"
                     onError={(e) => {
                       e.target.onerror = null;
                       e.target.src = '/placeholder.png';
                     }}
                   />
                 </div>
-
-                {/* Product Details */}
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-sm text-black leading-snug line-clamp-2">
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-sm font-semibold leading-snug">
                     {item.slug ? (
-                      <Link href={`/products/${item.slug}`} className="hover:underline">
+                      <Link href={`/products/${item.slug}`} className="hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4">
                         {item.name || item.productNameSnapshot}
                       </Link>
                     ) : (
                       item.name || item.productNameSnapshot
                     )}
                   </p>
-
-                  {/* Quantity */}
-                  <p className="mt-1 text-xs text-black/60 font-mono">
-                    Quantity: <strong className="text-black font-bold">{itemQty}</strong>
+                  <p className="mt-1 text-xs text-ink/60">
+                    Quantity: <strong className="text-ink">{itemQty}</strong>
                   </p>
-
-                  {/* Dynamic Size & Color (Only rendered if present) */}
                   {(size || color) && (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                      {size && (
-                        <span className="inline-flex items-center gap-1 rounded bg-black/5 px-2 py-0.5 font-medium text-black border border-black/15">
-                          Size: <strong>{size}</strong>
-                        </span>
-                      )}
-                      {color && (
-                        <span className="inline-flex items-center gap-1 rounded bg-black/5 px-2 py-0.5 font-medium text-black border border-black/15">
-                          Color: <strong>{color}</strong>
-                        </span>
-                      )}
+                    <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
+                      {size && <span className="rounded-md bg-mist px-2 py-0.5">Size: <strong>{size}</strong></span>}
+                      {color && <span className="rounded-md bg-mist px-2 py-0.5">Color: <strong>{color}</strong></span>}
                     </div>
                   )}
                 </div>
-
-                {/* Price and Line Total */}
-                <div className="text-right flex-shrink-0 font-mono">
-                  <p className="text-sm font-bold text-black">
-                    ৳{lineTotal.toLocaleString()}
-                  </p>
-                  {itemQty > 1 && (
-                    <p className="text-[11px] text-black/50">
-                      ৳{itemPrice.toLocaleString()} each
-                    </p>
-                  )}
+                <div className="shrink-0 text-right">
+                  <p className="price text-sm font-semibold">{formatPrice(itemPrice * itemQty)}</p>
+                  {itemQty > 1 && <p className="price text-[11px] text-ink/50">{formatPrice(itemPrice)} each</p>}
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        {/* Total Taka Breakdown (Product + Shipping) */}
-        <div className="mt-6 border-t border-[#272930]/20 pt-4 space-y-2.5 font-mono text-sm">
-          <div className="flex justify-between text-black/70">
-            <span>Product Subtotal</span>
-            <span className="font-semibold text-black">৳{subtotal.toLocaleString()}</span>
+        <dl className="mt-4 space-y-2.5 border-t border-ink/10 pt-4 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-ink/65">Product Subtotal</dt>
+            <dd className="price font-semibold">{formatPrice(subtotal)}</dd>
           </div>
-
-          <div className="flex justify-between text-black/70">
-            <span>Shipping / Delivery Fee</span>
-            <span className="font-semibold text-black">৳{shippingCost.toLocaleString()}</span>
+          <div className="flex justify-between">
+            <dt className="text-ink/65">Shipping / Delivery Fee</dt>
+            <dd className="price font-semibold">{formatPrice(shippingCost)}</dd>
           </div>
-
           {discountTotal > 0 && (
-            <div className="flex justify-between text-emerald-700">
-              <span>Coupon / Discount</span>
-              <span className="font-semibold">-৳{discountTotal.toLocaleString()}</span>
+            <div className="flex justify-between text-success">
+              <dt>Coupon / Discount</dt>
+              <dd className="price font-semibold">−{formatPrice(discountTotal)}</dd>
             </div>
           )}
-
-          <div className="flex items-center justify-between border-t border-[#272930]/20 pt-3 font-sans">
-            <div>
-              <span className="text-base font-black text-black uppercase tracking-tight block">
-                Total Taka
-              </span>
-              <span className="text-[11px] text-black/50 font-normal font-mono">
-                (Product + Shipping)
-              </span>
-            </div>
-            <span className="font-mono text-xl md:text-2xl font-black text-black">
-              ৳{grandTotal.toLocaleString()}
-            </span>
+          <div className="flex items-center justify-between border-t border-ink/10 pt-3">
+            <dt>
+              <span className="block font-semibold">Total Taka</span>
+              <span className="text-xs text-ink/50">(Product + Shipping)</span>
+            </dt>
+            <dd className="price font-display text-2xl font-extrabold">{formatPrice(grandTotal)}</dd>
           </div>
-        </div>
-      </div>
+        </dl>
+      </section>
     </div>
   );
 }
-

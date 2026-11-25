@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { AdminPageHeader, AdminCard, AdminBtn, AdminSearch,
   AdminTable, Td, SectionTitle, AdminField,
-  AdminInput, AdminTextarea, EmptyState, AdminLoading } from "@/components/admin/AdminShared";
+  AdminInput, AdminTextarea, EmptyState, AdminLoading,
+  AdminSelect,
+} from "@/components/admin/AdminShared";
 import { FiPlus, FiEdit2, FiTrash2, FiX, FiImage, FiUpload } from "react-icons/fi";
 import { toast } from "sonner";
 import useConfirm from "@/hooks/useConfirm";
@@ -211,30 +213,30 @@ export default function ArchiveAdminPage() {
             ) : (
               <AdminTable headers={["Collection", "Season", "Launched", "Archived", "Products", ""]}>
                 {filtered.map((a) => (
-                  <tr key={a._id} className="hover:bg-[#4A1D11]/2">
+                  <tr key={a._id} className="hover:bg-ink/2">
                     <Td>
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 shrink-0 bg-[#ECE5DB]">
+                        <div className="h-10 w-10 shrink-0 bg-mist">
                           {a.coverImage ? (
                             <img src={a.coverImage} alt={a.name} className="h-full w-full object-cover" />
                           ) : (
-                            <div className="flex h-full items-center justify-center"><FiImage size={14} className="text-[#4A1D11]/30" /></div>
+                            <div className="flex h-full items-center justify-center"><FiImage size={14} className="text-ink/30" /></div>
                           )}
                         </div>
                         <div>
-                          <span className="block font-medium text-[#4A1D11]">{a.name}</span>
-                          <span className="block text-[10px] font-mono text-[#4A1D11]/50">/{a.slug}</span>
+                          <span className="block font-medium text-ink">{a.name}</span>
+                          <span className="block text-[10px] font-mono text-ink/50">/{a.slug}</span>
                         </div>
                       </div>
                     </Td>
-                    <Td><span className="text-[#4A1D11]/80">{a.season}</span></Td>
-                    <Td><span className="text-[#4A1D11]/70 text-[12px]">{a.launchedAt || "-"}</span></Td>
-                    <Td><span className="text-[#4A1D11]/70 text-[12px]">{a.archivedAt || "-"}</span></Td>
+                    <Td><span className="text-ink/80">{a.season}</span></Td>
+                    <Td><span className="text-ink/70 text-[12px]">{a.launchedAt || "-"}</span></Td>
+                    <Td><span className="text-ink/70 text-[12px]">{a.archivedAt || "-"}</span></Td>
                     <Td>—</Td>
                     <Td>
                       <div className="flex gap-2">
-                        <button onClick={() => openEdit(a)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiEdit2 size={14} /></button>
-                        <button onClick={() => handleDelete(a._id)} className="text-[#4A1D11]/50 hover:text-red-600"><FiTrash2 size={14} /></button>
+                        <button onClick={() => openEdit(a)} className="text-ink/50 hover:text-ink"><FiEdit2 size={14} /></button>
+                        <button onClick={() => handleDelete(a._id)} className="text-ink/50 hover:text-danger"><FiTrash2 size={14} /></button>
                       </div>
                     </Td>
                   </tr>
@@ -245,21 +247,21 @@ export default function ArchiveAdminPage() {
 
           {/* Form Modal */}
           {showForm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A1D11]/30 backdrop-blur-sm p-4">
-              <div className="flex w-full max-w-4xl max-h-[90vh] flex-col bg-white">
-                <div className="shrink-0 flex items-center justify-between border-b border-[#4A1D11]/15 px-6 py-4">
-                  <h3 className="text-[10px] uppercase tracking-[0.22em] text-[#4A1D11] font-bold">
+            <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-center justify-center bg-ink/55 p-4">
+              <div className="flex w-full max-w-4xl max-h-[90vh] flex-col bg-white overflow-hidden rounded-2xl shadow-pop">
+                <div className="shrink-0 flex items-center justify-between border-b border-ink/15 px-6 py-4">
+                  <h3 className="text-xs text-ink font-semibold">
                     {editingId ? "Edit Archive Collection" : "New Archive Collection"}
                   </h3>
-                  <button onClick={() => setShowForm(false)} className="text-[#4A1D11]/50 hover:text-[#4A1D11]"><FiX size={18} /></button>
+                  <button onClick={() => setShowForm(false)} className="text-ink/50 hover:text-ink"><FiX size={18} /></button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-6 space-y-8 theme-scrollbar">
+                <div className="flex-1 overflow-y-auto p-6 space-y-8">
                   <div>
                     <SectionTitle>Details</SectionTitle>
                     <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
                       <AdminField label="Select Collection" required>
-                        <select
+                        <AdminSelect
                           value={form.collectionRef}
                           onChange={(e) => {
                             const c = dbCollections.find(col => col._id === e.target.value);
@@ -272,13 +274,13 @@ export default function ArchiveAdminPage() {
                             });
                           }}
                           disabled={!!editingId} // Cannot change collection after creation
-                          className="w-full border border-[#4A1D11]/20 bg-white px-3 py-2 text-[13px] text-[#4A1D11] focus:outline-none disabled:opacity-50"
+                          className="w-full"
                         >
                           <option value="">-- Choose an existing collection --</option>
                           {dbCollections.map(c => (
                             <option key={c._id} value={c._id}>{c.name}</option>
                           ))}
-                        </select>
+                        </AdminSelect>
                       </AdminField>
                       <AdminField label="Archive Name" required>
                         <AdminInput 
@@ -290,7 +292,7 @@ export default function ArchiveAdminPage() {
                         />
                       </AdminField>
                       <AdminField label="Auto-generated Slug">
-                        <div className="bg-[#ECE5DB]/30 border border-[#4A1D11]/10 px-3 py-2 text-[13px] text-[#4A1D11]/60 font-mono">
+                        <div className="bg-mist/30 border border-ink/10 px-3 py-2 text-[13px] text-ink/60 font-mono">
                           {form.slug || "auto-generated-slug"}
                         </div>
                       </AdminField>
@@ -319,22 +321,22 @@ export default function ArchiveAdminPage() {
                     <SectionTitle>Media</SectionTitle>
                     <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div>
-                        <p className="mb-2 text-[11px] font-medium text-[#4A1D11]">Cover Image (Hero)</p>
-                        <div className="relative aspect-[4/5] bg-[#ECE5DB] border border-[#4A1D11]/15 group">
+                        <p className="mb-2 text-[11px] font-medium text-ink">Cover Image (Hero)</p>
+                        <div className="relative aspect-[4/5] bg-mist border border-ink/15 group">
                           {form.coverImage ? (
                             <>
                               <img src={form.coverImage} className="w-full h-full object-cover" alt="Cover" />
-                              <div className="absolute inset-0 bg-[#4A1D11]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <label className="cursor-pointer bg-white text-[#4A1D11] px-4 py-2 text-[11px] uppercase tracking-wider font-bold">
+                              <div className="absolute inset-0 bg-ink/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <label className="cursor-pointer bg-white text-ink px-4 py-2 text-[13px] font-semibold">
                                   Change Image
                                   <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif" className="hidden" onChange={handleCoverUpload} />
                                 </label>
                               </div>
                             </>
                           ) : (
-                            <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer text-[#4A1D11]/50 hover:text-[#4A1D11] transition">
+                            <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer text-ink/50 hover:text-ink transition">
                               <FiUpload size={24} className="mb-2" />
-                              <span className="text-[10px] uppercase tracking-wide">Upload Cover</span>
+                              <span className="text-xs">Upload Cover</span>
                               <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif" className="hidden" onChange={handleCoverUpload} />
                             </label>
                           )}
@@ -343,17 +345,17 @@ export default function ArchiveAdminPage() {
 
                       <div>
                         <div className="flex justify-between items-center mb-2">
-                          <p className="text-[11px] font-medium text-[#4A1D11]">Grid Images</p>
-                          <span className="text-[10px] text-[#4A1D11]/50">{form.gridImages?.length || 0} / 6</span>
+                          <p className="text-[11px] font-medium text-ink">Grid Images</p>
+                          <span className="text-[10px] text-ink/50">{form.gridImages?.length || 0} / 6</span>
                         </div>
                         <div className="grid grid-cols-3 gap-3">
                           {form.gridImages?.map((img, idx) => (
-                            <div key={idx} className="relative aspect-square bg-[#ECE5DB] border border-[#4A1D11]/15 group">
+                            <div key={idx} className="relative aspect-square bg-mist border border-ink/15 group">
                               <img src={img} className="w-full h-full object-cover" alt={`Grid ${idx}`} />
                               <button
                                 type="button"
                                 onClick={() => removeGridImage(idx)}
-                                className="absolute top-2 right-2 bg-white text-red-600 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition shadow-sm hover:bg-red-50"
+                                className="absolute top-2 right-2 bg-white text-danger p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition shadow-sm hover:bg-danger/[0.06]"
                               >
                                 <FiTrash2 size={14} />
                               </button>
@@ -361,18 +363,18 @@ export default function ArchiveAdminPage() {
                           ))}
 
                            {(!form.gridImages || form.gridImages.length < 6) && (
-                            <label className={`relative aspect-square bg-[#ECE5DB]/50 border border-dashed border-[#4A1D11]/30 hover:border-[#4A1D11] transition cursor-pointer flex flex-col items-center justify-center text-[#4A1D11]/50 hover:text-[#4A1D11] ${uploading ? "opacity-70 pointer-events-none" : ""}`}>
+                            <label className={`relative aspect-square bg-mist/50 border border-dashed border-ink/30 hover:border-ink transition cursor-pointer flex flex-col items-center justify-center text-ink/50 hover:text-ink ${uploading ? "opacity-70 pointer-events-none" : ""}`}>
                               {uploading ? (
                                 <>
-                                  <span className="text-[10px] uppercase font-medium tracking-wide">{uploadProgress}%</span>
-                                  <div className="w-3/4 h-1 bg-[#4A1D11]/15 overflow-hidden mt-1">
-                                    <div className="h-full bg-[#4A1D11] transition-all duration-150" style={{ width: `${uploadProgress}%` }} />
+                                  <span className="text-xs font-medium">{uploadProgress}%</span>
+                                  <div className="w-3/4 h-1 bg-ink/15 overflow-hidden mt-1">
+                                    <div className="h-full bg-ink transition-[width] duration-150" style={{ width: `${uploadProgress}%` }} />
                                   </div>
                                 </>
                               ) : (
                                 <>
                                   <FiUpload size={20} className="mb-2" />
-                                  <span className="text-[9px] uppercase tracking-wide">Add Image</span>
+                                  <span className="text-xs">Add Image</span>
                                 </>
                               )}
                               <input type="file" multiple accept="image/jpeg,image/jpg,image/png,image/webp,image/gif" className="hidden" onChange={handleGridUpload} disabled={uploading} />
@@ -384,7 +386,7 @@ export default function ArchiveAdminPage() {
                   </div>
                 </div>
 
-                <div className="shrink-0 border-t border-[#4A1D11]/15 bg-white px-6 py-4 flex justify-end gap-3">
+                <div className="shrink-0 border-t border-ink/15 bg-white px-6 py-4 flex justify-end gap-3">
                   <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
                   <AdminBtn onClick={handleSave}>{editingId ? "Save Changes" : "Create Archive"}</AdminBtn>
                 </div>

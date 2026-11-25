@@ -1,58 +1,60 @@
 // components/layout/Footer.jsx
-'use client';
-
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
+import { FaInstagram, FaFacebookF, FaPinterestP, FaTiktok } from 'react-icons/fa';
 import Logo from '@/components/ui/Logo';
 import { footerColumns } from '@/constants/footerLinks';
 import { brand } from '@/constants/brand';
 import NewsletterSection from '@/components/home/Newsletter/NewsletterSection';
 
-// NOTE: Previously fetched /api/nav/menu (legacy Collection model) to build
-// a dynamic "Shop" column. That's dropped for this frontend/mock-data step —
-// footerColumns is now fully static, generic category data. Real
-// Category-backed querying returns in Step 2 (Database) / Step 3 (Backend).
+const socialLinks = [
+  { icon: FaInstagram, label: 'Instagram', href: 'https://www.instagram.com/' },
+  { icon: FaFacebookF, label: 'Facebook', href: 'https://www.facebook.com/' },
+  { icon: FaPinterestP, label: 'Pinterest', href: 'https://www.pinterest.com/' },
+  { icon: FaTiktok, label: 'TikTok', href: 'https://www.tiktok.com/' },
+];
+
+function FooterLink({ link }) {
+  if (link.href === '#') return <span className="text-sm text-white/65">{link.label}</span>;
+  const external = link.href.startsWith('mailto:') || link.href.startsWith('tel:');
+  const cls = 'inline-block py-0.5 [overflow-wrap:anywhere] text-sm text-white/65 transition-colors hover:text-signal';
+  return external ? (
+    <a href={link.href} className={cls} translate="no">
+      {link.label}
+    </a>
+  ) : (
+    <Link href={link.href} className={cls}>
+      {link.label}
+    </Link>
+  );
+}
 
 function FooterColumn({ column }) {
   const [isOpen, setIsOpen] = useState(false);
+  const id = `footer-${column.title.toLowerCase().replace(/\W+/g, '-')}`;
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between border-b border-white/20 py-4 text-left md:hidden"
-      >
-        <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-white">
+    <div className="border-b border-white/10 md:border-0">
+      <h2 className="text-sm font-semibold text-white">
+        <button
+          type="button"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-expanded={isOpen}
+          aria-controls={id}
+          className="flex min-h-12 w-full items-center justify-between text-left md:hidden"
+        >
           {column.title}
-        </h4>
-        <ChevronDown
-          size={16}
-          className={`text-[#FFD400] transition-transform duration-300 ${
-            isOpen ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
+          <ChevronDown size={18} aria-hidden="true" className={`text-signal transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+        <span className="hidden md:block">{column.title}</span>
+      </h2>
 
-      <h4 className="mb-5 hidden border-b border-white/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-white md:block">
-        {column.title}
-      </h4>
-
-      <div
-        className={`grid transition-all duration-300 ease-in-out md:grid-rows-[1fr] md:opacity-100 md:py-0 ${
-          isOpen ? 'grid-rows-[1fr] py-4 opacity-100 md:py-0' : 'grid-rows-[0fr] py-0 opacity-0'
-        }`}
-      >
-        <ul className="space-y-3 overflow-hidden">
+      <div id={id} className={`grid transition-[grid-template-rows] duration-200 md:grid-rows-[1fr] ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <ul className="space-y-2 overflow-hidden pb-1 md:mt-4 [&>li:last-child]:pb-4 md:[&>li:last-child]:pb-0">
           {column.links.map((link) => (
             <li key={link.label}>
-              <Link
-                href={link.href}
-                className="text-sm text-white/70 transition hover:text-[#FFD400]"
-              >
-                {link.label}
-              </Link>
+              <FooterLink link={link} />
             </li>
           ))}
         </ul>
@@ -65,28 +67,39 @@ export default function Footer() {
   return (
     <>
       <NewsletterSection />
-      <footer className="bg-black">
-      <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-10">
-        <div className="grid grid-cols-1 gap-0 md:grid-cols-3 md:gap-10 lg:grid-cols-6">
-          <div className="col-span-1 mb-10 flex flex-col items-center text-center md:col-span-3 md:mb-0 md:items-start md:text-left lg:col-span-1">
-            <Logo light className="inline-block" imgClassName="h-12 sm:h-14 md:h-16 lg:h-[60px]" />
-            <p className="mt-6 max-w-[220px] font-['Inter'] text-sm leading-relaxed text-white/70">
-              {brand.tagline}
-            </p>
+      <footer className="bg-ink text-white">
+        <div className="container-page grid gap-10 py-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,3fr)] lg:gap-16 lg:py-16">
+          <div>
+            <Logo imgClassName="!h-11" />
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">{brand.tagline}</p>
+            <ul className="mt-6 flex gap-2">
+              {socialLinks.map(({ icon: Icon, label, href }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/75 transition-colors hover:border-signal hover:text-signal"
+                  >
+                    <Icon size={15} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {footerColumns.map((column) => (
-            <FooterColumn key={column.title} column={column} />
-          ))}
+          <nav aria-label="Footer" className="grid grid-cols-1 md:grid-cols-3 md:gap-8 xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.5fr)]">
+            {footerColumns.map((column) => (
+              <FooterColumn key={column.title} column={column} />
+            ))}
+          </nav>
         </div>
-      </div>
 
-      <div className="bg-black py-5 border-t border-white/10">
-        <p className="text-center text-[11px] uppercase tracking-[0.18em] text-white/60">
-          {brand.copyright}
-        </p>
-      </div>
-    </footer>
+        <div className="border-t border-white/10">
+          <p className="container-page py-5 text-center text-xs text-white/50 sm:text-left">{brand.copyright}</p>
+        </div>
+      </footer>
     </>
   );
 }

@@ -1,32 +1,40 @@
-import { forwardRef } from 'react';
+// components/auth/AuthInput.jsx
+import { forwardRef, useId } from 'react';
 
-const AuthInput = forwardRef(function AuthInput(
-  { label, type = 'text', placeholder, error, prefix, className = '', ...props },
-  ref
-) {
+const AuthInput = forwardRef(function AuthInput({ label, type = 'text', placeholder, error, prefix, hint, className = '', id, ...props }, ref) {
+  const autoId = useId();
+  const inputId = id || autoId;
+  const errorId = `${inputId}-error`;
+
   return (
     <div className="w-full">
       {label && (
-        <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-black/70">
+        <label htmlFor={inputId} className="field-label">
           {label}
         </label>
       )}
-
       <div className="flex">
         {prefix && (
-          <span className="flex items-center border border-r-0 border-[#272930]/30 px-4 text-sm text-[#272930]/70 font-mono">
-            {prefix}
-          </span>
+          <span className="tabular flex shrink-0 items-center rounded-l-lg border border-r-0 border-ink/20 bg-mist px-3.5 text-sm font-medium text-ink/70">{prefix}</span>
         )}
         <input
           ref={ref}
+          id={inputId}
           type={type}
           placeholder={placeholder}
-          className={`w-full border ${error ? 'border-[#B3261E]' : 'border-[#272930]/30 focus:border-[#272930]/70'} bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none transition-colors ${className}`}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
+          spellCheck={type === 'email' ? false : undefined}
+          className={`field ${prefix ? '!rounded-l-none' : ''} ${className}`}
           {...props}
         />
       </div>
-      {error && <p className="mt-1.5 text-[11px] text-[#B3261E]">{error}</p>}
+      {hint && !error ? <p className="field-hint">{hint}</p> : null}
+      {error && (
+        <p id={errorId} className="field-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 });

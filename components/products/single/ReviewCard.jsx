@@ -33,52 +33,56 @@ export default function ReviewCard({ review, isAdmin }) {
   };
 
   return (
-    <div className={`review-card border-b border-[#272930]/15 last:border-b-0 ${isHidden ? 'my-4 bg-black/5 p-4 opacity-70' : 'py-6 first:pt-0'}`}>
+    <article className={`py-6 ${isHidden ? 'my-3 rounded-xl bg-mist px-4 opacity-75' : ''}`}>
       <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#272930] text-xs font-bold uppercase text-white">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold uppercase text-signal" aria-hidden="true">
             {review.initials}
           </span>
-          <div>
-            <p className="flex items-center gap-1.5 text-sm text-black font-bold">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
               {review.name}
               {review.verified && (
-                <BadgeCheck size={14} strokeWidth={1.75} className="text-[#B58900]" />
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
+                  <BadgeCheck size={14} strokeWidth={1.75} aria-hidden="true" /> Verified purchase
+                </span>
               )}
             </p>
-            <p className="text-xs text-black/60">
-              {review.city ? `${review.city}, ` : ''}{review.country || 'Bangladesh'}
+            <p className="text-xs text-ink/55">
+              {review.city ? `${review.city}, ` : ''}
+              {review.country || 'Bangladesh'}
             </p>
           </div>
         </div>
-        
+
         {isAdmin && (
           <button
+            type="button"
             onClick={handleToggleVisibility}
             disabled={isToggling}
-            className="flex shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-wider text-black/60 transition-colors hover:text-black disabled:opacity-50"
-            title={isHidden ? "Show this review to customers" : "Hide this review from customers"}
+            className="btn btn-outline btn-sm shrink-0"
+            title={isHidden ? 'Show this review to customers' : 'Hide this review from customers'}
           >
             {isHidden ? (
-              <><Eye size={14} /> Show</>
+              <>
+                <Eye size={14} aria-hidden="true" /> Show
+              </>
             ) : (
-              <><EyeOff size={14} /> Hide</>
+              <>
+                <EyeOff size={14} aria-hidden="true" /> Hide
+              </>
             )}
           </button>
         )}
       </div>
 
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2.5">
         <RatingStars rating={review.rating} />
-        <span className="mt-[1.5px] font-mono text-[11px] leading-none tracking-wide text-black/50">{review.date}</span>
-        {review.status && review.status !== 'Approved' && (
-          <span className="ml-2 border border-black/20 bg-[#FFD400]/20 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-black">
-            {review.status}
-          </span>
-        )}
+        <span className="text-xs text-ink/50">{review.date}</span>
+        {review.status && review.status !== 'Approved' && <span className="badge bg-signal/30 text-ink">{review.status}</span>}
       </div>
 
-      <p className="mt-3 text-sm leading-relaxed text-black/70">{review.text}</p>
-    </div>
+      <p className="mt-3 max-w-prose text-[15px] leading-relaxed text-ink/75">{review.text}</p>
+    </article>
   );
 }

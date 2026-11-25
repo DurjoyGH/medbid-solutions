@@ -1,10 +1,12 @@
 // pages/read-into/[slug].js
 import Head from 'next/head';
 import Image from 'next/image';
-import Link from 'next/link';
+import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
 import Layout from '@/components/layout/Layout';
 import BlogCard from '@/components/blog/BlogCard';
 import { blogPosts } from '@/data/blog/blogData';
+
+const longDate = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
 export default function ReadIntoSinglePage({ post, relatedPosts }) {
   if (!post) return null;
@@ -22,91 +24,69 @@ export default function ReadIntoSinglePage({ post, relatedPosts }) {
         <meta property="og:type" content="article" />
       </Head>
 
-      <div className="bg-white min-h-screen pt-32 pb-24">
-        <div className="mx-auto max-w-3xl px-6 text-center lg:px-10">
-          <Link href="/read-into" className="text-[11px] font-bold uppercase tracking-[0.15em] text-black/50 underline hover:text-black">
-            &larr; Back to Guides &amp; Specs
-          </Link>
-          <span className="mt-6 block text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">
-            {post.category}
-          </span>
-          <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-3xl text-black md:text-5xl">
-            {post.title}
-          </h1>
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.15em] text-black/50">
-            {new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · By {post.author}
-          </p>
-        </div>
+      <article>
+        <header className="container-page pb-8 pt-6 sm:pt-8">
+          <ProductBreadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Guides & Specs', href: '/read-into' }, { label: post.title }]} />
+          <div className="mx-auto mt-10 max-w-3xl text-center">
+            {post.category ? <span className="badge bg-signal text-ink">{post.category}</span> : null}
+            <h1 className="heading-display mt-4 text-[34px] text-ink sm:text-5xl">{post.title}</h1>
+            <p className="mt-4 text-sm text-ink/55">
+              {longDate.format(new Date(post.publishedAt))} · By {post.author}
+            </p>
+          </div>
+        </header>
 
-        <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
-          <div className="relative mx-auto mt-10 aspect-[16/9] w-full max-w-5xl border border-[#272930]/20">
-            <div className="relative h-full w-full">
-              <Image
-                src={post.coverImage}
-                alt={post.title}
-                fill
-                sizes="(min-width: 1024px) 1000px, 100vw"
-                className="object-cover"
-                priority
-              />
+        {post.coverImage ? (
+          <div className="container-page">
+            <div className="relative mx-auto aspect-[16/9] w-full max-w-5xl overflow-hidden rounded-2xl bg-mist">
+              <Image src={post.coverImage} alt={post.title} fill sizes="(min-width: 1024px) 1000px, 100vw" className="object-cover" priority />
             </div>
           </div>
-        </div>
+        ) : null}
 
-        {post.sections && post.sections.map((section, idx) => {
-          const isEven = idx % 2 === 0;
-          return (
-            <section key={idx} className="mx-auto max-w-6xl px-6 py-20 lg:px-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24 items-center">
-                <div className={isEven ? "order-2 md:order-1" : "order-2 md:order-2"}>
-                  {section.title && (
-                    <h2 className="font-['Archivo'] font-extrabold uppercase text-3xl md:text-4xl text-black mb-6">
-                      {section.title}
-                    </h2>
-                  )}
-                  {section.content && (
-                    <p className="font-['Inter'] text-lg text-black/70 leading-relaxed">
-                      {section.content}
-                    </p>
+        {post.sections &&
+          post.sections.map((section, idx) => {
+            const isEven = idx % 2 === 0;
+            return (
+              <section key={idx} className="container-page py-14 sm:py-20">
+                <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 md:grid-cols-2 lg:gap-20">
+                  <div className={isEven ? 'order-2 md:order-1' : 'order-2 md:order-2'}>
+                    {section.title && <h2 className="heading-section mb-5">{section.title}</h2>}
+                    {section.content && <p className="text-[17px] leading-relaxed text-ink/75">{section.content}</p>}
+                  </div>
+                  {section.image && (
+                    <div className={`relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-mist ${isEven ? 'order-1 md:order-2' : 'order-1 md:order-1'}`}>
+                      <Image src={section.image} alt={section.title || `Section ${idx + 1}`} fill sizes="(min-width: 768px) 500px, 100vw" className="object-cover" />
+                    </div>
                   )}
                 </div>
-                {section.image && (
-                  <div className={`relative aspect-[3/4] w-full border border-[#272930]/20 ${isEven ? 'order-1 md:order-2' : 'order-1 md:order-1'}`}>
-                    <Image
-                      src={section.image}
-                      alt={section.title || `Section ${idx + 1}`}
-                      fill
-                      sizes="(min-width: 768px) 500px, 100vw"
-                      className="object-cover"
-                    />
-                  </div>
-                )}
-              </div>
-            </section>
-          );
-        })}
+              </section>
+            );
+          })}
 
         {post.closingText && (
-          <section className="mx-auto max-w-4xl px-6 py-16 text-center border-t border-[#272930]/20">
-            <p className="font-['Archivo'] font-bold text-2xl md:text-3xl text-black leading-relaxed">
-              {post.closingText}
-            </p>
+          <section className="container-page">
+            <blockquote className="mx-auto max-w-4xl border-t border-ink/10 py-14 text-center">
+              <p className="font-display text-2xl font-extrabold leading-snug tracking-tight text-ink sm:text-3xl">{post.closingText}</p>
+            </blockquote>
           </section>
         )}
+      </article>
 
-        {relatedPosts.length > 0 && (
-          <section className="mx-auto mt-10 max-w-[1440px] border-t border-[#272930]/20 px-6 pt-16 lg:px-10">
-            <h2 className="mb-10 text-center font-['Archivo'] font-extrabold uppercase text-2xl text-black">
-              More From Guides &amp; Specs
-            </h2>
-            <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      {relatedPosts.length > 0 && (
+        <section aria-labelledby="more-posts-h" className="bg-mist py-14 sm:py-20">
+          <div className="container-page">
+            <h2 id="more-posts-h" className="heading-section mt-4">More From Guides &amp; Specs</h2>
+            <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {relatedPosts.map((related) => (
-                <BlogCard key={related.id} post={related} />
+                <li key={related.id}>
+                  <BlogCard post={related} />
+                </li>
               ))}
-            </div>
-          </section>
-        )}
-      </div>
+            </ul>
+          </div>
+        </section>
+      )}
     </Layout>
   );
 }

@@ -1,49 +1,50 @@
-import { useState, useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+// components/products/single/ProductGallery.jsx
+import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import ProductThumbnail from './ProductThumbnail';
 import ProductImageZoom from './ProductImageZoom';
-import ProductLightbox from './ProductLightbox';
 import useProductGallery from '@/hooks/useProductGallery';
+
+// Full-screen viewer only loads when first opened.
+const ProductLightbox = dynamic(() => import('./ProductLightbox'), { ssr: false });
 
 export default function ProductGallery({ images = [], alt }) {
   const { activeIndex, goTo, next, prev, onTouchStart, onTouchEnd } = useProductGallery(images);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [lightboxLoaded, setLightboxLoaded] = useState(false);
 
   useEffect(() => {
-    if (isLightboxOpen) return;
+    if (isLightboxOpen || images.length < 2) return undefined;
     const handleKeyDown = (event) => {
+      const tag = event.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (event.key === 'ArrowRight') next();
       if (event.key === 'ArrowLeft') prev();
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [next, prev, isLightboxOpen]);
+  }, [next, prev, isLightboxOpen, images.length]);
+
+  const openLightbox = () => {
+    setLightboxLoaded(true);
+    setIsLightboxOpen(true);
+  };
+
+  if (!images.length) {
+    return (
+      <div className="flex aspect-square w-full items-center justify-center rounded-2xl bg-mist text-ink/30">
+        <ImageOff size={40} strokeWidth={1.4} aria-hidden="true" />
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full">
-      <div
-        className="relative aspect-square w-full max-w-full sm:max-h-[400px] md:max-h-[450px] lg:max-h-[480px] overflow-hidden border border-[#272930]/20 bg-white mx-auto"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={images[activeIndex]}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: 'easeInOut' }}
-            className="absolute inset-0 p-2 sm:p-3 md:p-4 lg:p-5 flex items-center justify-center"
-          >
-            <ProductImageZoom 
-              src={images[activeIndex]} 
-              alt={alt} 
-              onClick={() => setIsLightboxOpen(true)}
-            />
-          </motion.div>
-        </AnimatePresence>
+    <div className="w-full lg:sticky lg:top-24">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-mist" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div key={images[activeIndex]} className="gallery-fade absolute inset-0">
+          <ProductImageZoom src={images[activeIndex]} alt={alt} onClick={openLightbox} priority={activeIndex === 0} />
+        </div>
 
         {images.length > 1 && (
           <>
@@ -51,45 +52,47 @@ export default function ProductGallery({ images = [], alt }) {
               type="button"
               onClick={prev}
               aria-label="Previous image"
-              className="absolute left-2 sm:left-3 top-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
+              className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-lift transition-transform hover:scale-105"
             >
-              <ChevronLeft size={18} strokeWidth={1.75} />
+              <ChevronLeft size={19} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={next}
               aria-label="Next image"
-              className="absolute right-2 sm:right-3 top-1/2 z-10 flex h-8 w-8 sm:h-9 sm:w-9 -translate-y-1/2 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
+              className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-lift transition-transform hover:scale-105"
             >
-              <ChevronRight size={18} strokeWidth={1.75} />
+              <ChevronRight size={19} aria-hidden="true" />
             </button>
+            <p className="tabular absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink lg:hidden" aria-live="polite">
+              {activeIndex + 1} / {images.length}
+            </p>
           </>
         )}
       </div>
 
       {images.length > 1 && (
-        <div className="mt-3 sm:mt-4 flex gap-2 sm:gap-3 overflow-x-auto pb-1 theme-scrollbar">
+        <div className="no-scrollbar -mx-1 mt-3 flex gap-2.5 overflow-x-auto p-1">
           {images.map((image, index) => (
-            <ProductThumbnail
-              key={`${image}-${index}`}
-              src={image}
-              alt={`${alt} thumbnail ${index + 1}`}
-              isActive={index === activeIndex}
-              onClick={() => goTo(index)}
-            />
+            <ProductThumbnail key={`${image}-${index}`} src={image} alt={`${alt} thumbnail ${index + 1}`} isActive={index === activeIndex} onClick={() => goTo(index)} />
           ))}
         </div>
       )}
 
-      <ProductLightbox 
-        images={images}
-        activeIndex={activeIndex}
-        alt={alt}
-        isOpen={isLightboxOpen}
-        onClose={() => setIsLightboxOpen(false)}
-        onNext={next}
-        onPrev={prev}
-      />
+      {lightboxLoaded ? (
+        <ProductLightbox images={images} activeIndex={activeIndex} alt={alt} isOpen={isLightboxOpen} onClose={() => setIsLightboxOpen(false)} onNext={next} onPrev={prev} />
+      ) : null}
+
+      <style jsx>{`
+        .gallery-fade {
+          animation: gallery-fade 280ms ease-out;
+        }
+        @keyframes gallery-fade {
+          from {
+            opacity: 0;
+          }
+        }
+      `}</style>
     </div>
   );
 }

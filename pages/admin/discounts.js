@@ -15,7 +15,8 @@ import {
   AdminInput,
   AdminTextarea,
   EmptyState,
-  AdminLoading
+  AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -147,8 +148,8 @@ export default function DiscountsPage() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {Object.entries(counts).map(([label, value]) => (
             <AdminCard key={label} className="text-center">
-              <p className="font-['Archivo'] font-extrabold text-xl text-black sm:text-2xl">{value}</p>
-              <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-black/50 sm:text-[9px] sm:tracking-[0.2em]">{label}</p>
+              <p className="font-display font-extrabold text-xl text-black sm:text-2xl">{value}</p>
+              <p className="text-xs font-semibold text-black/50 sm:text-xs sm:">{label}</p>
             </AdminCard>
           ))}
         </div>
@@ -157,7 +158,7 @@ export default function DiscountsPage() {
           <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search coupons…" />
         </AdminCard>
 
-        {isLoading ? <AdminLoading /> : (
+        {isLoading ? <AdminLoading variant="rows" /> : (
           <AdminTable headers={['Code', 'Type', 'Value', 'Min. Order', 'Used / Limit', 'Per Customer', 'Valid Until', 'Status', '']}>
             {filtered.map((d) => (
               <tr key={d.id} className="hover:bg-black/[0.02] transition">
@@ -184,7 +185,7 @@ export default function DiscountsPage() {
                   </div>
                   {d.usageLimit > 0 && (
                     <div className="mt-1 h-1 w-24 bg-black/10">
-                      <div className="h-full bg-black" style={{ width: `${Math.min((d.used / d.usageLimit) * 100, 100)}%` }} />
+                      <div className="h-full bg-ink" style={{ width: `${Math.min((d.used / d.usageLimit) * 100, 100)}%` }} />
                     </div>
                   )}
                 </Td>
@@ -194,7 +195,7 @@ export default function DiscountsPage() {
                 <Td>
                   <div className="flex gap-3">
                     <button onClick={() => openEdit(d)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
-                    <button onClick={() => handleDelete(d.id)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                    <button onClick={() => handleDelete(d.id)} className="text-black/40 hover:text-danger"><Trash2 size={13} strokeWidth={1.75} /></button>
                   </div>
                 </Td>
               </tr>
@@ -203,10 +204,10 @@ export default function DiscountsPage() {
         )}
 
         {showForm && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
-            <div className="my-10 w-full max-w-md bg-white border border-[#272930]/20 shadow-xl">
-              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">
+          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-start justify-center overflow-y-auto bg-ink/55 p-4 pt-10">
+            <div className="my-10 w-full max-w-md bg-white overflow-hidden rounded-2xl shadow-pop">
+              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+                <h3 className="text-[13px] font-semibold text-black">
                   {editingId ? 'Edit Coupon' : 'Create Coupon'}
                 </h3>
                 <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
@@ -218,10 +219,10 @@ export default function DiscountsPage() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <AdminField label="Discount Type">
-                    <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none">
+                    <AdminSelect value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="w-full">
                       <option>Percentage</option>
                       <option>Fixed</option>
-                    </select>
+                    </AdminSelect>
                   </AdminField>
                   <AdminField label={form.type === 'Percentage' ? 'Value (%)' : 'Value (৳)'} required>
                     <AdminInput type="number" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} placeholder="e.g. 20" />
@@ -258,16 +259,16 @@ export default function DiscountsPage() {
                 </AdminField>
 
                 <AdminField label="Status">
-                  <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none">
+                  <AdminSelect value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full">
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
-                  </select>
+                  </AdminSelect>
                 </AdminField>
                 <p className="-mt-2 text-[10px] text-black/40">
                   &quot;Active&quot; here means enabled — the coupon still won&apos;t apply outside its valid dates or after its usage limit is reached.
                 </p>
 
-                <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
+                <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
                   <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
                   <AdminBtn onClick={handleSave}>{editingId ? 'Save Changes' : 'Create Coupon'}</AdminBtn>
                 </div>

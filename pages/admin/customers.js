@@ -11,7 +11,8 @@ import {
   Td,
   StatusBadge,
   EmptyState,
-  AdminLoading
+  AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -116,31 +117,31 @@ export default function CustomersPage() {
           />
 
           {/* Quick Segment Tabs */}
-          <div className="flex border border-[#272930]/20 bg-white shadow-[2px_2px_0px_0px_#272930] self-start sm:self-auto">
+          <div className="flex border border-ink/20 bg-white shadow-[2px_2px_0px_0px_#272930] self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setFilterType('all')}
-              className={`px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.15em] transition ${
-                filterType === 'all' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
-              }`}
+              className={`px-3.5 py-2 text-xs font-semibold transition ${
+ filterType === 'all' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
+ }`}
             >
               All ({customers.length})
             </button>
             <button
               type="button"
               onClick={() => setFilterType('registered')}
-              className={`px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.15em] transition ${
-                filterType === 'registered' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
-              }`}
+              className={`px-3.5 py-2 text-xs font-semibold transition ${
+ filterType === 'registered' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
+ }`}
             >
               Registered ({registeredCount})
             </button>
             <button
               type="button"
               onClick={() => setFilterType('guest')}
-              className={`px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.15em] transition ${
-                filterType === 'guest' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
-              }`}
+              className={`px-3.5 py-2 text-xs font-semibold transition ${
+ filterType === 'guest' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
+ }`}
             >
               Guest ({guestCount})
             </button>
@@ -151,39 +152,42 @@ export default function CustomersPage() {
           <div className="flex-1">
             <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email, or phone…" />
           </div>
-          <select
+          <AdminSelect
+            aria-label="Filter by customer type"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-40 font-medium"
+            className="sm:w-40 w-full"
           >
             <option value="all">All Types</option>
             <option value="registered">Registered</option>
             <option value="guest">Guest Customers</option>
-          </select>
+          </AdminSelect>
           {filterType !== 'guest' && (
-            <select
+            <AdminSelect
+              aria-label="Filter by verification"
               value={filterVerified}
               onChange={(e) => setFilterVerified(e.target.value)}
-              className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-36 font-medium"
+              className="sm:w-36 w-full"
             >
               <option value="all">All Statuses</option>
               <option value="verified">Verified</option>
               <option value="unverified">Unverified</option>
-            </select>
+            </AdminSelect>
           )}
-          <select
+          <AdminSelect
+            aria-label="Sort customers"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[12px] text-black focus:outline-none sm:w-44 font-medium"
+            className="sm:w-44 w-full"
           >
             <option value="newest">Newest First</option>
             <option value="orders">Most Orders</option>
             <option value="spent">Highest Spend</option>
-          </select>
+          </AdminSelect>
         </AdminCard>
 
         {isLoading ? (
-          <AdminLoading />
+          <AdminLoading variant="rows" />
         ) : filtered.length === 0 ? (
           <EmptyState message="No customers found matching your filters." />
         ) : (
@@ -193,9 +197,9 @@ export default function CustomersPage() {
                 <Td>
                   <div className="flex items-center gap-3">
                     <div
-                      className={`flex h-9 w-9 items-center justify-center overflow-hidden border border-[#272930]/20 text-[11px] font-bold uppercase ${
-                        c.isGuest ? 'bg-purple-900 text-[#FFD400]' : 'bg-black text-white'
-                      }`}
+                      className={`flex h-9 w-9 items-center justify-center overflow-hidden border border-ink/20 text-[13px] font-semibold ${
+ c.isGuest ? 'bg-ink text-signal' : 'bg-black text-white'
+ }`}
                     >
                       {c.image ? (
                         <img src={c.image} alt={c.name} className="h-full w-full object-cover" />
@@ -207,7 +211,7 @@ export default function CustomersPage() {
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-black">{c.name}</p>
                         {c.isGuest && (
-                          <span className="border border-purple-500 bg-purple-50 text-purple-800 px-1.5 py-0.2 rounded text-[8px] font-extrabold uppercase tracking-wider">
+                          <span className="border border-signal bg-signal/15 text-ink px-1.5 py-0.2 rounded text-xs font-extrabold">
                             Guest
                           </span>
                         )}
@@ -244,15 +248,15 @@ export default function CustomersPage() {
 
         {/* Detail Drawer */}
         {viewing && (
-          <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
-            <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
+          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex justify-end bg-ink/55">
+            <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-pop overscroll-contain">
+              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
                 <div>
-                  <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Customer Profile</h3>
+                  <h3 className="text-[13px] font-semibold text-black">Customer Profile</h3>
                   <div className="mt-0.5 flex items-center gap-2">
                     <p className="font-bold text-black">{viewing.name}</p>
                     {viewing.isGuest && (
-                      <span className="border border-purple-500 bg-purple-50 text-purple-800 px-1.5 py-0.2 rounded text-[8px] font-extrabold uppercase tracking-wider">
+                      <span className="border border-signal bg-signal/15 text-ink px-1.5 py-0.2 rounded text-xs font-extrabold">
                         Guest
                       </span>
                     )}
@@ -264,9 +268,9 @@ export default function CustomersPage() {
               <div className="flex-1 space-y-6 p-6">
                 <div className="flex items-center gap-4">
                   <div
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-[#272930]/20 text-xl font-bold uppercase ${
-                      viewing.isGuest ? 'bg-purple-900 text-[#FFD400]' : 'bg-black text-white'
-                    }`}
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-ink/20 text-xl font-semibold ${
+ viewing.isGuest ? 'bg-ink text-signal' : 'bg-black text-white'
+ }`}
                   >
                     {viewing.image ? (
                       <img src={viewing.image} alt={viewing.name} className="h-full w-full object-cover" />
@@ -283,16 +287,16 @@ export default function CustomersPage() {
 
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">
+                    <span className="text-xs font-semibold text-black/50">
                       {viewing.isGuest ? 'Customer Type' : 'Account Status'}
                     </span>
                     <StatusBadge status={viewing.isGuest ? 'Guest' : viewing.isVerified ? 'Verified' : 'Pending'} />
                   </div>
 
                   {viewing.isGuest ? (
-                    <div className="mt-2 border-2 border-purple-200 bg-purple-50/70 p-3 text-[11px] text-purple-950">
+                    <div className="mt-2 border-2 border-signal bg-signal/15/70 p-3 text-[11px] text-ink">
                       <p className="font-bold">Guest Customer</p>
-                      <p className="mt-0.5 text-purple-800">
+                      <p className="mt-0.5 text-ink">
                         This customer placed orders as a guest without creating an account.
                       </p>
                     </div>
@@ -317,16 +321,16 @@ export default function CustomersPage() {
                       value: new Date(viewing.joined).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
                     },
                   ].map((s) => (
-                    <div key={s.label} className="border border-[#272930]/20/12 p-3 text-center">
+                    <div key={s.label} className="border border-ink/12 p-3 text-center">
                       <p className="font-bold text-black">{s.value}</p>
-                      <p className="text-[9px] uppercase tracking-[0.15em] text-black/50">{s.label}</p>
+                      <p className="text-xs text-black/50">{s.label}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Addresses */}
                 <div>
-                  <p className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">
+                  <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-black/50">
                     <MapPin size={12} strokeWidth={1.75} /> {viewing.isGuest ? 'Delivery Addresses' : 'Saved Addresses'}
                   </p>
                   {(!viewing.addresses || viewing.addresses.length === 0) ? (
@@ -334,10 +338,10 @@ export default function CustomersPage() {
                   ) : (
                     <div className="space-y-2">
                       {viewing.addresses.map((a, i) => (
-                        <div key={i} className="border border-[#272930]/20/12 p-3">
+                        <div key={i} className="border border-ink/12 p-3">
                           <div className="mb-1 flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-black">{a.label}</span>
-                            {a.isDefault && <span className="border border-black px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-black">Default</span>}
+                            <span className="text-xs font-semibold text-black">{a.label}</span>
+                            {a.isDefault && <span className="border border-black px-1.5 py-0.5 text-xs font-semibold text-black">Default</span>}
                           </div>
                           <p className="text-[12px] text-black/70">
                             {a.address}{a.city && !a.address.includes(a.city) ? `, ${a.city}` : ''}
@@ -352,7 +356,7 @@ export default function CustomersPage() {
                 {/* Order History */}
                 <div>
                   <div className="mb-3 flex items-center justify-between">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">
+                    <p className="text-xs font-semibold text-black/50">
                       {viewing.isGuest ? 'Guest Orders' : 'Order History'}
                     </p>
                     <span className="text-[10px] font-mono text-black/40">
@@ -364,7 +368,7 @@ export default function CustomersPage() {
                   ) : (
                     <div className="space-y-3">
                       {viewing.orders.map((o) => (
-                        <div key={o.orderId} className="flex items-center justify-between gap-2 border border-[#272930]/20/12 p-3">
+                        <div key={o.orderId} className="flex items-center justify-between gap-2 border border-ink/12 p-3">
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <Link

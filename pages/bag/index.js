@@ -3,32 +3,27 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import AnnouncementBar from '@/components/layout/AnnouncementBar';
-import ProductBreadcrumb from '@/components/products/single/ProductBreadcrumb';
+import Layout from '@/components/layout/Layout';
+import PageHeader from '@/components/ui/PageHeader';
+import EmptyState from '@/components/ui/EmptyState';
+import { ListRowsSkeleton, Skeleton, SkeletonRegion } from '@/components/ui/Skeleton';
 import BagItem from '@/components/bag/BagItem';
-import BagSummary from '@/components/bag/BagSummary';
-import LoadingState from '@/components/ui/LoadingState';
+import BagSummary, { bagSubtotal } from '@/components/bag/BagSummary';
 import useCart from '@/hooks/useCart';
+import { formatPrice } from '@/utils/format';
 
-const breadcrumbItems = [
-  { label: 'Home', href: '/' },
-  { label: 'Shop', href: '/shop' },
-  { label: 'My Bag' },
-];
+const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Shop', href: '/shop' }, { label: 'My Bag' }];
 
-// NOTE (FR-006): Guests and registered customers both get a working bag now
-// — useCart() transparently handles guest (localStorage) vs. authenticated
-// (/api/cart) carts, so this page no longer needs to gate on session status.
+// Guests and registered customers both get a working bag: useCart() handles
+// guest (localStorage) vs. authenticated (/api/cart) carts transparently.
 export default function BagPage() {
-  const { items, isLoading, updateQuantity, removeItem } = useCart();
+  const { items, isLoading, itemCount, updateQuantity, removeItem } = useCart();
 
   const handleQuantityChange = async (id, newQty) => {
     if (newQty < 1) return;
     try {
       await updateQuantity(id, newQty);
-    } catch (error) {
+    } catch {
       toast.error('Failed to update quantity.');
     }
   };
@@ -37,80 +32,70 @@ export default function BagPage() {
     try {
       await removeItem(id);
       toast.success('Item removed from bag.');
-    } catch (error) {
+    } catch {
       toast.error('Failed to remove item.');
     }
   };
 
+  const showSkeleton = isLoading && items.length === 0;
   const isEmpty = !isLoading && items.length === 0;
 
   return (
     <>
-    <Head>
-     <meta name="robots" content="noindex, nofollow" />
-    </Head>
-    <div className="min-h-screen bg-white font-['Inter'] text-black">
-      <AnnouncementBar />
-      <Navbar />
+      <Head>
+        <title>My Bag | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <Layout>
+        <div className="container-page pb-28 pt-6 sm:pt-8 lg:pb-24">
+          <PageHeader
+            title="My Bag"
+            breadcrumb={breadcrumbItems}
+            meta={!showSkeleton && !isEmpty ? `${itemCount} ${itemCount === 1 ? 'item' : 'items'}` : null}
+          />
 
-      <main className="px-6 pt-32 pb-12 lg:px-10">
-        <div className="mx-auto max-w-[1440px]">
-          <ProductBreadcrumb items={breadcrumbItems} />
-
-          <div className="mt-10">
-            {isLoading && items.length === 0 ? (
-              <LoadingState text="Loading your bag…" className="py-24" />
-            ) : isEmpty ? (
-              <div className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-[#272930]/25">
-                <ShoppingBag size={48} strokeWidth={1} className="text-black/25" />
-                <h2 className="mt-6 font-['Archivo'] font-extrabold uppercase text-2xl text-black">
-                  Your bag is empty
-                </h2>
-                <p className="mt-3 max-w-sm text-sm text-black/60">
-                  Looks like you haven&apos;t added anything yet. Browse our catalog to find what you need.
-                </p>
-                <Link
-                  href="/shop"
-                  className="mt-8 bg-[#272930] px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
-                >
-                  Continue Shopping
-                </Link>
+          {showSkeleton ? (
+            <SkeletonRegion label="Loading your bag…">
+              <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <ListRowsSkeleton rows={3} />
+                <Skeleton className="h-80 rounded-xl" />
               </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_420px]">
-                <div>
-                  <div className="hidden grid-cols-[1fr_auto] items-center border-b border-[#272930]/20 pb-4 sm:grid">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">
-                      Product
-                    </p>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/60">
-                      Total
-                    </p>
-                  </div>
-
-                  <div>
-                    {items.map((item) => (
-                      <BagItem
-                        key={item.id}
-                        item={item}
-                        onQuantityChange={handleQuantityChange}
-                        onRemove={handleRemove}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="lg:sticky lg:top-6 lg:self-start">
-                  <BagSummary items={items} />
-                </div>
+            </SkeletonRegion>
+          ) : isEmpty ? (
+            <EmptyState
+              icon={ShoppingBag}
+              title="Your bag is empty"
+              description="Looks like you haven't added anything yet. Browse our catalog to find what you need."
+              action={{ label: 'Continue Shopping', href: '/shop' }}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
+              <ul className="divide-y divide-ink/10 border-y border-ink/10">
+                {items.map((item) => (
+                  <BagItem key={item.id} item={item} onQuantityChange={handleQuantityChange} onRemove={handleRemove} />
+                ))}
+              </ul>
+              <div className="lg:sticky lg:top-24 lg:self-start">
+                <BagSummary items={items} />
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      </main>
 
-      <Footer />
-    </div>
+        {!showSkeleton && !isEmpty ? (
+          <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white/95 backdrop-blur lg:hidden">
+            <div className="container-page flex items-center justify-between gap-4 py-3">
+              <div>
+                <p className="text-xs text-ink/55">Total</p>
+                <p className="price font-display text-xl font-extrabold">{formatPrice(bagSubtotal(items))}</p>
+              </div>
+              <Link href="/checkout" className="btn btn-primary btn-lg">
+                Checkout
+              </Link>
+            </div>
+          </div>
+        ) : null}
+      </Layout>
     </>
   );
 }

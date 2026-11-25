@@ -7,6 +7,9 @@ import AccountLayout from '@/components/account/AccountLayout';
 import PasswordInput from '@/components/auth/PasswordInput';
 import NotificationSettings from '@/components/account/NotificationSettings';
 import { PASSWORD_MIN_LENGTH, PASSWORD_PATTERN } from '@/constants/auth';
+import AccountPageHeader from '@/components/account/AccountPageHeader';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { formatDate } from '@/utils/format';
 
 export default function SettingsPage() {
   const { data: session, status } = useSession();
@@ -48,69 +51,64 @@ export default function SettingsPage() {
     }
   };
 
+  const info = [
+    { label: 'Name', value: profile?.name || '' },
+    { label: 'Email', value: profile?.email || '' },
+    { label: 'Phone', value: profile?.phone || 'Not provided' },
+    { label: 'Member Since', value: profile?.createdAt ? formatDate(profile.createdAt) : '' },
+    { label: 'Status', value: 'Active' },
+  ];
+
   return (
     <>
-    <Head>
-      <meta name="robots" content="noindex, nofollow" />
-    </Head>
-    <AccountLayout>
-      <div className="space-y-8">
-        <div className="border-b border-[#272930]/20 pb-5">
-          <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">Settings</h1>
-        </div>
+      <Head>
+        <title>Settings | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <AccountLayout>
+        <AccountPageHeader title="Settings" description="Manage your password and notification preferences." />
+        <div className="space-y-5">
+          <section aria-labelledby="info-heading" className="card p-5 sm:p-7">
+            <h2 id="info-heading" className="mb-5 font-display text-lg font-extrabold tracking-tight">
+              Account Information
+            </h2>
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 md:grid-cols-3">
+              {info.map(({ label, value }) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-[13px] text-ink/55">{label}</dt>
+                  <dd className={`mt-1 break-words text-[15px] font-medium ${label === 'Status' ? 'text-success' : 'text-ink'}`}>
+                    {profile ? value : <Skeleton className="mt-1 h-4 w-32" />}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
-        <section className="border border-[#272930]/25 p-6 md:p-8">
-          <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">Account Information</h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
-            {[
-              { label: 'Name', value: profile?.name || '' },
-              { label: 'Email', value: profile?.email || '' },
-              { label: 'Phone', value: profile?.phone || 'Not provided' },
-              { label: 'Member Since', value: profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : '' },
-              { label: 'Status', value: 'Active' },
-            ].map(({ label, value }) => (
-              <div key={label}>
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-black/50">{label}</p>
-                <p className={`mt-1 text-sm ${label === 'Status' ? 'font-bold text-[#2E6B34]' : 'text-black'}`}>
-                  {value}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="border border-[#272930]/25 p-6 md:p-8">
-          <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">Change Password</h2>
-          <div className="max-w-md space-y-5">
-            <PasswordInput
-              label="Current Password"
-              value={pwForm.current}
-              onChange={(e) => setPwForm({ ...pwForm, current: e.target.value })}
-            />
-            <PasswordInput
-              label="New Password"
-              value={pwForm.next}
-              onChange={(e) => setPwForm({ ...pwForm, next: e.target.value })}
-            />
-            <PasswordInput
-              label="Confirm New Password"
-              value={pwForm.confirm}
-              onChange={(e) => setPwForm({ ...pwForm, confirm: e.target.value })}
-            />
-            <button
-              type="button"
-              onClick={handleChangePassword}
-              disabled={isChangingPw}
-              className={`bg-[#272930] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] ${isChangingPw ? 'opacity-50' : ''}`}
+          <section aria-labelledby="pw-heading" className="card p-5 sm:p-7">
+            <h2 id="pw-heading" className="font-display text-lg font-extrabold tracking-tight">
+              Change Password
+            </h2>
+            <p className="mt-1 text-sm text-ink/55">At least {PASSWORD_MIN_LENGTH} characters, including a letter and a number.</p>
+            <form
+              className="mt-5 max-w-md space-y-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleChangePassword();
+              }}
             >
-              {isChangingPw ? 'Updating...' : 'Update Password'}
-            </button>
-          </div>
-        </section>
+              <input type="text" name="username" autoComplete="username" value={profile?.email || ''} readOnly hidden />
+              <PasswordInput label="Current Password" autoComplete="current-password" value={pwForm.current} onChange={(e) => setPwForm({ ...pwForm, current: e.target.value })} />
+              <PasswordInput label="New Password" autoComplete="new-password" value={pwForm.next} onChange={(e) => setPwForm({ ...pwForm, next: e.target.value })} />
+              <PasswordInput label="Confirm New Password" autoComplete="new-password" value={pwForm.confirm} onChange={(e) => setPwForm({ ...pwForm, confirm: e.target.value })} />
+              <button type="submit" disabled={isChangingPw} aria-busy={isChangingPw || undefined} className="btn btn-primary">
+                {isChangingPw ? 'Updating…' : 'Update Password'}
+              </button>
+            </form>
+          </section>
 
-        <NotificationSettings profile={profile} />
-      </div>
-    </AccountLayout>
+          <NotificationSettings profile={profile} />
+        </div>
+      </AccountLayout>
     </>
   );
 }

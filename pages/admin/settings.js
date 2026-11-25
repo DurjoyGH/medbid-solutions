@@ -81,7 +81,7 @@ export default function SettingsPage() {
     }
   };
 
-  if (isLoading) return <AdminLoading />;
+  if (isLoading) return <AdminLoading variant="form" />;
 
   return (
     <>
@@ -90,15 +90,16 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-3xl space-y-6">
         <AdminPageHeader title="Settings" subtitle="Platform-wide configuration" />
 
-        <div className="flex overflow-x-auto border-b border-[#272930]/20 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink/10">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
-              className={`flex-shrink-0 whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
-                activeTab === t ? 'border-b border-[#272930]/20 bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
-              }`}
-              style={activeTab === t ? { marginBottom: '-2px' } : {}}
+              role="tab"
+              aria-selected={activeTab === t}
+              className={`relative h-11 flex-shrink-0 whitespace-nowrap px-4 text-[14px] font-semibold capitalize transition-colors ${
+ activeTab === t ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-signal' : 'text-ink/55 hover:text-ink'
+ }`}
             >
               {TAB_LABELS[t]}
             </button>
@@ -124,7 +125,7 @@ export default function SettingsPage() {
               <AdminInput value={settings.general.address} onChange={(e) => updateSection('general', 'address', e.target.value)} />
             </AdminField>
             <p className="text-[10px] text-black/40">Shown in the site footer, invoices, and transactional emails once wired up.</p>
-            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
+            <div className="flex justify-end border-t border-ink/10 pt-4">
               <AdminBtn onClick={() => handleSave('general', 'General')}><Save size={13} strokeWidth={1.75} /> Save General Settings</AdminBtn>
             </div>
           </AdminCard>
@@ -159,10 +160,10 @@ export default function SettingsPage() {
                 onChange={(e) => updateSection('taxCurrency', 'pricesIncludeTax', e.target.checked)}
                 className="accent-black"
               />
-              <span className="text-[11px] uppercase tracking-[0.1em] text-black">Displayed prices already include tax</span>
+              <span className="text-[13px] text-black">Displayed prices already include tax</span>
             </label>
 
-            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
+            <div className="flex justify-end border-t border-ink/10 pt-4">
               <AdminBtn onClick={() => handleSave('taxCurrency', 'Tax & Currency')}><Save size={13} strokeWidth={1.75} /> Save Tax & Currency Settings</AdminBtn>
             </div>
           </AdminCard>
@@ -213,7 +214,7 @@ export default function SettingsPage() {
             </AdminField>
             <p className="text-[10px] text-black/40">Matches the 15-unit threshold used to compute "Low Stock" across Products, Dashboard, and Analytics.</p>
 
-            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
+            <div className="flex justify-end border-t border-ink/10 pt-4">
               <AdminBtn onClick={() => handleSave('ordersShipping', 'Orders & Shipping')}><Save size={13} strokeWidth={1.75} /> Save Order & Shipping Settings</AdminBtn>
             </div>
           </AdminCard>
@@ -250,7 +251,7 @@ export default function SettingsPage() {
               These toggles control which alerts are sent out to the provided recipients list above.
             </p>
 
-            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
+            <div className="flex justify-end border-t border-ink/10 pt-4">
               <AdminBtn onClick={() => handleSave('notifications', 'Notification')}><Save size={13} strokeWidth={1.75} /> Save Notification Settings</AdminBtn>
             </div>
           </AdminCard>
@@ -259,7 +260,7 @@ export default function SettingsPage() {
         {/* ---------------- Integrations (read-only) ---------------- */}
         {activeTab === 'integrations' && (
           <div className="space-y-4">
-            <div className="border-2 border-dashed border-[#272930]/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
+            <div className="border-2 border-dashed border-ink/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
               Integration credentials live in environment variables, not this UI — API keys should never be editable
               (or visible) from an admin panel. This is a status check only.
             </div>
@@ -269,7 +270,7 @@ export default function SettingsPage() {
                   <p className="font-bold text-black">{i.name}</p>
                   <p className="mt-1 text-[11px] text-black/50">{i.detail}</p>
                 </div>
-                <span className={`flex flex-shrink-0 items-center gap-1.5 text-[11px] font-bold ${i.status === 'Connected' ? 'text-[#2E6B34]' : 'text-black/40'}`}>
+                <span className={`flex flex-shrink-0 items-center gap-1.5 text-[11px] font-bold ${i.status === 'Connected' ? 'text-success' : 'text-black/40'}`}>
                   {i.status === 'Connected' ? <CheckCircle2 size={14} strokeWidth={1.75} /> : <XCircle size={14} strokeWidth={1.75} />}
                   {i.status}
                 </span>
@@ -282,12 +283,12 @@ export default function SettingsPage() {
         {activeTab === 'maintenance' && (
           <AdminCard className="space-y-5">
             <SectionTitle>Maintenance Mode</SectionTitle>
-            <div className="flex items-start gap-2.5 border-2 border-dashed border-[#272930]/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
-              <AlertTriangle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
+            <div className="flex items-start gap-2.5 border-2 border-dashed border-ink/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
+              <AlertTriangle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-ochre" />
               Maintenance mode immediately triggers a site-wide banner and informs customers that the store is temporarily unavailable.
             </div>
 
-            <label className="flex cursor-pointer items-center gap-3 border border-[#272930]/20 p-4">
+            <label className="flex cursor-pointer items-center gap-3 border border-ink/20 p-4">
               <input
                 type="checkbox"
                 checked={settings.maintenance.maintenanceMode}
@@ -301,13 +302,13 @@ export default function SettingsPage() {
             </label>
 
             {settings.maintenance.maintenanceMode && (
-              <p className="border-2 border-[#B3261E]/30 bg-[#B3261E]/5 px-3 py-2 text-[11px] text-[#B3261E]">
+              <p className="border-2 border-danger/30 bg-danger/5 px-3 py-2 text-[11px] text-danger">
                 This would currently show live on the storefront the moment it&apos;s toggled — treat this switch with the
                 same care you would in production.
               </p>
             )}
 
-            <div className="flex justify-end border-t border-[#272930]/20/10 pt-4">
+            <div className="flex justify-end border-t border-ink/10 pt-4">
               <AdminBtn onClick={() => handleSave('maintenance', 'Maintenance')}><Save size={13} strokeWidth={1.75} /> Save Maintenance Settings</AdminBtn>
             </div>
           </AdminCard>

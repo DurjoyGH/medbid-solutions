@@ -1,3 +1,4 @@
+// components/products/single/ProductThumbnail.jsx
 import Image from 'next/image';
 
 export default function ProductThumbnail({ src, alt, isActive, onClick }) {
@@ -6,11 +7,12 @@ export default function ProductThumbnail({ src, alt, isActive, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={alt}
-      className={`product-gallery-thumb relative h-20 w-16 flex-shrink-0 overflow-hidden border transition ${
-        isActive ? 'border-[#272930]' : 'border-[#272930]/20 hover:border-[#272930]/50'
+      aria-current={isActive ? 'true' : undefined}
+      className={`relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-mist transition-shadow sm:h-20 sm:w-20 ${
+        isActive ? 'ring-2 ring-ink ring-offset-2' : 'opacity-75 hover:opacity-100'
       }`}
     >
-      <Image src={src} alt={alt} fill sizes="64px" className="object-contain" />
+      <Image src={src} alt="" fill sizes="80px" className="object-contain p-1.5 mix-blend-multiply" />
     </button>
   );
 }

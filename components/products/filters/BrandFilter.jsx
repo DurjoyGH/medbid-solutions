@@ -1,39 +1,38 @@
 // components/products/filters/BrandFilter.jsx
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import CheckRow from './CheckRow';
+
+const INITIAL_VISIBLE = 8;
+
 export default function BrandFilter({ products, selectedBrands, onToggleBrand }) {
+  const [showAll, setShowAll] = useState(false);
   const brands = useMemo(() => {
     const brandMap = new Map();
     products.forEach((product) => {
-      if (product.brand && product.brand.slug && product.brand.name) {
-        brandMap.set(product.brand.slug, {
-          id: product.brand.slug,
-          name: product.brand.name
-        });
+      if (product.brand?.slug && product.brand?.name) {
+        brandMap.set(product.brand.slug, { id: product.brand.slug, name: product.brand.name });
       }
     });
-
     return Array.from(brandMap.values()).sort((a, b) => a.name.localeCompare(b.name));
   }, [products]);
 
-  if (brands.length === 0) return null;
+  if (brands.length === 0) return <p className="px-1 text-sm text-ink/50">No brands available.</p>;
+  const visible = showAll ? brands : brands.slice(0, INITIAL_VISIBLE);
 
   return (
-    <div className="space-y-2.5">
-      {brands.map((brand) => {
-        const isChecked = selectedBrands.includes(brand.id);
-
-        return (
-          <label key={brand.id} className="flex items-center gap-2.5 text-sm text-black">
-            <input
-              type="checkbox"
-              checked={isChecked}
-              onChange={() => onToggleBrand(brand.id)}
-              className="h-3.5 w-3.5 accent-[#272930]"
-            />
+    <div>
+      <div className="space-y-0.5">
+        {visible.map((brand) => (
+          <CheckRow key={brand.id} checked={selectedBrands.includes(brand.id)} onChange={() => onToggleBrand(brand.id)}>
             {brand.name}
-          </label>
-        );
-      })}
+          </CheckRow>
+        ))}
+      </div>
+      {brands.length > INITIAL_VISIBLE ? (
+        <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-2 px-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+          {showAll ? 'Show fewer' : `Show all ${brands.length}`}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 // pages/size-guide.js
 import Head from 'next/head';
 import Layout from '@/components/layout/Layout';
+import ContentHero from '@/components/content/ContentHero';
 
 const guides = [
   {
@@ -72,49 +73,33 @@ export default function SizeGuidePage() {
       </Head>
 
       <Layout>
-        {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Shopping Guidance</span>
-            <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
-              Size &amp; Spec Guide
-            </h1>
-          </div>
-        </div>
-
-        {/* ── Intro notice ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
-          <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75 text-center">
-            Reference charts for electronics, appliances, bags, and clothing — so you always pick the right size the first time.
-          </p>
-        </div>
-
-        {/* ── Guide tables ── */}
-        <div className="bg-white px-6 py-16 lg:px-10">
-          <div className="mx-auto max-w-5xl space-y-14">
+        <ContentHero label="Size & Spec Guide" title="Size & Spec Guide" intro="Reference charts for electronics, appliances, bags, and clothing — so you always pick the right size the first time." />
+        <div className="container-page py-14 sm:py-20">
+          <div className="mx-auto max-w-5xl space-y-10">
             {guides.map((guide) => (
-              <div key={guide.name} className="border border-[#272930]/20">
-                <div className="border-b border-[#272930]/20 px-6 py-5">
-                  <h2 className="font-['Archivo'] font-extrabold uppercase text-lg text-black">{guide.name}</h2>
-                  <p className="mt-1 text-sm text-black/60">{guide.description}</p>
+              <section key={guide.name} aria-labelledby={`guide-${guide.name}`} className="card overflow-hidden">
+                <div className="px-5 py-5 sm:px-6">
+                  <h2 id={`guide-${guide.name}`} className="font-display text-xl font-extrabold tracking-tight text-ink">
+                    {guide.name}
+                  </h2>
+                  <p className="mt-1 text-sm text-ink/60">{guide.description}</p>
                 </div>
-
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto border-t border-ink/10">
                   <table className="w-full min-w-[560px] text-left">
                     <thead>
-                      <tr className="border-b border-[#272930]/20 bg-[#FFD400]">
+                      <tr className="bg-mist">
                         {guide.headers.map((h) => (
-                          <th key={h} className="px-5 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-black">
+                          <th key={h} scope="col" className="px-5 py-3 text-[13px] font-semibold text-ink/70">
                             {h}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-ink/10">
                       {guide.rows.map((row, ri) => (
-                        <tr key={ri} className={`border-b border-[#272930]/10 transition hover:bg-black/[0.02] ${ri % 2 === 1 ? 'bg-black/[0.015]' : ''}`}>
+                        <tr key={ri} className="transition-colors hover:bg-mist/60">
                           {row.map((cell, ci) => (
-                            <td key={ci} className={`px-5 py-4 font-mono text-sm ${ci === 0 ? 'font-bold text-black' : 'text-black/65'}`}>
+                            <td key={ci} className={`tabular px-5 py-3.5 text-sm ${ci === 0 ? 'font-semibold text-ink' : 'text-ink/70'}`}>
                               {cell}
                             </td>
                           ))}
@@ -123,14 +108,13 @@ export default function SizeGuidePage() {
                     </tbody>
                   </table>
                 </div>
-
                 {guide.tip && (
-                  <div className="border-t border-[#272930]/20 bg-[#FFFDE7] px-6 py-4 flex gap-3 items-start">
-                    <span className="mt-0.5 flex-shrink-0 text-[11px] font-bold uppercase tracking-[0.2em] text-[#B58900]">Tip</span>
-                    <p className="text-sm leading-relaxed text-black/65">{guide.tip}</p>
+                  <div className="flex items-start gap-3 border-t border-ink/10 bg-signal/15 px-5 py-4 sm:px-6">
+                    <span className="badge shrink-0 bg-signal text-ink">Tip</span>
+                    <p className="text-sm leading-relaxed text-ink/75">{guide.tip}</p>
                   </div>
                 )}
-              </div>
+              </section>
             ))}
           </div>
         </div>

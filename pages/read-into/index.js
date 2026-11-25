@@ -3,6 +3,9 @@ import Head from 'next/head';
 import { useState } from 'react';
 import Layout from '@/components/layout/Layout';
 import BlogCard from '@/components/blog/BlogCard';
+import ContentHero from '@/components/content/ContentHero';
+import EmptyState from '@/components/ui/EmptyState';
+import { BookOpen } from 'lucide-react';
 import { blogPosts, blogCategories } from '@/data/blog/blogData';
 
 // NOTE: This route stays at /read-into to match existing nav links, but now
@@ -35,30 +38,21 @@ export default function ReadIntoPage() {
       </Head>
 
       <Layout>
-        <div className="bg-white pt-32">
-          <div className="mx-auto max-w-[1440px] px-6 pb-10 text-center lg:px-10">
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">
-              MedBid Solutions Blog
-            </span>
-            <h1 className="mt-4 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
-              Guides &amp; Specs
-            </h1>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-black/60 md:text-base">
-              Buying guides, delivery tips, payment explainers and the occasional bit of company news —
-              everything to help you shop smarter on MedBid Solutions.
-            </p>
-          </div>
-
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-3 px-6 pb-12 lg:px-10">
+        <ContentHero
+          label="Guides & Specs"
+          title="Guides & Specs"
+          intro="Buying guides, delivery tips, payment explainers and the occasional bit of company news — everything to help you shop smarter on MedBid Solutions."
+        />
+        <div className="container-page pb-20 pt-10">
+          <div role="group" aria-label="Filter by category" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
             {['All', ...blogCategories].map((category) => (
               <button
                 key={category}
                 type="button"
+                aria-pressed={activeCategory === category}
                 onClick={() => setActiveCategory(category)}
-                className={`border-2 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.15em] transition ${
-                  activeCategory === category
-                    ? 'border-black bg-black text-[#FFD400]'
-                    : 'border-black/20 text-black/60 hover:border-black hover:text-black'
+                className={`inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
+                  activeCategory === category ? 'border-ink bg-ink text-white' : 'border-ink/15 text-ink/70 hover:border-ink hover:text-ink'
                 }`}
               >
                 {category}
@@ -66,15 +60,17 @@ export default function ReadIntoPage() {
             ))}
           </div>
 
-          <div className="mx-auto max-w-[1440px] px-6 pb-24 lg:px-10">
+          <div className="mt-10">
             {filteredPosts.length === 0 ? (
-              <p className="py-16 text-center text-sm text-black/50">No posts in this category yet.</p>
+              <EmptyState icon={BookOpen} title="No posts in this category yet." action={{ label: 'Show all posts', onClick: () => setActiveCategory('All') }} />
             ) : (
-              <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredPosts.map((post) => (
-                  <BlogCard key={post.id} post={post} />
+                  <li key={post.id}>
+                    <BlogCard post={post} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </div>
         </div>

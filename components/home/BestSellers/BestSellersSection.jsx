@@ -1,20 +1,14 @@
 // components/home/BestSellers/BestSellersSection.jsx
-import SectionTitle from '../shared/SectionTitle';
-import SecondaryButton from '../shared/SecondaryButton';
+import SectionHeader from '@/components/ui/SectionHeader';
 import ProductGrid from '@/components/products/ProductGrid';
 
 export default function BestSellersSection({ products }) {
   if (!products || products.length === 0) return null;
-
   return (
-    <section className="bg-[#F5F5F5] px-6 py-20 lg:px-10">
-      <div className="mx-auto max-w-[1440px]">
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-baseline sm:justify-between">
-          <SectionTitle eyebrow="Customer Favorites" title="Best Selling Products" />
-          <SecondaryButton href="/shop?sort=best-selling">View All</SecondaryButton>
-        </div>
-
-        <div className="mt-10">
+    <section aria-labelledby="best-sellers-heading" className="bg-mist py-16 sm:py-20">
+      <div className="container-page">
+        <SectionHeader title={<span id="best-sellers-heading">Best Selling Products</span>} description="Customer favorites, ranked by orders." href="/shop?sort=best-selling" />
+        <div className="mt-8 sm:mt-10">
           <ProductGrid products={products} columns={6} />
         </div>
       </div>

@@ -290,14 +290,14 @@ export default function ProductsPage() {
       </AdminCard>
 
       <div className="mt-6">
-        {isLoading ? <AdminLoading /> : products.length === 0 ? <EmptyState message="No products match your filters." /> : (
+        {isLoading ? <AdminLoading variant="rows" /> : products.length === 0 ? <EmptyState message="No products match your filters." /> : (
           <>
             <AdminTable headers={['Product', 'SKU', 'Category', 'Brand', 'Price', 'Status', '']}>
               {products.map((p) => (
                 <tr key={p._id} className="hover:bg-black/[0.02] transition">
                   <Td>
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 shrink-0 overflow-hidden border border-[#272930]/20 bg-[#F5F5F5]">
+                      <div className="h-10 w-10 shrink-0 overflow-hidden border border-ink/20 bg-mist">
                         {p.images?.[0] ? <img src={typeof p.images[0] === 'string' ? p.images[0] : p.images[0].url} alt={p.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center"><ImageOff size={14} className="text-black/25" /></div>}
                       </div>
                       <span className="font-bold text-black">{p.name}</span>
@@ -312,7 +312,7 @@ export default function ProductsPage() {
                     <div className="flex items-center gap-3">
                       <button onClick={() => openView(p)} className="text-black/40 hover:text-black"><Eye size={15} strokeWidth={1.75} /></button>
                       <button onClick={() => openEdit(p)} className="text-black/40 hover:text-black"><Pencil size={14} strokeWidth={1.75} /></button>
-                      <button onClick={() => handleDelete(p)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={14} strokeWidth={1.75} /></button>
+                      <button onClick={() => handleDelete(p)} className="text-black/40 hover:text-danger"><Trash2 size={14} strokeWidth={1.75} /></button>
                     </div>
                   </Td>
                 </tr>
@@ -322,7 +322,7 @@ export default function ProductsPage() {
             {totalPages > 1 && (
               <div className="mt-4 flex justify-center gap-1">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button key={page} onClick={() => setCurrentPage(page)} className={`flex h-8 w-8 items-center justify-center border-2 text-[11px] ${currentPage === page ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-[#272930]'}`}>{page}</button>
+                  <button key={page} onClick={() => setCurrentPage(page)} className={`flex h-8 w-8 items-center justify-center border-2 text-[11px] ${currentPage === page ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-ink'}`}>{page}</button>
                 ))}
               </div>
             )}
@@ -331,20 +331,20 @@ export default function ProductsPage() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
-          <div className="w-full max-w-4xl bg-white mb-20 border border-[#272930]/20 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#272930]/20 bg-white px-6 py-4">
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingId ? 'Edit Product' : 'Add New Product'}</h3>
+        <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-start justify-center overflow-y-auto bg-ink/55 p-4 pt-10">
+          <div className="w-full max-w-4xl bg-white mb-20 overflow-hidden rounded-2xl shadow-pop">
+            <div className="flex items-center justify-between border-b border-ink/20 bg-white px-6 py-4">
+              <h3 className="text-[13px] font-semibold text-black">{editingId ? 'Edit Product' : 'Add New Product'}</h3>
               <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
             </div>
-            <div className="border-b border-[#272930]/20 bg-[#F5F5F5] px-4 py-4 sm:px-6">
-              <ol className="flex items-center gap-1 overflow-x-auto theme-scrollbar">
+            <div className="border-b border-ink/20 bg-mist px-4 py-4 sm:px-6">
+              <ol className="flex items-center gap-1 overflow-x-auto">
                 {WIZARD_STEPS.map((s, i) => {
                   const done = currentStep > s.id;
                   const active = currentStep === s.id;
                   return (
                     <li key={s.id} className="flex items-center">
-                      <button type="button" onClick={() => goToStep(s.id)} disabled={s.id > currentStep && !(editingId)} className={`flex items-center gap-2 border-2 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] transition ${active ? 'border-black bg-black text-white' : done ? 'border-black bg-white text-black' : 'border-black/20 bg-white text-black/50'} ${s.id > currentStep && !editingId ? 'cursor-not-allowed' : 'hover:border-black'}`}>
+                      <button type="button" onClick={() => goToStep(s.id)} disabled={s.id > currentStep && !(editingId)} className={`flex items-center gap-2 border-2 px-3 py-1.5 text-xs font-semibold transition ${active ? 'border-black bg-black text-white' : done ? 'border-black bg-white text-black' : 'border-black/20 bg-white text-black/50'} ${s.id > currentStep && !editingId ? 'cursor-not-allowed' : 'hover:border-black'}`}>
                         <span>{done ? '✓' : s.icon}</span><span className="whitespace-nowrap">{s.label}</span>
                       </button>
                       {i < WIZARD_STEPS.length - 1 && <span className={`mx-1 h-0.5 w-3 shrink-0 ${done ? 'bg-black' : 'bg-black/20'}`} />}
@@ -368,23 +368,23 @@ export default function ProductsPage() {
                   <AdminField label="Price (৳)" required><AdminInput type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></AdminField>
                   <AdminField label="Sale Price (৳)"><AdminInput type="number" value={form.salePrice} onChange={(e) => setForm({ ...form, salePrice: e.target.value })} placeholder="Leave blank if no sale" /></AdminField>
                   <AdminField label="Status">
-                    <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                    <AdminSelect value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full">
                       <option value="Active">Active</option>
                       <option value="Draft">Draft</option>
                       {form.status === 'Coming Soon' && <option value="Coming Soon" disabled>Coming Soon</option>}
                       {form.status === 'Sold Out' && <option value="Sold Out" disabled>Sold Out</option>}
                       {form.status === 'Archived' && <option value="Archived" disabled>Archived</option>}
-                    </select>
+                    </AdminSelect>
                   </AdminField>
                   <AdminField label="Stock Status (auto-calculated)">
-                    <div className={`flex h-[42px] items-center border border-[#272930]/20/15 bg-black/[0.02] px-3 text-[13px] font-bold ${currentStockStatus === 'out-of-stock' ? 'text-[#B3261E]' : currentStockStatus === 'low-stock' ? 'text-[#8A6B00]' : 'text-[#2E6B34]'}`}>
+                    <div className={`flex h-[42px] items-center border border-ink/15 bg-black/[0.02] px-3 text-[13px] font-bold ${currentStockStatus === 'out-of-stock' ? 'text-danger' : currentStockStatus === 'low-stock' ? 'text-ochre' : 'text-success'}`}>
                       {currentStockStatus === 'in-stock' ? 'In Stock' : currentStockStatus === 'low-stock' ? 'Low Stock' : 'Out of Stock'}
                     </div>
                   </AdminField>
                 </div>
                 <div className="mt-4 flex gap-4">
-                  <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isNew} onChange={(e) => setForm({ ...form, isNew: e.target.checked })} className="accent-black" /><span className="text-[11px] uppercase tracking-[0.1em] text-black">New Arrival</span></label>
-                  <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} className="accent-black" /><span className="text-[11px] uppercase tracking-[0.1em] text-black">Best Seller</span></label>
+                  <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isNew} onChange={(e) => setForm({ ...form, isNew: e.target.checked })} className="accent-black" /><span className="text-[13px] text-black">New Arrival</span></label>
+                  <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} className="accent-black" /><span className="text-[13px] text-black">Best Seller</span></label>
                 </div>
               </div>
               )}
@@ -393,26 +393,26 @@ export default function ProductsPage() {
                 <SectionTitle>Taxonomy</SectionTitle>
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
                   <AdminField label="Category" required>
-                    <select
+                    <AdminSelect
                       value={form.rootCategoryId}
                       onChange={(e) => setForm({ ...form, rootCategoryId: e.target.value, categoryId: subcategoriesOf(e.target.value)[0]?._id || '' })}
-                      className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none"
+                      className="w-full"
                     >
                       <option value="">Select category</option>
                       {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-                    </select>
+                    </AdminSelect>
                   </AdminField>
                   <AdminField label="Type (Subcategory)" required>
-                    <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} disabled={!form.rootCategoryId} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none disabled:opacity-50">
+                    <AdminSelect value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} disabled={!form.rootCategoryId} className="w-full">
                       <option value="">Select type</option>
                       {subcategoriesOf(form.rootCategoryId).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}
-                    </select>
+                    </AdminSelect>
                   </AdminField>
                   <AdminField label="Brand" required>
-                    <select value={form.brandId} onChange={(e) => setForm({ ...form, brandId: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                    <AdminSelect value={form.brandId} onChange={(e) => setForm({ ...form, brandId: e.target.value })} className="w-full">
                       <option value="">Select brand</option>
                       {brands.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
-                    </select>
+                    </AdminSelect>
                   </AdminField>
                 </div>
               </div>
@@ -426,21 +426,21 @@ export default function ProductsPage() {
                       <div className="relative">
                         <AdminInput value={colorInput} onChange={handleColorInputChange} placeholder="Type a color (e.g. Teal)..." />
                         {colorSuggestions.length > 0 && (
-                          <div className="absolute top-full left-0 z-50 mt-1 w-full border border-[#272930]/20 bg-white shadow-lg">
+                          <div className="menu-panel absolute top-full left-0 z-50 mt-1 w-full">
                             {colorSuggestions.map((item) => (
-                              <div key={item.hex + item.name} onClick={() => handleAddColor(item)} className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-black/5">
-                                <div className="h-4 w-4 rounded-full border border-black/20" style={{ backgroundColor: item.hex }} /><span className="text-[12px] text-black">{item.name}</span>
-                              </div>
+                              <button type="button" key={item.hex + item.name} onClick={() => handleAddColor(item)} className="menu-item">
+                                <span className="h-4 w-4 rounded-full border border-ink/20" style={{ backgroundColor: item.hex }} aria-hidden="true" /><span>{item.name}</span>
+                              </button>
                             ))}
                           </div>
                         )}
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {form.colors.map((cName) => (
-                          <div key={cName} className="flex items-center gap-2 border border-[#272930]/20/20 bg-black/[0.02] px-2 py-1 pr-1">
+                          <div key={cName} className="flex items-center gap-2 border border-ink/15 bg-black/[0.02] px-2 py-1 pr-1">
                             <div className="h-3 w-3 rounded-full border border-black/20" style={{ backgroundColor: getHex(cName) }} />
-                            <span className="text-[11px] uppercase tracking-[0.05em] text-black">{cName}</span>
-                            <button type="button" onClick={() => handleRemoveColor(cName)} className="ml-1 text-black/50 hover:text-[#B3261E]"><X size={12} /></button>
+                            <span className="text-[13px] text-black">{cName}</span>
+                            <button type="button" onClick={() => handleRemoveColor(cName)} className="ml-1 text-black/50 hover:text-danger"><X size={12} /></button>
                           </div>
                         ))}
                       </div>
@@ -461,22 +461,22 @@ export default function ProductsPage() {
                       </div>
 
                       {!form.hasSizes ? (
-                        <div className="flex items-center gap-2 border border-[#272930]/20/15 bg-white px-3 py-2 w-full sm:w-1/2">
-                          <span className="w-20 text-[11px] font-bold uppercase tracking-[0.05em] text-black">Quantity</span>
+                        <div className="flex items-center gap-2 border border-ink/15 bg-white px-3 py-2 w-full sm:w-1/2">
+                          <span className="w-20 text-[13px] font-semibold text-black">Quantity</span>
                           <input type="number" value={form.baseQuantity} onChange={(e) => setForm({ ...form, baseQuantity: parseInt(e.target.value) || 0 })} className="w-full text-[13px] text-black focus:outline-none" min="0" />
                         </div>
                       ) : (
                         <>
                           <div className="flex flex-wrap gap-2">
                             {['Standard', 'Small', 'Medium', 'Large', 'XL'].map((s) => (
-                              <button key={s} type="button" onClick={() => toggleSize(s)} className={`border-2 px-3 py-1 text-[11px] uppercase tracking-[0.1em] transition ${form.sizes.some((x) => x.size === s) ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-[#272930]'}`}>{s}</button>
+                              <button key={s} type="button" onClick={() => toggleSize(s)} className={`border-2 px-3 py-1 text-[13px] transition ${form.sizes.some((x) => x.size === s) ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-ink'}`}>{s}</button>
                             ))}
                           </div>
                           {form.sizes.length > 0 && (
                             <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
                               {form.sizes.map((obj) => (
-                                <div key={obj.size} className="flex items-center gap-2 border border-[#272930]/20/15 bg-white px-3 py-2">
-                                  <span className="w-16 truncate text-[11px] font-bold uppercase tracking-[0.05em] text-black">{obj.size}</span>
+                                <div key={obj.size} className="flex items-center gap-2 border border-ink/15 bg-white px-3 py-2">
+                                  <span className="w-16 truncate text-[13px] font-semibold text-black">{obj.size}</span>
                                   <input type="number" value={obj.quantity} onChange={(e) => updateSizeQuantity(obj.size, e.target.value)} className="w-full text-[13px] text-black focus:outline-none" min="0" />
                                 </div>
                               ))}
@@ -520,14 +520,14 @@ export default function ProductsPage() {
               {currentStep === 6 && (
               <div>
                 <SectionTitle>Product-Specific Size / Spec Guide</SectionTitle>
-                <div className="mt-4 border border-[#272930]/20/15 bg-white p-4">
-                  <div className="overflow-x-auto pb-4 theme-scrollbar">
+                <div className="mt-4 border border-ink/15 bg-white p-4">
+                  <div className="overflow-x-auto pb-4">
                     <div className="min-w-max space-y-2">
                       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${form.sizeGuide.headers.length}, minmax(140px, 1fr)) 32px` }}>
                         {form.sizeGuide.headers.map((h, ci) => (
                           <div key={ci} className="flex flex-col gap-1">
                             <AdminInput value={h} onChange={(e) => updateSgHeader(ci, e.target.value)} placeholder={`Column ${ci + 1}`} />
-                            {form.sizeGuide.headers.length > 1 && <button type="button" onClick={() => removeSgColumn(ci)} className="self-end text-[10px] text-[#B3261E] hover:underline">Remove</button>}
+                            {form.sizeGuide.headers.length > 1 && <button type="button" onClick={() => removeSgColumn(ci)} className="self-end text-[10px] text-danger hover:underline">Remove</button>}
                           </div>
                         ))}
                         <div />
@@ -535,7 +535,7 @@ export default function ProductsPage() {
                       {form.sizeGuide.rows.map((row, ri) => (
                         <div key={ri} className="grid items-center gap-2" style={{ gridTemplateColumns: `repeat(${form.sizeGuide.headers.length}, minmax(140px, 1fr)) 32px` }}>
                           {row.map((cell, ci) => <AdminInput key={ci} value={cell} onChange={(e) => updateSgCell(ri, ci, e.target.value)} placeholder="—" />)}
-                          <button type="button" onClick={() => removeSgRow(ri)} className="flex items-center justify-center text-black/40 hover:text-[#B3261E]"><X size={14} /></button>
+                          <button type="button" onClick={() => removeSgRow(ri)} className="flex items-center justify-center text-black/40 hover:text-danger"><X size={14} /></button>
                         </div>
                       ))}
                     </div>
@@ -565,23 +565,23 @@ export default function ProductsPage() {
                 <div className="flex items-center justify-between"><SectionTitle>Media (Max 10 images)</SectionTitle><span className="text-[11px] text-black/50">{form.images.length} / 10</span></div>
                 <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                   {form.images.map((img, idx) => (
-                    <div key={idx} className="group relative aspect-[3/4] border border-[#272930]/20/15 bg-[#F5F5F5]">
+                    <div key={idx} className="group relative aspect-[3/4] border border-ink/15 bg-mist">
                       <img src={img} alt={`Product ${idx}`} className="h-full w-full object-cover" />
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                        <button type="button" onClick={() => removeImage(idx)} className="rounded-full bg-white p-2 text-[#B3261E] transition hover:bg-black hover:text-white"><Trash2 size={16} /></button>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink/55 opacity-0 transition-opacity group-hover:opacity-100">
+                        <button type="button" onClick={() => removeImage(idx)} className="rounded-full bg-white p-2 text-danger transition hover:bg-ink hover:text-white"><Trash2 size={16} /></button>
                       </div>
-                      {idx === 0 && <span className="absolute left-2 top-2 bg-[#FFD400] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-black border border-black">Cover</span>}
+                      {idx === 0 && <span className="absolute left-2 top-2 bg-signal px-2 py-0.5 text-xs font-semibold text-black border border-black">Cover</span>}
                     </div>
                   ))}
                   {form.images.length < 10 && (
-                    <label className={`relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-black/30 text-black/50 transition hover:border-[#272930] hover:bg-black/5 hover:text-black ${uploading ? 'pointer-events-none opacity-70' : ''}`}>
+                    <label className={`relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-black/30 text-black/50 transition hover:border-ink hover:bg-black/5 hover:text-black ${uploading ? 'pointer-events-none opacity-70' : ''}`}>
                       {uploading ? (
                         <>
-                          <span className="text-[10px] font-bold uppercase tracking-wide">{uploadProgress}%</span>
-                          <div className="h-1 w-3/4 overflow-hidden bg-black/15"><div className="h-full bg-black transition-all duration-150" style={{ width: `${uploadProgress}%` }} /></div>
+                          <span className="text-xs font-semibold">{uploadProgress}%</span>
+                          <div className="h-1 w-3/4 overflow-hidden bg-black/15"><div className="h-full bg-ink transition-[width] duration-150" style={{ width: `${uploadProgress}%` }} /></div>
                         </>
                       ) : (
-                        <><Upload size={22} strokeWidth={1.75} /><span className="text-[10px] font-bold uppercase tracking-wide">Upload Image</span></>
+                        <><Upload size={22} strokeWidth={1.75} /><span className="text-xs font-semibold">Upload Image</span></>
                       )}
                       <input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={uploading} />
                     </label>
@@ -590,12 +590,12 @@ export default function ProductsPage() {
               </div>
               )}
 
-              <div className="-mx-6 mt-8 flex items-center justify-between gap-3 border-t border-[#272930]/20 bg-white px-6 py-4 lg:-mx-8 lg:px-8">
+              <div className="-mx-6 mt-8 flex items-center justify-between gap-3 border-t border-ink/20 bg-white px-6 py-4 lg:-mx-8 lg:px-8">
                 <AdminBtn variant="ghost" onClick={() => setShowForm(false)} disabled={isSaving}>Cancel</AdminBtn>
                 <div className="flex gap-3">
                   {currentStep > 1 && <AdminBtn variant="ghost" onClick={prevStep} disabled={isSaving}>← Back</AdminBtn>}
                   {currentStep < WIZARD_STEPS.length && <AdminBtn onClick={handleNext}>Next →</AdminBtn>}
-                  {(currentStep === WIZARD_STEPS.length || editingId) && <AdminBtn onClick={handleSave} disabled={isSaving}>{isSaving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Product'}</AdminBtn>}
+                  {(currentStep === WIZARD_STEPS.length || editingId) && <AdminBtn onClick={handleSave} disabled={isSaving}>{isSaving ? 'Saving…' : editingId ? 'Save Changes' : 'Create Product'}</AdminBtn>}
                 </div>
               </div>
             </div>
@@ -604,23 +604,23 @@ export default function ProductsPage() {
       )}
 
       {viewingProduct && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
-          <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-              <div><h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">Inventory Details</h3><p className="font-mono text-sm font-bold text-black">{viewingProduct.sku}</p></div>
+        <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex justify-end bg-ink/55">
+          <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-pop overscroll-contain">
+            <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+              <div><h3 className="text-[13px] font-semibold text-black">Inventory Details</h3><p className="font-mono text-sm font-bold text-black">{viewingProduct.sku}</p></div>
               <button onClick={() => setViewingProduct(null)} className="text-black/50 hover:text-black"><X size={20} /></button>
             </div>
             <div className="flex-1 space-y-6 p-6">
-              {!viewingStats ? <AdminLoading /> : (
+              {!viewingStats ? <AdminLoading variant="rows" /> : (
                 <>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="border border-[#272930]/20/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Total Added</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.totalAdded}</p></div>
-                    <div className="border border-[#272930]/20/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Total Sold</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.totalSold}</p></div>
-                    <div className="border border-[#272930]/20/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Current Stock</p><p className="mt-1 font-['Archivo'] font-extrabold text-2xl text-black">{viewingStats.currentStock}</p></div>
-                    <div className="border border-[#272930]/20/15 p-4 text-center"><p className="text-[10px] uppercase tracking-[0.15em] text-black/60">Revenue Gen.</p><p className="mt-1 text-xl font-bold text-black">৳{viewingStats.totalRevenue.toLocaleString()}</p></div>
+                    <div className="border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Total Added</p><p className="mt-1 font-display font-extrabold text-2xl text-black">{viewingStats.totalAdded}</p></div>
+                    <div className="border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Total Sold</p><p className="mt-1 font-display font-extrabold text-2xl text-black">{viewingStats.totalSold}</p></div>
+                    <div className="border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Current Stock</p><p className="mt-1 font-display font-extrabold text-2xl text-black">{viewingStats.currentStock}</p></div>
+                    <div className="border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Revenue Gen.</p><p className="mt-1 text-xl font-bold text-black">৳{viewingStats.totalRevenue.toLocaleString()}</p></div>
                   </div>
-                  <div className="border border-[#272930]/20/15">
-                    <div className="border-b border-[#272930]/20/15 bg-black/[0.03] px-4 py-2"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black">Size / Variant Breakdown</p></div>
+                  <div className="border border-ink/15">
+                    <div className="border-b border-ink/15 bg-black/[0.03] px-4 py-2"><p className="text-xs font-semibold text-black">Size / Variant Breakdown</p></div>
                     <div className="space-y-3 p-4">
                       {viewingStats.sizesStats.map((s) => (
                         <div key={s.size} className="flex items-center justify-between text-[12px] text-black">

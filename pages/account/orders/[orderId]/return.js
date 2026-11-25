@@ -6,9 +6,12 @@ import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, PackageX, Info } from 'lucide-react';
 import AccountLayout from '@/components/account/AccountLayout';
-import LoadingState from '@/components/ui/LoadingState';
+import EmptyState from '@/components/ui/EmptyState';
+import AccountPageHeader from '@/components/account/AccountPageHeader';
+import { AccountSkeletonContent } from '@/components/account/AccountSkeletons';
+import { formatDate, formatPrice } from '@/utils/format';
 
 const RETURN_REASONS = [
   'Item damaged or defective',
@@ -70,18 +73,17 @@ export default function RequestReturnPage() {
   };
 
   if (isLoading) {
-    return <AccountLayout><LoadingState text="Loading order…" className="py-10" /></AccountLayout>;
+    return (
+      <AccountLayout>
+        <AccountSkeletonContent variant="form" label="Loading order…" />
+      </AccountLayout>
+    );
   }
 
   if (!order) {
     return (
       <AccountLayout>
-        <div className="border-2 border-dashed border-[#272930]/20 py-16 text-center">
-          <p className="text-sm text-black/60">We couldn&apos;t find that order.</p>
-          <Link href="/account/orders" className="mt-4 inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-black underline">
-            Back to Orders
-          </Link>
-        </div>
+        <EmptyState icon={PackageX} title="We couldn't find that order." description="Check the order link, or open it from your order history." action={{ label: 'Back to Orders', href: '/account/orders' }} />
       </AccountLayout>
     );
   }
@@ -89,15 +91,12 @@ export default function RequestReturnPage() {
   if (order.status !== 'Delivered') {
     return (
       <AccountLayout>
-        <div className="border border-[#272930]/20 p-8 text-center">
-          <p className="text-sm text-black/70">
-            Returns can only be requested for orders that have been delivered. This order is currently marked as{' '}
-            <strong>{order.status}</strong>.
-          </p>
-          <Link href="/account/orders" className="mt-6 inline-block bg-black px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black">
-            Back to Orders
-          </Link>
-        </div>
+        <EmptyState
+          icon={Info}
+          title="Returns open after delivery"
+          description={`Returns can only be requested for orders that have been delivered. This order is currently marked as ${order.status}.`}
+          action={{ label: 'Back to Orders', href: '/account/orders' }}
+        />
       </AccountLayout>
     );
   }
@@ -105,99 +104,89 @@ export default function RequestReturnPage() {
   if (submitted) {
     return (
       <>
-      <Head><meta name="robots" content="noindex, nofollow" /></Head>
-      <AccountLayout>
-        <div className="flex flex-col items-center border border-[#272930]/20 p-10 text-center">
-          <CheckCircle2 size={40} strokeWidth={1.5} className="text-black" />
-          <h1 className="mt-5 font-['Archivo'] font-extrabold uppercase text-2xl text-black">
-            Return Request Submitted
-          </h1>
-          <p className="mt-3 max-w-md text-sm text-black/60">
-            Your request for order <span className="font-mono font-bold text-black">{order.orderId}</span> is now
-            pending review. We&apos;ll notify you by email once an administrator has made a decision.
-          </p>
-          <Link href="/account/orders" className="mt-8 border border-[#272930]/20 px-8 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-black hover:text-white">
-            Back to Orders
-          </Link>
-        </div>
-      </AccountLayout>
+        <Head>
+          <meta name="robots" content="noindex, nofollow" />
+        </Head>
+        <AccountLayout>
+          <div className="card flex flex-col items-center p-8 text-center sm:p-12" role="status">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-success/10 text-success">
+              <CheckCircle2 size={28} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <h1 className="heading-display mt-5 text-2xl sm:text-3xl">Return Request Submitted</h1>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/65">
+              Your request for order <span className="font-mono font-bold text-ink">{order.orderId}</span> is now pending review. We&apos;ll notify you by email once an administrator has made a decision.
+            </p>
+            <Link href="/account/orders" className="btn btn-outline mt-7">
+              Back to Orders
+            </Link>
+          </div>
+        </AccountLayout>
       </>
     );
   }
 
   return (
     <>
-    <Head><meta name="robots" content="noindex, nofollow" /></Head>
-    <AccountLayout>
-      <div className="space-y-6">
-        <div className="border-b border-[#272930]/20 pb-5">
-          <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">
-            Request a Return
-          </h1>
-          <p className="mt-1 text-sm text-black/60">
-            Order <span className="font-mono font-bold text-black">{order.orderId}</span> — delivered on{' '}
-            {new Date(order.updatedAt || order.createdAt).toLocaleDateString()}
-          </p>
-        </div>
+      <Head>
+        <title>Request a Return | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <AccountLayout>
+        <AccountPageHeader
+          title="Request a Return"
+          description={
+            <>
+              Order <span className="font-mono font-bold text-ink">{order.orderId}</span> — delivered on {formatDate(order.updatedAt || order.createdAt)}
+            </>
+          }
+        />
 
-        <div className="border border-[#272930]/25 p-6 md:p-8">
-          <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930]/60">Items in this order</h2>
-          <div className="space-y-3">
-            {order.items.map((item) => (
-              <div key={item._id} className="flex items-center justify-between border-b border-[#272930]/10 pb-3 text-sm">
-                <span className="text-[#272930]">{item.name} {item.size ? `(${item.size})` : ''} × {item.quantity}</span>
-                <span className="font-mono text-[#272930]/70">৳{((item.salePrice ?? item.price) * item.quantity).toLocaleString()}</span>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <form onSubmit={handleSubmit} className="card space-y-6 p-5 sm:p-7 lg:order-1">
+            <fieldset>
+              <legend className="field-label">
+                Reason for Return <span className="text-danger" aria-hidden="true">*</span>
+              </legend>
+              <div className="space-y-2">
+                {RETURN_REASONS.map((r) => (
+                  <label
+                    key={r}
+                    className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-4 transition-colors ${reason === r ? 'border-ink bg-mist' : 'border-ink/15 hover:border-ink/40'}`}
+                  >
+                    <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="h-4 w-4 shrink-0" />
+                    <span className="text-sm text-ink">{r}</span>
+                  </label>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </fieldset>
 
-        <form onSubmit={handleSubmit} className="border border-[#272930]/25 p-6 md:p-8 space-y-6">
-          <div>
-            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930]/70">
-              Reason for Return <span className="text-[#B3261E]">*</span>
-            </label>
-            <div className="space-y-2.5">
-              {RETURN_REASONS.map((r) => (
-                <label
-                  key={r}
-                  className={`flex cursor-pointer items-center gap-3 border p-3.5 transition ${
-                    reason === r ? 'border-[#272930] bg-[#F5F5F5]' : 'border-[#272930]/20 hover:border-[#272930]/40'
-                  }`}
-                >
-                  <div className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border ${reason === r ? 'border-[#272930]' : 'border-[#272930]/30'}`}>
-                    {reason === r && <div className="h-2 w-2 rounded-full bg-[#272930]" />}
-                  </div>
-                  <span className="text-sm text-[#272930]">{r}</span>
-                  <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="sr-only" />
-                </label>
-              ))}
+            <div>
+              <label htmlFor="return-details" className="field-label">
+                Additional Details <span className="font-normal text-ink/45">(optional)</span>
+              </label>
+              <textarea id="return-details" rows={4} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Tell us more about the issue…" className="field" />
             </div>
-          </div>
 
-          <div>
-            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930]/70">
-              Additional Details <span className="text-[#272930]/40 normal-case">(optional)</span>
-            </label>
-            <textarea
-              rows={4}
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
-              placeholder="Tell us more about the issue..."
-              className="w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none resize-none transition-colors"
-            />
-          </div>
+            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="btn btn-primary btn-lg">
+              {isSubmitting ? 'Submitting…' : 'Submit Return Request'}
+            </button>
+          </form>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="bg-[#272930] px-8 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930] disabled:opacity-50"
-          >
-            {isSubmitting ? 'Submitting...' : 'Submit Return Request'}
-          </button>
-        </form>
-      </div>
-    </AccountLayout>
+          <aside className="card h-fit p-5 lg:order-2">
+            <h2 className="mb-3 text-sm font-semibold text-ink/60">Items in this order</h2>
+            <ul className="divide-y divide-ink/10">
+              {order.items.map((item) => (
+                <li key={item._id} className="flex items-start justify-between gap-3 py-3 text-sm">
+                  <span className="text-ink">
+                    {item.name} {item.size ? `(${item.size})` : ''} × {item.quantity}
+                  </span>
+                  <span className="price shrink-0 text-ink/70">{formatPrice((item.salePrice ?? item.price) * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </AccountLayout>
     </>
   );
 }

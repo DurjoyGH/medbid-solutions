@@ -1,7 +1,8 @@
 // pages/terms-of-service.js
 import Head from 'next/head';
-import { Check } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
+import ContentHero from '@/components/content/ContentHero';
+import PolicySections from '@/components/content/PolicySections';
 
 const sections = [
   {
@@ -91,49 +92,8 @@ export default function TermsOfServicePage() {
       </Head>
 
       <Layout>
-        {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Legal</span>
-            <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
-              Terms of Service
-            </h1>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-black/40">Last Updated: August 2026</p>
-          </div>
-        </div>
-
-        {/* ── Intro notice ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
-          <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75">
-            Please read these Terms of Service carefully before using MedBid Solutions. These terms form a legally binding agreement between you and MedBid Solutions regarding your use of our platform and services.
-          </p>
-        </div>
-
-        {/* ── Sections ── */}
-        <div className="bg-white px-6 py-16 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl space-y-12">
-            {sections.map((section) => (
-              <div key={section.title}>
-                <h2 className="mb-5 border-b border-[#272930]/20 pb-3 font-['Archivo'] font-extrabold uppercase text-lg text-black">
-                  {section.title}
-                </h2>
-                <div className="space-y-4">
-                  {section.items.map((item, i) => (
-                    <div key={i} className="flex gap-3">
-                      <Check size={20} strokeWidth={2.5} className="flex-shrink-0 text-[#FFD400] self-start mt-[2px]" />
-                      <div>
-                        {item.heading && (
-                          <p className="font-['Archivo'] font-bold text-sm text-black">{item.heading}</p>
-                        )}
-                        <p className={`text-sm leading-relaxed text-black/65 ${item.heading ? 'mt-0.5' : ''}`}>{item.text}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <ContentHero label="Terms of Service" title="Terms of Service" updated="August 2026" intro={`Please read these Terms of Service carefully before using MedBid Solutions. These terms form a legally binding agreement between you and MedBid Solutions regarding your use of our platform and services.`} />
+        <PolicySections sections={sections} />
       </Layout>
     </>
   );

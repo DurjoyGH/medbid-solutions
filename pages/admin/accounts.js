@@ -15,7 +15,8 @@ import {
   AdminTextarea,
   SectionTitle,
   EmptyState,
-  AdminLoading
+  AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -190,15 +191,16 @@ export default function AdminAccountsPage() {
       <div className="mx-auto max-w-5xl space-y-6">
         <AdminPageHeader title="Admin Accounts & Roles" subtitle={`${accounts.length} admin accounts, ${roles.length} roles`} />
 
-        <div className="flex gap-0 overflow-x-auto border-b border-[#272930]/20">
+        <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink/10">
           {['accounts', 'roles'].map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t)}
-              className={`whitespace-nowrap px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] transition ${
-                activeTab === t ? 'border-b border-[#272930]/20 bg-black text-white' : 'text-black/50 hover:bg-black/5 hover:text-black'
-              }`}
-              style={activeTab === t ? { marginBottom: '-2px' } : {}}
+              role="tab"
+              aria-selected={activeTab === t}
+              className={`relative h-11 whitespace-nowrap px-4 text-[14px] font-semibold capitalize transition-colors ${
+ activeTab === t ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-signal' : 'text-ink/55 hover:text-ink'
+ }`}
             >
               {t}
             </button>
@@ -230,7 +232,7 @@ export default function AdminAccountsPage() {
                           {a.status === 'Active' ? <Lock size={14} strokeWidth={1.75} /> : <Unlock size={14} strokeWidth={1.75} />}
                         </button>
                         <button onClick={() => openEditAccount(a)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
-                        <button onClick={() => handleDeleteAccount(a)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                        <button onClick={() => handleDeleteAccount(a)} className="text-black/40 hover:text-danger"><Trash2 size={13} strokeWidth={1.75} /></button>
                       </div>
                     </Td>
                   </tr>
@@ -243,8 +245,8 @@ export default function AdminAccountsPage() {
         {/* ---------------- Roles Tab ---------------- */}
         {activeTab === 'roles' && (
           <div className="space-y-5">
-            <div className="flex items-start gap-2.5 border-2 border-dashed border-[#272930]/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
-              <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
+            <div className="flex items-start gap-2.5 border-2 border-dashed border-ink/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
+              <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-ochre" />
               <p>
                 Roles marked as <strong>System</strong> are core to the platform and cannot be renamed or deleted. 
                 If you need a role with different permissions, you can create a custom role and assign it to your staff.
@@ -263,7 +265,7 @@ export default function AdminAccountsPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-bold text-black">{r.name}</p>
                         {r.isSystemRole && (
-                          <span className="flex items-center gap-1 border border-black px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-black">
+                          <span className="flex items-center gap-1 border border-black px-1.5 py-0.5 text-xs font-semibold text-black">
                             <ShieldAlert size={9} strokeWidth={2} /> System
                           </span>
                         )}
@@ -274,12 +276,12 @@ export default function AdminAccountsPage() {
                     <div className="flex flex-wrap flex-shrink-0 items-center gap-3">
                       <button onClick={() => openEditRole(r)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
                       {!r.isSystemRole && (
-                        <button onClick={() => handleDeleteRole(r)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                        <button onClick={() => handleDeleteRole(r)} className="text-black/40 hover:text-danger"><Trash2 size={13} strokeWidth={1.75} /></button>
                       )}
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#272930]/20/10 pt-3">
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-ink/10 pt-3">
                     {r.permissions.map((p) => (
                       <span key={p} className="border border-black/20 px-2 py-0.5 text-[10px] text-black/70">{p}</span>
                     ))}
@@ -292,10 +294,10 @@ export default function AdminAccountsPage() {
 
         {/* Account Form Modal */}
         {showAccountForm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md bg-white border border-[#272930]/20">
-              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingAccountId ? 'Edit Account' : 'Add Admin Account'}</h3>
+          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-center justify-center bg-ink/55 p-4">
+            <div className="w-full max-w-md bg-white overflow-hidden rounded-2xl shadow-pop">
+              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+                <h3 className="text-[13px] font-semibold text-black">{editingAccountId ? 'Edit Account' : 'Add Admin Account'}</h3>
                 <button onClick={() => setShowAccountForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
               </div>
               <div className="space-y-4 p-6">
@@ -306,16 +308,16 @@ export default function AdminAccountsPage() {
                   <AdminInput type="email" value={accountForm.email} onChange={(e) => setAccountForm({ ...accountForm, email: e.target.value })} disabled={!!editingAccountId} />
                 </AdminField>
                 <AdminField label="Role">
-                  <select value={accountForm.role} onChange={(e) => setAccountForm({ ...accountForm, role: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                  <AdminSelect value={accountForm.role} onChange={(e) => setAccountForm({ ...accountForm, role: e.target.value })} className="w-full">
                     {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
+                  </AdminSelect>
                 </AdminField>
                 {!editingAccountId && (
                   <p className="text-[10px] text-black/40">
                     A temporary password will be generated and emailed to this address (simulated for now).
                   </p>
                 )}
-                <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
+                <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
                   <AdminBtn variant="ghost" onClick={() => setShowAccountForm(false)}>Cancel</AdminBtn>
                   <AdminBtn onClick={handleSaveAccount}>{editingAccountId ? 'Save Changes' : 'Create Account'}</AdminBtn>
                 </div>
@@ -326,10 +328,10 @@ export default function AdminAccountsPage() {
 
         {/* Role Form Modal */}
         {showRoleForm && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
-            <div className="mb-10 w-full max-w-xl bg-white border border-[#272930]/20">
-              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">{editingRoleId ? 'Edit Role' : 'Create Custom Role'}</h3>
+          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-start justify-center overflow-y-auto bg-ink/55 p-4 pt-10">
+            <div className="mb-10 w-full max-w-xl bg-white overflow-hidden rounded-2xl shadow-pop">
+              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+                <h3 className="text-[13px] font-semibold text-black">{editingRoleId ? 'Edit Role' : 'Create Custom Role'}</h3>
                 <button onClick={() => setShowRoleForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
               </div>
               <div className="space-y-5 p-6">
@@ -345,7 +347,7 @@ export default function AdminAccountsPage() {
                   <div className="space-y-4">
                     {PERMISSION_GROUPS.map((g) => (
                       <div key={g.group}>
-                        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">{g.group}</p>
+                        <p className="mb-2 text-xs font-semibold text-black/50">{g.group}</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {g.items.map((item) => (
                             <label key={item} className="flex cursor-pointer items-center gap-2 text-[12px]">
@@ -359,7 +361,7 @@ export default function AdminAccountsPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
+                <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
                   <AdminBtn variant="ghost" onClick={() => setShowRoleForm(false)}>Cancel</AdminBtn>
                   <AdminBtn onClick={handleSaveRole}>{editingRoleId ? 'Save Changes' : 'Create Role'}</AdminBtn>
                 </div>

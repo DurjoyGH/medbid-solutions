@@ -1,14 +1,17 @@
 import Head from 'next/head';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Pencil, Check, X, Loader2, LogOut } from 'lucide-react';
+import { Pencil, Check, X, LogOut, Package, Heart, MapPin, Settings, Camera, ArrowRight } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import Image from 'next/image';
 import AccountLayout from '@/components/account/AccountLayout';
 import AuthInput from '@/components/auth/AuthInput';
-import LoadingState, { DotsLoader } from '@/components/ui/LoadingState';
+import Spinner from '@/components/ui/Spinner';
+import AccountPageHeader from '@/components/account/AccountPageHeader';
+import { AccountSkeletonContent } from '@/components/account/AccountSkeletons';
+import { formatDate } from '@/utils/format';
 
 export default function AccountDashboard() {
   const { data: session, status, update } = useSession();
@@ -113,168 +116,121 @@ export default function AccountDashboard() {
     }
   };
 
-  if (isLoading) return <AccountLayout><LoadingState text="Loading…" className="py-10" /></AccountLayout>;
+  if (isLoading) return <AccountLayout><AccountSkeletonContent variant="dashboard" /></AccountLayout>;
+
+  const quickActions = [
+    { label: 'My Orders', href: '/account/orders', count: counts.orders, icon: Package },
+    { label: 'Wishlist', href: '/account/wishlist', count: counts.wishlist, icon: Heart },
+    { label: 'Addresses', href: '/account/address', count: counts.addresses, icon: MapPin },
+    { label: 'Settings', href: '/account/settings', count: null, icon: Settings },
+  ];
+
+  const details = [
+    { label: 'Full Name', value: profile?.name },
+    { label: 'Email', value: profile?.email },
+    { label: 'Phone', value: profile?.phone || 'Not provided' },
+    { label: 'Member Since', value: profile?.createdAt ? formatDate(profile.createdAt) : 'N/A' },
+  ];
 
   return (
     <>
-     <Head>
-      <meta name="robots" content="noindex, nofollow" />
-    </Head>
-    <AccountLayout>
-      <div className="space-y-8">
-        <div className="flex flex-col items-start gap-3 border-b border-[#272930]/20 pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
-          <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">
-            My Account
-          </h1>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-black/60 transition hover:text-black"
-          >
-            <LogOut size={14} strokeWidth={2} />
-            Log Out
-          </button>
-        </div>
+      <Head>
+        <title>My Account | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <AccountLayout>
+        <AccountPageHeader
+          title="My Account"
+          description={profile?.name ? `Welcome back, ${profile.name.split(' ')[0]}.` : undefined}
+          action={
+            <button type="button" onClick={handleLogout} className="btn btn-ghost btn-sm">
+              <LogOut size={15} aria-hidden="true" /> Log Out
+            </button>
+          }
+        />
 
-        <section className="border border-[#272930]/25 p-6 md:p-8">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#272930]">
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {quickActions.map(({ label, href, count, icon: Icon }) => (
+            <li key={label}>
+              <Link href={href} className="group card flex h-full flex-col justify-between gap-5 p-4 transition-colors hover:border-ink/40 sm:p-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-mist text-ink transition-colors group-hover:bg-signal">
+                  <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <span>
+                  {count != null ? <span className="tabular block font-display text-3xl font-extrabold leading-none">{count}</span> : null}
+                  <span className="mt-1.5 flex items-center gap-1 text-sm font-medium text-ink/70">
+                    {label} <ArrowRight size={14} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <section aria-labelledby="details-heading" className="card mt-6 p-5 sm:p-7">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="details-heading" className="font-display text-xl font-extrabold tracking-tight">
               Account Details
             </h2>
             {!isEditing ? (
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930]/60 transition hover:text-[#272930]"
-              >
-                <Pencil size={12} strokeWidth={1.75} />
-                Edit
+              <button type="button" onClick={() => setIsEditing(true)} className="btn btn-outline btn-sm">
+                <Pencil size={14} aria-hidden="true" /> Edit
               </button>
             ) : (
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#272930]/60 transition hover:text-[#272930]"
-                >
-                  <X size={12} strokeWidth={1.75} />
-                  Cancel
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={handleCancel} className="btn btn-ghost btn-sm">
+                  <X size={14} aria-hidden="true" /> Cancel
                 </button>
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className="flex items-center gap-1.5 bg-[#272930] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
-                >
-                  <Check size={12} strokeWidth={2} />
-                  Save
+                <button type="button" onClick={handleSave} className="btn btn-primary btn-sm">
+                  <Check size={14} aria-hidden="true" /> Save
                 </button>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+          <div className="flex flex-col gap-7 sm:flex-row sm:items-start">
             <div className="flex flex-col items-center gap-3">
-              <div className="relative flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-black text-2xl text-white font-bold">
-                {profile?.image ? (
-                  <Image src={profile.image} alt={profile.name} fill className="object-cover" sizes="80px" />
-                ) : (
-                  profile?.name ? profile.name.charAt(0).toUpperCase() : 'U'
-                )}
+              <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink font-display text-3xl font-extrabold text-signal">
+                {profile?.image ? <Image src={profile.image} alt={profile.name || ''} fill className="object-cover" sizes="96px" /> : profile?.name ? profile.name.charAt(0).toUpperCase() : 'U'}
                 {isUploading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                    <DotsLoader size="sm" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-ink/60 text-white">
+                    <Spinner size={22} />
                   </div>
                 )}
               </div>
               {isEditing && (
                 <>
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handlePhotoUpload}
-                    accept="image/*"
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isUploading}
-                    className="text-[10px] uppercase tracking-[0.1em] text-black/60 underline transition hover:text-black disabled:opacity-50"
-                  >
-                    Change Photo
+                  <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} accept="image/*" className="hidden" aria-label="Upload profile photo" />
+                  <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="btn btn-ghost btn-sm">
+                    <Camera size={14} aria-hidden="true" /> Change Photo
                   </button>
                 </>
               )}
             </div>
 
-            <div className="flex-1 space-y-5">
+            <div className="min-w-0 flex-1">
               {isEditing ? (
-                <>
-                  <AuthInput
-                    label="Full Name"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  />
+                <div className="space-y-5">
+                  <AuthInput label="Full Name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <AuthInput
-                      label="Email"
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    />
-                    <AuthInput
-                      label="Phone"
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    />
+                    <AuthInput label="Email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                    <AuthInput label="Phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                   </div>
-                </>
+                </div>
               ) : (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  {[
-                    { label: 'Full Name', value: profile?.name },
-                    { label: 'Email', value: profile?.email },
-                    { label: 'Phone', value: profile?.phone || 'Not provided' },
-                    { label: 'Member Since', value: profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : 'N/A' },
-                  ].map(({ label, value }) => (
-                    <div key={label}>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-black/50">{label}</p>
-                      <p className="mt-1 text-sm text-black">{value}</p>
+                <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                  {details.map(({ label, value }) => (
+                    <div key={label} className="min-w-0">
+                      <dt className="text-[13px] text-ink/55">{label}</dt>
+                      <dd className="mt-1 break-words text-[15px] font-medium text-ink">{value}</dd>
                     </div>
                   ))}
-                </div>
+                </dl>
               )}
             </div>
           </div>
         </section>
-
-        <section>
-          <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.25em] text-black">
-            Quick Actions
-          </h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {[
-              { label: 'My Orders', href: '/account/orders', count: counts.orders },
-              { label: 'Wishlist', href: '/account/wishlist', count: counts.wishlist },
-              { label: 'Addresses', href: '/account/address', count: counts.addresses },
-              { label: 'Settings', href: '/account/settings', count: null },
-            ].map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="flex flex-col items-center justify-center gap-2 border border-[#272930]/25 py-6 text-center transition hover:bg-[#272930] hover:text-[#FFD400]"
-              >
-                {item.count != null && (
-                  <span className="font-mono text-2xl font-bold">{item.count}</span>
-                )}
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em]">{item.label}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </div>
-    </AccountLayout>
+      </AccountLayout>
     </>
   );
 }

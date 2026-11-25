@@ -1,33 +1,45 @@
+// components/products/ProductGrid.jsx
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
+import { PackageSearch } from 'lucide-react';
 import ProductCard from './ProductCard';
-import ProductQuickView from './ProductQuickView';
+import EmptyState from '@/components/ui/EmptyState';
 
-export default function ProductGrid({ products, columns = 4 }) {
+// The quick-view dialog (and its cart logic) only loads when first opened.
+const ProductQuickView = dynamic(() => import('./ProductQuickView'), { ssr: false });
+
+const GRIDS = {
+  6: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6',
+  4: 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4',
+  3: 'grid-cols-2 md:grid-cols-3',
+};
+
+export default function ProductGrid({ products, columns = 4, emptyState, priorityCount = 0 }) {
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   if (!products.length) {
     return (
-      <div className="flex min-h-[300px] items-center justify-center border-2 border-dashed border-black/20 text-center">
-        <p className="font-mono text-sm text-black/60">
-          No products match the selected filters. Try adjusting your selection.
-        </p>
-      </div>
+      emptyState || (
+        <EmptyState
+          icon={PackageSearch}
+          title="No products match"
+          description="No products match the selected filters. Try adjusting your selection."
+        />
+      )
     );
   }
 
-  const gridClass = columns === 6
-    ? 'grid grid-cols-2 gap-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6'
-    : 'grid grid-cols-2 gap-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4';
-
   return (
     <>
-      <div className={gridClass}>
-        {products.map((product) => (
-          <ProductCard key={product._id ?? product.id} product={product} onQuickView={setQuickViewProduct} />
+      <ul className={`grid gap-x-4 gap-y-9 sm:gap-x-5 ${GRIDS[columns] || GRIDS[4]}`}>
+        {products.map((product, i) => (
+          <li key={product._id ?? product.id}>
+            <ProductCard product={product} onQuickView={setQuickViewProduct} priority={i < priorityCount} />
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <ProductQuickView product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
+      {quickViewProduct ? <ProductQuickView product={quickViewProduct} onClose={() => setQuickViewProduct(null)} /> : null}
     </>
   );
 }

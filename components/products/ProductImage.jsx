@@ -1,30 +1,38 @@
+// components/products/ProductImage.jsx
 import Image from 'next/image';
+import { ImageOff } from 'lucide-react';
 
-export default function ProductImage({ images = [], alt }) {
+export default function ProductImage({ images = [], alt, sizes = '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 48vw', priority = false }) {
   const [primary, secondary] = images;
 
   return (
-    <div className="group relative aspect-[3/4] w-full overflow-hidden border border-[#272930]/20 bg-white">
-      {primary && (
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-mist">
+      {primary ? (
         <Image
           src={primary}
           alt={alt}
           fill
-          sizes="(min-width: 1024px) 25vw, 50vw"
-          className={`object-contain transition duration-500 ${
-            secondary ? 'group-hover:opacity-0' : 'group-hover:scale-105'
+          sizes={sizes}
+          priority={priority}
+          className={`object-contain p-4 mix-blend-multiply transition-[opacity,transform] duration-500 ease-out sm:p-5 ${
+            secondary ? 'group-hover:opacity-0' : 'group-hover:scale-[1.04]'
           }`}
         />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-ink/25">
+          <ImageOff size={28} strokeWidth={1.5} aria-hidden="true" />
+        </div>
       )}
-      {secondary && (
+      {secondary ? (
         <Image
           src={secondary}
-          alt={alt}
+          alt=""
+          aria-hidden="true"
           fill
-          sizes="(min-width: 1024px) 25vw, 50vw"
-          className="object-contain opacity-0 transition duration-500 group-hover:opacity-100"
+          sizes={sizes}
+          className="object-contain p-4 opacity-0 mix-blend-multiply transition-opacity duration-500 ease-out group-hover:opacity-100 sm:p-5"
         />
-      )}
+      ) : null}
     </div>
   );
 }

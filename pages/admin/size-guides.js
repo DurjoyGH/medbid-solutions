@@ -12,7 +12,8 @@ import {
   AdminTextarea,
   SectionTitle,
   EmptyState,
-  AdminLoading
+  AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -115,8 +116,8 @@ export default function SizeGuideTemplatesPage() {
           action={<AdminBtn onClick={openNew}><Plus size={13} strokeWidth={2} /> New Template</AdminBtn>}
         />
 
-        <div className="flex items-start gap-2.5 border-2 border-dashed border-[#272930]/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
-          <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-[#8A6B00]" />
+        <div className="flex items-start gap-2.5 border-2 border-dashed border-ink/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
+          <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-ochre" />
           <p>
             Templates are reusable starting points. Click <strong>Copy JSON</strong> on a template, then paste it into a
             product's Size / Spec Guide field when creating or editing it on the Products page.
@@ -136,28 +137,28 @@ export default function SizeGuideTemplatesPage() {
                   >
                     <div>
                       <p className="font-bold text-black">{t.name}</p>
-                      {t.category && <p className="text-[10px] uppercase tracking-[0.15em] text-black/50">{t.category}</p>}
+                      {t.category && <p className="text-xs text-black/50">{t.category}</p>}
                     </div>
                   </button>
                   <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
-                    <button onClick={() => handleCopyJson(t)} className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-black/50 hover:text-black">
+                    <button onClick={() => handleCopyJson(t)} className="flex items-center gap-1.5 text-xs font-semibold text-black/50 hover:text-black">
                       <Copy size={13} strokeWidth={1.75} /> Copy JSON
                     </button>
                     <button onClick={() => openEdit(t)} className="text-black/40 hover:text-black"><Pencil size={14} strokeWidth={1.75} /></button>
-                    <button onClick={() => handleDelete(t.id)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={14} strokeWidth={1.75} /></button>
+                    <button onClick={() => handleDelete(t.id)} className="text-black/40 hover:text-danger"><Trash2 size={14} strokeWidth={1.75} /></button>
                   </div>
                 </div>
 
                 {expandedId === t.id && (
-                  <div className="space-y-4 border-t border-[#272930]/20/10 px-5 pb-5 pt-4">
+                  <div className="space-y-4 border-t border-ink/10 px-5 pb-5 pt-4">
                     {t.description && <p className="text-[12px] text-black/70">{t.description}</p>}
 
-                    <div className="overflow-x-auto border border-[#272930]/20/10">
+                    <div className="overflow-x-auto border border-ink/10">
                       <table className="w-full text-left text-[13px]">
                         <thead>
-                          <tr className="border-b border-[#272930]/20/10 bg-black/[0.02]">
+                          <tr className="border-b border-ink/10 bg-black/[0.02]">
                             {t.headers.map((h, i) => (
-                              <th key={i} className="px-3 py-2 text-[9px] font-bold uppercase tracking-[0.2em] text-black/50">{h}</th>
+                              <th key={i} className="px-3 py-2 text-xs font-semibold text-black/50">{h}</th>
                             ))}
                           </tr>
                         </thead>
@@ -174,8 +175,8 @@ export default function SizeGuideTemplatesPage() {
                     </div>
 
                     {t.tips && (
-                      <div className="border-2 border-[#FFD400] bg-[#FFD400]/10 px-4 py-3">
-                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.15em] text-[#8A6B00]">Tip</p>
+                      <div className="border-2 border-signal bg-signal/10 px-4 py-3">
+                        <p className="mb-1 text-xs font-semibold text-ochre">Tip</p>
                         <p className="text-[12px] text-black/80">{t.tips}</p>
                       </div>
                     )}
@@ -188,10 +189,10 @@ export default function SizeGuideTemplatesPage() {
 
         {/* Form Modal */}
         {showForm && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-10">
-            <div className="w-full max-w-3xl bg-white border border-[#272930]/20 my-10">
-              <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">
+          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-start justify-center overflow-y-auto bg-ink/55 p-4 pt-10">
+            <div className="w-full max-w-3xl bg-white my-10 overflow-hidden rounded-2xl shadow-pop">
+              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+                <h3 className="text-[13px] font-semibold text-black">
                   {editingId ? 'Edit Template' : 'New Template'}
                 </h3>
                 <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
@@ -203,10 +204,10 @@ export default function SizeGuideTemplatesPage() {
                     <AdminInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Storage Capacity Comparison" />
                   </AdminField>
                   <AdminField label="Category Tag (optional)">
-                    <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] text-black focus:outline-none">
+                    <AdminSelect value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full">
                       <option value="">No tag</option>
                       {CATEGORY_TAXONOMY.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}
-                    </select>
+                    </AdminSelect>
                   </AdminField>
                 </div>
 
@@ -216,14 +217,14 @@ export default function SizeGuideTemplatesPage() {
 
                 <SectionTitle>Table</SectionTitle>
 
-                <div className="overflow-x-auto pb-4 theme-scrollbar">
+                <div className="overflow-x-auto pb-4">
                   <div className="min-w-max space-y-2">
                     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${form.headers.length}, minmax(140px, 1fr)) 32px` }}>
                       {form.headers.map((h, ci) => (
                         <div key={ci} className="flex flex-col gap-1">
                           <AdminInput value={h} onChange={(e) => updateHeader(ci, e.target.value)} placeholder={`Column ${ci + 1}`} className="!text-[11px]" />
                           {form.headers.length > 1 && (
-                            <button onClick={() => removeColumn(ci)} className="self-end text-[10px] text-[#B3261E] hover:underline">Remove</button>
+                            <button onClick={() => removeColumn(ci)} className="self-end text-[10px] text-danger hover:underline">Remove</button>
                           )}
                         </div>
                       ))}
@@ -236,7 +237,7 @@ export default function SizeGuideTemplatesPage() {
                           {row.map((cell, ci) => (
                             <AdminInput key={ci} value={cell} onChange={(e) => updateCell(ri, ci, e.target.value)} placeholder="—" className="!text-[12px]" />
                           ))}
-                          <button onClick={() => removeRow(ri)} className="flex items-center justify-center text-black/40 hover:text-[#B3261E]">
+                          <button onClick={() => removeRow(ri)} className="flex items-center justify-center text-black/40 hover:text-danger">
                             <X size={14} />
                           </button>
                         </div>
@@ -254,7 +255,7 @@ export default function SizeGuideTemplatesPage() {
                   <AdminTextarea value={form.tips} onChange={(e) => setForm({ ...form, tips: e.target.value })} rows={2} placeholder="e.g. Choose the larger option if you expect to upgrade later…" />
                 </AdminField>
 
-                <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
+                <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
                   <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
                   <AdminBtn onClick={handleSave}>{editingId ? 'Save Changes' : 'Create Template'}</AdminBtn>
                 </div>

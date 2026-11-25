@@ -2,7 +2,7 @@
 import { brands } from '@/data/home/brandsData';
 
 // NOTE: `type=` query values below are URL-encoded to match the exact
-// `product.type` strings in data/products/productsData.js (useFilters does
+// `product.type` strings stored on products (useFilters does
 // a strict string match, so these must line up character-for-character).
 
 export const navLinks = [

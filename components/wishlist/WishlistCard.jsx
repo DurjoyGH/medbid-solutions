@@ -1,155 +1,108 @@
 // components/wishlist/WishlistCard.jsx
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, ShoppingBag } from 'lucide-react';
+import { X, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
 import useCart from '@/hooks/useCart';
+import ProductBadge from '@/components/products/ProductBadge';
+import { formatPrice } from '@/utils/format';
 
 export default function WishlistCard({ item, onRemove }) {
   const { addItem } = useCart();
+  const [moving, setMoving] = useState(false);
   const hasSale = Boolean(item.salePrice);
+  const isActive = item.status === 'Active';
 
   const handleMoveToCart = async () => {
     const firstColor = item.colors?.[0] || '';
     const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
-    const firstAvailableSize = item.sizes?.find((s) =>
-      typeof s === 'string' ? true : s.quantity > 0
-    );
-    const sizeLabel = hasSizes
-      ? (firstAvailableSize ? (typeof firstAvailableSize === 'string' ? firstAvailableSize : firstAvailableSize.size) : '')
-      : 'No Size';
+    const firstAvailableSize = item.sizes?.find((s) => (typeof s === 'string' ? true : s.quantity > 0));
+    const sizeLabel = hasSizes ? (firstAvailableSize ? (typeof firstAvailableSize === 'string' ? firstAvailableSize : firstAvailableSize.size) : '') : 'No Size';
 
     if (hasSizes && !sizeLabel) {
       toast.error('This item is currently out of stock.');
       return;
     }
-
+    setMoving(true);
     try {
       await addItem({ productId: item.id, product: item, quantity: 1, size: sizeLabel, color: firstColor });
       toast.success(`${item.name} moved to bag.`);
-      onRemove(item.id);
-    } catch (error) {
+      onRemove(item.id, { silent: true });
+    } catch {
       toast.error('Failed to move item to bag.');
+    } finally {
+      setMoving(false);
     }
   };
 
+  const image = (
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-mist">
+      <Image src={item.image} alt="" fill sizes="(min-width: 1024px) 22vw, 48vw" className="object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]" />
+    </div>
+  );
+
   return (
-    <div className="group flex flex-col">
-      <div className="relative overflow-hidden border border-[#272930]/20 bg-white">
-        {item.status === 'Active' ? (
-          <Link href={`/products/${item.slug}`} className="block">
-            <div className="relative aspect-[3/4] w-full">
-              <Image
-                src={item.image}
-                alt={item.name}
-                fill
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                className="object-contain transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
+    <article className="group flex h-full flex-col">
+      <div className="relative">
+        {isActive ? (
+          <Link href={`/products/${item.slug}`} tabIndex={-1} aria-hidden="true" className="block">
+            {image}
           </Link>
         ) : (
-          <div className="block cursor-not-allowed">
-            <div className="relative aspect-[3/4] w-full">
-              <Image
-                src={item.image}
-                alt={item.name}
-                fill
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                className="object-contain transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-          </div>
+          <div className="cursor-not-allowed opacity-80">{image}</div>
         )}
 
-        <div className="absolute left-3 top-3 flex flex-col gap-1.5">
-          {item.status === 'Coming Soon' && (
-            <span className="bg-black px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-white">Coming Soon</span>
-          )}
-          {item.status === 'Sold Out' && (
-            <span className="bg-[#272930] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-white">Sold Out</span>
-          )}
-          {hasSale && item.status === 'Active' && (
-            <span className="bg-[#FFD400] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[#272930] border border-[#272930]/30">
-              Sale
-            </span>
-          )}
-          {item.isNew && item.status === 'Active' && (
-            <span className="bg-white px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[#272930] border border-[#272930]/30">
-              New
-            </span>
-          )}
+        <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
+          {item.status === 'Coming Soon' && <ProductBadge label="Coming Soon" variant="sale" />}
+          {item.status === 'Sold Out' && <ProductBadge label="Sold Out" variant="muted" />}
+          {hasSale && isActive && <ProductBadge label="Sale" variant="new" />}
+          {item.isNew && isActive && <ProductBadge label="New" variant="sale" />}
         </div>
 
         <button
           type="button"
           onClick={() => onRemove(item.id)}
-          aria-label="Remove from wishlist"
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center border border-[#272930]/25 bg-white/90 text-[#272930] transition hover:bg-white"
+          aria-label={`Remove ${item.name} from wishlist`}
+          className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-lift transition-colors hover:bg-danger hover:text-white"
         >
-          <Heart size={15} strokeWidth={1.75} fill="#FFD400" />
+          <X size={17} aria-hidden="true" />
         </button>
+      </div>
 
-        <div className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+      <div className="mt-3 flex flex-1 flex-col px-0.5">
+        {item.brand ? <p className="truncate text-xs font-medium text-ink/50">{item.brand}</p> : null}
+        <h3 className="mt-0.5 line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">
+          {isActive ? (
+            <Link href={`/products/${item.slug}`} className="hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4">
+              {item.name}
+            </Link>
+          ) : (
+            item.name
+          )}
+        </h3>
+        <div className="mt-auto flex items-baseline gap-2 pt-2">
+          <span className="price font-display text-[17px] font-bold">{formatPrice(hasSale ? item.salePrice : item.price)}</span>
+          {hasSale ? <span className="price text-[13px] text-ink/45 line-through">{formatPrice(item.price)}</span> : null}
+        </div>
+        <button
+          type="button"
+          onClick={handleMoveToCart}
+          disabled={!isActive || moving}
+          aria-busy={moving || undefined}
+          className="btn btn-outline btn-sm btn-block mt-3"
+        >
           {item.status === 'Coming Soon' ? (
-            <button
-              type="button"
-              disabled
-              className="flex w-full items-center justify-center gap-2 bg-[#272930]/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed"
-            >
-              Coming Soon
-            </button>
+            'Coming Soon'
           ) : item.status === 'Sold Out' ? (
-            <button
-              type="button"
-              disabled
-              className="flex w-full items-center justify-center gap-2 bg-[#272930]/70 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white cursor-not-allowed"
-            >
-              Sold Out
-            </button>
+            'Sold Out'
           ) : (
-            <button
-              type="button"
-              onClick={handleMoveToCart}
-              className="flex w-full items-center justify-center gap-2 bg-[#272930] py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-[#272930]"
-            >
-              <ShoppingBag size={13} strokeWidth={1.75} />
-              Move to Bag
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-col gap-1.5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-black/50">
-          {item.brand}
-        </p>
-        {item.status === 'Active' ? (
-          <Link
-            href={`/products/${item.slug}`}
-            className="font-['Archivo'] font-bold text-base text-black transition hover:text-[#B58900]"
-          >
-            {item.name}
-          </Link>
-        ) : (
-          <span className="font-['Archivo'] font-bold text-base text-black cursor-not-allowed">
-            {item.name}
-          </span>
-        )}
-
-        <div className="flex items-center gap-2 text-sm font-mono">
-          {hasSale ? (
             <>
-              <span className="text-black/40 line-through">
-                ৳{item.price.toLocaleString()}
-              </span>
-              <span className="font-bold text-black">৳{item.salePrice.toLocaleString()}</span>
+              <ShoppingBag size={15} aria-hidden="true" /> {moving ? 'Moving…' : 'Move to Bag'}
             </>
-          ) : (
-            <span className="font-bold text-black">৳{item.price.toLocaleString()}</span>
           )}
-        </div>
+        </button>
       </div>
-    </div>
+    </article>
   );
 }

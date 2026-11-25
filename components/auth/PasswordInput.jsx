@@ -1,38 +1,46 @@
-import { forwardRef, useState } from 'react';
+// components/auth/PasswordInput.jsx
+import { forwardRef, useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
-const PasswordInput = forwardRef(function PasswordInput(
-  { label, placeholder, error, className = '', ...props },
-  ref
-) {
+const PasswordInput = forwardRef(function PasswordInput({ label, placeholder, error, className = '', id, ...props }, ref) {
   const [visible, setVisible] = useState(false);
+  const autoId = useId();
+  const inputId = id || autoId;
+  const errorId = `${inputId}-error`;
 
   return (
     <div className="w-full">
       {label && (
-        <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-[#272930]/70">
+        <label htmlFor={inputId} className="field-label">
           {label}
         </label>
       )}
-
       <div className="relative">
         <input
           ref={ref}
+          id={inputId}
           type={visible ? 'text' : 'password'}
           placeholder={placeholder}
-          className={`w-full border ${error ? 'border-[#B3261E]' : 'border-[#272930]/30 focus:border-[#272930]/70'} bg-transparent px-4 py-3 pr-11 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none transition-colors ${className}`}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={`field pr-12 ${className}`}
           {...props}
         />
         <button
           type="button"
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-[#272930]/60 hover:text-[#272930]"
+          aria-pressed={visible}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink/55 hover:text-ink"
         >
-          {visible ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
+          {visible ? <EyeOff size={17} strokeWidth={1.75} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.75} aria-hidden="true" />}
         </button>
       </div>
-      {error && <p className="mt-1.5 text-[11px] text-[#B3261E]">{error}</p>}
+      {error && (
+        <p id={errorId} className="field-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 });

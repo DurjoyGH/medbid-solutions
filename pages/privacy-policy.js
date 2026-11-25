@@ -1,6 +1,7 @@
 import Head from 'next/head';
-import { Check } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
+import ContentHero from '@/components/content/ContentHero';
+import PolicySections from '@/components/content/PolicySections';
 
 const sections = [
   {
@@ -70,47 +71,8 @@ export default function PrivacyPolicyPage() {
       </Head>
 
       <Layout>
-        {/* ── Page title ── */}
-        <div className="bg-white px-6 pt-32 pb-10 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#B58900]">Legal</span>
-            <h1 className="mt-3 font-['Archivo'] font-extrabold uppercase text-4xl text-black md:text-5xl">
-              Privacy Policy
-            </h1>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-black/40">Last Updated: August 2026</p>
-          </div>
-        </div>
-
-        {/* ── Intro notice ── */}
-        <div className="border-b border-[#272930]/20 bg-[#FFD400] px-6 py-5 lg:px-10">
-          <p className="mx-auto max-w-3xl text-sm leading-relaxed text-black/75">
-            This Privacy Policy explains what personal information MedBid Solutions collects when you use our platform, how we use it, and the choices you have. By using MedBid Solutions, you agree to the collection and use of information in accordance with this policy.
-          </p>
-        </div>
-
-        {/* ── Sections ── */}
-        <div className="bg-white px-6 py-16 lg:px-10 border-b border-[#272930]/20">
-          <div className="mx-auto max-w-3xl space-y-12">
-            {sections.map((section) => (
-              <div key={section.title}>
-                <h2 className="mb-5 border-b border-[#272930]/20 pb-3 font-['Archivo'] font-extrabold uppercase text-lg text-black">
-                  {section.title}
-                </h2>
-                <div className="space-y-4">
-                  {section.items.map((item) => (
-                    <div key={item.heading} className="flex gap-3">
-                      <Check size={20} strokeWidth={2.5} className="flex-shrink-0 text-[#FFD400] self-start mt-[2px]" />
-                      <div>
-                        <p className="font-['Archivo'] font-bold text-sm text-black">{item.heading}</p>
-                        <p className="mt-0.5 text-sm leading-relaxed text-black/65">{item.text}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <ContentHero label="Privacy Policy" title="Privacy Policy" updated="August 2026" intro={`This Privacy Policy explains what personal information MedBid Solutions collects when you use our platform, how we use it, and the choices you have. By using MedBid Solutions, you agree to the collection and use of information in accordance with this policy.`} />
+        <PolicySections sections={sections} />
       </Layout>
     </>
   );

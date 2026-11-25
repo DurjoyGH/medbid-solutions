@@ -1,13 +1,16 @@
 import Head from 'next/head';
 import { useState, useEffect } from 'react';
-import { Search, Copy, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Copy, ChevronLeft, ChevronRight, Package } from 'lucide-react';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import AccountLayout from '@/components/account/AccountLayout';
 import OrderTrackingTimeline from '@/components/account/OrderTrackingTimeline';
-import { STATUS_STYLES } from '@/data/account/accountData';
+import StatusPill from '@/components/ui/StatusPill';
+import EmptyState from '@/components/ui/EmptyState';
+import AccountPageHeader from '@/components/account/AccountPageHeader';
+import { TableSkeleton } from '@/components/ui/Skeleton';
+import { formatDate, formatPrice } from '@/utils/format';
 import { toast } from 'sonner';
-import LoadingState from '@/components/ui/LoadingState';
 
 export default function TrackOrderPage() {
   const { data: session, status } = useSession();
@@ -33,12 +36,15 @@ export default function TrackOrderPage() {
     }
   }, [session, status]);
 
-  const handleTrack = async () => {
+  // Accepts an explicit id so clicking an order row tracks that order
+  // immediately (state from setOrderId isn't available until next render).
+  const handleTrack = async (explicitId) => {
+    const query = (typeof explicitId === 'string' ? explicitId : orderId).trim();
     setError('');
     setTracked(null);
-    if (!orderId.trim()) return;
+    if (!query) return;
 
-    const foundLocal = orders.find((o) => o.orderId.toLowerCase() === orderId.trim().toLowerCase());
+    const foundLocal = orders.find((o) => o.orderId.toLowerCase() === query.toLowerCase());
     if (foundLocal) {
       setTracked(foundLocal);
       return;
@@ -46,7 +52,7 @@ export default function TrackOrderPage() {
 
     setIsSearching(true);
     try {
-      const res = await axios.get(`/api/orders/${orderId.trim()}`);
+      const res = await axios.get(`/api/orders/${query}`);
       if (res.data) {
         setTracked(res.data);
       } else {
@@ -71,131 +77,126 @@ export default function TrackOrderPage() {
 
   return (
     <>
-    <Head>
-      <meta name="robots" content="noindex, nofollow" />
-    </Head>
-    <AccountLayout>
-      <div className="space-y-8">
-        <div className="border-b border-[#272930]/20 pb-5">
-          <h1 className="font-['Archivo'] font-extrabold uppercase text-2xl text-black md:text-3xl">Track Order</h1>
-          <p className="mt-1 text-sm text-black/60">Enter your order ID to track your shipment.</p>
-        </div>
+      <Head>
+        <title>Track Order | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <AccountLayout>
+        <AccountPageHeader title="Track Order" description="Enter your order ID to track your shipment." />
 
-        <div className="flex flex-col sm:flex-row gap-3">
+        <form
+          className="card flex flex-col gap-3 p-4 sm:flex-row sm:p-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleTrack();
+          }}
+        >
+          <label htmlFor="track-order-id" className="sr-only">
+            Order ID
+          </label>
           <input
+            id="track-order-id"
             type="text"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleTrack()}
             placeholder="e.g. ORD-2026-0041"
-            className="flex-1 w-full border border-[#272930]/30 focus:border-[#272930]/70 bg-transparent px-4 py-3 text-sm text-[#272930] placeholder:text-[#272930]/40 focus:outline-none font-mono transition-colors"
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={error ? 'track-error' : undefined}
+            className="field flex-1 font-mono"
           />
-          <button
-            type="button"
-            onClick={handleTrack}
-            disabled={isSearching || isLoading}
-            className="flex w-full sm:w-auto flex-shrink-0 items-center justify-center gap-2 bg-black px-6 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#FFD400] hover:text-black disabled:opacity-50"
-          >
-            <Search size={14} strokeWidth={1.75} />
-            {isSearching ? 'Tracking...' : 'Track'}
+          <button type="submit" disabled={isSearching || isLoading} aria-busy={isSearching || undefined} className="btn btn-primary">
+            <Search size={16} aria-hidden="true" />
+            {isSearching ? 'Tracking…' : 'Track'}
           </button>
-        </div>
+        </form>
+        {error && (
+          <p id="track-error" role="alert" className="field-error">
+            {error}
+          </p>
+        )}
 
-        {error && <p className="text-[11px] text-[#B3261E]">{error}</p>}
+        {tracked && (
+          <div className="mt-6">
+            <OrderTrackingTimeline order={tracked} />
+          </div>
+        )}
 
-        <div className="mb-8">
-          <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.18em] text-black/60">All Orders</p>
+        <section aria-labelledby="all-orders-heading" className="mt-8">
+          <h2 id="all-orders-heading" className="mb-4 font-display text-lg font-extrabold tracking-tight">
+            All Orders
+          </h2>
           {isLoading ? (
-            <LoadingState text="Loading orders…" className="py-12" />
+            <TableSkeleton rows={4} columns={5} />
           ) : orders.length > 0 ? (
-            <div className="overflow-x-auto border border-[#272930]/20">
-              <table className="w-full text-left text-sm text-black">
-                <thead className="bg-black text-white text-[10px] font-bold uppercase tracking-[0.1em]">
-                  <tr>
-                    <th className="px-4 py-3 min-w-[130px]">Order ID</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Type</th>
-                    <th className="px-4 py-3">Items</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-black/10 font-mono">
-                  {paginatedOrders.map((o) => (
-                    <tr key={o._id} className="transition hover:bg-black/2">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => { setOrderId(o.orderId); handleTrack(); }}
-                            className="text-black hover:underline"
-                          >
-                            {o.orderId}
-                          </button>
-                          <button
-                            onClick={() => handleCopy(o.orderId)}
-                            className="text-black/40 hover:text-black transition"
-                            title="Copy Order ID"
-                          >
-                            <Copy size={14} />
-                          </button>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-black/60 whitespace-nowrap">
-                        {new Date(o.createdAt).toLocaleDateString()}
-                      </td>
-                      <td className="px-4 py-3 text-[12px] text-black/60">
-                        {Array.from(new Set(o.items.map(i => i.product?.type).filter(Boolean))).join(", ") || "-"}
-                      </td>
-                      <td className="px-4 py-3 text-[12px] text-black/60">
-                        {o.items.reduce((acc, item) => acc + (item.quantity || 1), 0)}
-                      </td>
-                      <td className="px-4 py-3 font-sans">
-                        <span className={`px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] whitespace-nowrap ${STATUS_STYLES[o.status] || STATUS_STYLES['Processing']}`}>
-                          {o.status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 font-bold text-right">
-                        ৳{o.total?.toLocaleString()}
-                      </td>
+            <div className="card overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] text-left text-sm">
+                  <thead className="bg-mist text-xs font-semibold text-ink/60">
+                    <tr>
+                      <th scope="col" className="px-4 py-3">Order ID</th>
+                      <th scope="col" className="px-4 py-3">Date</th>
+                      <th scope="col" className="px-4 py-3">Type</th>
+                      <th scope="col" className="px-4 py-3">Items</th>
+                      <th scope="col" className="px-4 py-3">Status</th>
+                      <th scope="col" className="px-4 py-3 text-right">Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-ink/10">
+                    {paginatedOrders.map((o) => (
+                      <tr key={o._id} className="transition-colors hover:bg-mist/60">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOrderId(o.orderId);
+                                handleTrack(o.orderId);
+                              }}
+                              className="rounded font-mono font-semibold text-ink underline decoration-ink/20 underline-offset-4 hover:decoration-signal hover:decoration-2"
+                            >
+                              {o.orderId}
+                            </button>
+                            <button type="button" onClick={() => handleCopy(o.orderId)} aria-label={`Copy order ID ${o.orderId}`} className="flex h-8 w-8 items-center justify-center rounded-md text-ink/40 hover:bg-mist hover:text-ink">
+                              <Copy size={14} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-ink/60">{formatDate(o.createdAt)}</td>
+                        <td className="px-4 py-3 text-ink/60">{Array.from(new Set(o.items.map((i) => i.product?.type).filter(Boolean))).join(', ') || '—'}</td>
+                        <td className="tabular px-4 py-3 text-ink/60">{o.items.reduce((acc, item) => acc + (item.quantity || 1), 0)}</td>
+                        <td className="px-4 py-3">
+                          <StatusPill status={o.status} />
+                        </td>
+                        <td className="price px-4 py-3 text-right font-semibold">{formatPrice(o.total)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
               {totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-[#272930]/20 px-4 py-3 bg-black/2">
-                  <span className="text-[11px] text-black/60">
+                <div className="flex items-center justify-between border-t border-ink/10 bg-mist/50 px-4 py-2.5">
+                  <span className="tabular text-xs text-ink/60">
                     Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, orders.length)} of {orders.length}
                   </span>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
-                      className="p-1 text-black/50 hover:text-black disabled:opacity-30 transition"
-                    >
-                      <ChevronLeft size={16} />
+                  <div className="flex gap-1">
+                    <button type="button" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} aria-label="Previous page" className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-white disabled:opacity-30">
+                      <ChevronLeft size={16} aria-hidden="true" />
                     </button>
-                    <button
-                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                      disabled={currentPage === totalPages}
-                      className="p-1 text-black/50 hover:text-black disabled:opacity-30 transition"
-                    >
-                      <ChevronRight size={16} />
+                    <button type="button" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} aria-label="Next page" className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-white disabled:opacity-30">
+                      <ChevronRight size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <div className="border-2 border-dashed border-[#272930]/20 p-8 text-center">
-              <p className="text-sm text-black/60">You have no orders yet.</p>
-            </div>
+            <EmptyState icon={Package} title="You have no orders yet." action={{ label: 'Shop Now', href: '/shop' }} />
           )}
-        </div>
-
-        {tracked && <OrderTrackingTimeline order={tracked} />}
-      </div>
-    </AccountLayout>
+        </section>
+      </AccountLayout>
     </>
   );
 }

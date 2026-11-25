@@ -7,6 +7,7 @@ import useConfirm from '@/hooks/useConfirm';
 import {
   AdminPageHeader, AdminCard, AdminBtn, AdminSearch, StatusBadge, SectionTitle,
   AdminField, AdminInput, AdminTextarea, EmptyState, AdminLoading,
+  AdminSelect,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
@@ -163,15 +164,15 @@ export default function CategoriesPage() {
         {filtered.length === 0 ? (
           <EmptyState message="No categories found." />
         ) : (
-          <div className="border border-[#272930]/20">
-            <div className="grid grid-cols-[32px_28px_2fr_1.2fr_1fr_100px_110px] items-center gap-2 bg-black px-4 py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-white">
+          <div className="border border-ink/20">
+            <div className="grid grid-cols-[32px_28px_2fr_1.2fr_1fr_100px_110px] items-center gap-2 bg-ink px-4 py-3 text-xs font-semibold text-white">
               <span /><span /><span>Name</span><span>Slug</span><span>Products</span><span>Status</span><span className="text-right">Actions</span>
             </div>
 
             {filtered.map((cat) => {
               const isExpanded = expanded[cat._id];
               return (
-                <div key={cat._id} className="border-t border-[#272930]/20/10">
+                <div key={cat._id} className="border-t border-ink/10">
                   <div
                     draggable={!search}
                     onDragStart={() => setDraggedId(cat._id)}
@@ -195,12 +196,12 @@ export default function CategoriesPage() {
                     <div className="flex items-center justify-end gap-3">
                       <button onClick={() => openNewSubcategory(cat._id)} className="text-black/40 hover:text-black" title="Add subcategory"><Plus size={14} strokeWidth={1.75} /></button>
                       <button onClick={() => openEditCategory(cat)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
-                      <button onClick={() => handleDeleteCategory(cat)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={13} strokeWidth={1.75} /></button>
+                      <button onClick={() => handleDeleteCategory(cat)} className="text-black/40 hover:text-danger"><Trash2 size={13} strokeWidth={1.75} /></button>
                     </div>
                   </div>
 
                   {isExpanded && (
-                    <div className="bg-[#F5F5F5] pb-2 pl-16 pr-4">
+                    <div className="bg-mist pb-2 pl-16 pr-4">
                       {cat.subcategories.length === 0 ? (
                         <p className="py-3 text-[11px] text-black/40">No subcategories yet.</p>
                       ) : (
@@ -212,7 +213,7 @@ export default function CategoriesPage() {
                               <button onClick={() => moveSubcategory(cat._id, sub._id, 'up')} disabled={i === 0} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowUp size={13} /></button>
                               <button onClick={() => moveSubcategory(cat._id, sub._id, 'down')} disabled={i === cat.subcategories.length - 1} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowDown size={13} /></button>
                               <button onClick={() => openEditSubcategory(cat._id, sub)} className="text-black/40 hover:text-black"><Pencil size={12} strokeWidth={1.75} /></button>
-                              <button onClick={() => handleDeleteSubcategory(cat._id, sub)} className="text-black/40 hover:text-[#B3261E]"><Trash2 size={12} strokeWidth={1.75} /></button>
+                              <button onClick={() => handleDeleteSubcategory(cat._id, sub)} className="text-black/40 hover:text-danger"><Trash2 size={12} strokeWidth={1.75} /></button>
                             </div>
                           </div>
                         ))
@@ -227,10 +228,10 @@ export default function CategoriesPage() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white border border-[#272930]/20">
-            <div className="flex items-center justify-between border-b border-[#272930]/20 px-6 py-4">
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-black">
+        <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-center justify-center bg-ink/55 p-4">
+          <div className="w-full max-w-md bg-white overflow-hidden rounded-2xl shadow-pop">
+            <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
+              <h3 className="text-[13px] font-semibold text-black">
                 {formMode === 'category' ? (editingCategoryId ? 'Edit Category' : 'New Category') : (editingSubId ? 'Edit Subcategory' : 'New Subcategory')}
               </h3>
               <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
@@ -245,14 +246,14 @@ export default function CategoriesPage() {
                     <AdminTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
                   </AdminField>
                   <AdminField label="Status">
-                    <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full border border-[#272930]/20 bg-white px-3 py-2.5 text-[13px] focus:outline-none">
+                    <AdminSelect value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full">
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
-                    </select>
+                    </AdminSelect>
                   </AdminField>
                 </>
               )}
-              <div className="flex justify-end gap-3 border-t border-[#272930]/20/10 pt-4">
+              <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
                 <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
                 <AdminBtn onClick={handleSave}>{editingCategoryId || editingSubId ? 'Save Changes' : 'Create'}</AdminBtn>
               </div>

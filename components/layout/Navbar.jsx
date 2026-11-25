@@ -166,7 +166,7 @@ export default function Navbar() {
             <IconButton icon={Menu} label="Open menu" onClick={toggleMobileMenu} size={22} />
           </div>
 
-          <Logo priority className="shrink-0" imgClassName="!h-7 sm:!h-8" />
+          <Logo priority className="shrink-0" imgClassName="!h-8 sm:!h-10" />
 
           <nav aria-label="Main" className="ml-10 hidden items-center gap-7 xl:flex">
             {dynamicNavLinks.map((link) => {

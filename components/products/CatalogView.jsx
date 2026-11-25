@@ -119,7 +119,7 @@ export default function CatalogView({
 
       <div className="flex gap-10 xl:gap-12">
         <aside aria-label="Product filters" className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain pb-6 pr-2" data-lenis-prevent="true">
+          <div className="pb-6">
             <FilterSidebar {...sidebarProps} />
           </div>
         </aside>

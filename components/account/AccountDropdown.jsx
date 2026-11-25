@@ -76,9 +76,9 @@ export default function AccountDropdown() {
       <Link
         href={accountHref}
         aria-label={isSignedIn ? `Account, signed in as ${firstName}` : 'Account'}
-        className="flex h-11 items-center gap-2 rounded-full px-2.5 text-sm font-medium text-ink transition-colors hover:bg-ink/[0.06] lg:px-3"
+        className="flex h-10 w-10 items-center justify-center gap-2 rounded-full bg-white text-sm font-medium text-ink shadow-lift ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-white sm:h-11 sm:w-11 lg:w-auto lg:px-4"
       >
-        <User size={20} strokeWidth={1.75} aria-hidden="true" />
+        <User size={19} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
         <span className="hidden max-w-[7rem] truncate lg:inline">{isSignedIn ? firstName || 'Account' : 'Account'}</span>
       </Link>
 

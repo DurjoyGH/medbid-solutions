@@ -1,5 +1,5 @@
 // components/layout/Navbar.jsx
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Search, Heart, ShoppingBag, Menu, X, ChevronDown } from 'lucide-react';
@@ -122,6 +122,16 @@ export default function Navbar() {
   const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu, navData } = useNavbar();
   const [openMenu, setOpenMenu] = useState(null);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  // Transparent at the top so the header sits on the page/hero background;
+  // solid once the page scrolls. Only re-renders when the threshold flips.
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   const mobileInputRef = useRef(null);
 
   const dynamicNavLinks = useMemo(() => buildNavLinks(navData), [navData]);
@@ -145,7 +155,12 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-ink/10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85" onMouseLeave={() => setOpenMenu(null)}>
+      <header
+        className={`sticky top-0 z-50 transition-[background-color,box-shadow] duration-200 ${
+          scrolled || openMenu ? 'bg-white/90 shadow-[0_10px_30px_-18px_rgb(39_41_48/0.35)] backdrop-blur-md' : 'bg-transparent'
+        }`}
+        onMouseLeave={() => setOpenMenu(null)}
+      >
         <div className="container-page flex h-16 items-center gap-2 sm:gap-4">
           <div className="-ml-2.5 flex items-center xl:hidden">
             <IconButton icon={Menu} label="Open menu" onClick={toggleMobileMenu} size={22} />
@@ -153,7 +168,7 @@ export default function Navbar() {
 
           <Logo priority className="shrink-0" imgClassName="!h-7 sm:!h-8" />
 
-          <nav aria-label="Main" className="ml-6 hidden items-center gap-1 xl:flex">
+          <nav aria-label="Main" className="ml-10 hidden items-center gap-7 xl:flex">
             {dynamicNavLinks.map((link) => {
               const active = isLinkActive(router, link.href);
               return (
@@ -168,7 +183,7 @@ export default function Navbar() {
                     aria-current={active ? 'page' : undefined}
                     aria-haspopup={link.megaMenu ? 'true' : undefined}
                     aria-expanded={link.megaMenu ? openMenu === link.label : undefined}
-                    className={`relative flex h-16 items-center gap-1 px-3 text-[15px] font-medium transition-colors ${active ? 'text-ink' : 'text-ink/70 hover:text-ink'}`}
+                    className={`relative flex h-16 items-center gap-1 whitespace-nowrap text-[15px] transition-colors ${active ? 'font-semibold text-ink' : 'text-ink/65 hover:text-ink'}`}
                     onKeyDown={(e) => e.key === 'Escape' && setOpenMenu(null)}
                   >
                     {link.label}
@@ -177,7 +192,7 @@ export default function Navbar() {
                     ) : null}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-signal transition-transform duration-200 origin-left ${
+                      className={`absolute inset-x-0 bottom-[13px] h-[3px] origin-left rounded-full bg-signal transition-transform duration-200 ${
                         active || openMenu === link.label ? 'scale-x-100' : 'scale-x-0'
                       }`}
                     />
@@ -187,7 +202,7 @@ export default function Navbar() {
             })}
           </nav>
 
-          <form role="search" onSubmit={submitSearch} className="ml-auto hidden w-full max-w-md md:block xl:ml-6 xl:max-w-none xl:flex-1">
+          <form role="search" onSubmit={submitSearch} className="ml-auto hidden w-full max-w-md md:block xl:ml-10 xl:max-w-none xl:flex-1">
             <label htmlFor="site-search" className="sr-only">
               Search products
             </label>
@@ -202,7 +217,7 @@ export default function Navbar() {
                 placeholder="Search products, brands…"
                 autoComplete="off"
                 enterKeyHint="search"
-                className="h-11 w-full rounded-full !border !border-ink/10 bg-mist pl-10 pr-24 text-sm text-ink placeholder:text-ink/45 transition-[background-color,border-color,box-shadow] focus:!border-ink/40 focus:bg-white"
+                className="h-11 w-full rounded-full !border !border-ink/10 bg-white pl-10 pr-24 shadow-lift text-sm text-ink placeholder:text-ink/45 transition-[background-color,border-color,box-shadow] focus:!border-ink/40 focus:bg-white"
               />
               <button type="submit" className="btn btn-primary btn-sm absolute right-1 top-1/2 h-9 -translate-y-1/2 rounded-full px-4">
                 Search
@@ -210,17 +225,15 @@ export default function Navbar() {
             </div>
           </form>
 
-          <div className="ml-auto flex items-center md:ml-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-4">
             <div className="md:hidden">
-              <IconButton icon={Search} label="Search" onClick={openMobileSearch} />
+              <IconButton variant="round" icon={Search} label="Search" onClick={openMobileSearch} />
             </div>
             <AccountDropdown />
             <div className="hidden sm:block">
-              <IconButton icon={Heart} label="Wishlist" href="/wishlist" badge={wishlistCount} />
+              <IconButton variant="round" icon={Heart} label="Wishlist" href="/wishlist" badge={wishlistCount} />
             </div>
-            <div className="-mr-2.5 sm:mr-0">
-              <IconButton icon={ShoppingBag} label="Bag" href="/bag" badge={cartCount} />
-            </div>
+            <IconButton variant="round" icon={ShoppingBag} label="Bag" href="/bag" badge={cartCount} />
           </div>
         </div>
 

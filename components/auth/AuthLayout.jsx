@@ -31,7 +31,7 @@ export default function AuthLayout({ children }) {
               <p className="heading-display mt-10 text-[34px] text-white lg:text-[40px]">Online Shopping in Bangladesh, All in One Place</p>
               <p className="mt-4 text-[15px] text-white/65">Buy everything — pay Cash on Delivery</p>
 
-              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+              <ul className="mt-8 space-y-3">
                 {TRUST_PILLS.map(({ label, sub }) => (
                   <li key={label} className="flex items-center gap-2 text-sm">
                     <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />

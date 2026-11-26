@@ -14,7 +14,7 @@ function Badge({ value, round }) {
 export default function IconButton({ icon: Icon, label, href, onClick, onMouseDown, size = 20, className = '', target, rel, badge, variant = 'ghost' }) {
   const round = variant === 'round';
   const look = round
-    ? 'h-10 w-10 bg-white shadow-lift ring-1 ring-ink/10 hover:bg-ink hover:text-white sm:h-11 sm:w-11'
+    ? 'h-10 w-10 bg-white shadow-lift ring-1 ring-ink/10 hover:bg-ink hover:text-white max-[399px]:h-9 max-[399px]:w-9 sm:h-11 sm:w-11'
     : 'h-11 w-11 hover:bg-ink/[0.06]';
   const cls = `relative inline-flex shrink-0 items-center justify-center rounded-full text-ink transition-colors ${look} ${className}`;
   const srLabel = badge > 0 ? `${label} (${badge})` : label;

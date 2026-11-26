@@ -52,7 +52,7 @@ export default function ReturnsPage() {
         <HighlightStrip items={highlights} />
 
         <div className="container-page py-14 sm:py-20">
-          <div className="mx-auto max-w-4xl space-y-16">
+          <div className="space-y-16">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <section aria-labelledby="eligible-h" className="card p-6">
                 <h2 id="eligible-h" className="mb-4 flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">

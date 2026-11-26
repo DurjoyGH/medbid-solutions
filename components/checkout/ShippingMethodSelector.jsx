@@ -1,11 +1,11 @@
 import OptionCard from './OptionCard';
 // components/checkout/ShippingMethodSelector.jsx
-import { Truck, PackageCheck, Bike } from 'lucide-react';
+import { Truck } from 'lucide-react'; // PackageCheck, Bike
 
 // NOTE (FR-017): Pathao is the only courier with a working rate/cascade API
-// today (see /api/delivery/*). Steadfast and Own-Fleet are shown to reflect
-// the required delivery-method choice, but are intentionally disabled —
-// wiring a second courier or own-fleet coverage-area logic is Step 3 work.
+// today (see /api/delivery/*). Steadfast and Own-Fleet are commented out
+// below until they work (wiring a second courier or own-fleet coverage-area
+// logic is Step 3 work).
 // The architecture already supports adding a new provider through
 // configuration alone once its API is wired up.
 const SHIPPING_METHODS = [
@@ -16,20 +16,21 @@ const SHIPPING_METHODS = [
     icon: Truck,
     available: true,
   },
-  {
-    id: 'steadfast',
-    label: 'Courier Delivery (Steadfast)',
-    description: 'Alternate courier partner — coming soon.',
-    icon: PackageCheck,
-    available: false,
-  },
-  {
-    id: 'own-fleet',
-    label: 'Own-Fleet Delivery',
-    description: 'Same-day delivery inside Dhaka — coming soon.',
-    icon: Bike,
-    available: false,
-  },
+  // Hidden for now — restore these (and the PackageCheck, Bike icon imports) when ready.
+  // {
+  //   id: 'steadfast',
+  //   label: 'Courier Delivery (Steadfast)',
+  //   description: 'Alternate courier partner — coming soon.',
+  //   icon: PackageCheck,
+  //   available: false,
+  // },
+  // {
+  //   id: 'own-fleet',
+  //   label: 'Own-Fleet Delivery',
+  //   description: 'Same-day delivery inside Dhaka — coming soon.',
+  //   icon: Bike,
+  //   available: false,
+  // },
 ];
 
 export default function ShippingMethodSelector({ value, onChange }) {

@@ -23,7 +23,7 @@ export default function PolicySections({ sections, itemsKey = 'items', bodyKey =
           </div>
         </nav>
 
-        <div className="max-w-3xl space-y-12">
+        <div className="space-y-12">
           {sections.map((section) => (
             <section key={section.title} id={slug(section.title)} aria-labelledby={`${slug(section.title)}-h`}>
               <h2 id={`${slug(section.title)}-h`} className="border-b border-ink/10 pb-3 font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">

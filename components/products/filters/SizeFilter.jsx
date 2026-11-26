@@ -1,28 +1,12 @@
 // components/products/filters/SizeFilter.jsx
-import { useMemo } from 'react';
-
 const SIZE_ORDER = ['xs', 'extra-small', 'small', 's', 'medium', 'm', 'large', 'l', 'extra-large', 'xl', 'xxl', '2xl'];
-const DEFAULT_SIZES = ['Small', 'Medium', 'Large', 'Extra Large'];
+const rank = (size) => {
+  const i = SIZE_ORDER.indexOf(size.toLowerCase());
+  return i === -1 ? SIZE_ORDER.length : i;
+};
 
-export default function SizeFilter({ selectedSizes, onToggleSize, products }) {
-  const sizes = useMemo(() => {
-    if (!products || products.length === 0) return DEFAULT_SIZES;
-    const seen = new Map();
-    products.forEach((p) => {
-      (p.sizes ?? []).forEach((item) => {
-        const s = typeof item === 'string' ? item : item.size;
-        if (s && !seen.has(s.toLowerCase())) seen.set(s.toLowerCase(), s);
-      });
-    });
-    return Array.from(seen.values()).sort((a, b) => {
-      const ai = SIZE_ORDER.indexOf(a.toLowerCase());
-      const bi = SIZE_ORDER.indexOf(b.toLowerCase());
-      if (ai === -1 && bi === -1) return a.localeCompare(b);
-      if (ai === -1) return 1;
-      if (bi === -1) return -1;
-      return ai - bi;
-    });
-  }, [products]);
+export default function SizeFilter({ sizes: available, selectedSizes, onToggleSize }) {
+  const sizes = [...available].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 
   return (
     <div className="flex flex-wrap gap-2">

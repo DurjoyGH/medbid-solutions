@@ -23,7 +23,7 @@ export const footerColumns = [
     links: [
       { label: 'FAQs', href: '/faqs' },
       { label: 'Track Your Order', href: '/track-order' },
-      { label: 'Size Guide', href: '/size-guide' },
+      // { label: 'Size Guide', href: '/size-guide' }, // hidden for now
       { label: 'Shipping & Delivery', href: '/shipping' },
       { label: 'Returns & Exchanges', href: '/returns' },
     ],

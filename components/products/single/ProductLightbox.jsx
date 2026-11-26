@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
+import { createPortal } from 'react-dom';
 import { X, ZoomIn, ZoomOut, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -97,7 +98,9 @@ export default function ProductLightbox({
     };
   }, [isOpen, onClose, onNext, onPrev, isZoomed]);
 
-  return (
+  // Portalled to <body>: the sticky gallery is its own stacking context, which
+  // would otherwise let the site header paint over the viewer.
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -109,7 +112,7 @@ export default function ProductLightbox({
           aria-modal="true"
           aria-label={`${alt} — image ${activeIndex + 1} of ${images.length}`}
           data-lenis-prevent="true"
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-ink/95 overscroll-contain"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-ink overscroll-contain"
         >
           <p className="tabular absolute left-5 top-6 z-50 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium text-white sm:left-6">
             {activeIndex + 1} / {images.length}
@@ -139,7 +142,7 @@ export default function ProductLightbox({
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onPrev(); }}
                 aria-label="Previous image"
-                className="absolute left-3 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-signal hover:text-ink sm:left-6"
+                className="absolute bottom-4 left-4 z-50 flex h-12 w-12 sm:bottom-auto sm:left-4 sm:top-1/2 sm:-translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-signal hover:text-ink"
               >
                 <ChevronLeft size={24} strokeWidth={1.75} />
               </button>
@@ -147,7 +150,7 @@ export default function ProductLightbox({
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onNext(); }}
                 aria-label="Next image"
-                className="absolute right-3 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-signal hover:text-ink sm:right-6"
+                className="absolute bottom-4 right-4 z-50 flex h-12 w-12 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-signal hover:text-ink"
               >
                 <ChevronRight size={24} strokeWidth={1.75} />
               </button>
@@ -155,7 +158,7 @@ export default function ProductLightbox({
           )}
 
           <div
-            className={`relative h-full w-full p-4 lg:p-12 ${
+            className={`relative h-full w-full ${
               isZoomed 
                 ? isDragging ? 'cursor-grabbing' : 'cursor-grab' 
                 : 'cursor-zoom-in'
@@ -173,7 +176,7 @@ export default function ProductLightbox({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.05 }}
                 transition={{ duration: 0.2 }}
-                className="absolute inset-4 lg:inset-12"
+                className="absolute inset-x-4 bottom-20 top-20 sm:inset-x-20 sm:bottom-6"
               >
                 <Image
                   src={images[activeIndex]}
@@ -192,6 +195,7 @@ export default function ProductLightbox({
           </div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

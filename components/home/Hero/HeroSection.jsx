@@ -9,16 +9,12 @@ import Image from 'next/image';
 import {
   Search,
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   Truck,
   Wallet,
   Star,
   MessageSquareText,
   BadgeCheck,
   ImageOff,
-  Pause,
-  Play,
   ShoppingCart,
   Laptop,
   House,
@@ -34,7 +30,7 @@ const FALLBACK_SLIDES = [
   { id: '3', name: 'Stainless Steel Cookware Set', price: 3850, image: null },
 ];
 
-const AUTOPLAY_MS = 4500;
+const AUTOPLAY_MS = 2000;
 
 function chipIcon(label = '') {
   const l = label.toLowerCase();
@@ -111,10 +107,9 @@ function Sparks({ className = '' }) {
 
 /* ── Product showcase ──────────────────────────────────────────────────── */
 
-function Showcase({ slides, index, setIndex, playing }) {
+function Showcase({ slides, index, setIndex, playing, setPaused }) {
   const current = slides[index];
   const href = current?.slug ? `/products/${current.slug}` : '/shop';
-  const image = current?.images?.[0];
   const price = current?.salePrice ? formatPrice(current.salePrice) : current?.price ? formatPrice(current.price) : '৳—';
 
   return (
@@ -126,26 +121,41 @@ function Showcase({ slides, index, setIndex, playing }) {
         className="pointer-events-none absolute left-1/2 top-[34%] aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-signal/80 shadow-[0_0_40px_rgb(255_212_0/0.55),inset_0_0_30px_rgb(255_212_0/0.35)] [mask-image:linear-gradient(to_bottom,black_30%,transparent_62%)]"
       />
 
-      <div className="hero-card relative z-10 w-full max-w-[300px] sm:max-w-[330px] xl:w-[min(100%,330px,calc((100svh_-_100px)_*_0.44))]">
+      {/* Autoplay holds while a mouse or keyboard user is on the card, so the product can be clicked. */}
+      <div
+        className="hero-card relative z-10 w-full max-w-[300px] -rotate-[4deg] sm:max-w-[330px] xl:w-[min(100%,330px,calc((100svh_-_100px)_*_0.44))]"
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+        onFocus={(e) => e.target.matches(':focus-visible') && setPaused(true)}
+        onBlur={() => setPaused(false)}
+      >
         <div className="rounded-[28px] bg-white p-2.5 shadow-pop ring-1 ring-ink/5" aria-live={playing ? 'off' : 'polite'}>
           <Link href={href} className="group block" tabIndex={-1} aria-hidden="true">
             <div className="relative aspect-square overflow-hidden rounded-[22px] bg-mist">
-              {image ? (
-                <Image
-                  key={current.id}
-                  src={image}
-                  alt=""
-                  fill
-                  sizes="330px"
-                  priority={index === 0}
-                  loading={index === 0 ? undefined : 'eager'}
-                  className="animate-fade-in object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center text-ink/25">
-                  <ImageOff size={40} strokeWidth={1.4} />
-                </div>
-              )}
+              {slides.map((slide, i) => {
+                // The outgoing slide leaves to the left; the rest wait on the right.
+                const position =
+                  i === index ? 'translate-x-0 opacity-100' : i === (index - 1 + slides.length) % slides.length ? '-translate-x-full opacity-0' : 'translate-x-full opacity-0';
+                return (
+                  <div key={slide.id} className={`absolute inset-0 transition-[translate,opacity] duration-500 ease-out ${position}`}>
+                    {slide.images?.[0] ? (
+                      <Image
+                        src={slide.images[0]}
+                        alt=""
+                        fill
+                        sizes="330px"
+                        priority={i === 0}
+                        loading={i === 0 ? undefined : 'eager'}
+                        className="object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-ink/25">
+                        <ImageOff size={40} strokeWidth={1.4} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </Link>
           <div className="relative -mt-7 mx-2 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-lift ring-1 ring-ink/5">
@@ -195,24 +205,6 @@ function Showcase({ slides, index, setIndex, playing }) {
   );
 }
 
-function CarouselControls({ count, go, userPaused, setUserPaused, className = '' }) {
-  if (count < 2) return null;
-  const btn = 'flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink shadow-lift ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-white';
-  return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <button type="button" onClick={() => setUserPaused((v) => !v)} aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'} className="flex h-9 w-9 items-center justify-center rounded-full text-ink/55 hover:bg-white hover:text-ink">
-        {userPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-      </button>
-      <button type="button" onClick={() => go(-1)} aria-label="Previous product" className={btn}>
-        <ChevronLeft size={20} aria-hidden="true" />
-      </button>
-      <button type="button" onClick={() => go(1)} aria-label="Next product" className={btn}>
-        <ChevronRight size={20} aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
-
 /* ── Benefit cards ─────────────────────────────────────────────────────── */
 
 function BenefitCard({ tone, icon: Icon, title, sub, art, className = '' }) {
@@ -243,13 +235,12 @@ export default function HeroSection({ data }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const heroContent = data?.hero || {};
   const heroQuickLinks = data?.heroQuickLinks || [];
-  const slides = (data?.bestSellers?.length ? data.bestSellers : FALLBACK_SLIDES).slice(0, 5);
+  const slides = (data?.topSelling?.length ? data.topSelling : FALLBACK_SLIDES).slice(0, 5);
   const [lineOne, lineTwo] = splitHeadline(heroContent.headline || 'Online Shopping in Bangladesh, All in One Place');
   const showEyebrow = heroContent.eyebrow && heroContent.eyebrow !== 'MedBid Solutions Marketplace';
 
@@ -257,15 +248,13 @@ export default function HeroSection({ data }) {
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
 
-  const playing = slides.length > 1 && !hovered && !userPaused && !reducedMotion;
+  const playing = slides.length > 1 && !paused && !reducedMotion;
 
   useEffect(() => {
     if (!playing) return undefined;
     const t = setTimeout(() => setIndex((i) => (i + 1) % slides.length), AUTOPLAY_MS);
     return () => clearTimeout(t);
   }, [index, playing, slides.length]);
-
-  const go = (dir) => setIndex((i) => (i + dir + slides.length) % slides.length);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -321,7 +310,7 @@ export default function HeroSection({ data }) {
               <label htmlFor="hero-search" className="sr-only">
                 Search products
               </label>
-              <div className="flex h-14 flex-1 items-center rounded-full bg-white pl-5 pr-1.5 shadow-lift ring-1 ring-ink/10 focus-within:ring-2 focus-within:ring-ink">
+              <div className="flex h-14 shrink-0 items-center rounded-full bg-white pl-5 shadow-lift ring-1 ring-ink/10 focus-within:ring-2 focus-within:ring-ink sm:flex-1 sm:shrink sm:pr-1.5">
                 <Search size={19} aria-hidden="true" className="shrink-0 text-ink/45" />
                 <input
                   id="hero-search"
@@ -333,7 +322,7 @@ export default function HeroSection({ data }) {
                   enterKeyHint="search"
                   className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] text-ink placeholder:text-ink/45 focus-visible:!shadow-none"
                 />
-                <button type="submit" className="btn btn-signal h-11 rounded-full px-6 text-[15px] font-bold shadow-[0_8px_18px_-8px_rgb(255_212_0/0.9)]">
+                <button type="submit" className="btn btn-signal h-full rounded-full px-7 text-[15px] font-bold shadow-[0_8px_18px_-8px_rgb(255_212_0/0.9)] sm:h-11 sm:px-6">
                   Search
                 </button>
               </div>
@@ -343,21 +332,24 @@ export default function HeroSection({ data }) {
             </form>
 
             {heroQuickLinks.length > 0 && (
-              <div className="no-scrollbar -mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:mt-[min(1.5rem,2.4vh)] xl:gap-1.5">
-                <span className="shrink-0 text-sm text-ink/60">Popular:</span>
-                {heroQuickLinks.map((link) => {
-                  const Icon = chipIcon(link.label);
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium xl:h-9 xl:gap-1.5 xl:px-3 xl:text-[13px] text-ink ring-1 ring-ink/15 transition-colors hover:bg-ink hover:text-white hover:ring-ink"
-                    >
-                      <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-                      {link.label}
-                    </Link>
-                  );
-                })}
+              // One line at every width: icons drop out when the column is narrow, and phones scroll sideways.
+              <div className="@container mt-5 lg:mt-[min(1.5rem,2.4vh)]">
+                <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:gap-1 sm:px-px @[31rem]:gap-1.5">
+                  <span className="shrink-0 text-sm text-ink/60 sm:text-[13px]">Popular:</span>
+                  {heroQuickLinks.map((link) => {
+                    const Icon = chipIcon(link.label);
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-3.5 text-sm font-medium text-ink ring-1 ring-ink/15 transition-colors hover:bg-ink hover:text-white hover:ring-ink sm:h-9 sm:gap-1.5 sm:px-2.5 sm:text-[13px] @[31rem]:px-3"
+                      >
+                        <Icon size={15} strokeWidth={1.75} aria-hidden="true" className="sm:hidden @[37rem]:block" />
+                        {link.label}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
@@ -388,17 +380,8 @@ export default function HeroSection({ data }) {
           </div>
 
           {/* middle: showcase */}
-          <section
-            aria-roledescription="carousel"
-            aria-label="Popular Products"
-            className="relative flex flex-col items-center"
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            onFocus={() => setHovered(true)}
-            onBlur={() => setHovered(false)}
-          >
-            <Showcase slides={slides} index={index} setIndex={setIndex} playing={playing} />
-            <CarouselControls className="mt-3" count={slides.length} go={go} userPaused={userPaused} setUserPaused={setUserPaused} />
+          <section aria-roledescription="carousel" aria-label="Top selling products" className="relative flex flex-col items-center">
+            <Showcase slides={slides} index={index} setIndex={setIndex} playing={playing} setPaused={setPaused} />
           </section>
 
           {/* right: benefits */}
@@ -408,7 +391,6 @@ export default function HeroSection({ data }) {
               icon={Wallet}
               title="100% Cash on Delivery"
               sub="Pay in cash when your order arrives"
-              className="xl:[transform:perspective(900px)_rotateY(-8deg)_rotateZ(1.5deg)]"
               art={<img src="/illustrations/parcel-box.svg" alt="" aria-hidden="true" width={420} height={360} className="pointer-events-none absolute -bottom-3 -right-3 w-[52%] max-w-[170px] transition-transform duration-300 group-hover:-translate-y-1" />}
             />
             <BenefitCard
@@ -416,7 +398,6 @@ export default function HeroSection({ data }) {
               icon={Truck}
               title="Nationwide Delivery"
               sub="Fast delivery across Bangladesh"
-              className="xl:-ml-6 xl:[transform:perspective(900px)_rotateY(-8deg)_rotateZ(-1deg)]"
               art={<img src="/illustrations/bangladesh-delivery-map.webp" alt="" aria-hidden="true" width={376} height={560} className="pointer-events-none absolute -bottom-1 right-3 w-[34%] max-w-[118px] drop-shadow-[0_8px_14px_rgb(39_41_48/0.18)] transition-transform duration-300 group-hover:-translate-y-1" />}
             />
           </div>

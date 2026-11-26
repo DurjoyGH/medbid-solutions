@@ -107,6 +107,11 @@
     outline: none;
   }
 
+  /* Text boxes keep a fixed size: no drag-to-resize handle. */
+  textarea {
+    resize: none;
+  }
+
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: var(--color-ink);
@@ -281,7 +286,6 @@
     min-height: 6rem;
     padding-block: 0.75rem;
     line-height: 1.5;
-    resize: vertical;
   }
   .field::placeholder {
     color: rgb(39 41 48 / 0.42);

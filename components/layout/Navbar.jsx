@@ -161,12 +161,12 @@ export default function Navbar() {
         }`}
         onMouseLeave={() => setOpenMenu(null)}
       >
-        <div className="container-page flex h-16 items-center gap-2 sm:gap-4">
+        <div className="container-page flex h-16 items-center gap-2 max-[359px]:gap-0.5 sm:gap-4">
           <div className="-ml-2.5 flex items-center xl:hidden">
             <IconButton icon={Menu} label="Open menu" onClick={toggleMobileMenu} size={22} />
           </div>
 
-          <Logo priority className="shrink-0" imgClassName="!h-8 sm:!h-10" />
+          <Logo priority className="shrink-0" imgClassName="!h-8 max-[399px]:!h-7 max-[359px]:!h-6 sm:!h-10" />
 
           <nav aria-label="Main" className="ml-10 hidden items-center gap-7 xl:flex">
             {dynamicNavLinks.map((link) => {
@@ -225,14 +225,12 @@ export default function Navbar() {
             </div>
           </form>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-4">
+          <div className="ml-auto flex items-center gap-1.5 max-[399px]:gap-1 max-[359px]:gap-0.5 sm:gap-2 md:ml-4">
             <div className="md:hidden">
               <IconButton variant="round" icon={Search} label="Search" onClick={openMobileSearch} />
             </div>
             <AccountDropdown />
-            <div className="hidden sm:block">
-              <IconButton variant="round" icon={Heart} label="Wishlist" href="/wishlist" badge={wishlistCount} />
-            </div>
+            <IconButton variant="round" icon={Heart} label="Wishlist" href="/wishlist" badge={wishlistCount} />
             <IconButton variant="round" icon={ShoppingBag} label="Bag" href="/bag" badge={cartCount} />
           </div>
         </div>

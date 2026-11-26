@@ -84,7 +84,8 @@ export default function CheckoutOrderSummary({
           </Link>
         </div>
 
-        <ul className="mt-4 max-h-72 space-y-3.5 overflow-y-auto overscroll-contain pr-1" data-lenis-prevent="true">
+        {/* Top/right padding keeps the quantity badges inside the scroll area. */}
+        <ul className="mt-2 max-h-72 space-y-3.5 overflow-y-auto overscroll-contain pr-2 pt-2" data-lenis-prevent="true">
           {items.map((item) => {
             const displayPrice = item.salePrice ?? item.price;
             return (

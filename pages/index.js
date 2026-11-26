@@ -14,7 +14,7 @@ import Category from "@/models/Category";
 import Product from "@/models/Product";
 import Brand from "@/models/Brand";
 import BlogPost from "@/models/BlogPost";
-import { attachVariantsAndStock } from "@/lib/services/productService";
+import { attachVariantsAndStock, getTopSellingProducts } from "@/lib/services/productService";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -160,7 +160,8 @@ export async function getServerSideProps() {
     .sort({ createdAt: -1 })
     .lean();
 
-  const [shapedBestSellers, shapedNewArrivals, shapedCategoryProducts] = await Promise.all([
+  const [topSelling, shapedBestSellers, shapedNewArrivals, shapedCategoryProducts] = await Promise.all([
+    getTopSellingProducts(5),
     attachVariantsAndStock(bestSellers),
     attachVariantsAndStock(newArrivals),
     attachVariantsAndStock(rawCategoryProducts),
@@ -200,6 +201,7 @@ export async function getServerSideProps() {
       subcategories,
       products: shapedCategoryProducts.map(formatProduct),
     },
+    topSelling: topSelling.map(formatProduct),
     bestSellers: shapedBestSellers.map(formatProduct),
     newArrivals: shapedNewArrivals.map(formatProduct),
     brands: brandsList.map(b => ({ id: b._id.toString(), slug: b.slug, name: b.name, logo: b.logo || '' })),

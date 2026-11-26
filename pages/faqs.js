@@ -105,7 +105,7 @@ export default function FaqsPage() {
       <Layout>
         <ContentHero label="FAQs" title="Frequently Asked Questions" intro="Answers to the questions we hear most. If you can't find what you're looking for, our support team is one message away." />
         <div className="container-page py-14 sm:py-20">
-          <div className="mx-auto max-w-3xl space-y-12">
+          <div className="space-y-12">
             {faqGroups.map((group) => (
               <section key={group.group} aria-labelledby={`faq-${group.group}`}>
                 <h2 id={`faq-${group.group}`} className="font-display text-xl font-extrabold tracking-tight text-ink">

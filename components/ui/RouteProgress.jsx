@@ -14,6 +14,7 @@ import {
   HomeSkeleton,
   ProductDetailSkeleton,
 } from './Skeleton';
+import { hasCheckoutAccess } from '@/lib/client/checkoutAccess';
 
 const SKELETON_DELAY_MS = 150;
 
@@ -23,7 +24,7 @@ function skeletonFor(url) {
   if (path.startsWith('/products/')) return ProductDetailSkeleton;
   if (path.startsWith('/shop') || path.startsWith('/search')) return CatalogSkeleton;
   if (path.startsWith('/bag') || path.startsWith('/wishlist')) return BagSkeleton;
-  if (path.startsWith('/checkout')) return CheckoutSkeleton;
+  if (path.startsWith('/checkout')) return hasCheckoutAccess() ? CheckoutSkeleton : null;
   if (path.startsWith('/account')) return AccountSkeleton;
   if (path.startsWith('/admin') || path.startsWith('/auth') || path.startsWith('/invoice')) return null;
   return ArticleSkeleton;

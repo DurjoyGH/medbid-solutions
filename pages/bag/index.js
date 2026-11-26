@@ -9,7 +9,9 @@ import EmptyState from '@/components/ui/EmptyState';
 import { ListRowsSkeleton, Skeleton, SkeletonRegion } from '@/components/ui/Skeleton';
 import BagItem from '@/components/bag/BagItem';
 import BagSummary, { bagSubtotal } from '@/components/bag/BagSummary';
+import ProductSuggestions from '@/components/products/ProductSuggestions';
 import useCart from '@/hooks/useCart';
+import { allowCheckout } from '@/lib/client/checkoutAccess';
 import { formatPrice } from '@/utils/format';
 
 const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Shop', href: '/shop' }, { label: 'My Bag' }];
@@ -80,6 +82,8 @@ export default function BagPage() {
               </div>
             </div>
           )}
+
+          <ProductSuggestions exclude={new Set(items.map((i) => String(i.productId)))} pending={showSkeleton} />
         </div>
 
         {!showSkeleton && !isEmpty ? (
@@ -89,7 +93,7 @@ export default function BagPage() {
                 <p className="text-xs text-ink/55">Total</p>
                 <p className="price font-display text-xl font-extrabold">{formatPrice(bagSubtotal(items))}</p>
               </div>
-              <Link href="/checkout" className="btn btn-primary btn-lg">
+              <Link href="/checkout" onClick={allowCheckout} className="btn btn-primary btn-lg">
                 Checkout
               </Link>
             </div>

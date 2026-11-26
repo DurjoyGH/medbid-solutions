@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/router';
 import axios from 'axios';
 import { Lock } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
@@ -15,6 +16,7 @@ import CheckoutOrderSummary from '@/components/checkout/CheckoutOrderSummary';
 import OrderConfirmation from '@/components/checkout/OrderConfirmation';
 import useCart from '@/hooks/useCart';
 import useBdLocation from '@/hooks/useBdLocation';
+import { endCheckout, hasCheckoutAccess } from '@/lib/client/checkoutAccess';
 import { BD_PHONE_PATTERN } from '@/constants/checkout';
 
 const breadcrumbItems = [
@@ -58,6 +60,8 @@ export default function CheckoutPage() {
   const isGuest = status !== 'loading' && !session;
 
   const { items, isLoading: cartLoading } = useCart();
+  const router = useRouter();
+  const [hasAccess, setHasAccess] = useState(false);
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState(INITIAL_ERRORS);
@@ -184,6 +188,17 @@ export default function CheckoutPage() {
     }
     // Keyed on the user id so a session refresh does not overwrite typed values.
   }, [session?.user?.id, status, restoreLocation]);
+
+  // Typed addresses and empty bags go to the shop instead.
+  useEffect(() => {
+    if (hasCheckoutAccess()) setHasAccess(true);
+    else router.replace('/shop');
+  }, []);
+
+  useEffect(() => {
+    if (!hasAccess || orderPlaced || isSubmitting || status === 'loading' || cartLoading) return;
+    if (items.length === 0) router.replace('/shop');
+  }, [hasAccess, orderPlaced, isSubmitting, status, cartLoading, items.length]);
 
   // The button that places the order sits far down the page.
   useEffect(() => {
@@ -333,6 +348,7 @@ export default function CheckoutPage() {
       if (!session && typeof window !== 'undefined') window.localStorage.removeItem('novamart_guest_cart');
 
       setOrderPlaced(true);
+      endCheckout();
       window.dispatchEvent(new Event('cartUpdated'));
       toast.success('Order placed successfully!');
     } catch (err) {
@@ -359,6 +375,18 @@ export default function CheckoutPage() {
           />
         </Layout>
       </>
+    );
+  }
+
+  // About to redirect: render nothing rather than a glimpse of checkout. This
+  // also keeps the pre-built HTML of /checkout empty.
+  const bagIsEmpty = status !== 'loading' && !cartLoading && items.length === 0;
+  if (!hasAccess || bagIsEmpty) {
+    return (
+      <Head>
+        <title>Checkout | MedBid Solutions</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
     );
   }
 

@@ -3,6 +3,7 @@ import dbConnect from "@/lib/mongodb";
 import Order from "@/models/Order";
 import InvoiceDocument from '@/components/account/InvoiceDocument';
 import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
+import { verifyInvoiceToken } from '@/lib/auth/invoiceToken';
 
 export default function InvoicePage({ order, generatedAt }) {
   if (!order) return <div>Order not found</div>;
@@ -23,9 +24,11 @@ export default function InvoicePage({ order, generatedAt }) {
 export async function getServerSideProps(context) {
   const { id } = context.params;
   
-  if (context.query.secret !== 'super_secret_invoice_key_123') {
+  // Only the PDF endpoint, after checking who is asking, can issue this token.
+  if (!verifyInvoiceToken(id, context.query.token)) {
     return { notFound: true };
   }
+  context.res.setHeader('Cache-Control', 'private, no-store');
 
   await dbConnect();
   const order = await Order.findOne({ orderId: id }).populate(ORDER_PRODUCT_POPULATE).lean();

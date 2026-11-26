@@ -123,7 +123,7 @@ function Showcase({ slides, index, setIndex, playing, setPaused }) {
 
       {/* Autoplay holds while a mouse or keyboard user is on the card, so the product can be clicked. */}
       <div
-        className="hero-card relative z-10 w-full max-w-[300px] -rotate-[4deg] sm:max-w-[330px] xl:w-[min(100%,330px,calc((100svh_-_100px)_*_0.44))]"
+        className="hero-card relative z-10 w-full max-w-[300px] sm:max-w-[330px] xl:w-[min(100%,330px,calc((100svh_-_108px)_*_0.44))]"
         onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
         onPointerLeave={() => setPaused(false)}
         onFocus={(e) => e.target.matches(':focus-visible') && setPaused(true)}
@@ -179,7 +179,8 @@ function Showcase({ slides, index, setIndex, playing, setPaused }) {
       </div>
 
       {/* podium */}
-      <div aria-hidden="true" className="relative z-0 -mt-12 h-[88px] w-[118%] max-w-[400px]">
+      {/* The overlap stands the card on the table top, a little forward of centre. */}
+      <div aria-hidden="true" className="relative z-0 -mt-10 h-[88px] w-[118%] max-w-[400px]">
         <div className="absolute inset-x-[2%] bottom-0 h-9 rounded-[50%] bg-white shadow-[0_12px_26px_-6px_rgb(255_212_0/0.95)] ring-2 ring-signal/70" />
         <div className="absolute inset-x-[2%] bottom-[18px] top-[26px] bg-gradient-to-b from-mist to-white" />
         <div className="absolute inset-x-0 top-0 h-[54px] rounded-[50%] bg-gradient-to-b from-white to-mist shadow-[inset_0_-6px_14px_rgb(39_41_48/0.06)] ring-1 ring-ink/5" />
@@ -270,9 +271,9 @@ export default function HeroSection({ data }) {
       {/* ── background shapes ── */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -left-24 -top-24 h-52 w-52 rounded-full bg-signal sm:-left-28 sm:-top-28 sm:h-64 sm:w-64" />
-        <svg viewBox="0 0 640 140" preserveAspectRatio="none" className="absolute bottom-0 left-0 hidden h-[min(5rem,8vh)] w-[46%] xl:block">
+        <svg viewBox="0 0 660 140" preserveAspectRatio="none" className="absolute bottom-0 left-0 hidden h-[min(5rem,8vh)] w-[46%] xl:block">
           <path d="M0 140 L0 70 C 140 20, 300 18, 440 64 C 530 94, 600 110, 640 140 Z" className="fill-ink" />
-          <path d="M0 62 C 140 12, 300 10, 440 56 C 530 86, 600 102, 640 132" className="fill-none stroke-signal" strokeWidth="5" />
+          <path d="M0 62 C 140 12, 300 10, 440 56 C 530 86, 604 104, 656 142" className="fill-none stroke-signal" strokeWidth="5" />
         </svg>
         <svg viewBox="0 0 400 220" preserveAspectRatio="none" className="absolute bottom-0 right-0 h-32 w-[42%] sm:h-40 lg:h-48 lg:w-[24%]">
           <path d="M400 0 C 360 90, 230 170, 0 220 L400 220 Z" className="fill-signal" />

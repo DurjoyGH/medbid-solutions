@@ -3,6 +3,7 @@ import dbConnect from '@/lib/mongodb';
 import Order from '@/models/Order';
 import { getAuthSession } from '@/lib/auth/rbac';
 import puppeteer from 'puppeteer';
+import { createInvoiceToken } from '@/lib/auth/invoiceToken';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
@@ -15,10 +16,9 @@ export default async function handler(req, res) {
   const order = await Order.findOne(query).lean();
   if (!order) return res.status(404).json({ error: 'Order not found.' });
 
-  const protocol = req.headers['x-forwarded-proto'] || 'http';
-  const host = req.headers.host || 'localhost:3000';
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || `${protocol}://${host}`;
-  const targetUrl = `${baseUrl}/invoice/${order.orderId}?secret=super_secret_invoice_key_123`;
+  // The server opens its own page. Never build this address from request
+  // headers: a forged Host header would point the headless browser elsewhere.
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || `http://localhost:${req.socket.localPort}`;
 
   let browser;
   try {
@@ -28,7 +28,9 @@ export default async function handler(req, res) {
     // Set viewport to a good print size
     await page.setViewport({ width: 794, height: 1123 });
     
-    await page.goto(targetUrl, { waitUntil: 'networkidle0' });
+    const targetUrl = `${baseUrl}/invoice/${order.orderId}?token=${createInvoiceToken(order.orderId)}`;
+    const response = await page.goto(targetUrl, { waitUntil: 'networkidle0' });
+    if (!response?.ok()) throw new Error(`Invoice page returned ${response?.status()}`);
     const pdfBuffer = await page.pdf({ 
       format: 'A4', 
       printBackground: true,

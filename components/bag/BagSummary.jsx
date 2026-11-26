@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { ShieldCheck, Truck, Banknote } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
+import { allowCheckout } from '@/lib/client/checkoutAccess';
 
 export function bagSubtotal(items) {
   return items.reduce((sum, item) => sum + (item.salePrice ?? item.price) * item.quantity, 0);
@@ -44,7 +45,7 @@ export default function BagSummary({ items }) {
       </dl>
 
       <div className="mt-6 flex flex-col gap-2.5">
-        <Link href="/checkout" className="btn btn-primary btn-lg btn-block">
+        <Link href="/checkout" onClick={allowCheckout} className="btn btn-primary btn-lg btn-block">
           Proceed to Checkout
         </Link>
         <Link href="/shop" className="btn btn-outline btn-block">

@@ -4,6 +4,7 @@ import { Archivo, Inter, JetBrains_Mono } from 'next/font/google';
 import { SessionProvider } from 'next-auth/react';
 import Toaster from '@/components/ui/Toaster';
 import RouteProgress from '@/components/ui/RouteProgress';
+import '@/lib/client/checkoutAccess';
 import '@/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });

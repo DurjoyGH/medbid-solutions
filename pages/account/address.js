@@ -12,6 +12,7 @@ import useBdLocation, { toGeoOptions } from '@/hooks/useBdLocation';
 import { formatAddress } from '@/utils/variant';
 import EmptyState from '@/components/ui/EmptyState';
 import AccountPageHeader from '@/components/account/AccountPageHeader';
+import Button from '@/components/ui/Button';
 import { AccountSkeletonContent } from '@/components/account/AccountSkeletons';
 import useConfirm from '@/hooks/useConfirm';
 
@@ -25,6 +26,7 @@ export default function ManageAddressPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_ADDR);
+  const [isSaving, setIsSaving] = useState(false);
   const {
     location, cities, loadingCities, citiesError, reloadCities, zones, loadingZones, areas, loadingAreas,
     selectCity, selectZone, selectArea, restore,
@@ -79,6 +81,7 @@ export default function ManageAddressPage() {
       zone: location.zoneName, zoneId: location.zoneId && String(location.zoneId),
       area: location.areaName, areaId: location.areaId && String(location.areaId),
     };
+    setIsSaving(true);
     try {
       if (editing === 'new') {
         // The first address becomes the default, which checkout prefills.
@@ -94,6 +97,8 @@ export default function ManageAddressPage() {
       setForm(EMPTY_ADDR);
     } catch (err) {
       toast.error('Failed to save address.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -178,10 +183,11 @@ export default function ManageAddressPage() {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <button type="submit" className="btn btn-primary">
-                  <Check size={15} aria-hidden="true" /> Save Address
-                </button>
-                <button type="button" onClick={handleCancel} className="btn btn-ghost">
+                <Button type="submit" loading={isSaving}>
+                  {isSaving ? null : <Check size={15} aria-hidden="true" />}
+                  {isSaving ? 'Saving…' : 'Save Address'}
+                </Button>
+                <button type="button" onClick={handleCancel} disabled={isSaving} className="btn btn-ghost">
                   Cancel
                 </button>
               </div>

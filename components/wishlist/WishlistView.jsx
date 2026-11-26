@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { Heart } from 'lucide-react';
 import WishlistCard from './WishlistCard';
 import EmptyState from '@/components/ui/EmptyState';
-import ProductGrid from '@/components/products/ProductGrid';
+import ProductSuggestions from '@/components/products/ProductSuggestions';
 import { Skeleton, SkeletonRegion } from '@/components/ui/Skeleton';
 import useWishlist from '@/hooks/useWishlist';
 
@@ -24,30 +24,6 @@ function toItem(product) {
     colors: product.colors || [],
     sizes: product.sizes || [],
   };
-}
-
-// Suggestions under the list, so the page is never mostly blank.
-function Suggestions({ exclude, columns }) {
-  const [products, setProducts] = useState([]);
-
-  useEffect(() => {
-    axios
-      .get('/api/products?sort=best-selling&limit=24')
-      .then((res) => setProducts(res.data?.products || []))
-      .catch(() => {});
-  }, []);
-
-  const shown = products.filter((p) => !exclude.has(String(p._id))).slice(0, columns);
-  if (!shown.length) return null;
-
-  return (
-    <section aria-labelledby="wishlist-suggestions" className="mt-14 border-t border-ink/10 pt-10">
-      <h2 id="wishlist-suggestions" className="mb-6 font-display text-xl font-extrabold tracking-tight">
-        You may also like
-      </h2>
-      <ProductGrid products={shown} columns={columns} />
-    </section>
-  );
 }
 
 export default function WishlistView({ columns = 6, onUnauthenticated, onCount }) {
@@ -87,8 +63,9 @@ export default function WishlistView({ columns = 6, onUnauthenticated, onCount }
     }
   };
 
+  let list;
   if (isLoading) {
-    return (
+    list = (
       <SkeletonRegion label="Loading wishlist…">
         <div className="space-y-3">
           {Array.from({ length: 3 }, (_, i) => (
@@ -97,10 +74,8 @@ export default function WishlistView({ columns = 6, onUnauthenticated, onCount }
         </div>
       </SkeletonRegion>
     );
-  }
-
-  if (status === 'unauthenticated') {
-    return (
+  } else if (status === 'unauthenticated') {
+    list = (
       <EmptyState
         icon={Heart}
         title="Your wishlist is empty"
@@ -108,27 +83,31 @@ export default function WishlistView({ columns = 6, onUnauthenticated, onCount }
         action={{ label: 'Log In', href: '/auth/login' }}
       />
     );
+  } else if (items.length === 0) {
+    list = (
+      <EmptyState
+        icon={Heart}
+        title="Your wishlist is empty"
+        description="Save what catches your eye and find it here whenever you're ready."
+        action={{ label: 'Explore the Catalog', href: '/shop' }}
+      />
+    );
+  } else {
+    list = (
+      <ul className="space-y-3">
+        {items.map((item) => (
+          <li key={item.id}>
+            <WishlistCard item={item} onRemove={handleRemove} />
+          </li>
+        ))}
+      </ul>
+    );
   }
 
   return (
     <>
-      {items.length === 0 ? (
-        <EmptyState
-          icon={Heart}
-          title="Your wishlist is empty"
-          description="Save what catches your eye and find it here whenever you're ready."
-          action={{ label: 'Explore the Catalog', href: '/shop' }}
-        />
-      ) : (
-        <ul className="space-y-3">
-          {items.map((item) => (
-            <li key={item.id}>
-              <WishlistCard item={item} onRemove={handleRemove} />
-            </li>
-          ))}
-        </ul>
-      )}
-      <Suggestions exclude={new Set(items.map((i) => String(i.id)))} columns={columns} />
+      {list}
+      <ProductSuggestions exclude={new Set(items.map((i) => String(i.id)))} pending={isLoading} columns={columns} />
     </>
   );
 }

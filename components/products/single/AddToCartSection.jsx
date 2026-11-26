@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { toast } from 'sonner';
 import { ShoppingBag, Zap } from 'lucide-react';
 import useCart from '@/hooks/useCart';
+import { allowCheckout } from '@/lib/client/checkoutAccess';
 import Button from '@/components/ui/Button';
 import WishlistButton from './WishlistButton';
 
@@ -57,6 +58,7 @@ export default function AddToCartSection({ product, selection }) {
     setIsBuying(true);
     try {
       await add();
+      allowCheckout();
       router.push('/checkout');
     } catch {
       toast.error('Something went wrong. Please try again.');

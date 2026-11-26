@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { toast } from 'sonner';
 import { ArrowRight } from 'lucide-react';
 import useCart from '@/hooks/useCart';
+import { allowCheckout } from '@/lib/client/checkoutAccess';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import ProductColorSelector from './ProductColorSelector';
@@ -97,6 +98,7 @@ export default function ProductQuickView({ product, onClose }) {
     try {
       await add();
       onClose();
+      allowCheckout();
       router.push('/checkout');
     } catch {
       toast.error('Something went wrong. Please try again.');

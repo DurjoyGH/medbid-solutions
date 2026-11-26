@@ -23,11 +23,11 @@ export default async function handler(req, res) {
   const normalizedEmail = email.toLowerCase().trim();
   const normalizedPhone = `+880${phone.replace(/^0/, '')}`.replace(/\s+/g, '');
 
-  const existing = await User.findOne({ $or: [{ email: normalizedEmail }, { phone: normalizedPhone }] });
+  const existing = await User.findOne({ email: normalizedEmail });
   if (existing) {
-    // FR-001: unify to a single identity per verified contact method — never create a duplicate.
+    // FR-001: one account per email — never create a duplicate.
     if (existing.isVerified) {
-      return res.status(409).json({ error: 'An account with this email or phone already exists. Please sign in instead.' });
+      return res.status(409).json({ error: 'An account with this email already exists. Please sign in instead.' });
     }
     existing.name = fullName.trim();
     existing.password = password;

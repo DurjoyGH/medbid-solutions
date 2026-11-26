@@ -25,7 +25,6 @@ export default function AccountDashboard() {
 
   const [form, setForm] = useState({
     name: '',
-    email: '',
     phone: '',
   });
 
@@ -47,7 +46,6 @@ export default function AccountDashboard() {
         setProfile(profileRes.data);
         setForm({
           name: profileRes.data.name || '',
-          email: profileRes.data.email || '',
           phone: profileRes.data.phone || '',
         });
         setCounts({
@@ -78,7 +76,6 @@ export default function AccountDashboard() {
   const handleCancel = () => {
     setForm({
       name: profile?.name || '',
-      email: profile?.email || '',
       phone: profile?.phone || '',
     });
     setIsEditing(false);
@@ -213,7 +210,7 @@ export default function AccountDashboard() {
                 <div className="space-y-5">
                   <AuthInput label="Full Name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <AuthInput label="Email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                    <AuthInput label="Email" type="email" value={profile?.email || ''} readOnly disabled hint="Your email address can’t be changed." />
                     <AuthInput label="Phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                   </div>
                 </div>

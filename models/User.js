@@ -5,8 +5,11 @@ import bcrypt from 'bcryptjs';
 const UserSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
-    phone: { type: String, unique: true, sparse: true, trim: true },
+    // Set once at sign-up (manual or social) and never changed: `immutable`
+    // drops it from later saves and updates, and the hooks below cover the rest.
+    email: { type: String, unique: true, sparse: true, lowercase: true, trim: true, immutable: true },
+    // Not unique: accounts may share a phone number. Email identifies the account.
+    phone: { type: String, trim: true },
     password: { type: String, required: true, select: false }, // required even for social-only accounts (random, unusable) — see NOTE below
     image: { type: String, default: '' },
 
@@ -42,6 +45,22 @@ const UserSchema = new mongoose.Schema(
 );
 
 UserSchema.index({ 'oauthAccounts.provider': 1, 'oauthAccounts.providerUserId': 1 });
+
+// `immutable` does not cover whole-document replacement, $rename or pipeline
+// updates, so those are refused for users altogether.
+const LOCKED = 'This operation is not allowed on users because email cannot be changed.';
+const rewritesEmail = (update) => Array.isArray(update) || Object.entries(update?.$rename || {}).flat().includes('email');
+
+UserSchema.pre(['replaceOne', 'findOneAndReplace'], function (next) {
+  next(new Error(LOCKED));
+});
+UserSchema.pre(['updateOne', 'updateMany', 'findOneAndUpdate'], function (next) {
+  next(rewritesEmail(this.getUpdate()) || this.getOptions().strict === false ? new Error(LOCKED) : undefined);
+});
+UserSchema.pre('bulkWrite', function (next, operations) {
+  const unsafe = operations.some((op) => op.replaceOne || [op.updateOne, op.updateMany].some((u) => u && (rewritesEmail(u.update) || u.strict === false)));
+  next(unsafe ? new Error(LOCKED) : undefined);
+});
 // CHECK equivalent: at least one contact method must exist
 UserSchema.pre('validate', function (next) {
   if (!this.email && !this.phone) {

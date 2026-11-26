@@ -18,10 +18,10 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'PUT') {
-    const { name, email, phone, image, preferredLocale, darkModeEnabled, notificationPreferences } = req.body;
+    if ('email' in (req.body || {})) return res.status(400).json({ error: 'Email address cannot be changed.' });
+    const { name, phone, image, preferredLocale, darkModeEnabled, notificationPreferences } = req.body;
     const update = {};
     if (name !== undefined) update.name = name;
-    if (email !== undefined) update.email = email.toLowerCase().trim();
     if (phone !== undefined) update.phone = phone;
     if (image !== undefined) update.image = image;
     if (preferredLocale !== undefined) update.preferredLocale = preferredLocale;
@@ -32,7 +32,6 @@ export default async function handler(req, res) {
       const updated = await User.findByIdAndUpdate(session.user.id, update, { new: true, runValidators: true }).lean();
       return res.status(200).json(updated);
     } catch (err) {
-      if (err.code === 11000) return res.status(409).json({ error: 'That email or phone is already in use.' });
       return res.status(400).json({ error: err.message });
     }
   }

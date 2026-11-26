@@ -92,11 +92,10 @@ export default function AccountDashboard() {
 
     const formData = new FormData();
     formData.append('images', file);
-    formData.append('folder', 'avatars');
 
     setIsUploading(true);
     try {
-      const res = await axios.post('/api/admin/upload', formData, {
+      const res = await axios.post('/api/users/avatar', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       const imageUrl = res.data.urls[0];

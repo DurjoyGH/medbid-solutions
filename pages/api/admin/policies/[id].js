@@ -1,7 +1,10 @@
 import dbConnect from "@/lib/dbConnect";
 import Policy from "@/models/Policy";
+import { requireAdmin } from "@/lib/auth/rbac";
 
 export default async function handler(req, res) {
+  if (!(await requireAdmin(req, res, "Policies & FAQs"))) return;
+
   const { id } = req.query;
   await dbConnect();
 

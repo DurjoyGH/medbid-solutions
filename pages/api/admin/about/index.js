@@ -1,7 +1,10 @@
 import dbConnect from "@/lib/dbConnect";
 import About from "@/models/About";
+import { requireAdmin } from "@/lib/auth/rbac";
 
 export default async function handler(req, res) {
+  if (!(await requireAdmin(req, res, "Policies & FAQs"))) return;
+
   await dbConnect();
   
   if (req.method === "GET") {

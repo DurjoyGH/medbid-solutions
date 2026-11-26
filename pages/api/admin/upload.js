@@ -3,6 +3,7 @@
 import formidable from "formidable";
 import fs from "fs";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { requireAdmin } from "@/lib/auth/rbac";
 
 export const config = { api: { bodyParser: false } };
 
@@ -11,6 +12,9 @@ export default async function handler(req, res) {
     res.setHeader("Allow", ["POST"]);
     return res.status(405).end();
   }
+
+  // Staff only. Customers upload their photo through /api/users/avatar.
+  if (!(await requireAdmin(req, res))) return;
 
   const form = formidable({
     multiples: true,

@@ -4,6 +4,7 @@ import fs from "fs";
 import dbConnect from "@/lib/dbConnect";
 import Product from "@/models/Product";
 import { parse } from "csv-parse/sync";
+import { requireAdmin } from "@/lib/auth/rbac";
 
 export const config = { api: { bodyParser: false } };
 
@@ -12,6 +13,8 @@ export default async function handler(req, res) {
     res.setHeader("Allow", ["POST"]);
     return res.status(405).end();
   }
+
+  if (!(await requireAdmin(req, res, "Bulk Import"))) return;
 
   await dbConnect();
   const form = formidable({ multiples: false });

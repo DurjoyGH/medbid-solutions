@@ -9,6 +9,7 @@ import axios from 'axios';
 import Layout from '@/components/layout/Layout';
 import ContentHero from '@/components/content/ContentHero';
 import OrderTrackingTimeline from '@/components/account/OrderTrackingTimeline';
+import { BD_PHONE_PATTERN } from '@/constants/checkout';
 
 export default function TrackOrderPublicPage() {
   const router = useRouter();
@@ -29,8 +30,8 @@ export default function TrackOrderPublicPage() {
       return;
     }
 
-    if (!session?.user && !cleanPhone) {
-      setError('Please enter both your order number and phone number.');
+    if (!BD_PHONE_PATTERN.test(cleanPhone.replace(/[-\s]/g, ''))) {
+      setError('Please enter the phone number used at checkout (e.g. 01XXXXXXXXX).');
       return;
     }
 
@@ -59,24 +60,22 @@ export default function TrackOrderPublicPage() {
     performTrack(orderId, phone);
   };
 
-  // Auto-fill and track from query parameters (e.g. ?id=ORD-2 or ?orderId=ORD-2)
+  // Prefill from the link (?id=ORD-2). Tracking starts by itself only when the
+  // phone number is also known: from the link, or handed over by checkout.
   useEffect(() => {
     if (!router.isReady || autoTrackedRef.current) return;
 
     const qId = router.query.id || router.query.orderId;
-    const qPhone = router.query.phone;
+    if (!qId || typeof qId !== 'string') return;
+    autoTrackedRef.current = true;
+    setOrderId(qId);
 
-    if (qId && typeof qId === 'string') {
-      autoTrackedRef.current = true;
-      setOrderId(qId);
-      if (qPhone && typeof qPhone === 'string') {
-        setPhone(qPhone);
-        performTrack(qId, qPhone);
-      } else {
-        performTrack(qId, phone);
-      }
+    const knownPhone = typeof router.query.phone === 'string' ? router.query.phone : window.sessionStorage.getItem(`trackPhone:${qId}`);
+    if (knownPhone) {
+      setPhone(knownPhone);
+      performTrack(qId, knownPhone);
     }
-  }, [router.isReady, router.query, session]);
+  }, [router.isReady, router.query]);
 
   return (
     <>
@@ -119,7 +118,7 @@ export default function TrackOrderPublicPage() {
                 </div>
                 <div>
                   <label htmlFor="track-phone" className="field-label">
-                    Phone Number {session?.user ? <span className="font-normal text-ink/45">(Optional)</span> : <span className="text-danger" aria-hidden="true">*</span>}
+                    Phone Number <span className="text-danger" aria-hidden="true">*</span>
                   </label>
                   <input
                     id="track-phone"
@@ -128,7 +127,8 @@ export default function TrackOrderPublicPage() {
                     autoComplete="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder={session?.user ? 'Phone (optional for your orders)' : 'e.g. 01*********'}
+                    placeholder="e.g. 01XXXXXXXXX"
+                    required
                     className="field tabular"
                   />
                 </div>

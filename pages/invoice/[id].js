@@ -2,9 +2,9 @@ import Head from 'next/head';
 import dbConnect from "@/lib/mongodb";
 import Order from "@/models/Order";
 import InvoiceDocument from '@/components/account/InvoiceDocument';
-import { serializeOrder } from '@/lib/services/orderService';
+import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
 
-export default function InvoicePage({ order }) {
+export default function InvoicePage({ order, generatedAt }) {
   if (!order) return <div>Order not found</div>;
 
   return (
@@ -14,7 +14,7 @@ export default function InvoicePage({ order }) {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <div className="mx-auto min-h-screen max-w-4xl bg-white p-8 lg:p-12">
-        <InvoiceDocument order={order} />
+        <InvoiceDocument order={order} generatedAt={generatedAt} />
       </div>
     </>
   );
@@ -28,13 +28,14 @@ export async function getServerSideProps(context) {
   }
 
   await dbConnect();
-  const order = await Order.findOne({ orderId: id }).lean();
+  const order = await Order.findOne({ orderId: id }).populate(ORDER_PRODUCT_POPULATE).lean();
   
   if (!order) return { notFound: true };
 
   return {
     props: {
       order: JSON.parse(JSON.stringify(serializeOrder(order))),
+      generatedAt: new Date().toISOString(),
     },
   };
 }

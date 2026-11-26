@@ -7,13 +7,17 @@ import { toast } from 'sonner';
 import AccountLayout from '@/components/account/AccountLayout';
 import AuthInput from '@/components/auth/AuthInput';
 import CheckoutSelect from '@/components/checkout/CheckoutSelect';
-import { BD_CITIES } from '@/constants/checkout';
+import { BD_PHONE_PATTERN } from '@/constants/checkout';
+import useBdLocation, { toGeoOptions } from '@/hooks/useBdLocation';
+import { formatAddress } from '@/utils/variant';
 import EmptyState from '@/components/ui/EmptyState';
 import AccountPageHeader from '@/components/account/AccountPageHeader';
 import { AccountSkeletonContent } from '@/components/account/AccountSkeletons';
 import useConfirm from '@/hooks/useConfirm';
 
-const EMPTY_ADDR = { label: '', recipientName: '', phone: '', addressLine1: '', city: '' };
+const EMPTY_ADDR = { label: '', recipientName: '', phone: '', whatsapp: '', altPhone: '', addressLine1: '' };
+const required = <span className="text-danger" aria-hidden="true">*</span>;
+const optional = <span className="font-normal text-ink/45">(optional)</span>;
 
 export default function ManageAddressPage() {
   const { data: session, status } = useSession();
@@ -21,6 +25,11 @@ export default function ManageAddressPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_ADDR);
+  const {
+    location, cities, loadingCities, citiesError, reloadCities, zones, loadingZones, areas, loadingAreas,
+    selectCity, selectZone, selectArea, restore,
+  } = useBdLocation();
+  const field = (key) => ({ value: form[key] || '', onChange: (e) => setForm({ ...form, [key]: e.target.value }) });
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -40,11 +49,13 @@ export default function ManageAddressPage() {
 
   const openNew = () => {
     setForm(EMPTY_ADDR);
+    restore(null);
     setEditing('new');
   };
 
   const openEdit = (addr) => {
     setForm({ ...addr });
+    restore(addr);
     setEditing(addr._id);
   };
 
@@ -54,17 +65,28 @@ export default function ManageAddressPage() {
   };
 
   const handleSave = async () => {
-    if (!form.recipientName || !form.phone || !form.addressLine1 || !form.city) {
+    if (!form.recipientName?.trim() || !form.phone?.trim() || !form.addressLine1?.trim() || !location.cityId || !location.zoneId) {
       toast.error('Please fill all required fields.');
       return;
     }
+    if (!BD_PHONE_PATTERN.test(form.phone.trim().replace(/[-\s]/g, ''))) {
+      toast.error('Enter a valid Bangladeshi phone number.');
+      return;
+    }
+    const payload = {
+      ...form,
+      city: location.cityName, cityId: location.cityId && String(location.cityId),
+      zone: location.zoneName, zoneId: location.zoneId && String(location.zoneId),
+      area: location.areaName, areaId: location.areaId && String(location.areaId),
+    };
     try {
       if (editing === 'new') {
-        const res = await axios.post('/api/users/addresses', form);
+        // The first address becomes the default, which checkout prefills.
+        const res = await axios.post('/api/users/addresses', { ...payload, isDefault: addresses.length === 0 });
         setAddresses(res.data);
         toast.success('Address added.');
       } else {
-        const res = await axios.put(`/api/users/addresses/${editing}`, form);
+        const res = await axios.put(`/api/users/addresses/${editing}`, payload);
         setAddresses(res.data);
         toast.success('Address updated.');
       }
@@ -130,15 +152,31 @@ export default function ManageAddressPage() {
           >
             <h2 className="mb-6 font-display text-lg font-extrabold tracking-tight">{editing === 'new' ? 'New Address' : 'Edit Address'}</h2>
             <div className="space-y-5">
+              <AuthInput label={<>Label <span className="font-normal text-ink/45">(Home, Office…)</span></>} {...field('label')} placeholder="Home" autoComplete="off" />
+              <AuthInput label={<>Full Name {required}</>} {...field('recipientName')} placeholder="Enter your full name" autoComplete="name" required />
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <AuthInput label={<>Label <span className="font-normal text-ink/45">(Home, Office…)</span></>} value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="Home" autoComplete="off" />
-                <AuthInput label={<>Full Name <span className="text-danger" aria-hidden="true">*</span></>} value={form.recipientName} onChange={(e) => setForm({ ...form, recipientName: e.target.value })} placeholder="Your name" autoComplete="name" required />
+                <AuthInput label={<>Phone Number {required}</>} type="tel" inputMode="tel" autoComplete="tel" {...field('phone')} placeholder="01XXXXXXXXX" required />
+                <AuthInput label={<>WhatsApp Number {optional}</>} type="tel" inputMode="tel" {...field('whatsapp')} placeholder="01XXXXXXXXX" />
+              </div>
+              <AuthInput label={<>Detailed Address {required}</>} {...field('addressLine1')} placeholder="House, Road, Area" autoComplete="street-address" required />
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <CheckoutSelect label={<>City / District {required}</>} value={location.cityId || ''} onChange={selectCity} options={toGeoOptions(cities)} placeholder={loadingCities ? 'Loading districts…' : 'Select City / District'} disabled={loadingCities || !!citiesError} />
+                  {citiesError ? (
+                    <p className="field-error" role="alert">
+                      {citiesError}{' '}
+                      <button type="button" onClick={reloadCities} className="font-bold underline">Retry</button>
+                    </p>
+                  ) : null}
+                </div>
+                <AuthInput label={<>Alt. Phone {optional}</>} type="tel" inputMode="tel" {...field('altPhone')} placeholder="01XXXXXXXXX" />
               </div>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <AuthInput label={<>Phone <span className="text-danger" aria-hidden="true">*</span></>} type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01XXXXXXXXX" required />
-                <CheckoutSelect label={<>City / District <span className="text-danger" aria-hidden="true">*</span></>} value={form.city} onChange={(val) => setForm({ ...form, city: val })} options={BD_CITIES.map((c) => ({ value: c, label: c }))} placeholder="Select city" />
+                <CheckoutSelect label={<>Zone {required}</>} value={location.zoneId || ''} onChange={selectZone} options={toGeoOptions(zones)} placeholder={loadingZones ? 'Loading zones…' : location.cityId ? 'Select Zone' : 'Select a district first'} disabled={!location.cityId || loadingZones} />
+                {(loadingAreas || areas.length > 0) && (
+                  <CheckoutSelect label="Unions (Area)" value={location.areaId || ''} onChange={selectArea} options={toGeoOptions(areas)} placeholder={loadingAreas ? 'Loading unions…' : 'Select Union (Area)'} disabled={loadingAreas} />
+                )}
               </div>
-              <AuthInput label={<>Detailed Address <span className="text-danger" aria-hidden="true">*</span></>} value={form.addressLine1} onChange={(e) => setForm({ ...form, addressLine1: e.target.value })} placeholder="House, Road, Area" autoComplete="street-address" required />
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button type="submit" className="btn btn-primary">
                   <Check size={15} aria-hidden="true" /> Save Address
@@ -169,9 +207,7 @@ export default function ManageAddressPage() {
                 </div>
                 <p className="mt-2 font-semibold text-ink">{addr.recipientName}</p>
                 <address className="mt-1 text-sm not-italic leading-relaxed text-ink/70">
-                  {addr.addressLine1}
-                  <br />
-                  {addr.city}
+                  {formatAddress({ ...addr, address: addr.addressLine1 })}
                   <br />
                   <span className="tabular">{addr.phone}</span>
                 </address>

@@ -3,7 +3,7 @@ import dbConnect from '@/lib/mongodb';
 import Order from '@/models/Order';
 import { getAuthSession } from '@/lib/auth/rbac';
 import { placeOrder, CheckoutError } from '@/lib/services/checkoutService';
-import { serializeOrder } from '@/lib/services/orderService';
+import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
 
 export default async function handler(req, res) {
   await dbConnect();
@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     const session = await getAuthSession(req, res);
     if (!session || session.user.accountType !== 'customer') return res.status(401).json({ error: 'Unauthorized' });
     const orders = await Order.find({ user: session.user.id })
-      .populate('items.product', 'slug images')
+      .populate(ORDER_PRODUCT_POPULATE)
       .sort({ createdAt: -1 })
       .lean();
     return res.status(200).json(orders.map(serializeOrder));
@@ -39,7 +39,16 @@ export default async function handler(req, res) {
         whatsapp: req.body.whatsapp,
         email: req.body.email,
       });
-      return res.status(201).json({ orderId: order.orderId, grandTotal: order.grandTotal });
+      // For the confirmation screen. The order is already saved, so a failed
+      // re-read must not be reported to the customer as a failed order.
+      let summary = null;
+      try {
+        const saved = await Order.findById(order._id).populate(ORDER_PRODUCT_POPULATE).lean();
+        summary = saved ? serializeOrder(saved) : null;
+      } catch (err) {
+        console.error('Order summary lookup failed:', err);
+      }
+      return res.status(201).json({ orderId: order.orderId, grandTotal: order.grandTotal, order: summary });
     } catch (err) {
       if (err instanceof CheckoutError) return res.status(err.statusCode).json({ error: err.message });
       console.error('Order placement failed:', err);

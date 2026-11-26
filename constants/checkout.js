@@ -10,6 +10,8 @@ export const BD_CITIES = [
   'Sherpur', 'Sirajganj', 'Sunamganj', 'Sylhet', 'Tangail', 'Thakurgaon'
 ];
 
+export const BD_PHONE_PATTERN = /^(?:\+?88)?01[3-9]\d{8}$/;
+
 export const SHIPPING_RATES = {
   inside_dhaka: { label: 'Inside Dhaka', price: 80 },
   outside_dhaka: { label: 'Outside Dhaka', price: 150 },

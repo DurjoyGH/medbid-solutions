@@ -14,6 +14,7 @@ import AccountPageHeader from '@/components/account/AccountPageHeader';
 import { AccountSkeletonContent } from '@/components/account/AccountSkeletons';
 import { formatDate, formatPrice } from '@/utils/format';
 import useConfirm from '@/hooks/useConfirm';
+import { variantLabel } from '@/utils/variant';
 import { toast } from "sonner";
 
 const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000; // FR-010: 12 hours
@@ -99,7 +100,7 @@ function OrderRow({ order}) {
                       {item.name}
                     </Link>
                     <p className="mt-0.5 text-xs text-ink/55">
-                      {item.colorLabel ? `${item.colorLabel} · ${item.sizeLabel}` : item.sizeLabel} · Qty: {item.quantity}
+                      {[variantLabel(item), `Qty: ${item.quantity}`].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                   <p className="price shrink-0 text-sm font-semibold text-ink">{formatPrice((item.salePrice ?? item.price) * item.quantity)}</p>

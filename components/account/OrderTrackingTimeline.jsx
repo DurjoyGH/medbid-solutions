@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import StatusPill from '@/components/ui/StatusPill';
 import { formatPrice } from '@/utils/format';
+import { cleanVariant } from '@/utils/variant';
 
 const TRACK_STEPS = [
   { id: 'placed', label: 'Order Placed', icon: Clock, desc: 'We have received your order' },
@@ -59,19 +60,10 @@ function formatDateTime(dateVal) {
 }
 
 function getItemVariants(item) {
-  const rawSize = item.sizeLabel || item.sizeSnapshot || '';
-  const rawColor = item.colorLabel || item.colorSnapshot || '';
-
-  const cleanSize = typeof rawSize === 'string' ? rawSize.trim() : '';
-  const cleanColor = typeof rawColor === 'string' ? rawColor.trim() : '';
-
-  const isInvalid = (val) =>
-    !val || ['no size', 'none', 'null', 'undefined', 'n/a', '-', 'default'].includes(val.toLowerCase());
-
-  const size = isInvalid(cleanSize) ? null : cleanSize;
-  const color = isInvalid(cleanColor) ? null : cleanColor;
-
-  return { size, color };
+  return {
+    size: cleanVariant(item.sizeLabel || item.sizeSnapshot),
+    color: cleanVariant(item.colorLabel || item.colorSnapshot),
+  };
 }
 
 export default function OrderTrackingTimeline({ order }) {

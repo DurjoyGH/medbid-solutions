@@ -7,6 +7,7 @@ import InvoiceDocument from './InvoiceDocument';
 
 export default function InvoiceModal({ order, onClose }) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const [generatedAt] = useState(() => new Date());
   if (!order) return null;
 
   const handleDownload = async () => {
@@ -50,7 +51,7 @@ export default function InvoiceModal({ order, onClose }) {
       }
     >
       <div className="print-section p-1 sm:p-3">
-        <InvoiceDocument order={order} />
+        <InvoiceDocument order={order} generatedAt={generatedAt} />
       </div>
       <style jsx global>{`
         @media print {

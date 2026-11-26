@@ -1,18 +1,21 @@
 // pages/checkout/index.js
 
 import Head from 'next/head';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
-import { Check, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
 import PageHeader from '@/components/ui/PageHeader';
 import { FormSkeleton, Skeleton, SkeletonRegion } from '@/components/ui/Skeleton';
 import CheckoutContactForm from '@/components/checkout/CheckoutContactForm';
 import CheckoutOrderSummary from '@/components/checkout/CheckoutOrderSummary';
+import OrderConfirmation from '@/components/checkout/OrderConfirmation';
 import useCart from '@/hooks/useCart';
+import useBdLocation from '@/hooks/useBdLocation';
+import { BD_PHONE_PATTERN } from '@/constants/checkout';
 
 const breadcrumbItems = [
   { label: 'Home', href: '/' },
@@ -67,24 +70,16 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
+  const [placedOrder, setPlacedOrder] = useState(null);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [orderSummary, setOrderSummary] = useState({
     subtotal: 0, discountAmount: 0, couponCode: '', shippingFee: 0, total: 0
   });
-  const [cities, setCities] = useState([]);
-  const [loadingCities, setLoadingCities] = useState(true);
-  const [citiesError, setCitiesError] = useState('');
-  const [zones, setZones] = useState([]);
-  const [areas, setAreas] = useState([]);
-  const [loadingZones, setLoadingZones] = useState(false);
-  const [loadingAreas, setLoadingAreas] = useState(false);
-  const [loadingFee, setLoadingFee] = useState(false);
   const [shippingFee, setShippingFee] = useState(null);
-  const [location, setLocation] = useState({
-    cityId: null, cityName: '',
-    zoneId: null, zoneName: '',
-    areaId: null, areaName: '',
-  });
+  const {
+    location, cities, loadingCities, citiesError, reloadCities, zones, loadingZones, areas, loadingAreas,
+    selectCity, selectZone, selectArea, restore: restoreLocation,
+  } = useBdLocation();
 
   /*
   // =========================================================================
@@ -158,33 +153,10 @@ export default function CheckoutPage() {
   // =========================================================================
   */
 
-  // =========================================================================
-  // BDAPIS GEO LOCATION CODE (https://bdapis.pro.bd/)
-  // Districts (City / District) -> Upazilas (Zone) -> Unions (Area)
-  // =========================================================================
-  const loadDistricts = useCallback(() => {
-    setLoadingCities(true);
-    setCitiesError('');
-    axios.get('https://bdapis.pro.bd/geo/v2.0/districts')
-      .then((res) => {
-        const list = Array.isArray(res.data?.data) ? res.data.data : [];
-        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        setCities(list);
-      })
-      .catch((err) => {
-        console.error('Failed to load districts from bdapis:', err);
-        setCities([]);
-        setCitiesError('Could not load districts. Please try again.');
-      })
-      .finally(() => setLoadingCities(false));
-  }, []);
-
+  // Standard courier rate: ৳60 inside Dhaka, ৳120 outside Dhaka
   useEffect(() => {
-    loadDistricts();
-  }, [loadDistricts]);
-
-  // Keep loadCities pointing to loadDistricts for retry compatibility
-  const loadCities = loadDistricts;
+    setShippingFee(location.cityName ? (location.cityName.toLowerCase().includes('dhaka') ? 60 : 120) : null);
+  }, [location.cityName]);
 
   // Prefill from the customer's saved profile — registered customers only
   // (FR-009). Guests simply fill the form themselves (FR-008).
@@ -193,78 +165,41 @@ export default function CheckoutPage() {
       setIsProfileLoading(true);
       axios.get('/api/users/profile').then((profRes) => {
         const profile = profRes.data;
-        if (profile?.addresses?.length > 0) {
-          const defaultAddr = profile.addresses.find(a => a.isDefault) || profile.addresses[0];
-          setForm(prev => ({
-            ...prev,
-            fullName: defaultAddr.fullName || profile.name || '',
-            phone: defaultAddr.phone || profile.phone || '',
-            email: profile.email || '',
-            address: defaultAddr.address || '',
-          }));
-        } else {
-          setForm(prev => ({ ...prev, fullName: profile.name || '', email: profile.email || '', phone: profile.phone || '' }));
-        }
+        const saved = profile?.addresses?.find((a) => a.isDefault) || profile?.addresses?.[0];
+        setForm((prev) => ({
+          ...prev,
+          fullName: saved?.recipientName || profile.name || '',
+          phone: saved?.phone || profile.phone || '',
+          email: profile.email || '',
+          whatsapp: saved?.whatsapp || '',
+          altPhone: saved?.altPhone || '',
+          address: saved?.addressLine1 || '',
+        }));
+        if (saved) restoreLocation(saved);
       }).catch(() => {
         toast.error('Failed to load your profile. Please refresh the page.');
       }).finally(() => {
         setIsProfileLoading(false);
       });
     }
-  }, [session, status]);
+    // Keyed on the user id so a session refresh does not overwrite typed values.
+  }, [session?.user?.id, status, restoreLocation]);
+
+  // The button that places the order sits far down the page.
+  useEffect(() => {
+    if (!orderPlaced) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }, [orderPlaced]);
 
   const handleCityChange = (cityId) => {
-    const city = cities.find((c) => String(c.id ?? c.city_id) === String(cityId));
-    const cityName = city?.name || city?.city_name || '';
-    setLocation({ cityId, cityName, zoneId: null, zoneName: '', areaId: null, areaName: '' });
-    setZones([]);
-    setAreas([]);
+    selectCity(cityId);
     if (errors.city) setErrors((prev) => ({ ...prev, city: '' }));
-
-    // Standard courier rate: ৳60 inside Dhaka, ৳120 outside Dhaka
-    const isDhaka = cityName.toLowerCase().includes('dhaka');
-    setShippingFee(isDhaka ? 60 : 120);
-
-    setLoadingZones(true);
-    axios.get(`https://bdapis.pro.bd/geo/v2.0/upazilas/${cityId}`)
-      .then((res) => {
-        const list = Array.isArray(res.data?.data) ? res.data.data : [];
-        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        setZones(list);
-      })
-      .catch((err) => {
-        console.error('Failed to load upazilas from bdapis:', err);
-        toast.error('Could not load zones / upazilas. Please try again.');
-        setZones([]);
-      })
-      .finally(() => setLoadingZones(false));
   };
 
   const handleZoneChange = (zoneId) => {
-    const zone = zones.find((z) => String(z.id ?? z.zone_id) === String(zoneId));
-    const zoneName = zone?.name || zone?.zone_name || '';
-    setLocation((prev) => ({ ...prev, zoneId, zoneName, areaId: null, areaName: '' }));
-    setAreas([]);
+    selectZone(zoneId);
     if (errors.zone) setErrors((prev) => ({ ...prev, zone: '' }));
-
-    setLoadingAreas(true);
-    axios.get(`https://bdapis.pro.bd/geo/v2.0/unions/${zoneId}`)
-      .then((res) => {
-        const list = Array.isArray(res.data?.data) ? res.data.data : [];
-        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        setAreas(list);
-      })
-      .catch(() => {
-        // Some urban zones or upazilas may not have unions; this is expected
-        setAreas([]);
-      })
-      .finally(() => setLoadingAreas(false));
-  };
-
-  const handleAreaChange = (areaId) => {
-    const area = areas.find((a) => String(a.id ?? a.area_id) === String(areaId));
-    const areaName = area?.name || area?.area_name || '';
-    setLocation((prev) => ({ ...prev, areaId, areaName }));
   };
 
   const handleChange = (field, value) => {
@@ -295,7 +230,7 @@ export default function CheckoutPage() {
     if (!form.phone.trim()) {
       newErrors.phone = 'Phone number is required.';
       valid = false;
-    } else if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(form.phone.trim().replace(/[-\s]/g, ''))) {
+    } else if (!BD_PHONE_PATTERN.test(form.phone.trim().replace(/[-\s]/g, ''))) {
       newErrors.phone = 'Enter a valid Bangladeshi phone number.';
       valid = false;
     }
@@ -392,6 +327,9 @@ export default function CheckoutPage() {
         couponCode: orderSummary.couponCode,
       });
       setOrderNumber(res.data.orderId);
+      setPlacedOrder(res.data.order);
+      // Lets the public tracking page open this order without retyping the phone.
+      window.sessionStorage.setItem(`trackPhone:${res.data.orderId}`, form.phone.trim());
       if (!session && typeof window !== 'undefined') window.localStorage.removeItem('novamart_guest_cart');
 
       setOrderPlaced(true);
@@ -413,34 +351,12 @@ export default function CheckoutPage() {
           <meta name="robots" content="noindex, nofollow" />
         </Head>
         <Layout>
-          <div className="container-page flex justify-center py-14 sm:py-20">
-            <div className="card w-full max-w-lg overflow-hidden text-center" role="status">
-              <div className="px-6 py-10 sm:px-10">
-                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-signal text-ink">
-                  <Check size={32} strokeWidth={2.5} aria-hidden="true" />
-                </span>
-                <h1 className="heading-display mt-6 text-3xl sm:text-4xl">Order Confirmed</h1>
-                <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-ink/65">
-                  Thank you, {form.fullName.split(' ')[0]}. Your order has been placed and will be delivered within 2–3 business days.
-                </p>
-                {orderNumber && (
-                  <p className="mt-5 inline-flex items-center gap-2 rounded-lg bg-mist px-4 py-2 text-sm">
-                    <span className="text-ink/55">Order No.</span>
-                    <span className="font-mono font-bold">{orderNumber}</span>
-                  </p>
-                )}
-                <p className="mt-4 text-[13px] text-ink/55">You&apos;ll receive a confirmation call shortly.</p>
-                <div className="mt-8 flex flex-col justify-center gap-2.5 sm:flex-row">
-                  <Link href="/shop" className="btn btn-primary btn-lg">
-                    Continue Shopping
-                  </Link>
-                  <Link href="/" className="btn btn-outline btn-lg">
-                    Go to Home
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
+          <OrderConfirmation
+            firstName={form.fullName.split(' ')[0]}
+            orderNumber={orderNumber}
+            order={placedOrder}
+            trackHref={`${session ? '/account/track' : '/track-order'}?id=${encodeURIComponent(orderNumber)}`}
+          />
         </Layout>
       </>
     );
@@ -489,13 +405,13 @@ export default function CheckoutPage() {
                     cities={cities}
                     loadingCities={loadingCities}
                     citiesError={citiesError}
-                    onRetryCities={loadCities}
+                    onRetryCities={reloadCities}
                     zones={zones}
                     areas={areas}
                     location={location}
                     onCityChange={handleCityChange}
                     onZoneChange={handleZoneChange}
-                    onAreaChange={handleAreaChange}
+                    onAreaChange={selectArea}
                     loadingZones={loadingZones}
                     loadingAreas={loadingAreas}
                     billingSameAsShipping={billingSameAsShipping}
@@ -509,7 +425,7 @@ export default function CheckoutPage() {
                   <CheckoutOrderSummary
                     items={items}
                     shippingFee={shippingFee}
-                    loadingFee={loadingFee}
+                    loadingFee={false}
                     cityName={location.cityName}
                     agreedToTerms={agreedToTerms}
                     onAgreeChange={setAgreedToTerms}

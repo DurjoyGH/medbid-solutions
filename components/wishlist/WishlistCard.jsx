@@ -1,4 +1,3 @@
-// components/wishlist/WishlistCard.jsx
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,11 +7,13 @@ import useCart from '@/hooks/useCart';
 import ProductBadge from '@/components/products/ProductBadge';
 import { formatPrice } from '@/utils/format';
 
+// A full-width row, so one or two saved items still fill the page.
 export default function WishlistCard({ item, onRemove }) {
   const { addItem } = useCart();
   const [moving, setMoving] = useState(false);
   const hasSale = Boolean(item.salePrice);
   const isActive = item.status === 'Active';
+  const href = `/products/${item.slug}`;
 
   const handleMoveToCart = async () => {
     const firstColor = item.colors?.[0] || '';
@@ -37,72 +38,56 @@ export default function WishlistCard({ item, onRemove }) {
   };
 
   const image = (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-mist">
-      <Image src={item.image} alt="" fill sizes="(min-width: 1024px) 22vw, 48vw" className="object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]" />
+    <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-mist sm:w-32">
+      <Image src={item.image} alt="" fill sizes="128px" className="object-contain p-2 mix-blend-multiply" />
     </div>
   );
 
   return (
-    <article className="group flex h-full flex-col">
-      <div className="relative">
+    <article className="card relative flex flex-col gap-4 p-3 sm:flex-row sm:items-center sm:gap-6 sm:p-4">
+      <div className="flex min-w-0 flex-1 items-center gap-4 pr-9 sm:pr-0">
         {isActive ? (
-          <Link href={`/products/${item.slug}`} tabIndex={-1} aria-hidden="true" className="block">
+          <Link href={href} tabIndex={-1} aria-hidden="true">
             {image}
           </Link>
         ) : (
-          <div className="cursor-not-allowed opacity-80">{image}</div>
+          <div className="opacity-70">{image}</div>
         )}
 
-        <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
-          {item.status === 'Coming Soon' && <ProductBadge label="Coming Soon" variant="sale" />}
-          {item.status === 'Sold Out' && <ProductBadge label="Sold Out" variant="muted" />}
-          {hasSale && isActive && <ProductBadge label="Sale" variant="new" />}
-          {item.isNew && isActive && <ProductBadge label="New" variant="sale" />}
+        <div className="min-w-0">
+          <div className="flex flex-wrap gap-1.5">
+            {!isActive && <ProductBadge label={item.status || 'Unavailable'} variant="muted" />}
+            {hasSale && isActive && <ProductBadge label="Sale" variant="new" />}
+            {item.isNew && isActive && <ProductBadge label="New" variant="sale" />}
+          </div>
+          {item.brand ? <p className="mt-1.5 text-xs text-ink/50">{item.brand}</p> : null}
+          <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug sm:text-base">
+            {isActive ? (
+              <Link href={href} className="hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4">
+                {item.name}
+              </Link>
+            ) : (
+              item.name
+            )}
+          </h3>
+          <p className="mt-1 flex flex-wrap items-baseline gap-2">
+            <span className="price font-display text-lg font-extrabold">{formatPrice(item.salePrice ?? item.price)}</span>
+            {hasSale && <span className="price text-sm text-ink/40 line-through">{formatPrice(item.price)}</span>}
+          </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => onRemove(item.id)}
-          aria-label={`Remove ${item.name} from wishlist`}
-          className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-lift transition-colors hover:bg-danger hover:text-white"
-        >
-          <X size={17} aria-hidden="true" />
-        </button>
       </div>
 
-      <div className="mt-3 flex flex-1 flex-col px-0.5">
-        {item.brand ? <p className="truncate text-xs font-medium text-ink/50">{item.brand}</p> : null}
-        <h3 className="mt-0.5 line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">
-          {isActive ? (
-            <Link href={`/products/${item.slug}`} className="hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4">
-              {item.name}
-            </Link>
-          ) : (
-            item.name
-          )}
-        </h3>
-        <div className="mt-auto flex items-baseline gap-2 pt-2">
-          <span className="price font-display text-[17px] font-bold">{formatPrice(hasSale ? item.salePrice : item.price)}</span>
-          {hasSale ? <span className="price text-[13px] text-ink/45 line-through">{formatPrice(item.price)}</span> : null}
-        </div>
-        <button
-          type="button"
-          onClick={handleMoveToCart}
-          disabled={!isActive || moving}
-          aria-busy={moving || undefined}
-          className="btn btn-outline btn-sm btn-block mt-3"
-        >
-          {item.status === 'Coming Soon' ? (
-            'Coming Soon'
-          ) : item.status === 'Sold Out' ? (
-            'Sold Out'
-          ) : (
-            <>
-              <ShoppingBag size={15} aria-hidden="true" /> {moving ? 'Moving…' : 'Move to Bag'}
-            </>
-          )}
-        </button>
-      </div>
+      <button type="button" onClick={handleMoveToCart} disabled={!isActive || moving} aria-busy={moving || undefined} className="btn btn-primary shrink-0 sm:min-w-44">
+        <ShoppingBag size={16} aria-hidden="true" /> {moving ? 'Moving…' : 'Move to Bag'}
+      </button>
+      <button
+        type="button"
+        onClick={() => onRemove(item.id)}
+        aria-label={`Remove ${item.name} from wishlist`}
+        className="absolute right-2 top-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/55 transition-colors hover:bg-mist hover:text-ink sm:static"
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
     </article>
   );
 }

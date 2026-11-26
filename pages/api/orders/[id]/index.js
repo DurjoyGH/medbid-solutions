@@ -3,7 +3,7 @@ import dbConnect from '@/lib/mongodb';
 import { ORDER_TRANSITIONS } from '@/models/Order';
 import Order from '@/models/Order';
 import { getAuthSession } from '@/lib/auth/rbac';
-import { serializeOrder, restoreOrderStock } from '@/lib/services/orderService';
+import { serializeOrder, restoreOrderStock, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
 import { sendOrderCancellationEmail } from '@/lib/email/emails';
 
 // FR-010 — Step 4 (Settings-wiring) should read this from
@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   const order = await Order.findOne({
     orderId: new RegExp(`^${id}$`, 'i'),
     user: session.user.id,
-  }).populate('items.product', 'name slug images');
+  }).populate(ORDER_PRODUCT_POPULATE);
   if (!order) return res.status(404).json({ error: 'Order not found.' });
 
   if (req.method === 'GET') return res.status(200).json(serializeOrder(order));

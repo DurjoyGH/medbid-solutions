@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { label, recipientName, phone, addressLine1, addressLine2, city, district, postalCode, isDefault } = req.body;
+    const { label, recipientName, phone, addressLine1, addressLine2, city, district, postalCode, isDefault, whatsapp, altPhone, cityId, zone, zoneId, area, areaId } = req.body;
     if (!recipientName || !phone || !addressLine1 || !city) {
       return res.status(400).json({ error: 'Recipient name, phone, address, and city are required.' });
     }
@@ -29,6 +29,7 @@ export default async function handler(req, res) {
 
     const address = await Address.create({
       user: session.user.id, label, recipientName, phone, addressLine1, addressLine2, city, district, postalCode,
+      whatsapp, altPhone, cityId, zone, zoneId, area, areaId,
       isDefault: !!isDefault,
     });
 

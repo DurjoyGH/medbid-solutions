@@ -20,6 +20,20 @@ export function formatDate(value) {
   return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d);
 }
 
+/** "out_for_delivery" -> "Out for delivery" */
+export function formatStatus(status) {
+  const text = String(status || '').replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// Fixed to Bangladesh time so a PDF rendered on a UTC server matches the screen.
+const dateTimeFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' });
+export function formatDateTime(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '—' : dateTimeFmt.format(d);
+}
+
 export function discountPercent(price, salePrice) {
   if (!price || !salePrice || salePrice >= price) return 0;
   return Math.round(((price - salePrice) / price) * 100);

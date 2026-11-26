@@ -1,5 +1,6 @@
 import Head from 'next/head';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/router';
 import { Search, Copy, ChevronLeft, ChevronRight, Package } from 'lucide-react';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
@@ -64,6 +65,17 @@ export default function TrackOrderPage() {
       setIsSearching(false);
     }
   };
+
+  // ?id=ORD-7 (the "Track Order" button after checkout) opens that order.
+  const router = useRouter();
+  const openedFromLink = useRef(false);
+  useEffect(() => {
+    const id = router.query.id;
+    if (openedFromLink.current || isLoading || typeof id !== 'string') return;
+    openedFromLink.current = true;
+    setOrderId(id);
+    handleTrack(id);
+  }, [isLoading, router.query.id]);
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -164,7 +176,7 @@ export default function TrackOrderPage() {
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-ink/60">{formatDate(o.createdAt)}</td>
-                        <td className="px-4 py-3 text-ink/60">{Array.from(new Set(o.items.map((i) => i.product?.type).filter(Boolean))).join(', ') || '—'}</td>
+                        <td className="px-4 py-3 text-ink/60">{Array.from(new Set(o.items.map((i) => i.productType).filter(Boolean))).join(', ') || '—'}</td>
                         <td className="tabular px-4 py-3 text-ink/60">{o.items.reduce((acc, item) => acc + (item.quantity || 1), 0)}</td>
                         <td className="px-4 py-3">
                           <StatusPill status={o.status} />

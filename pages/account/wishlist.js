@@ -27,7 +27,7 @@ export default function AccountWishlistPage() {
           }
         />
         <WishlistView
-          gridClass="grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
+          columns={4}
           onCount={onCount}
           onUnauthenticated={() => {
             window.location.href = '/auth/login';

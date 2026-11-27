@@ -125,7 +125,7 @@ export function AdminSelect({ id, className = '', ...rest }) {
 }
 
 /** Field wrapper: label is associated with the control inside it. */
-export function AdminField({ label, required, children, hint }) {
+export function AdminField({ label, required, children, hint, error }) {
   const id = useId();
   return (
     <FieldContext.Provider value={id}>
@@ -139,7 +139,11 @@ export function AdminField({ label, required, children, hint }) {
           )}
         </label>
         {children}
-        {hint ? <p className="field-hint">{hint}</p> : null}
+        {error ? (
+          <p className="field-error" role="alert">{error}</p>
+        ) : hint ? (
+          <p className="field-hint">{hint}</p>
+        ) : null}
       </div>
     </FieldContext.Provider>
   );

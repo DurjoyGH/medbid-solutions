@@ -9,6 +9,9 @@ import Order from '@/models/Order';
 import AuditLog from '@/models/AuditLog';
 import { requireAdmin } from '@/lib/auth/rbac';
 import { slugify } from '@/lib/utils/slugify';
+import { validateProduct } from '@/lib/products/validation';
+import { findProductConflicts } from '@/lib/products/conflicts';
+import { deleteUnusedImages } from '@/lib/media/deleteUnusedImages';
 
 export default async function handler(req, res) {
   const session = await requireAdmin(req, res, 'Products');
@@ -31,6 +34,25 @@ export default async function handler(req, res) {
     const body = req.body;
     const previousValue = { name: product.name, price: product.price, status: product.status };
 
+    // Validate the result of the update, not just the fields that were sent.
+    const pick = (field, current) => (body[field] !== undefined ? body[field] : current);
+    const errors = {
+      ...validateProduct({
+        name: pick('name', product.name),
+        sku: product.sku,
+        price: pick('price', product.price),
+        salePrice: pick('salePrice', product.salePrice),
+        categoryId: pick('categoryId', product.category),
+        brandId: pick('brandId', product.brand),
+        status: pick('status', product.status),
+        sizes: body.sizes,
+      }),
+      ...(await findProductConflicts({ ...body, sku: product.sku }, product)),
+    };
+    if (Object.keys(errors).length) {
+      return res.status(400).json({ error: Object.values(errors)[0], errors });
+    }
+
     if (body.categoryId) {
       const category = await Category.findById(body.categoryId);
       if (!category) return res.status(400).json({ error: 'Invalid category.' });
@@ -45,9 +67,15 @@ export default async function handler(req, res) {
       'sizeGuide', 'estimatedDelivery', 'shippingNotice', 'returnPolicy', 'colors', 'status', 'isNew', 'isBestSeller']
       .forEach((f) => { if (body[f] !== undefined) product[f] = body[f]; });
 
+    const previousImages = product.images.map((image) => image.url);
     if (body.images) product.images = body.images.map((url, i) => ({ url, displayOrder: i }));
 
     await product.save();
+
+    // A cleanup failure only leaves an unused file behind; the save has happened.
+    const keptImages = new Set(product.images.map((image) => image.url));
+    await deleteUnusedImages(previousImages.filter((url) => !keptImages.has(url)))
+      .catch((err) => console.error('Removed photo cleanup failed:', err));
 
     if (Array.isArray(body.sizes)) {
       const existingVariants = await ProductVariant.find({ product: product._id });

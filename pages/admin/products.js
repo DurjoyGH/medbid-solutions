@@ -1,9 +1,10 @@
 // pages/admin/products.js
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import axios from 'axios';
 import useConfirm from '@/hooks/useConfirm';
+import useProductDraft, { newDraftKey } from '@/hooks/useProductDraft';
 import AnnounceButton from '@/components/admin/AnnounceButton';
 import {
   AdminPageHeader, AdminCard, AdminBtn, AdminSearch, AdminTable, Td, StatusBadge,
@@ -11,38 +12,38 @@ import {
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import { Plus, Pencil, Trash2, X, ImageOff, Upload, Eye } from 'lucide-react';
-import Fuse from 'fuse.js';
-import { colornames as colorNameList } from 'color-name-list';
-import { getHex } from '@/utils/getHex';
-import {
-  DEFAULT_ESTIMATED_DELIVERY, DEFAULT_SHIPPING_NOTICE, DEFAULT_RETURN_POLICY, computeStockStatus,
-} from '@/data/admin/catalogTaxonomy';
+import WizardStepper from '@/components/admin/products/WizardStepper';
+import VariantsStep from '@/components/admin/products/VariantsStep';
+import SizeGuideStep from '@/components/admin/products/SizeGuideStep';
+import MediaStep, { MAX_IMAGES } from '@/components/admin/products/MediaStep';
+import DraftList from '@/components/admin/products/DraftList';
+import Spinner from '@/components/ui/Spinner';
+import { Plus, Pencil, Trash2, X, ImageOff, Eye } from 'lucide-react';
+import { emptyForm, buildPayload, productToForm } from '@/lib/products/form';
+import { FIELD_STEP, validateProduct, firstErrorStep } from '@/lib/products/validation';
 
-const fuse = new Fuse(colorNameList, { keys: ['name'], threshold: 0.3 });
 const PAGE_SIZE = 20;
 
-const emptyForm = {
-  name: '', sku: '',
-  rootCategoryId: '', categoryId: '', brandId: '',
-  price: '', salePrice: '',
-  description: '', shortDescription: '', materials: '', care: '', specifications: '',
-  benefits: '', useCases: '',
-  sizeGuide: { headers: ['Option', 'Details'], rows: [['', '']], tips: '' },
-  estimatedDelivery: DEFAULT_ESTIMATED_DELIVERY, shippingNotice: DEFAULT_SHIPPING_NOTICE, returnPolicy: DEFAULT_RETURN_POLICY,
-  status: 'Active', colors: [], sizes: [], hasSizes: true, baseQuantity: 0, images: [], isNew: false, isBestSeller: false,
-};
-
 const WIZARD_STEPS = [
-  { id: 1, label: 'Basic Info', icon: '📝' },
-  { id: 2, label: 'Category', icon: '🏷️' },
-  { id: 3, label: 'Variants', icon: '🎨' },
-  { id: 4, label: 'Details', icon: '📄' },
-  { id: 5, label: 'Benefits', icon: '✨' },
-  { id: 6, label: 'Size Guide', icon: '📏' },
-  { id: 7, label: 'Shipping', icon: '🚚' },
-  { id: 8, label: 'Media', icon: '🖼️' },
+  { id: 1, label: 'Basic Info' },
+  { id: 2, label: 'Category' },
+  { id: 3, label: 'Variants' },
+  { id: 4, label: 'Details' },
+  { id: 5, label: 'Benefits' },
+  { id: 6, label: 'Size Guide' },
+  { id: 7, label: 'Shipping' },
+  { id: 8, label: 'Media' },
 ];
+
+/** Steps whose fields can clash with existing data, so Next asks the server. */
+const SERVER_CHECKED_STEPS = new Set([1, 2, 3]);
+
+const DRAFT_STATUS_TEXT = {
+  idle: 'Changes are saved as a draft automatically.',
+  saving: 'Saving draft…',
+  saved: 'Draft saved.',
+  error: 'Draft could not be saved. Check your connection.',
+};
 
 // NOTE: `categoryId` sent to the backend is always the LEAF/subcategory's
 // real _id (e.g. "Audio") — rootCategory is derived server-side from its
@@ -69,9 +70,22 @@ export default function ProductsPage() {
   const [viewingProduct, setViewingProduct] = useState(null);
   const [viewingStats, setViewingStats] = useState(null);
   const [currentStep, setCurrentStep] = useState(1);
+  const [errors, setErrors] = useState({});
+  const [isChecking, setIsChecking] = useState(false);
+  const [drafts, setDrafts] = useState([]);
+  const [draftKey, setDraftKey] = useState(null); // set only while adding a new product
+  const bodyRef = useRef(null);
 
-  const [colorInput, setColorInput] = useState('');
-  const [colorSuggestions, setColorSuggestions] = useState([]);
+  const draft = useProductDraft(draftKey, form, currentStep);
+
+  const fetchDrafts = useCallback(async () => {
+    try {
+      const res = await axios.get('/api/admin/product-drafts');
+      setDrafts(res.data);
+    } catch {
+      toast.error('Failed to load drafts.');
+    }
+  }, []);
 
   const fetchTaxonomy = useCallback(async () => {
     const [catsRes, brandsRes] = await Promise.all([axios.get('/api/admin/categories'), axios.get('/api/admin/brands')]);
@@ -95,6 +109,8 @@ export default function ProductsPage() {
   useEffect(() => { fetchTaxonomy(); }, [fetchTaxonomy]);
   useEffect(() => { fetchProducts(); }, [fetchProducts]);
   useEffect(() => { setCurrentPage(1); }, [search, filterStatus]);
+  useEffect(() => { fetchDrafts(); }, [fetchDrafts]);
+  useEffect(() => { bodyRef.current?.scrollTo(0, 0); }, [currentStep]);
 
   const rootCategoryOf = (id) => categories.find((c) => c._id === id);
   const subcategoriesOf = (rootId) => rootCategoryOf(rootId)?.subcategories || [];
@@ -110,38 +126,44 @@ export default function ProductsPage() {
     }
   };
 
-  const openNew = () => { setForm(emptyForm); setEditingId(null); setCurrentStep(1); setShowForm(true); };
+  const openWizard = ({ values, id = null, key = null, step = 1 }) => {
+    setForm(values);
+    setEditingId(id);
+    setDraftKey(key);
+    setCurrentStep(step);
+    setErrors({});
+    setShowForm(true);
+  };
+
+  const openNew = () => openWizard({ values: emptyForm, key: newDraftKey() });
+
+  const resumeDraft = (saved) =>
+    openWizard({ values: { ...emptyForm, ...saved.data }, key: saved.key, step: saved.step });
+
+  const closeWizard = async () => {
+    setShowForm(false);
+    if (!draftKey) return;
+    await draft.flush();
+    fetchDrafts();
+  };
+
+  const discardDraft = (saved) => {
+    confirmDelete(async () => {
+      try {
+        await draft.discard(saved.key);
+        if (saved.key === draftKey) setDraftKey(null);
+        setDrafts((prev) => prev.filter((d) => d.key !== saved.key));
+        toast.success('Draft discarded.');
+      } catch {
+        toast.error('Failed to discard draft.');
+      }
+    }, 'This unfinished product will be removed.', 'Discard draft?', 'Discard');
+  };
 
   const openEdit = async (p) => {
     try {
       const res = await axios.get(`/api/admin/products/${p._id}`);
-      const product = res.data;
-      const hasSizes = product.sizes && product.sizes.some(s => s.size && s.size !== 'No Size');
-      const baseQuantity = !hasSizes && product.sizes?.length > 0 ? product.sizes[0].quantity : 0;
-      const leafCategory = categories.flatMap((c) => c.subcategories).find((s) => s._id === product.category);
-
-      setForm({
-        ...product,
-        rootCategoryId: leafCategory?.parentCategory || '',
-        categoryId: product.category,
-        brandId: product.brand,
-        price: String(product.price), salePrice: product.salePrice ? String(product.salePrice) : '',
-        sizes: (product.sizes || []).filter(s => s.size && s.size !== 'No Size').map((s) => ({ size: s.size, quantity: s.quantity, _id: s._id })),
-        hasSizes: product.sizes?.length === 0 ? true : hasSizes,
-        baseQuantity,
-        description: Array.isArray(product.description) ? product.description.join('\n') : (product.description || ''),
-        shortDescription: Array.isArray(product.shortDescription) ? product.shortDescription.join('\n') : (product.shortDescription || ''),
-        materials: Array.isArray(product.materials) ? product.materials.join('\n') : (product.materials || ''),
-        care: Array.isArray(product.care) ? product.care.join('\n') : '',
-        specifications: Array.isArray(product.specifications) ? product.specifications.join('\n') : '',
-        benefits: Array.isArray(product.benefits) ? product.benefits.join('\n') : (product.benefits || ''),
-        useCases: Array.isArray(product.useCases) ? product.useCases.join('\n') : (product.useCases || ''),
-        images: (product.images || []).map((img) => (typeof img === 'string' ? img : img.url)),
-        sizeGuide: product.sizeGuide?.headers?.length > 0 ? product.sizeGuide : { headers: ['Option', 'Details'], rows: [['', '']], tips: '' },
-      });
-      setEditingId(product._id);
-      setCurrentStep(1);
-      setShowForm(true);
+      openWizard({ values: productToForm(res.data, categories), id: res.data._id });
     } catch (err) {
       console.error(err);
       toast.error('Failed to load product for editing.');
@@ -160,43 +182,82 @@ export default function ProductsPage() {
     }, `Are you sure you want to delete "${p.name}"? Products with order history will be archived instead.`);
   };
 
+  /** Updates form fields and clears the errors shown for them. */
+  const updateForm = (patch) => {
+    setForm((prev) => ({ ...prev, ...patch }));
+    setErrors((prev) => {
+      const next = { ...prev };
+      Object.keys(patch).forEach((field) => delete next[field]);
+      if ('hasSizes' in patch || 'baseQuantity' in patch) delete next.sizes;
+      return next;
+    });
+  };
+
+  const showErrors = (found) => {
+    setErrors(found);
+    setCurrentStep(firstErrorStep(found));
+    toast.error(Object.values(found)[0]);
+  };
+
   const handleSave = async () => {
-    if (!form.name || !form.sku || !form.categoryId || !form.brandId || !form.price) {
-      return toast.error('Name, SKU, Category/Type, Brand, and Price are required.');
-    }
+    const payload = buildPayload(form);
+    const found = validateProduct(payload);
+    if (Object.keys(found).length) return showErrors(found);
 
     setIsSaving(true);
-    const payload = {
-      name: form.name, sku: form.sku, categoryId: form.categoryId, brandId: form.brandId,
-      price: Number(form.price), salePrice: form.salePrice ? Number(form.salePrice) : null,
-      description: typeof form.description === 'string' ? form.description.split('\n').filter(Boolean) : form.description,
-      shortDescription: typeof form.shortDescription === 'string' ? form.shortDescription.split('\n').filter(Boolean) : form.shortDescription,
-      materials: typeof form.materials === 'string' ? form.materials.split('\n').filter(Boolean) : form.materials,
-      care: typeof form.care === 'string' ? form.care.split('\n').filter(Boolean) : form.care,
-      specifications: typeof form.specifications === 'string' ? form.specifications.split('\n').filter(Boolean) : form.specifications,
-      benefits: typeof form.benefits === 'string' ? form.benefits.split('\n').filter(Boolean) : form.benefits,
-      useCases: typeof form.useCases === 'string' ? form.useCases.split('\n').filter(Boolean) : form.useCases,
-      sizeGuide: form.sizeGuide, estimatedDelivery: form.estimatedDelivery, shippingNotice: form.shippingNotice, returnPolicy: form.returnPolicy,
-      colors: form.colors, images: form.images, status: form.status, isNew: form.isNew, isBestSeller: form.isBestSeller,
-      sizes: form.hasSizes ? form.sizes : [{ size: 'No Size', quantity: form.baseQuantity }],
-    };
-
     try {
       if (editingId) await axios.put(`/api/admin/products/${editingId}`, payload);
       else await axios.post('/api/admin/products', payload);
-      setShowForm(false);
-      toast.success(`Product ${editingId ? 'updated' : 'created'}.`);
-      fetchProducts();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to save product.');
-    } finally {
+      const serverErrors = err.response?.data?.errors;
+      if (serverErrors && Object.keys(serverErrors).length) showErrors(serverErrors);
+      else toast.error(err.response?.data?.error || 'Failed to save product.');
       setIsSaving(false);
+      return;
     }
+
+    toast.success(`Product ${editingId ? 'updated' : 'created'}.`);
+    setShowForm(false);
+    setIsSaving(false);
+    if (draftKey) {
+      const key = draftKey;
+      setDraftKey(null);
+      // The product exists now; a leftover draft can still be discarded by hand.
+      await draft.discard(key).catch((err) => console.error('Draft cleanup failed:', err));
+      fetchDrafts();
+    }
+    fetchProducts();
+  };
+
+  /** Moves on only when everything on the current step is valid. */
+  const handleNext = async () => {
+    const payload = buildPayload(form);
+    const onThisStep = (all) => Object.fromEntries(Object.entries(all).filter(([field]) => FIELD_STEP[field] === currentStep));
+
+    let found = onThisStep(validateProduct(payload));
+    if (!Object.keys(found).length && SERVER_CHECKED_STEPS.has(currentStep)) {
+      setIsChecking(true);
+      try {
+        const res = await axios.post('/api/admin/products/validate', { ...payload, id: editingId });
+        found = onThisStep(res.data.errors);
+      } catch (err) {
+        toast.error(err.response?.data?.error || 'Could not check the product. Please try again.');
+        return;
+      } finally {
+        setIsChecking(false);
+      }
+    }
+
+    if (Object.keys(found).length) return showErrors(found);
+    setErrors({});
+    setCurrentStep((step) => Math.min(step + 1, WIZARD_STEPS.length));
   };
 
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files);
-    if (form.images.length + files.length > 10) return toast.error('You can upload a maximum of 10 images.');
+    e.target.value = ''; // lets the same file be picked again
+    if (!files.length) return;
+    if (form.images.length + files.length > MAX_IMAGES) return toast.error(`You can upload a maximum of ${MAX_IMAGES} images.`);
     const fd = new FormData();
     files.forEach((file) => fd.append('images', file));
 
@@ -227,54 +288,20 @@ export default function ProductsPage() {
     }
   };
 
+  // Nothing is deleted here: the server removes the file after "Save Changes",
+  // so closing the form leaves the product as it was.
   const removeImage = (indexToRemove) => {
-    const imageUrl = form.images[indexToRemove];
     setForm((prev) => ({ ...prev, images: prev.images.filter((_, idx) => idx !== indexToRemove) }));
-    fetch('/api/admin/upload/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl }) }).catch(() => {});
   };
 
-  const handleColorInputChange = (e) => {
-    const val = e.target.value;
-    setColorInput(val);
-    setColorSuggestions(val.trim().length > 1 ? fuse.search(val).map((r) => r.item).slice(0, 5) : []);
-  };
-  const handleAddColor = (item) => { setForm((prev) => (prev.colors.includes(item.name) ? prev : { ...prev, colors: [...prev.colors, item.name] })); setColorInput(''); setColorSuggestions([]); };
-  const handleRemoveColor = (name) => setForm((prev) => ({ ...prev, colors: prev.colors.filter((c) => c !== name) }));
-
-  const toggleSize = (s) => {
-    setForm((prev) => {
-      const exists = prev.sizes.find((x) => x.size === s);
-      return exists ? { ...prev, sizes: prev.sizes.filter((x) => x.size !== s) } : { ...prev, sizes: [...prev.sizes, { size: s, quantity: 0 }] };
-    });
-  };
-  const updateSizeQuantity = (s, qty) => setForm((prev) => ({ ...prev, sizes: prev.sizes.map((x) => (x.size === s ? { ...x, quantity: parseInt(qty) || 0 } : x)) }));
-
-  const addSgRow = () => setForm((f) => ({ ...f, sizeGuide: { ...f.sizeGuide, rows: [...f.sizeGuide.rows, f.sizeGuide.headers.map(() => '')] } }));
-  const removeSgRow = (i) => setForm((f) => ({ ...f, sizeGuide: { ...f.sizeGuide, rows: f.sizeGuide.rows.filter((_, idx) => idx !== i) } }));
-  const addSgColumn = () => setForm((f) => ({ ...f, sizeGuide: { ...f.sizeGuide, headers: [...f.sizeGuide.headers, ''], rows: f.sizeGuide.rows.map((r) => [...r, '']) } }));
-  const removeSgColumn = (i) => setForm((f) => ({ ...f, sizeGuide: { ...f.sizeGuide, headers: f.sizeGuide.headers.filter((_, idx) => idx !== i), rows: f.sizeGuide.rows.map((r) => r.filter((_, idx) => idx !== i)) } }));
-  const updateSgCell = (ri, ci, val) => setForm((f) => ({ ...f, sizeGuide: { ...f.sizeGuide, rows: f.sizeGuide.rows.map((r, ri2) => (ri2 === ri ? r.map((c, ci2) => (ci2 === ci ? val : c)) : r)) } }));
-  const updateSgHeader = (ci, val) => setForm((f) => ({ ...f, sizeGuide: { ...f.sizeGuide, headers: f.sizeGuide.headers.map((h, i) => (i === ci ? val : h)) } }));
-
-  const currentStockStatus = computeStockStatus(form.hasSizes ? form.sizes : [{ quantity: form.baseQuantity }]);
-
-  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, WIZARD_STEPS.length));
-  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
-  const goToStep = (step) => setCurrentStep(step);
-  const handleNext = () => {
-    if (!canProceedFromStep(currentStep)) {
-      return toast.error(currentStep === 1 ? 'Name, SKU and Price are required.' : 'Please select a category, type and brand.');
-    }
-    nextStep();
+  const makeCover = (index) => {
+    setForm((prev) => ({ ...prev, images: [prev.images[index], ...prev.images.filter((_, i) => i !== index)] }));
+    toast.success('Cover image changed.');
   };
 
-  const canProceedFromStep = (step) => {
-    switch (step) {
-      case 1: return form.name && form.sku && form.price;
-      case 2: return form.categoryId && form.brandId;
-      default: return true;
-    }
-  };
+  const errorSteps = new Set(Object.keys(errors).map((field) => FIELD_STEP[field]));
+  const isLastStep = currentStep === WIZARD_STEPS.length;
+  const isBusy = isSaving || isChecking || uploading;
 
   return (
     <>
@@ -289,6 +316,10 @@ export default function ProductsPage() {
           { value: 'Sold Out', label: 'Sold Out' }, { value: 'Draft', label: 'Draft' }, { value: 'Archived', label: 'Archived' },
         ]} />
       </AdminCard>
+
+      {(filterStatus === 'all' || filterStatus === 'Draft') && (
+        <DraftList drafts={drafts} totalSteps={WIZARD_STEPS.length} onResume={resumeDraft} onDiscard={discardDraft} />
+      )}
 
       <div className="mt-6">
         {isLoading ? <AdminLoading variant="rows" /> : products.length === 0 ? <EmptyState message="No products match your filters." /> : (
@@ -342,44 +373,45 @@ export default function ProductsPage() {
       </div>
 
       {showForm && (
-        <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-start justify-center overflow-y-auto bg-ink/55 p-4 pt-10">
-          <div className="w-full max-w-4xl bg-white mb-20 overflow-hidden rounded-2xl shadow-pop">
-            <div className="flex items-center justify-between border-b border-ink/20 bg-white px-6 py-4">
-              <h3 className="text-[13px] font-semibold text-black">{editingId ? 'Edit Product' : 'Add New Product'}</h3>
-              <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 sm:p-4" data-lenis-prevent="true">
+          <div role="dialog" aria-modal="true" aria-labelledby="wizard-title" className="flex h-dvh w-full max-w-4xl flex-col overflow-hidden bg-white shadow-pop sm:h-[92dvh] sm:rounded-2xl">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/10 px-5 py-3 sm:px-6">
+              <div className="min-w-0">
+                <h3 id="wizard-title" className="font-display text-base font-extrabold tracking-tight text-ink">{editingId ? 'Edit Product' : 'Add New Product'}</h3>
+                {draftKey && (
+                  <p aria-live="polite" className={`truncate text-xs ${draft.status === 'error' ? 'text-danger' : 'text-ink/50'}`}>{DRAFT_STATUS_TEXT[draft.status]}</p>
+                )}
+              </div>
+              <button type="button" onClick={closeWizard} disabled={isSaving || uploading} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/50 hover:bg-mist hover:text-ink disabled:opacity-40"><X size={18} aria-hidden="true" /></button>
             </div>
-            <div className="border-b border-ink/20 bg-mist px-4 py-4 sm:px-6">
-              <ol className="flex items-center gap-1 overflow-x-auto">
-                {WIZARD_STEPS.map((s, i) => {
-                  const done = currentStep > s.id;
-                  const active = currentStep === s.id;
-                  return (
-                    <li key={s.id} className="flex items-center">
-                      <button type="button" onClick={() => goToStep(s.id)} disabled={s.id > currentStep && !(editingId)} className={`flex items-center gap-2 border-2 px-3 py-1.5 text-xs font-semibold transition ${active ? 'border-black bg-black text-white' : done ? 'border-black bg-white text-black' : 'border-black/20 bg-white text-black/50'} ${s.id > currentStep && !editingId ? 'cursor-not-allowed' : 'hover:border-black'}`}>
-                        <span>{done ? '✓' : s.icon}</span><span className="whitespace-nowrap">{s.label}</span>
-                      </button>
-                      {i < WIZARD_STEPS.length - 1 && <span className={`mx-1 h-0.5 w-3 shrink-0 ${done ? 'bg-black' : 'bg-black/20'}`} />}
-                    </li>
-                  );
-                })}
-              </ol>
-              <p className="mt-2 text-[11px] text-black/50">Step {currentStep} of {WIZARD_STEPS.length}</p>
-            </div>
-            <div className="space-y-8 p-6 lg:p-8">
+
+            <WizardStepper
+              steps={WIZARD_STEPS}
+              current={currentStep}
+              errorSteps={errorSteps}
+              canOpen={(id) => Boolean(editingId) || id <= currentStep}
+              onSelect={setCurrentStep}
+            />
+
+            <div ref={bodyRef} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8" data-lenis-prevent="true">
               {currentStep === 1 && (
               <div>
                 <SectionTitle>Basic Information</SectionTitle>
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
-                  <AdminField label="Product Name" required>
-                    <AdminInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Wireless Noise-Cancelling Headphones" />
+                  <AdminField label="Product Name" required error={errors.name}>
+                    <AdminInput value={form.name} onChange={(e) => updateForm({ name: e.target.value })} aria-invalid={Boolean(errors.name)} placeholder="e.g. Wireless Noise-Cancelling Headphones" />
                   </AdminField>
-                  <AdminField label="SKU" required>
-                    <AdminInput value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} placeholder="e.g. NM-ELC-006" />
+                  <AdminField label="SKU" required error={errors.sku} hint={editingId ? 'The SKU cannot be changed after the product is created.' : undefined}>
+                    <AdminInput value={form.sku} onChange={(e) => updateForm({ sku: e.target.value })} aria-invalid={Boolean(errors.sku)} disabled={Boolean(editingId)} placeholder="e.g. NM-ELC-006" />
                   </AdminField>
-                  <AdminField label="Price (৳)" required><AdminInput type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></AdminField>
-                  <AdminField label="Sale Price (৳)"><AdminInput type="number" value={form.salePrice} onChange={(e) => setForm({ ...form, salePrice: e.target.value })} placeholder="Leave blank if no sale" /></AdminField>
+                  <AdminField label="Price (৳)" required error={errors.price}>
+                    <AdminInput type="number" min="0" value={form.price} onChange={(e) => updateForm({ price: e.target.value })} aria-invalid={Boolean(errors.price)} />
+                  </AdminField>
+                  <AdminField label="Sale Price (৳)" error={errors.salePrice}>
+                    <AdminInput type="number" min="0" value={form.salePrice} onChange={(e) => updateForm({ salePrice: e.target.value })} aria-invalid={Boolean(errors.salePrice)} placeholder="Leave blank if no sale" />
+                  </AdminField>
                   <AdminField label="Status">
-                    <AdminSelect value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full">
+                    <AdminSelect value={form.status} onChange={(e) => updateForm({ status: e.target.value })} className="w-full">
                       <option value="Active">Active</option>
                       <option value="Draft">Draft</option>
                       {form.status === 'Coming Soon' && <option value="Coming Soon" disabled>Coming Soon</option>}
@@ -387,15 +419,10 @@ export default function ProductsPage() {
                       {form.status === 'Archived' && <option value="Archived" disabled>Archived</option>}
                     </AdminSelect>
                   </AdminField>
-                  <AdminField label="Stock Status (auto-calculated)">
-                    <div className={`flex h-[42px] items-center border border-ink/15 bg-black/[0.02] px-3 text-[13px] font-bold ${currentStockStatus === 'out-of-stock' ? 'text-danger' : currentStockStatus === 'low-stock' ? 'text-ochre' : 'text-success'}`}>
-                      {currentStockStatus === 'in-stock' ? 'In Stock' : currentStockStatus === 'low-stock' ? 'Low Stock' : 'Out of Stock'}
-                    </div>
-                  </AdminField>
                 </div>
                 <div className="mt-4 flex gap-4">
-                  <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isNew} onChange={(e) => setForm({ ...form, isNew: e.target.checked })} className="accent-black" /><span className="text-[13px] text-black">New Arrival</span></label>
-                  <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} className="accent-black" /><span className="text-[13px] text-black">Best Seller</span></label>
+                  <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isNew} onChange={(e) => updateForm({ isNew: e.target.checked })} className="accent-black" /><span className="text-[13px] text-black">New Arrival</span></label>
+                  <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={form.isBestSeller} onChange={(e) => updateForm({ isBestSeller: e.target.checked })} className="accent-black" /><span className="text-[13px] text-black">Best Seller</span></label>
                 </div>
               </div>
               )}
@@ -403,10 +430,11 @@ export default function ProductsPage() {
               <div>
                 <SectionTitle>Taxonomy</SectionTitle>
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
-                  <AdminField label="Category" required>
+                  <AdminField label="Category" required error={errors.categoryId}>
                     <AdminSelect
                       value={form.rootCategoryId}
-                      onChange={(e) => setForm({ ...form, rootCategoryId: e.target.value, categoryId: subcategoriesOf(e.target.value)[0]?._id || '' })}
+                      aria-invalid={Boolean(errors.categoryId)}
+                      onChange={(e) => updateForm({ rootCategoryId: e.target.value, categoryId: subcategoriesOf(e.target.value)[0]?._id || '' })}
                       className="w-full"
                     >
                       <option value="">Select category</option>
@@ -414,13 +442,13 @@ export default function ProductsPage() {
                     </AdminSelect>
                   </AdminField>
                   <AdminField label="Type (Subcategory)" required>
-                    <AdminSelect value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} disabled={!form.rootCategoryId} className="w-full">
+                    <AdminSelect value={form.categoryId} onChange={(e) => updateForm({ categoryId: e.target.value })} disabled={!form.rootCategoryId} className="w-full">
                       <option value="">Select type</option>
                       {subcategoriesOf(form.rootCategoryId).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}
                     </AdminSelect>
                   </AdminField>
-                  <AdminField label="Brand" required>
-                    <AdminSelect value={form.brandId} onChange={(e) => setForm({ ...form, brandId: e.target.value })} className="w-full">
+                  <AdminField label="Brand" required error={errors.brandId}>
+                    <AdminSelect value={form.brandId} onChange={(e) => updateForm({ brandId: e.target.value })} aria-invalid={Boolean(errors.brandId)} className="w-full">
                       <option value="">Select brand</option>
                       {brands.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
                     </AdminSelect>
@@ -428,88 +456,17 @@ export default function ProductsPage() {
                 </div>
               </div>
               )}
-              {currentStep === 3 && (
-              <div>
-                <SectionTitle>Variants (Colors & Sizes)</SectionTitle>
-                <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-                  <AdminField label="Available Colors">
-                    <div className="flex flex-col gap-3">
-                      <div className="relative">
-                        <AdminInput value={colorInput} onChange={handleColorInputChange} placeholder="Type a color (e.g. Teal)..." />
-                        {colorSuggestions.length > 0 && (
-                          <div className="menu-panel absolute top-full left-0 z-50 mt-1 w-full">
-                            {colorSuggestions.map((item) => (
-                              <button type="button" key={item.hex + item.name} onClick={() => handleAddColor(item)} className="menu-item">
-                                <span className="h-4 w-4 rounded-full border border-ink/20" style={{ backgroundColor: item.hex }} aria-hidden="true" /><span>{item.name}</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {form.colors.map((cName) => (
-                          <div key={cName} className="flex items-center gap-2 border border-ink/15 bg-black/[0.02] px-2 py-1 pr-1">
-                            <div className="h-3 w-3 rounded-full border border-black/20" style={{ backgroundColor: getHex(cName) }} />
-                            <span className="text-[13px] text-black">{cName}</span>
-                            <button type="button" onClick={() => handleRemoveColor(cName)} className="ml-1 text-black/50 hover:text-danger"><X size={12} /></button>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </AdminField>
-
-                  <AdminField label="Sizes / Variants & Quantities">
-                    <div className="flex flex-col gap-3">
-                      <div className="flex gap-4 mb-2">
-                        <label className="flex cursor-pointer items-center gap-2">
-                          <input type="radio" checked={form.hasSizes} onChange={() => setForm({ ...form, hasSizes: true })} className="accent-black" />
-                          <span className="text-[12px] text-black">Size-wise Quantities</span>
-                        </label>
-                        <label className="flex cursor-pointer items-center gap-2">
-                          <input type="radio" checked={!form.hasSizes} onChange={() => setForm({ ...form, hasSizes: false })} className="accent-black" />
-                          <span className="text-[12px] text-black">Just Quantity</span>
-                        </label>
-                      </div>
-
-                      {!form.hasSizes ? (
-                        <div className="flex items-center gap-2 border border-ink/15 bg-white px-3 py-2 w-full sm:w-1/2">
-                          <span className="w-20 text-[13px] font-semibold text-black">Quantity</span>
-                          <input type="number" value={form.baseQuantity} onChange={(e) => setForm({ ...form, baseQuantity: parseInt(e.target.value) || 0 })} className="w-full text-[13px] text-black focus:outline-none" min="0" />
-                        </div>
-                      ) : (
-                        <>
-                          <div className="flex flex-wrap gap-2">
-                            {['Standard', 'Small', 'Medium', 'Large', 'XL'].map((s) => (
-                              <button key={s} type="button" onClick={() => toggleSize(s)} className={`border-2 px-3 py-1 text-[13px] transition ${form.sizes.some((x) => x.size === s) ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-ink'}`}>{s}</button>
-                            ))}
-                          </div>
-                          {form.sizes.length > 0 && (
-                            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                              {form.sizes.map((obj) => (
-                                <div key={obj.size} className="flex items-center gap-2 border border-ink/15 bg-white px-3 py-2">
-                                  <span className="w-16 truncate text-[13px] font-semibold text-black">{obj.size}</span>
-                                  <input type="number" value={obj.quantity} onChange={(e) => updateSizeQuantity(obj.size, e.target.value)} className="w-full text-[13px] text-black focus:outline-none" min="0" />
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </AdminField>
-                </div>
-              </div>
-              )}
+              {currentStep === 3 && <VariantsStep form={form} onChange={updateForm} error={errors.sizes} />}
               {currentStep === 4 && (
               <div>
                 <SectionTitle>Product Details</SectionTitle>
                 <div className="mt-4 space-y-4">
-                  <AdminField label="Short Description (one per line)"><AdminTextarea value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} rows={2} /></AdminField>
-                  <AdminField label="Full Description (one per line)"><AdminTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} /></AdminField>
-                  <AdminField label="Materials (one per line)"><AdminTextarea value={form.materials} onChange={(e) => setForm({ ...form, materials: e.target.value })} rows={2} /></AdminField>
+                  <AdminField label="Short Description (one per line)"><AdminTextarea className="no-scrollbar" value={form.shortDescription} onChange={(e) => updateForm({ shortDescription: e.target.value })} rows={2} /></AdminField>
+                  <AdminField label="Full Description (one per line)"><AdminTextarea className="no-scrollbar" value={form.description} onChange={(e) => updateForm({ description: e.target.value })} rows={4} /></AdminField>
+                  <AdminField label="Materials (one per line)"><AdminTextarea className="no-scrollbar" value={form.materials} onChange={(e) => updateForm({ materials: e.target.value })} rows={2} /></AdminField>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <AdminField label="Specifications (one per line)"><AdminTextarea value={form.specifications} onChange={(e) => setForm({ ...form, specifications: e.target.value })} rows={3} /></AdminField>
-                    <AdminField label="Care Instructions (one per line)"><AdminTextarea value={form.care} onChange={(e) => setForm({ ...form, care: e.target.value })} rows={3} /></AdminField>
+                    <AdminField label="Specifications (one per line)"><AdminTextarea className="no-scrollbar" value={form.specifications} onChange={(e) => updateForm({ specifications: e.target.value })} rows={3} /></AdminField>
+                    <AdminField label="Care Instructions (one per line)"><AdminTextarea className="no-scrollbar" value={form.care} onChange={(e) => updateForm({ care: e.target.value })} rows={3} /></AdminField>
                   </div>
                 </div>
               </div>
@@ -520,93 +477,47 @@ export default function ProductsPage() {
                 <p className="mt-2 text-[12px] text-black/50">Shown on the product page. Enter one item per line.</p>
                 <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
                   <AdminField label="Benefits (one per line)">
-                    <AdminTextarea value={form.benefits} onChange={(e) => setForm({ ...form, benefits: e.target.value })} rows={6} placeholder={'e.g. 30-hour battery life\nActive noise cancellation'} />
+                    <AdminTextarea className="no-scrollbar" value={form.benefits} onChange={(e) => updateForm({ benefits: e.target.value })} rows={6} placeholder={'e.g. 30-hour battery life\nActive noise cancellation'} />
                   </AdminField>
                   <AdminField label="Use Cases (one per line)">
-                    <AdminTextarea value={form.useCases} onChange={(e) => setForm({ ...form, useCases: e.target.value })} rows={6} placeholder={'e.g. Daily commute\nOffice & remote work'} />
+                    <AdminTextarea className="no-scrollbar" value={form.useCases} onChange={(e) => updateForm({ useCases: e.target.value })} rows={6} placeholder={'e.g. Daily commute\nOffice & remote work'} />
                   </AdminField>
                 </div>
               </div>
               )}
-              {currentStep === 6 && (
-              <div>
-                <SectionTitle>Product-Specific Size / Spec Guide</SectionTitle>
-                <div className="mt-4 border border-ink/15 bg-white p-4">
-                  <div className="overflow-x-auto pb-4">
-                    <div className="min-w-max space-y-2">
-                      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${form.sizeGuide.headers.length}, minmax(140px, 1fr)) 32px` }}>
-                        {form.sizeGuide.headers.map((h, ci) => (
-                          <div key={ci} className="flex flex-col gap-1">
-                            <AdminInput value={h} onChange={(e) => updateSgHeader(ci, e.target.value)} placeholder={`Column ${ci + 1}`} />
-                            {form.sizeGuide.headers.length > 1 && <button type="button" onClick={() => removeSgColumn(ci)} className="self-end text-[10px] text-danger hover:underline">Remove</button>}
-                          </div>
-                        ))}
-                        <div />
-                      </div>
-                      {form.sizeGuide.rows.map((row, ri) => (
-                        <div key={ri} className="grid items-center gap-2" style={{ gridTemplateColumns: `repeat(${form.sizeGuide.headers.length}, minmax(140px, 1fr)) 32px` }}>
-                          {row.map((cell, ci) => <AdminInput key={ci} value={cell} onChange={(e) => updateSgCell(ri, ci, e.target.value)} placeholder="—" />)}
-                          <button type="button" onClick={() => removeSgRow(ri)} className="flex items-center justify-center text-black/40 hover:text-danger"><X size={14} /></button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="mb-4 mt-2 flex gap-4">
-                    <AdminBtn type="button" variant="ghost" onClick={addSgRow}><Plus size={12} strokeWidth={2} /> Add Row</AdminBtn>
-                    <AdminBtn type="button" variant="ghost" onClick={addSgColumn}><Plus size={12} strokeWidth={2} /> Add Column</AdminBtn>
-                  </div>
-                  <AdminField label="Tip / Note"><AdminTextarea value={form.sizeGuide.tips} onChange={(e) => setForm({ ...form, sizeGuide: { ...form.sizeGuide, tips: e.target.value } })} rows={2} /></AdminField>
-                </div>
-              </div>
-              )}
+              {currentStep === 6 && <SizeGuideStep guide={form.sizeGuide} onChange={(sizeGuide) => updateForm({ sizeGuide })} />}
               {currentStep === 7 && (
               <div>
                 <SectionTitle>Shipping & Extras</SectionTitle>
                 <div className="mt-4 space-y-4">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <AdminField label="Estimated Delivery"><AdminInput value={form.estimatedDelivery} onChange={(e) => setForm({ ...form, estimatedDelivery: e.target.value })} /></AdminField>
-                    <AdminField label="Shipping Notice"><AdminInput value={form.shippingNotice} onChange={(e) => setForm({ ...form, shippingNotice: e.target.value })} /></AdminField>
+                    <AdminField label="Estimated Delivery"><AdminInput value={form.estimatedDelivery} onChange={(e) => updateForm({ estimatedDelivery: e.target.value })} /></AdminField>
+                    <AdminField label="Shipping Notice"><AdminInput value={form.shippingNotice} onChange={(e) => updateForm({ shippingNotice: e.target.value })} /></AdminField>
                   </div>
-                  <AdminField label="Return Policy"><AdminInput value={form.returnPolicy} onChange={(e) => setForm({ ...form, returnPolicy: e.target.value })} /></AdminField>
+                  <AdminField label="Return Policy"><AdminInput value={form.returnPolicy} onChange={(e) => updateForm({ returnPolicy: e.target.value })} /></AdminField>
                 </div>
               </div>
               )}
               {currentStep === 8 && (
-              <div>
-                <div className="flex items-center justify-between"><SectionTitle>Media (Max 10 images)</SectionTitle><span className="text-[11px] text-black/50">{form.images.length} / 10</span></div>
-                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                  {form.images.map((img, idx) => (
-                    <div key={idx} className="group relative aspect-[3/4] border border-ink/15 bg-mist">
-                      <img src={img} alt={`Product ${idx}`} className="h-full w-full object-cover" />
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink/55 opacity-0 transition-opacity group-hover:opacity-100">
-                        <button type="button" onClick={() => removeImage(idx)} className="rounded-full bg-white p-2 text-danger transition hover:bg-ink hover:text-white"><Trash2 size={16} /></button>
-                      </div>
-                      {idx === 0 && <span className="absolute left-2 top-2 bg-signal px-2 py-0.5 text-xs font-semibold text-black border border-black">Cover</span>}
-                    </div>
-                  ))}
-                  {form.images.length < 10 && (
-                    <label className={`relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-black/30 text-black/50 transition hover:border-ink hover:bg-black/5 hover:text-black ${uploading ? 'pointer-events-none opacity-70' : ''}`}>
-                      {uploading ? (
-                        <>
-                          <span className="text-xs font-semibold">{uploadProgress}%</span>
-                          <div className="h-1 w-3/4 overflow-hidden bg-black/15"><div className="h-full bg-ink transition-[width] duration-150" style={{ width: `${uploadProgress}%` }} /></div>
-                        </>
-                      ) : (
-                        <><Upload size={22} strokeWidth={1.75} /><span className="text-xs font-semibold">Upload Image</span></>
-                      )}
-                      <input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={uploading} />
-                    </label>
-                  )}
-                </div>
-              </div>
+                <MediaStep images={form.images} uploading={uploading} progress={uploadProgress} onUpload={handleImageUpload} onRemove={removeImage} onMakeCover={makeCover} />
               )}
+            </div>
 
-              <div className="-mx-6 mt-8 flex items-center justify-between gap-3 border-t border-ink/20 bg-white px-6 py-4 lg:-mx-8 lg:px-8">
-                <AdminBtn variant="ghost" onClick={() => setShowForm(false)} disabled={isSaving}>Cancel</AdminBtn>
-                <div className="flex gap-3">
-                  {currentStep > 1 && <AdminBtn variant="ghost" onClick={prevStep} disabled={isSaving}>← Back</AdminBtn>}
-                  {currentStep < WIZARD_STEPS.length && <AdminBtn onClick={handleNext}>Next →</AdminBtn>}
-                  {(currentStep === WIZARD_STEPS.length || editingId) && <AdminBtn onClick={handleSave} disabled={isSaving}>{isSaving ? 'Saving…' : editingId ? 'Save Changes' : 'Create Product'}</AdminBtn>}
+            <div className="safe-bottom shrink-0 border-t border-ink/10 bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+                <AdminBtn variant="ghost" onClick={closeWizard} disabled={isSaving || uploading}>{draftKey ? 'Close' : 'Cancel'}</AdminBtn>
+                <div className="flex flex-wrap gap-2">
+                  {currentStep > 1 && <AdminBtn variant="ghost" onClick={() => setCurrentStep((step) => step - 1)} disabled={isBusy}>← Back</AdminBtn>}
+                  {!isLastStep && (
+                    <AdminBtn onClick={handleNext} disabled={isBusy} aria-busy={isChecking || undefined}>
+                      {isChecking ? <><Spinner size={14} /> Checking…</> : 'Next →'}
+                    </AdminBtn>
+                  )}
+                  {(isLastStep || editingId) && (
+                    <AdminBtn onClick={handleSave} disabled={isBusy} aria-busy={isSaving || undefined}>
+                      {isSaving ? <><Spinner size={14} /> Saving…</> : editingId ? 'Save Changes' : 'Create Product'}
+                    </AdminBtn>
+                  )}
                 </div>
               </div>
             </div>

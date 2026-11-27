@@ -9,6 +9,8 @@ import AuditLog from '@/models/AuditLog';
 import { requireAdmin } from '@/lib/auth/rbac';
 import { slugify } from '@/lib/utils/slugify';
 import { generateSku } from '@/lib/utils/generateSku';
+import { validateProduct, variantSkuFor, isBaseSize } from '@/lib/products/validation';
+import { findProductConflicts } from '@/lib/products/conflicts';
 
 export default async function handler(req, res) {
   const session = await requireAdmin(req, res, 'Products');
@@ -51,26 +53,26 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     const body = req.body;
-    if (!body.name?.trim() || !body.categoryId || !body.brandId || body.price == null) {
-      return res.status(400).json({ error: 'Name, category, brand, and price are required.' });
+    const name = String(body.name || '').trim();
+    const sku = String(body.sku || '').trim();
+    const status = body.status || 'Draft';
+    const slug = body.slug || slugify(name);
+
+    const values = { ...body, name, sku, status };
+    const errors = { ...validateProduct(values), ...(await findProductConflicts({ ...values, slug }, null)) };
+    // A blank SKU is generated below, so it is not an error here.
+    if (!sku) delete errors.sku;
+    if (Object.keys(errors).length) {
+      return res.status(400).json({ error: Object.values(errors)[0], errors });
     }
 
     const category = await Category.findById(body.categoryId);
-    if (!category) return res.status(400).json({ error: 'Invalid category.' });
     const rootCategoryId = category.parentCategory || category._id;
-    const rootCategory = await Category.findById(rootCategoryId);
-
     const brand = await Brand.findById(body.brandId);
-    if (!brand) return res.status(400).json({ error: 'Invalid brand.' });
-
-    const slug = body.slug || slugify(body.name);
-    if (await Product.findOne({ slug })) return res.status(409).json({ error: 'A product with this name/slug already exists.' });
-
-    const sku = body.sku || await generateSku(rootCategory.slug);
-    if (await Product.findOne({ sku })) return res.status(409).json({ error: 'A product with this SKU already exists.' });
+    const productSku = sku || await generateSku((await Category.findById(rootCategoryId)).slug);
 
     const product = await Product.create({
-      name: body.name.trim(), slug, sku,
+      name, slug, sku: productSku,
       category: category._id, rootCategory: rootCategoryId, brand: brand._id,
       price: body.price, salePrice: body.salePrice || null, weight: body.weight || null,
       description: body.description || [], shortDescription: body.shortDescription || [],
@@ -80,7 +82,7 @@ export default async function handler(req, res) {
       estimatedDelivery: body.estimatedDelivery || '', shippingNotice: body.shippingNotice || '', returnPolicy: body.returnPolicy || '',
       colors: body.colors || [],
       images: (body.images || []).map((url, i) => ({ url, displayOrder: i })),
-      status: body.status || 'Draft', isNew: !!body.isNew, isBestSeller: !!body.isBestSeller,
+      status, isNew: !!body.isNew, isBestSeller: !!body.isBestSeller,
     });
 
     // One ProductVariant per size (color stays a presentational, non-stock-
@@ -89,9 +91,8 @@ export default async function handler(req, res) {
       const sizeName = typeof s === 'string' ? s : s.size;
       const quantity = typeof s === 'string' ? 0 : Number(s.quantity) || 0;
       
-      const isBase = !sizeName || sizeName === 'No Size';
-      const variantSku = isBase ? sku : `${sku}-${slugify(sizeName).toUpperCase()}`;
-      const variant = await ProductVariant.create({ product: product._id, sku: variantSku, size: isBase ? null : sizeName, color: null });
+      const variantSku = variantSkuFor(productSku, sizeName);
+      const variant = await ProductVariant.create({ product: product._id, sku: variantSku, size: isBaseSize(sizeName) ? null : sizeName, color: null });
       await Inventory.create({ variant: variant._id, sku: variantSku, availableQuantity: quantity });
     }
 

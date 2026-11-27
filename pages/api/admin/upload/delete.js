@@ -1,7 +1,7 @@
 //pages/api/admin/upload/delete.js
 
 import dbConnect from "@/lib/dbConnect";
-import { deleteFromCloudinary } from "@/lib/cloudinary";
+import { deleteUnusedImages } from "@/lib/media/deleteUnusedImages";
 import { requireAdmin } from "@/lib/auth/rbac";
 
 export default async function handler(req, res) {
@@ -16,8 +16,9 @@ export default async function handler(req, res) {
   if (!imageUrl) return res.status(400).json({ error: "imageUrl is required." });
 
   try {
-    await deleteFromCloudinary(imageUrl);
-    return res.status(200).json({ success: true });
+    await dbConnect();
+    const deleted = await deleteUnusedImages([imageUrl]);
+    return res.status(200).json({ success: true, deleted: deleted.length });
   } catch (e) {
     return res.status(500).json({ error: e.message });
   }

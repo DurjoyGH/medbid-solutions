@@ -16,6 +16,7 @@ import {
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
+import Spinner from '@/components/ui/Spinner';
 import { Eye, X, AlertCircle, ShieldAlert } from 'lucide-react';
 import axios from 'axios';
 import {
@@ -23,6 +24,7 @@ import {
   ALL_STATUSES,
   PAYMENT_METHODS,
 } from '@/data/admin/ordersData';
+import { formatStatus } from '@/utils/format';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -46,7 +48,8 @@ export default function OrdersPage() {
   const [sortOrder, setSortOrder] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [viewing, setViewing] = useState(null);
-  const [sendingToPathao, setSendingToPathao] = useState(false);
+  // const [sendingToPathao, setSendingToPathao] = useState(false); // Send to Pathao is switched off for now
+  const [updating, setUpdating] = useState({}); // orderId -> status being applied
   const [showOverride, setShowOverride] = useState(false);
   const [overrideStatus, setOverrideStatus] = useState('');
   const [overrideNote, setOverrideNote] = useState('');
@@ -94,6 +97,8 @@ export default function OrdersPage() {
   const paginatedOrders = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   const applyStatusChange = async (orderId, newStatus, note, isOverride = false) => {
+    if (updating[orderId]) return false;
+    setUpdating((prev) => ({ ...prev, [orderId]: newStatus }));
     try {
       const res = await axios.patch(`/api/admin/orders/${orderId}/status`, {
         status: newStatus,
@@ -102,12 +107,15 @@ export default function OrdersPage() {
       });
       const updatedOrder = res.data;
       setOrders((prev) => prev.map((o) => (o.orderId === orderId ? updatedOrder : o)));
-      if (viewing?.orderId === orderId) {
-        setViewing(updatedOrder);
-      }
-      toast.success(`Order moved to ${newStatus}.${updatedOrder.emailSent ? ' Customer notified by email.' : ' No email sent.'}`);
+      // The drawer may have been closed or switched while we were waiting.
+      setViewing((current) => (current?.orderId === orderId ? updatedOrder : current));
+      toast.success(`Order moved to ${formatStatus(newStatus)}.${updatedOrder.emailSent ? ' Customer notified by email.' : ' No email sent.'}`);
+      return true;
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to update order status.');
+      return false;
+    } finally {
+      setUpdating(({ [orderId]: _done, ...rest }) => rest);
     }
   };
 
@@ -120,10 +128,11 @@ export default function OrdersPage() {
     applyStatusChange(orderId, newStatus, `Status changed from ${currentStatus} to ${newStatus}`, false);
   };
 
-  const handleOverrideSubmit = () => {
+  const handleOverrideSubmit = async () => {
     if (!overrideStatus) return toast.error('Select a status to apply.');
     if (!overrideNote.trim()) return toast.error('A reason is required for a manual override.');
-    applyStatusChange(viewing.orderId, overrideStatus, overrideNote, true);
+    const applied = await applyStatusChange(viewing.orderId, overrideStatus, overrideNote, true);
+    if (!applied) return; // keep what was typed so it can be retried
     setShowOverride(false);
     setOverrideStatus('');
     setOverrideNote('');
@@ -148,23 +157,24 @@ export default function OrdersPage() {
     }
   };
 
-  const handleSendToPathao = async (orderId) => {
-    setSendingToPathao(true);
-    try {
-      const res = await axios.post(`/api/admin/orders/${orderId}/create-parcel`, {
-        // mock pathao fields for now, should open a modal to enter these usually
-        store_id: 1, recipient_city: 1, recipient_zone: 1, recipient_area: 1, weight: 1, item_quantity: 1, amount_to_collect: 0
-      });
-      const updatedOrder = res.data.order || res.data;
-      setOrders((prev) => prev.map((o) => (o.orderId === orderId ? updatedOrder : o)));
-      if (viewing?.orderId === orderId) setViewing(updatedOrder);
-      toast.success('Sent to Pathao successfully.');
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to send to Pathao.');
-    } finally {
-      setSendingToPathao(false);
-    }
-  };
+  // Send to Pathao is switched off for now. Restore this together with its button below.
+  // const handleSendToPathao = async (orderId) => {
+  //   setSendingToPathao(true);
+  //   try {
+  //     const res = await axios.post(`/api/admin/orders/${orderId}/create-parcel`, {
+  //       // mock pathao fields for now, should open a modal to enter these usually
+  //       store_id: 1, recipient_city: 1, recipient_zone: 1, recipient_area: 1, weight: 1, item_quantity: 1, amount_to_collect: 0
+  //     });
+  //     const updatedOrder = res.data.order || res.data;
+  //     setOrders((prev) => prev.map((o) => (o.orderId === orderId ? updatedOrder : o)));
+  //     if (viewing?.orderId === orderId) setViewing(updatedOrder);
+  //     toast.success('Sent to Pathao successfully.');
+  //   } catch (err) {
+  //     toast.error(err.response?.data?.error || 'Failed to send to Pathao.');
+  //   } finally {
+  //     setSendingToPathao(false);
+  //   }
+  // };
 
   const handleAttachManualTracking = (orderId) => {
     // Requires backend implementation
@@ -252,6 +262,11 @@ export default function OrdersPage() {
                     </Td>
                     <Td>৳{(o.total || o.grandTotal || 0).toLocaleString()}</Td>
                     <Td>
+                      {updating[o.orderId] ? (
+                        <span role="status" className="flex h-9 items-center gap-2 whitespace-nowrap text-[13px] font-semibold text-ink/70">
+                          <Spinner size={15} /> Updating…
+                        </span>
+                      ) : (
                       <AdminSelect
                         aria-label="Change order status"
                         value=""
@@ -265,6 +280,7 @@ export default function OrdersPage() {
                           allowed.map((s) => <option key={s} value={s}>Move to {s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</option>)
                         )}
                       </AdminSelect>
+                      )}
                     </Td>
                     <Td>
                       <button onClick={() => setViewing(o)} className="text-black/40 transition hover:text-black">
@@ -323,6 +339,11 @@ export default function OrdersPage() {
                   <div>
                     <p className="mb-2 text-xs font-semibold text-black/50">Current Status</p>
                     <StatusBadge status={viewing.status} />
+                    {updating[viewing.orderId] && (
+                      <p role="status" className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-ink/70">
+                        <Spinner size={15} /> Updating to {formatStatus(updating[viewing.orderId])}…
+                      </p>
+                    )}
 
                     <p className="mb-2 mt-4 text-xs font-semibold text-black/50">
                       {allowed.length === 0 ? 'No further transitions (terminal status)' : 'Move To'}
@@ -332,8 +353,10 @@ export default function OrdersPage() {
                         <button
                           key={s}
                           onClick={() => handleStatusChange(viewing.orderId, viewing.status, s)}
-                          className="border border-ink/20 px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-ink hover:text-white"
+                          disabled={Boolean(updating[viewing.orderId])}
+                          className="inline-flex items-center gap-1.5 border border-ink/20 px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-ink hover:text-white disabled:cursor-wait disabled:opacity-50"
                         >
+                          {updating[viewing.orderId] === s && <Spinner size={12} />}
                           {s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
                         </button>
                       ))}
@@ -362,7 +385,9 @@ export default function OrdersPage() {
                           placeholder="Reason for override (required)"
                           className="field !h-9 text-[13.5px] w-full"
                         />
-                        <AdminBtn variant="danger" onClick={handleOverrideSubmit} className="w-full justify-center !py-2">Apply Override</AdminBtn>
+                        <AdminBtn variant="danger" onClick={handleOverrideSubmit} disabled={Boolean(updating[viewing.orderId])} className="w-full justify-center !py-2">
+                          {updating[viewing.orderId] ? <><Spinner size={14} /> Applying…</> : 'Apply Override'}
+                        </AdminBtn>
                       </div>
                     )}
                   </div>
@@ -396,14 +421,16 @@ export default function OrdersPage() {
                       </div>
                     ) : (
                       <>
+                        {/* Send to Pathao is switched off for now.
                         <AdminBtn onClick={() => handleSendToPathao(viewing.orderId)} disabled={sendingToPathao} className="w-full justify-center">
                           {sendingToPathao ? 'Sending…' : 'Send to Pathao'}
                         </AdminBtn>
+                        */}
                         <div className="flex gap-2">
                           <input
                             value={manualTracking}
                             onChange={(e) => setManualTracking(e.target.value)}
-                            placeholder="Or enter tracking ref manually"
+                            placeholder="Enter tracking reference"
                             className="field !h-9 text-[13.5px] flex-1"
                           />
                           <AdminBtn variant="ghost" onClick={() => handleAttachManualTracking(viewing.orderId)} className="!px-3">Attach</AdminBtn>

@@ -1,5 +1,6 @@
 // pages/api/admin/dashboard/index.js
 import dbConnect from "@/lib/mongodb";
+import { getSettings } from '@/lib/settings/server';
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import Inventory from "@/models/Inventory";
@@ -88,12 +89,13 @@ export default async function handler(req, res) {
       populate: { path: 'product', select: 'name images' },
     }).lean();
 
+    const { lowStockThreshold } = (await getSettings()).ordersShipping;
     const lowStockProducts = [];
     let lowStockCount = 0;
 
     inventories.forEach((inv) => {
       const qty = inv.availableQuantity || 0;
-      const threshold = inv.reorderThreshold ?? 15;
+      const threshold = lowStockThreshold;
       if (qty <= threshold) {
         lowStockCount += 1;
         const pName = inv.variant?.product?.name || inv.sku || 'Product';

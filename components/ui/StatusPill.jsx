@@ -30,6 +30,8 @@ const STATUS_TONE = {
   'out for delivery': 'transit',
   out_for_delivery: 'transit',
   'in transit': 'transit',
+  invited: 'waiting',
+  locked: 'danger',
   delivered: 'success',
   active: 'success',
   published: 'success',

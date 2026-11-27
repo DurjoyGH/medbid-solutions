@@ -1,4 +1,5 @@
 import dbConnect from '@/lib/mongodb';
+import { recordAudit } from '@/lib/audit';
 import User from '@/models/User';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/authOptions';
@@ -37,6 +38,7 @@ export default async function handler(req, res) {
       await sendVerificationEmail(user.email, user.verificationCode);
     }
 
+    await recordAudit(session, 'customer.verification_resent', 'User', user.email || id);
     res.status(200).json({ message: 'Verification email resent successfully' });
   } catch (error) {
     console.error('Error resending verification email:', error);

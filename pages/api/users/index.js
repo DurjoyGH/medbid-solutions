@@ -3,7 +3,8 @@
 // own through /api/users/profile, staff through /api/admin/*.
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
-import { sendVerificationEmail, sendAdminNewCustomerAlert } from "@/lib/email/emails";
+import { sendVerificationEmail } from "@/lib/email/emails";
+import { alertNewCustomer } from "@/lib/notifications/adminAlerts";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -44,11 +45,7 @@ export default async function handler(req, res) {
     console.error("Failed to send verification email:", error);
   }
 
-  try {
-    await sendAdminNewCustomerAlert(user);
-  } catch (e) {
-    console.error("Failed to send admin new customer alert:", e);
-  }
+  await alertNewCustomer(user);
 
   // Name only what may be returned: the document also holds the verification
   // code, which must reach the customer by email alone.

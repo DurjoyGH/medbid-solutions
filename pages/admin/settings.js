@@ -1,327 +1,288 @@
-// pages/admin/settings.js
-import { useState, useEffect } from 'react';
+// pages/admin/settings.js — store settings, saved one section at a time.
+import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
-import {
-  AdminPageHeader,
-  AdminCard,
-  AdminBtn,
-  AdminField,
-  AdminInput,
-  SectionTitle,
-  AdminLoading
-} from '@/components/admin/AdminShared';
+import axios from 'axios';
+import { Save, Send, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
+import { AdminPageHeader, AdminCard, AdminBtn, AdminField, AdminInput, AdminTextarea, SectionTitle, AdminLoading } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import { Save, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
-import { initialSettings, integrationStatus } from '@/data/admin/settingsData';
-import axios from 'axios';
+import Spinner from '@/components/ui/Spinner';
+import useConfirm from '@/hooks/useConfirm';
+import { SETTINGS_SCHEMA, parseEmailList, validateSettings } from '@/lib/settings/schema';
 
-const TABS = ['general', 'tax-currency', 'orders-shipping', 'notifications', 'integrations', 'maintenance'];
-const TAB_LABELS = {
-  'general': 'General',
-  'tax-currency': 'Tax & Currency',
-  'orders-shipping': 'Orders & Shipping',
-  'notifications': 'Notifications',
-  'integrations': 'Integrations',
-  'maintenance': 'Maintenance',
-};
+const TABS = [
+  { id: 'general', label: 'General' },
+  { id: 'taxCurrency', label: 'Tax & Currency' },
+  { id: 'ordersShipping', label: 'Orders & Shipping' },
+  { id: 'notifications', label: 'Notifications' },
+  { id: 'integrations', label: 'Integrations' },
+  { id: 'maintenance', label: 'Maintenance' },
+];
 
-// NOTE (MVP Step 1 — Frontend): Local state only, seeded with mock values —
-// nothing persists across a refresh, and saving here does not change how
-// any other page in the app currently behaves. Two specific gaps worth
-// prioritizing in Step 2/3: (1) `maintenanceMode` already has a real public
-// consumer (AnnouncementBar.jsx), so it's the highest-value field to wire
-// first; (2) `cancellationWindowHours` and `freeShippingThreshold` are
-// currently hardcoded in several other files rather than read from any
-// settings source — persisting and re-wiring those is real, valuable work,
-// not just plumbing.
+const ALERTS = [
+  { key: 'newOrderAlerts', label: 'New order', hint: 'When a customer places an order.' },
+  { key: 'refundAlerts', label: 'Cancellation or refund', hint: 'When an order is cancelled, returned or refunded.' },
+  { key: 'lowStockAlerts', label: 'Low stock', hint: 'When a sale takes an item down to the low stock threshold.' },
+  { key: 'newCustomerAlerts', label: 'New customer', hint: 'When someone registers.' },
+];
+
+function Switch({ id, label, hint, checked, onChange }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3">
+      <div className="min-w-0">
+        <p id={id} className="text-sm font-semibold text-ink">{label}</p>
+        {hint && <p className="text-[13px] text-ink/55">{hint}</p>}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={id}
+        onClick={() => onChange(!checked)}
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${checked ? 'bg-ink' : 'bg-ink/15'}`}
+      >
+        <span className={`inline-block h-5 w-5 rounded-full shadow transition-transform ${checked ? 'translate-x-6 bg-signal' : 'translate-x-1 bg-white'}`} />
+      </button>
+    </div>
+  );
+}
+
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState('general');
-  const [settings, setSettings] = useState(initialSettings);
-  const [isLoading, setIsLoading] = useState(true);
+  const { confirmAction, ConfirmModal } = useConfirm();
+  const [tab, setTab] = useState('general');
+  const [saved, setSaved] = useState(null); // what the server holds
+  const [form, setForm] = useState(null); // what is being edited
+  const [integrations, setIntegrations] = useState([]);
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(null); // 'save' | 'test'
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        setIsLoading(true);
-        const res = await axios.get('/api/admin/settings');
-        // Merge with initialSettings to ensure all nested keys exist
-        setSettings((prev) => ({
-          ...prev,
-          general: { ...prev.general, ...res.data.general },
-          taxCurrency: { ...prev.taxCurrency, ...res.data.taxCurrency },
-          ordersShipping: { ...prev.ordersShipping, ...res.data.ordersShipping },
-          notifications: { ...prev.notifications, ...res.data.notifications },
-          maintenance: { ...prev.maintenance, ...res.data.maintenance },
-        }));
-      } catch (err) {
-        toast.error('Failed to load settings.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchSettings();
+  const load = useCallback(async () => {
+    try {
+      const { data } = await axios.get('/api/admin/settings');
+      setSaved(data.settings);
+      setForm(data.settings);
+      setIntegrations(data.integrations);
+      setLoadError('');
+    } catch (err) {
+      setLoadError(err.response?.data?.message || 'Failed to load settings.');
+    }
   }, []);
 
-  const updateSection = (section, field, value) => {
-    setSettings((prev) => ({ ...prev, [section]: { ...prev[section], [field]: value } }));
+  useEffect(() => { load(); }, [load]);
+
+  const isDirty = (section) =>
+    Boolean(form && SETTINGS_SCHEMA[section]) && Object.keys(SETTINGS_SCHEMA[section]).some((field) => String(form[section][field]) !== String(saved[section][field]));
+
+  const set = (section, field, value) => {
+    setForm((prev) => ({ ...prev, [section]: { ...prev[section], [field]: value } }));
+    setErrors(({ [field]: _cleared, ...rest }) => rest);
   };
 
-  const handleSave = async (section, label) => {
-    const toastId = toast.loading(`Saving ${label} settings...`);
+  const save = async (section) => {
+    const { errors: found } = validateSettings(section, form[section]);
+    setErrors(found);
+    if (Object.keys(found).length) return toast.error('Please fix the highlighted fields.');
+
+    setBusy('save');
     try {
-      await axios.put('/api/admin/settings', {
-        section,
-        data: settings[section]
-      });
-      toast.success(`${label} settings saved successfully.`, { id: toastId });
+      const { data } = await axios.put('/api/admin/settings', { section, data: form[section] });
+      setSaved(data.settings);
+      // Other tabs may still hold unsaved edits: refresh only this one.
+      setForm((prev) => ({ ...prev, [section]: data.settings[section] }));
+      toast.success('Settings saved.');
     } catch (err) {
-      toast.error(err.response?.data?.message || `Failed to save ${label} settings.`, { id: toastId });
+      setErrors(err.response?.data?.errors || {});
+      toast.error(err.response?.data?.message || 'Failed to save settings.');
+    } finally {
+      setBusy(null);
     }
   };
 
-  if (isLoading) return <AdminLoading variant="form" />;
+  const sendTest = async () => {
+    setBusy('test');
+    try {
+      const { data } = await axios.post('/api/admin/settings/test-email');
+      toast.success(`Test email accepted for ${data.delivered} of ${data.total} recipient(s). Check the inbox and spam folder.`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to send the test email.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (loadError) {
+    return (
+      <AdminCard className="mx-auto max-w-3xl">
+        <p className="text-sm text-danger" role="alert">{loadError}</p>
+        <AdminBtn variant="ghost" onClick={load} className="mt-3">Try again</AdminBtn>
+      </AdminCard>
+    );
+  }
+  if (!form) return <AdminLoading variant="form" />;
+
+  const input = (section, field, { label, hint, ...props } = {}) => (
+    <AdminField label={label || SETTINGS_SCHEMA[section][field].label} hint={hint} error={errors[field]}>
+      <AdminInput value={form[section][field]} onChange={(e) => set(section, field, e.target.value)} aria-invalid={Boolean(errors[field])} {...props} />
+    </AdminField>
+  );
+  const number = (section, field, props) =>
+    input(section, field, { type: 'number', inputMode: 'numeric', min: SETTINGS_SCHEMA[section][field].min, max: SETTINGS_SCHEMA[section][field].max, ...props });
+
+  const saveBar = (section) => (
+    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-ink/10 pt-4">
+      {isDirty(section) && (
+        <>
+          <span className="mr-auto text-xs font-semibold text-ochre">Unsaved changes</span>
+          <AdminBtn variant="ghost" onClick={() => { setForm((prev) => ({ ...prev, [section]: saved[section] })); setErrors({}); }} disabled={Boolean(busy)}>Discard</AdminBtn>
+        </>
+      )}
+      <AdminBtn
+        disabled={!isDirty(section) || Boolean(busy)}
+        aria-busy={busy === 'save' || undefined}
+        onClick={() =>
+          section === 'maintenance' && form.maintenance.maintenanceMode
+            ? confirmAction({ title: 'Turn on maintenance mode?', message: 'Every visitor will see a maintenance banner straight away.', confirmText: 'Turn on', onConfirm: () => save(section) })
+            : save(section)
+        }
+      >
+        {busy === 'save' ? <><Spinner size={14} /> Saving…</> : <><Save size={14} aria-hidden="true" /> Save changes</>}
+      </AdminBtn>
+    </div>
+  );
+
+  const recipients = parseEmailList(saved.notifications.alertRecipients);
 
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
-
       <div className="mx-auto max-w-3xl space-y-6">
-        <AdminPageHeader title="Settings" subtitle="Platform-wide configuration" />
+        <AdminPageHeader title="Settings" subtitle="Store-wide configuration" />
 
-        <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink/10">
+        <div role="tablist" className="flex flex-wrap gap-1 border-b border-ink/10">
           {TABS.map((t) => (
             <button
-              key={t}
-              onClick={() => setActiveTab(t)}
+              key={t.id}
+              type="button"
               role="tab"
-              aria-selected={activeTab === t}
-              className={`relative h-11 flex-shrink-0 whitespace-nowrap px-4 text-[14px] font-semibold capitalize transition-colors ${
- activeTab === t ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-signal' : 'text-ink/55 hover:text-ink'
- }`}
+              aria-selected={tab === t.id}
+              onClick={() => { setTab(t.id); setErrors({}); }}
+              className={`relative h-11 whitespace-nowrap px-3 text-sm font-semibold transition-colors ${tab === t.id ? 'text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t after:bg-signal' : 'text-ink/55 hover:text-ink'}`}
             >
-              {TAB_LABELS[t]}
+              {t.label}
+              {isDirty(t.id) && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-ochre" aria-label="unsaved changes" />}
             </button>
           ))}
         </div>
 
-        {/* ---------------- General ---------------- */}
-        {activeTab === 'general' && (
+        {tab === 'general' && (
           <AdminCard className="space-y-5">
-            <SectionTitle>Business Contact Details</SectionTitle>
-            <AdminField label="Store Name">
-              <AdminInput value={settings.general.storeName} onChange={(e) => updateSection('general', 'storeName', e.target.value)} />
-            </AdminField>
+            <SectionTitle>Business details</SectionTitle>
+            {input('general', 'storeName', { hint: 'Used in the footer and as the sender name of emails.' })}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <AdminField label="Support Email">
-                <AdminInput type="email" value={settings.general.supportEmail} onChange={(e) => updateSection('general', 'supportEmail', e.target.value)} />
-              </AdminField>
-              <AdminField label="Support Phone">
-                <AdminInput value={settings.general.supportPhone} onChange={(e) => updateSection('general', 'supportPhone', e.target.value)} />
-              </AdminField>
+              {input('general', 'supportEmail', { type: 'email', hint: 'Shown to customers; replies to store emails go here.' })}
+              {input('general', 'supportPhone', { type: 'tel' })}
             </div>
-            <AdminField label="Business Address">
-              <AdminInput value={settings.general.address} onChange={(e) => updateSection('general', 'address', e.target.value)} />
-            </AdminField>
-            <p className="text-[10px] text-black/40">Shown in the site footer, invoices, and transactional emails once wired up.</p>
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('general', 'General')}><Save size={13} strokeWidth={1.75} /> Save General Settings</AdminBtn>
-            </div>
+            {input('general', 'address')}
+            <p className="text-xs text-ink/50">Shown in the footer, on the contact page and in emails. Leave a contact field blank to keep the default.</p>
+            {saveBar('general')}
           </AdminCard>
         )}
 
-        {/* ---------------- Tax & Currency ---------------- */}
-        {activeTab === 'tax-currency' && (
+        {tab === 'taxCurrency' && (
           <AdminCard className="space-y-5">
             <SectionTitle>Currency</SectionTitle>
+            <p className="rounded-lg bg-mist px-4 py-3 text-sm text-ink/70">Bangladeshi Taka (BDT, ৳). The store sells in one currency, so it cannot be changed here.</p>
+            <SectionTitle>Tax</SectionTitle>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <AdminField label="Currency Code">
-                <AdminInput value={settings.taxCurrency.currencyCode} onChange={(e) => updateSection('taxCurrency', 'currencyCode', e.target.value.toUpperCase())} />
-              </AdminField>
-              <AdminField label="Currency Symbol">
-                <AdminInput value={settings.taxCurrency.currencySymbol} onChange={(e) => updateSection('taxCurrency', 'currencySymbol', e.target.value)} />
-              </AdminField>
+              {input('taxCurrency', 'taxName', { maxLength: 20 })}
+              {number('taxCurrency', 'taxRate', { label: 'Tax rate (%)', step: '0.01' })}
             </div>
-
-            <SectionTitle>Tax Rules</SectionTitle>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <AdminField label="Tax Name">
-                <AdminInput value={settings.taxCurrency.taxName} onChange={(e) => updateSection('taxCurrency', 'taxName', e.target.value)} placeholder="e.g. VAT" />
-              </AdminField>
-              <AdminField label="Tax Rate (%)">
-                <AdminInput type="number" value={settings.taxCurrency.taxRate} onChange={(e) => updateSection('taxCurrency', 'taxRate', Number(e.target.value))} />
-              </AdminField>
-            </div>
-            <label className="flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                checked={settings.taxCurrency.pricesIncludeTax}
-                onChange={(e) => updateSection('taxCurrency', 'pricesIncludeTax', e.target.checked)}
-                className="accent-black"
-              />
-              <span className="text-[13px] text-black">Displayed prices already include tax</span>
-            </label>
-
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('taxCurrency', 'Tax & Currency')}><Save size={13} strokeWidth={1.75} /> Save Tax & Currency Settings</AdminBtn>
-            </div>
+            <Switch
+              id="tax-included"
+              label="Prices already include tax"
+              hint="When off, tax is added at checkout and shown as its own line."
+              checked={form.taxCurrency.pricesIncludeTax}
+              onChange={(v) => set('taxCurrency', 'pricesIncludeTax', v)}
+            />
+            {saveBar('taxCurrency')}
           </AdminCard>
         )}
 
-        {/* ---------------- Orders & Shipping ---------------- */}
-        {activeTab === 'orders-shipping' && (
+        {tab === 'ordersShipping' && (
           <AdminCard className="space-y-5">
-            <SectionTitle>Order Rules</SectionTitle>
-
-            <AdminField label="Cancellation Window (hours)">
-              <AdminInput
-                type="number"
-                value={settings.ordersShipping.cancellationWindowHours}
-                onChange={(e) => updateSection('ordersShipping', 'cancellationWindowHours', Number(e.target.value))}
-              />
-            </AdminField>
-            <p className="text-[10px] text-black/40 mt-2">
-              This controls the window of time after purchase during which a customer can cancel their order.
-            </p>
-
-            <AdminField label="Return Window (days)">
-              <AdminInput
-                type="number"
-                value={settings.ordersShipping.returnWindowDays}
-                onChange={(e) => updateSection('ordersShipping', 'returnWindowDays', Number(e.target.value))}
-              />
-            </AdminField>
-
-            <SectionTitle>Shipping & Inventory</SectionTitle>
-            <AdminField label={`Free Shipping Threshold (${settings.taxCurrency.currencySymbol})`}>
-              <AdminInput
-                type="number"
-                value={settings.ordersShipping.freeShippingThreshold}
-                onChange={(e) => updateSection('ordersShipping', 'freeShippingThreshold', Number(e.target.value))}
-              />
-            </AdminField>
-            <p className="text-[10px] text-black/40">
-              Orders above this amount will automatically qualify for free shipping.
-            </p>
-
-            <AdminField label="Low Stock Threshold (units)">
-              <AdminInput
-                type="number"
-                value={settings.ordersShipping.lowStockThreshold}
-                onChange={(e) => updateSection('ordersShipping', 'lowStockThreshold', Number(e.target.value))}
-              />
-            </AdminField>
-            <p className="text-[10px] text-black/40">Matches the 15-unit threshold used to compute "Low Stock" across Products, Dashboard, and Analytics.</p>
-
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('ordersShipping', 'Orders & Shipping')}><Save size={13} strokeWidth={1.75} /> Save Order & Shipping Settings</AdminBtn>
-            </div>
+            <SectionTitle>Order rules</SectionTitle>
+            {number('ordersShipping', 'cancellationWindowHours', { label: 'Cancellation window (hours)', hint: 'How long a customer can cancel an order that has not shipped. 0 turns it off.' })}
+            {number('ordersShipping', 'returnWindowDays', { label: 'Return window (days)', hint: 'Saved for your records. Online return requests are not built yet, so it is not enforced.' })}
+            <SectionTitle>Shipping and stock</SectionTitle>
+            {number('ordersShipping', 'freeShippingThreshold', { label: 'Free shipping from (৳)', hint: 'Orders worth this much or more (after discounts) ship free. 0 turns it off.' })}
+            {number('ordersShipping', 'lowStockThreshold', { label: 'Low stock threshold (units)', hint: 'Used for the "Low stock" label, dashboard, analytics and low stock alerts.' })}
+            {saveBar('ordersShipping')}
           </AdminCard>
         )}
 
-        {/* ---------------- Notifications ---------------- */}
-        {activeTab === 'notifications' && (
+        {tab === 'notifications' && (
           <AdminCard className="space-y-5">
-            <SectionTitle>Admin Alert Preferences</SectionTitle>
-            {[
-              { key: 'newOrderAlerts', label: 'New order placed' },
-              { key: 'refundAlerts', label: 'Refund / cancellation processed' },
-              { key: 'lowStockAlerts', label: 'Product falls below low-stock threshold' },
-              { key: 'newCustomerAlerts', label: 'New customer registers' },
-            ].map((item) => (
-              <label key={item.key} className="flex cursor-pointer items-start gap-2">
-                <input
-                  type="checkbox"
-                  checked={settings.notifications[item.key]}
-                  onChange={(e) => updateSection('notifications', item.key, e.target.checked)}
-                  className="mt-0.5 accent-black"
-                />
-                <span className="text-[12px] text-black">{item.label}</span>
-              </label>
-            ))}
-
-            <AdminField label="Alert Recipients (comma-separated emails)">
-              <AdminInput
-                value={settings.notifications.alertRecipients}
-                onChange={(e) => updateSection('notifications', 'alertRecipients', e.target.value)}
-              />
-            </AdminField>
-            <p className="text-[10px] text-black/40 break-words">
-              These toggles control which alerts are sent out to the provided recipients list above.
-            </p>
-
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('notifications', 'Notification')}><Save size={13} strokeWidth={1.75} /> Save Notification Settings</AdminBtn>
+            <SectionTitle>Store alert emails</SectionTitle>
+            <div className="divide-y divide-ink/10">
+              {ALERTS.map(({ key, label, hint }) => (
+                <Switch key={key} id={`alert-${key}`} label={label} hint={hint} checked={form.notifications[key]} onChange={(v) => set('notifications', key, v)} />
+              ))}
             </div>
+            <AdminField label="Send alerts to" error={errors.alertRecipients} hint="Up to 10 email addresses, separated by commas.">
+              <AdminTextarea rows={2} value={form.notifications.alertRecipients} onChange={(e) => set('notifications', 'alertRecipients', e.target.value)} aria-invalid={Boolean(errors.alertRecipients)} placeholder="owner@example.com, orders@example.com" />
+            </AdminField>
+            {recipients.length === 0 && (
+              <p className="flex items-start gap-2 rounded-lg bg-signal/20 px-4 py-3 text-[13px] text-ink">
+                <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> No recipients saved, so no alerts are being sent.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <AdminBtn variant="ghost" onClick={sendTest} disabled={Boolean(busy) || recipients.length === 0 || isDirty('notifications')}>
+                {busy === 'test' ? <><Spinner size={14} /> Sending…</> : <><Send size={14} aria-hidden="true" /> Send test email</>}
+              </AdminBtn>
+              {isDirty('notifications') && <span className="text-xs text-ink/55">Save first to test.</span>}
+            </div>
+            {saveBar('notifications')}
           </AdminCard>
         )}
 
-        {/* ---------------- Integrations (read-only) ---------------- */}
-        {activeTab === 'integrations' && (
-          <div className="space-y-4">
-            <div className="border-2 border-dashed border-ink/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
-              Integration credentials live in environment variables, not this UI — API keys should never be editable
-              (or visible) from an admin panel. This is a status check only.
-            </div>
-            {integrationStatus.map((i) => (
-              <AdminCard key={i.name} className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        {tab === 'integrations' && (
+          <div className="space-y-3">
+            <p className="text-sm text-ink/55">Keys live in the server&apos;s environment and are never shown here. &quot;Configured&quot; means the keys are set, not that the service was tested.</p>
+            {integrations.map((i) => (
+              <AdminCard key={i.name} className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="font-bold text-black">{i.name}</p>
-                  <p className="mt-1 text-[11px] text-black/50">{i.detail}</p>
+                  <p className="font-semibold text-ink">{i.name}</p>
+                  <p className="text-[13px] text-ink/55">{i.detail}</p>
                 </div>
-                <span className={`flex flex-shrink-0 items-center gap-1.5 text-[11px] font-bold ${i.status === 'Connected' ? 'text-success' : 'text-black/40'}`}>
-                  {i.status === 'Connected' ? <CheckCircle2 size={14} strokeWidth={1.75} /> : <XCircle size={14} strokeWidth={1.75} />}
-                  {i.status}
+                <span className={`flex shrink-0 items-center gap-1.5 text-[13px] font-semibold ${i.configured ? 'text-success' : 'text-ink/45'}`}>
+                  {i.configured ? <CheckCircle2 size={15} aria-hidden="true" /> : <XCircle size={15} aria-hidden="true" />}
+                  {i.configured ? 'Configured' : 'Not configured'}
                 </span>
               </AdminCard>
             ))}
           </div>
         )}
 
-        {/* ---------------- Maintenance ---------------- */}
-        {activeTab === 'maintenance' && (
+        {tab === 'maintenance' && (
           <AdminCard className="space-y-5">
-            <SectionTitle>Maintenance Mode</SectionTitle>
-            <div className="flex items-start gap-2.5 border-2 border-dashed border-ink/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
-              <AlertTriangle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-ochre" />
-              Maintenance mode immediately triggers a site-wide banner and informs customers that the store is temporarily unavailable.
-            </div>
-
-            <label className="flex cursor-pointer items-center gap-3 border border-ink/20 p-4">
-              <input
-                type="checkbox"
-                checked={settings.maintenance.maintenanceMode}
-                onChange={(e) => updateSection('maintenance', 'maintenanceMode', e.target.checked)}
-                className="h-4 w-4 accent-black"
-              />
-              <div>
-                <p className="text-[12px] font-bold text-black">Enable Maintenance Mode</p>
-                <p className="text-[11px] text-black/50">Shows a site-wide "under maintenance" banner to all visitors.</p>
-              </div>
-            </label>
-
-            {settings.maintenance.maintenanceMode && (
-              <p className="border-2 border-danger/30 bg-danger/5 px-3 py-2 text-[11px] text-danger">
-                This would currently show live on the storefront the moment it&apos;s toggled — treat this switch with the
-                same care you would in production.
-              </p>
-            )}
-
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('maintenance', 'Maintenance')}><Save size={13} strokeWidth={1.75} /> Save Maintenance Settings</AdminBtn>
-            </div>
+            <SectionTitle>Maintenance mode</SectionTitle>
+            <Switch
+              id="maintenance-mode"
+              label="Show maintenance banner"
+              hint="Tells visitors some features may be unavailable. It does not block orders."
+              checked={form.maintenance.maintenanceMode}
+              onChange={(v) => set('maintenance', 'maintenanceMode', v)}
+            />
+            {saveBar('maintenance')}
           </AdminCard>
         )}
+        <ConfirmModal />
       </div>
     </>
   );
 }
 
-SettingsPage.getLayout = function getLayout(page) {
-  return (
-    <RequireAdmin>
-      <AdminLayout>{page}</AdminLayout>
-    </RequireAdmin>
-  );
-};
+SettingsPage.getLayout = (page) => <RequireAdmin><AdminLayout>{page}</AdminLayout></RequireAdmin>;

@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react';
 import { Tag, Truck, CheckCircle2 } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 import axios from 'axios';
+import usePublicSettings from '@/hooks/usePublicSettings';
+import { shippingCharge, taxCharge } from '@/lib/orders/pricing';
 import { toast } from 'sonner';
 import PaymentMethodSelector from './PaymentMethodSelector';
 import ShippingMethodSelector from './ShippingMethodSelector';
@@ -18,7 +20,7 @@ export default function CheckoutOrderSummary({
   const [promoError, setPromoError] = useState('');
   const [isApplying, setIsApplying] = useState(false);
 
-  const shippingPrice = shippingFee;
+  const settings = usePublicSettings();
   const shippingLabel = cityName || null;
 
   const subtotal = items.reduce((sum, item) => {
@@ -32,7 +34,10 @@ export default function CheckoutOrderSummary({
     : 0;
 
   const finalDiscount = Math.min(discountAmount, subtotal);
-  const total = subtotal - finalDiscount + (shippingPrice ?? 0);
+  const merchandise = subtotal - finalDiscount;
+  const shippingPrice = shippingFee === null || !settings ? shippingFee : shippingCharge(shippingFee, merchandise, settings);
+  const tax = settings ? taxCharge(merchandise, settings) : 0;
+  const total = merchandise + (shippingPrice ?? 0) + tax;
 
   useEffect(() => {
     if (onSummaryChange) {
@@ -169,8 +174,14 @@ export default function CheckoutOrderSummary({
           )}
           <div className="flex justify-between gap-4">
             <dt className="text-ink/65">Shipping {shippingLabel ? `(${shippingLabel})` : ''}</dt>
-            <dd className="price">{loadingFee ? 'Calculating…' : shippingPrice !== null ? formatPrice(shippingPrice) : <span className="text-ink/45">Select district</span>}</dd>
+            <dd className="price">{loadingFee ? 'Calculating…' : shippingPrice === null ? <span className="text-ink/45">Select district</span> : shippingPrice === 0 ? <span className="font-semibold text-success">Free</span> : formatPrice(shippingPrice)}</dd>
           </div>
+          {tax > 0 && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink/65">{settings.taxName} ({settings.taxRate}%)</dt>
+              <dd className="price">{formatPrice(tax)}</dd>
+            </div>
+          )}
           <div className="flex items-baseline justify-between gap-4 border-t border-ink/10 pt-3">
             <dt className="font-semibold">Total</dt>
             <dd className="price font-display text-2xl font-extrabold" aria-live="polite">

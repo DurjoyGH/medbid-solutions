@@ -5,8 +5,14 @@ import AuthInput from '@/components/auth/AuthInput';
 import { toast } from 'sonner';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import ContentHero from '@/components/content/ContentHero';
+import usePublicSettings from '@/hooks/usePublicSettings';
+import { CONTACT_FALLBACK } from '@/lib/settings/schema';
 
 export default function ContactPage() {
+  const settings = usePublicSettings();
+  const email = settings?.supportEmail || CONTACT_FALLBACK.supportEmail;
+  const phone = settings?.supportPhone || CONTACT_FALLBACK.supportPhone;
+  const address = settings?.address || CONTACT_FALLBACK.address;
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [isLoading, setIsLoading] = useState(false);
 
@@ -60,9 +66,9 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
           <ul className="space-y-3">
             {[
-              { icon: Mail, label: 'Email', value: 'support@medbidsolutions.com', href: 'mailto:support@medbidsolutions.com' },
-              { icon: Phone, label: 'Phone', value: '+880 1570-237565', href: 'tel:+8801570237565' },
-              { icon: MapPin, label: 'Warehouse', value: 'Dhaka, Bangladesh' },
+              { icon: Mail, label: 'Email', value: email, href: `mailto:${email}` },
+              { icon: Phone, label: 'Phone', value: phone, href: `tel:${phone.replace(/[^+\d]/g, '')}` },
+              { icon: MapPin, label: 'Warehouse', value: address },
             ].map(({ icon: Icon, label, value, href }) => (
               <li key={label} className="card flex items-center gap-4 p-5">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-signal text-ink">

@@ -15,6 +15,7 @@ const LoginActivitySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+LoginActivitySchema.index({ createdAt: -1 });
 LoginActivitySchema.index({ adminUser: 1, createdAt: -1 });
 LoginActivitySchema.index({ success: 1, createdAt: -1 });
 

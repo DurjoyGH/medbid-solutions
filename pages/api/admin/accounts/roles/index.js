@@ -1,57 +1,41 @@
-import dbConnect from "@/lib/mongodb";
-import Role from "@/models/Role";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+// Lists roles (GET) and creates custom ones (POST).
+import Role from '@/models/Role';
+import AdminUser from '@/models/AdminUser';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { parseDescription, parsePermissions, toRole } from '@/lib/admin/roles';
+import { canGrant } from '@/lib/admin/access';
+import { ALL_PERMISSIONS } from '@/data/admin/rolesData';
+import { recordAudit } from '@/lib/audit';
 
-export default async function handler(req, res) {
-  if (req.method !== "GET" && req.method !== "POST") {
-    return res.status(405).json({ message: "Method Not Allowed" });
-  }
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  await dbConnect();
+export default adminRoute('Admin Accounts & Roles', {
+  async GET(req, res, session) {
+    const [roles, counts] = await Promise.all([
+      Role.find().sort({ isSystemRole: -1, name: 1 }).lean(),
+      AdminUser.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+    ]);
+    const countByRole = new Map(counts.map((c) => [String(c._id), c.count]));
+    return res.status(200).json({
+      roles: roles.map((role) => toRole(role, session.user, countByRole.get(String(role._id)) || 0)),
+      grantable: ALL_PERMISSIONS.filter((p) => canGrant(session.user, [p])),
+    });
+  },
 
-  try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== "admin") {
-      return res.status(403).json({ message: "Forbidden" });
+  async POST(req, res, session) {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    if (name.length < 2 || name.length > 50 || !slug) throw new HttpError(400, 'Role name must be 2–50 characters, with letters or numbers.');
+
+    const description = parseDescription(req.body.description);
+    const permissions = parsePermissions(req.body.permissions, session.user);
+
+    if (await Role.exists({ $or: [{ slug }, { name: new RegExp(`^${escapeRegex(name)}$`, 'i') }] })) {
+      throw new HttpError(409, 'A role with this name already exists.');
     }
 
-    if (req.method === "GET") {
-      const roles = await Role.find({}).lean();
-      return res.status(200).json(roles.map(r => ({
-        id: r._id.toString(),
-        name: r.name,
-        slug: r.slug,
-        description: r.description,
-        permissions: r.permissions,
-        isSystemRole: r.isSystemRole
-      })));
-    }
-
-    if (req.method === "POST") {
-      const { name, description, permissions } = req.body;
-      const slug = name.toLowerCase().replace(/\s+/g, '_');
-      
-      const existing = await Role.findOne({ slug });
-      if (existing) {
-        return res.status(409).json({ message: "A role with this name/slug already exists." });
-      }
-
-      const role = await Role.create({
-        name, slug, description, permissions, isSystemRole: false
-      });
-
-      return res.status(201).json({
-        id: role._id.toString(),
-        name: role.name,
-        slug: role.slug,
-        description: role.description,
-        permissions: role.permissions,
-        isSystemRole: role.isSystemRole
-      });
-    }
-  } catch (err) {
-    console.error("Roles API Error:", err);
-    return res.status(500).json({ message: "Internal Server Error", error: err.message });
-  }
-}
+    const role = await Role.create({ name, slug, description, permissions, isSystemRole: false });
+    await recordAudit(session, 'role.created', 'Role', name, null, { permissions });
+    return res.status(201).json(toRole(role, session.user));
+  },
+});

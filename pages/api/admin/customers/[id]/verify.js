@@ -1,4 +1,5 @@
 import dbConnect from '@/lib/mongodb';
+import { recordAudit } from '@/lib/audit';
 import User from '@/models/User';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/authOptions';
@@ -27,6 +28,7 @@ export default async function handler(req, res) {
     user.verificationCode = undefined;
     user.verificationCodeExpiresAt = undefined;
     await user.save();
+    await recordAudit(session, 'customer.verified', 'User', user.email || id);
 
     res.status(200).json({ message: 'Customer marked as verified successfully', user });
   } catch (error) {

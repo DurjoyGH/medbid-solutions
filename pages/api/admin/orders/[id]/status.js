@@ -5,6 +5,7 @@ import AuditLog from '@/models/AuditLog';
 import { requireAdmin } from '@/lib/auth/rbac';
 import { restoreOrderStock, serializeOrder } from '@/lib/services/orderService';
 import { notifyOrderStatus } from '@/lib/notifications/orderStatus';
+import { alertOrderCancelled } from '@/lib/notifications/adminAlerts';
 
 export default async function handler(req, res) {
   if (req.method !== 'PATCH') return res.status(405).json({ error: 'Method not allowed' });
@@ -43,6 +44,9 @@ export default async function handler(req, res) {
   });
 
   const emailSent = previousStatus !== order.status && (await notifyOrderStatus(order));
+  if (previousStatus !== order.status && ['cancelled', 'returned'].includes(order.status)) {
+    await alertOrderCancelled(order, session.user.name);
+  }
 
   return res.status(200).json({ ...serializeOrder(order), emailSent });
 }

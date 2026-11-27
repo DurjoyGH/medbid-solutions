@@ -1,26 +1,16 @@
-import dbConnect from "@/lib/dbConnect";
-import Settings from "@/models/Settings";
+// pages/api/settings.js — public, read-only store settings.
+import { getSettings, toPublicSettings } from '@/lib/settings/server';
 
 export default async function handler(req, res) {
-  await dbConnect();
-
-  if (req.method === "GET") {
-    try {
-      let settings = await Settings.findOne({});
-      if (!settings) {
-        settings = await Settings.create({});
-      }
-      return res.status(200).json({
-        ...(settings.general || {}),
-        ...(settings.taxCurrency || {}),
-        ...(settings.ordersShipping || {}),
-        ...(settings.maintenance || {}),
-      });
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
-    }
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Method not allowed' });
   }
-
-  res.setHeader("Allow", ["GET"]);
-  return res.status(405).end();
+  try {
+    res.setHeader('Cache-Control', 'no-store'); // maintenance mode must apply at once
+    return res.status(200).json(toPublicSettings(await getSettings()));
+  } catch (err) {
+    console.error('Public settings failed:', err);
+    return res.status(500).json({ error: 'Could not load settings.' });
+  }
 }

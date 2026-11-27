@@ -7,6 +7,7 @@ import Logo from '@/components/ui/Logo';
 import { footerColumns } from '@/constants/footerLinks';
 import { brand } from '@/constants/brand';
 import NewsletterSection from '@/components/home/Newsletter/NewsletterSection';
+import usePublicSettings from '@/hooks/usePublicSettings';
 
 const socialLinks = [
   { icon: FaInstagram, label: 'Instagram', href: 'https://www.instagram.com/' },
@@ -63,7 +64,20 @@ function FooterColumn({ column }) {
   );
 }
 
+/** The "Get in Touch" column comes from Admin > Settings once loaded. */
+function withStoreContact(columns, settings) {
+  if (!settings) return columns;
+  const links = [
+    { label: settings.supportEmail, href: `mailto:${settings.supportEmail}` },
+    { label: settings.supportPhone, href: `tel:${settings.supportPhone.replace(/[^+\d]/g, '')}` },
+    { label: settings.address, href: '#' },
+  ];
+  return columns.map((column) => (column.title === 'Get in Touch' ? { ...column, links } : column));
+}
+
 export default function Footer() {
+  const settings = usePublicSettings();
+
   return (
     <>
       <NewsletterSection />
@@ -90,14 +104,14 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Footer" className="grid grid-cols-1 md:grid-cols-3 md:gap-8 xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.5fr)]">
-            {footerColumns.map((column) => (
+            {withStoreContact(footerColumns, settings).map((column) => (
               <FooterColumn key={column.title} column={column} />
             ))}
           </nav>
         </div>
 
         <div className="border-t border-white/10">
-          <p className="container-page py-5 text-center text-xs text-white/50 sm:text-left">{brand.copyright}</p>
+          <p className="container-page py-5 text-center text-xs text-white/50 sm:text-left">{settings ? `© ${new Date().getFullYear()} ${settings.storeName}. All rights reserved.` : brand.copyright}</p>
         </div>
       </footer>
     </>

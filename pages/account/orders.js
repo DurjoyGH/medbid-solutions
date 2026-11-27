@@ -14,19 +14,20 @@ import AccountPageHeader from '@/components/account/AccountPageHeader';
 import { AccountSkeletonContent } from '@/components/account/AccountSkeletons';
 import { formatDate, formatPrice } from '@/utils/format';
 import useConfirm from '@/hooks/useConfirm';
+import usePublicSettings from '@/hooks/usePublicSettings';
+import { CUSTOMER_CANCELLABLE_STATUSES } from '@/lib/orders/status';
 import { variantLabel } from '@/utils/variant';
 import { toast } from "sonner";
 
-const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000; // FR-010: 12 hours
-
 function OrderRow({ order}) {
+  const windowHours = usePublicSettings()?.cancellationWindowHours;
   const [isOpen, setIsOpen] = useState(false);
   const [showInvoice, setShowInvoice] = useState(false);
   const [trackingStatus, setTrackingStatus] = useState(order.pathao?.order_status || null);
   const [isTracking, setIsTracking] = useState(false);
 
   const orderAgeMs = Date.now() - new Date(order.createdAt).getTime();
-  const isWithinCancelWindow = orderAgeMs <= CANCELLATION_WINDOW_MS;
+  const isWithinCancelWindow = windowHours > 0 && orderAgeMs <= windowHours * 60 * 60 * 1000;
 
   const handleTrack = async () => {
     setIsTracking(true);
@@ -115,13 +116,13 @@ function OrderRow({ order}) {
                 <RotateCcw size={14} aria-hidden="true" /> Request Return
               </Link>
             )}
-            {order.status === 'Processing' &&
+            {CUSTOMER_CANCELLABLE_STATUSES.includes(order.status) && windowHours !== undefined &&
               (isWithinCancelWindow ? (
                 <button type="button" onClick={handleCancelOrder} disabled={isCancelling} className="btn btn-danger btn-sm">
                   <XCircle size={14} aria-hidden="true" /> {isCancelling ? 'Cancelling…' : 'Cancel Order'}
                 </button>
               ) : (
-                <span className="text-xs text-ink/50">Cancellation window (12 hrs) has passed</span>
+                <span className="text-xs text-ink/50">{windowHours > 0 ? `The ${windowHours}-hour cancellation window has passed` : 'Online cancellation is not available'}</span>
               ))}
             <button type="button" onClick={() => setShowInvoice(true)} className="btn btn-outline btn-sm">
               <FileText size={14} aria-hidden="true" /> View Invoice

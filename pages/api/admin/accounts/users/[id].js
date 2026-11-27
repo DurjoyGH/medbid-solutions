@@ -1,72 +1,53 @@
-import dbConnect from "@/lib/mongodb";
-import AdminUser from "@/models/AdminUser";
-import Role from "@/models/Role";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+// Changes (PUT) or removes (DELETE) one admin account.
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { findAssignableRole, findManageableAccount, parseName, toAccount } from '@/lib/admin/accounts';
+import { isLastSuperAdmin } from '@/lib/admin/access';
+import { recordAudit } from '@/lib/audit';
 
-export default async function handler(req, res) {
-  if (req.method !== "PUT" && req.method !== "DELETE") {
-    return res.status(405).json({ message: "Method Not Allowed" });
-  }
+const snapshot = (account) => ({ name: account.name, role: account.role?.name, active: account.isActive });
 
-  await dbConnect();
+export default adminRoute('Admin Accounts & Roles', {
+  async PUT(req, res, session) {
+    const account = await findManageableAccount(req.query.id, session.user);
+    const { name, role, status } = req.body || {};
+    const isSelf = String(account._id) === session.user.id;
+    const before = snapshot(account);
 
-  try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== "admin") {
-      return res.status(403).json({ message: "Forbidden" });
+    const nextRole = role !== undefined && String(role) !== String(account.role?._id)
+      ? await findAssignableRole(role, session.user)
+      : null;
+    if (status !== undefined && !['Active', 'Locked'].includes(status)) throw new HttpError(400, 'Invalid status.');
+    const locking = status === 'Locked';
+
+    if (isSelf && (nextRole || locking)) throw new HttpError(400, 'You cannot change your own role or lock yourself out.');
+    if ((locking || nextRole) && (await isLastSuperAdmin(account))) {
+      throw new HttpError(400, 'This is the only active Super Admin. Add another before changing this one.');
     }
 
-    const { id } = req.query;
-
-    if (req.method === "PUT") {
-      const { name, email, role, status } = req.body;
-      const updateData = {};
-      if (name) updateData.name = name;
-      if (email) updateData.email = email;
-      if (role) updateData.role = role;
-      if (status) updateData.isActive = status === 'Active';
-
-      const user = await AdminUser.findByIdAndUpdate(
-        id,
-        updateData,
-        { new: true }
-      ).populate("role");
-      
-      if (!user) return res.status(404).json({ message: "Account not found." });
-
-      return res.status(200).json({
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        role: user.role ? user.role._id.toString() : null,
-        roleObj: user.role,
-        status: user.isActive ? 'Active' : 'Locked',
-        lastLogin: user.lastLogin,
-        createdAt: user.createdAt
-      });
-    }
-
-    if (req.method === "DELETE") {
-      const user = await AdminUser.findById(id).populate("role");
-      if (!user) return res.status(404).json({ message: "Account not found." });
-
-      if (user.role && user.role.slug === 'super_admin') {
-        const superAdminsCount = await AdminUser.countDocuments({ role: user.role._id });
-        if (superAdminsCount <= 1) {
-          return res.status(400).json({ message: "Cannot remove the last Super Admin account." });
-        }
+    if (name !== undefined) account.name = parseName(name);
+    if (nextRole) account.role = nextRole;
+    if (status !== undefined) {
+      account.isActive = !locking;
+      if (!locking) {
+        account.failedLoginCount = 0;
+        account.lockedUntil = undefined;
       }
-
-      if (id === session.user.id) {
-        return res.status(400).json({ message: "You cannot delete your own account." });
-      }
-
-      await AdminUser.findByIdAndDelete(id);
-      return res.status(200).json({ message: "Account deleted successfully." });
     }
-  } catch (err) {
-    console.error("User API Error:", err);
-    return res.status(500).json({ message: "Internal Server Error", error: err.message });
-  }
-}
+    await account.save();
+
+    const action = status === undefined || before.active === account.isActive ? 'account.updated' : locking ? 'account.locked' : 'account.unlocked';
+    await recordAudit(session, action, 'AdminUser', account.email, before, snapshot(account));
+
+    return res.status(200).json(toAccount(account, session.user));
+  },
+
+  async DELETE(req, res, session) {
+    const account = await findManageableAccount(req.query.id, session.user);
+    if (String(account._id) === session.user.id) throw new HttpError(400, 'You cannot delete your own account.');
+    if (await isLastSuperAdmin(account)) throw new HttpError(400, 'You cannot remove the only active Super Admin.');
+
+    await account.deleteOne();
+    await recordAudit(session, 'account.deleted', 'AdminUser', account.email, snapshot(account), null);
+    return res.status(200).json({ success: true });
+  },
+});

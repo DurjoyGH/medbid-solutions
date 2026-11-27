@@ -1,14 +1,12 @@
 // pages/api/orders/[id]/index.js
 import dbConnect from '@/lib/mongodb';
-import { ORDER_TRANSITIONS } from '@/models/Order';
 import Order from '@/models/Order';
 import { getAuthSession } from '@/lib/auth/rbac';
 import { serializeOrder, restoreOrderStock, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
 import { sendOrderCancellationEmail } from '@/lib/email/emails';
-
-// FR-010 — Step 4 (Settings-wiring) should read this from
-// Settings.ordersShipping.cancellationWindowHours instead of a constant.
-const CANCELLATION_WINDOW_MS = 12 * 60 * 60 * 1000;
+import { alertOrderCancelled } from '@/lib/notifications/adminAlerts';
+import { getSettings } from '@/lib/settings/server';
+import { CUSTOMER_CANCELLABLE_STATUSES } from '@/lib/orders/status';
 
 export default async function handler(req, res) {
   const session = await getAuthSession(req, res);
@@ -28,24 +26,25 @@ export default async function handler(req, res) {
     const { status } = req.body;
     if (status !== 'cancelled') return res.status(400).json({ error: 'Customers can only cancel an order.' });
 
-    const allowed = ORDER_TRANSITIONS[order.status] || [];
-    if (!allowed.includes('cancelled')) {
+    if (!CUSTOMER_CANCELLABLE_STATUSES.includes(order.status)) {
       return res.status(400).json({ error: `This order can no longer be cancelled — it is already ${order.status}.` });
     }
 
+    const windowHours = (await getSettings()).ordersShipping.cancellationWindowHours;
     const orderAgeMs = Date.now() - new Date(order.placedAt).getTime();
-    if (orderAgeMs > CANCELLATION_WINDOW_MS) {
-      return res.status(400).json({ error: "This order can no longer be cancelled — the 12-hour cancellation window has passed. Please use the returns process instead once it's delivered." });
+    if (orderAgeMs > windowHours * 60 * 60 * 1000) {
+      return res.status(400).json({ error: `This order can no longer be cancelled — the ${windowHours}-hour cancellation window has passed. Please use the returns process instead once it's delivered.` });
     }
 
     await restoreOrderStock(order);
 
     order.status = 'cancelled';
     order.cancelledAt = new Date();
-    order.statusHistory.push({ status: 'cancelled', changedBy: 'Customer', note: 'Cancelled within 12-hour window', at: new Date() });
+    order.statusHistory.push({ status: 'cancelled', changedBy: 'Customer', note: 'Cancelled by customer within the cancellation window', at: new Date() });
     await order.save();
 
     try { await sendOrderCancellationEmail(session.user.email, order); } catch (err) { console.error('Cancellation email failed:', err); }
+    await alertOrderCancelled(order, 'the customer');
 
     return res.status(200).json(serializeOrder(order));
   }

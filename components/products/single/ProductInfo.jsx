@@ -10,9 +10,11 @@ import RatingStars from './RatingStars';
 import useProductSelection from '@/hooks/useProductSelection';
 import { colors as colorOptions } from '@/data/products/colorsData';
 import ProductBadge from '@/components/products/ProductBadge';
+import usePublicSettings from '@/hooks/usePublicSettings';
 
 function StockStatus({ isOutOfStock, totalQuantity }) {
-  const low = !isOutOfStock && totalQuantity <= 15;
+  const threshold = usePublicSettings()?.lowStockThreshold ?? 15;
+  const low = !isOutOfStock && totalQuantity <= threshold;
   const label = isOutOfStock ? 'Out of stock' : low ? 'Low Stock — Order Soon' : 'In Stock';
   return (
     <p className={`inline-flex items-center gap-2 text-sm font-semibold ${isOutOfStock ? 'text-ink/50' : low ? 'text-ochre' : 'text-success'}`}>

@@ -36,10 +36,10 @@ export function getMockProductStats(product) {
   return { totalAdded, totalSold, currentStock, totalRevenue, sizesStats };
 }
 
-export function computeStockStatus(sizes) {
+export function computeStockStatus(sizes, lowStockThreshold = 15) {
   const total = (sizes || []).reduce((sum, s) => sum + (Number(s.quantity) || 0), 0);
   if (total === 0) return 'out-of-stock';
-  if (total <= 15) return 'low-stock';
+  if (total <= lowStockThreshold) return 'low-stock';
   return 'in-stock';
 }
 

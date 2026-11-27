@@ -12,6 +12,9 @@ const AdminUserSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     failedLoginCount: { type: Number, default: 0 },
     lockedUntil: { type: Date },
+    invitePending: { type: Boolean, default: false }, // created, but has not chosen a password yet
+    inviteTokenHash: { type: String, select: false },
+    inviteExpiresAt: { type: Date },
     lastLogin: { type: Date },
   },
   { timestamps: true }

@@ -10,6 +10,7 @@ export const AUTH_ROUTES = {
 export const DEFAULT_COUNTRY_CODE = '+880';
 
 export const PASSWORD_MIN_LENGTH = 8;
+export const ADMIN_PASSWORD_MIN_LENGTH = 10;
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

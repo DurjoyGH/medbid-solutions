@@ -1,4 +1,5 @@
 import dbConnect from '@/lib/mongodb';
+import { recordAudit } from '@/lib/audit';
 import Coupon from '@/models/Coupon';
 import CouponUsage from '@/models/CouponUsage';
 import { getServerSession } from 'next-auth/next';
@@ -56,12 +57,14 @@ export default async function handler(req, res) {
       );
 
       if (!updatedCoupon) return res.status(404).json({ message: 'Coupon not found' });
+      await recordAudit(session, 'coupon.updated', 'Coupon', updatedCoupon.code, null, { type, value, validUntil, status });
       return res.status(200).json({ message: 'Coupon updated successfully' });
     }
 
     if (req.method === 'DELETE') {
       const deleted = await Coupon.findByIdAndDelete(id);
       if (!deleted) return res.status(404).json({ message: 'Coupon not found' });
+      await recordAudit(session, 'coupon.deleted', 'Coupon', deleted.code, { active: deleted.isActive }, null);
       
       // Optionally delete usage records too, but usually it's better to keep them or not delete coupons if used
       // await CouponUsage.deleteMany({ coupon: id });

@@ -1,4 +1,5 @@
 import dbConnect from '@/lib/mongodb';
+import { recordAudit } from '@/lib/audit';
 import Coupon from '@/models/Coupon';
 import CouponUsage from '@/models/CouponUsage';
 import { getServerSession } from 'next-auth/next';
@@ -85,6 +86,7 @@ export default async function handler(req, res) {
         description: description || ''
       });
 
+      await recordAudit(session, 'coupon.created', 'Coupon', coupon.code, null, { type, value, validUntil, status });
       return res.status(201).json(coupon);
     }
   } catch (err) {

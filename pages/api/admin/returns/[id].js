@@ -1,4 +1,6 @@
 import dbConnect from '@/lib/mongodb';
+import { alertRefund } from '@/lib/notifications/adminAlerts';
+import { recordAudit } from '@/lib/audit';
 import ReturnRequest from '@/models/ReturnRequest';
 import RefundRecord from '@/models/RefundRecord'; // Optional for future integration
 import { getServerSession } from 'next-auth/next';
@@ -29,6 +31,8 @@ export default async function handler(req, res) {
       return res.status(404).json({ message: 'Return request not found' });
     }
 
+    const before = { status: returnRequest.status };
+
     // Update fields
     if (status) returnRequest.status = status;
     if (refundMethod !== undefined) returnRequest.refundMethod = refundMethod;
@@ -55,6 +59,16 @@ export default async function handler(req, res) {
     }
 
     await returnRequest.save();
+
+    await recordAudit(session, 'return.updated', 'ReturnRequest', returnRequest.orderNumber, before, { status: returnRequest.status, refundMethod, refundAmount, note });
+    if (before.status !== returnRequest.status && ['Refunded', 'Store Credit Issued'].includes(returnRequest.status)) {
+      await alertRefund({
+        orderNumber: returnRequest.orderNumber,
+        status: returnRequest.status,
+        amount: returnRequest.refundAmount,
+        method: returnRequest.refundMethod,
+      });
+    }
 
     res.status(200).json({ message: 'Return request updated successfully', returnRequest });
   } catch (error) {

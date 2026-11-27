@@ -7,6 +7,7 @@ import { computeStockStatus } from '@/data/admin/catalogTaxonomy';
 import { variantSkuFor } from '@/lib/products/validation';
 import { slugify } from '@/lib/utils/slugify';
 import { getHex } from '@/utils/getHex';
+import usePublicSettings from '@/hooks/usePublicSettings';
 
 const fuse = new Fuse(colorNameList, { keys: ['name'], threshold: 0.3 });
 const hexByName = new Map(colorNameList.map((c) => [c.name, c.hex]));
@@ -47,7 +48,8 @@ function QuantityInput({ value, onChange, label }) {
 
 function StockSummary({ sizes }) {
   const total = sizes.reduce((sum, s) => sum + (Number(s.quantity) || 0), 0);
-  const [label, tone] = STOCK_LABELS[computeStockStatus(sizes)];
+  const threshold = usePublicSettings()?.lowStockThreshold;
+  const [label, tone] = STOCK_LABELS[computeStockStatus(sizes, threshold)];
 
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg bg-mist px-4 py-3">

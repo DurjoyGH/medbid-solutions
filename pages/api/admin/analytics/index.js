@@ -1,5 +1,6 @@
 // pages/api/admin/analytics/index.js
 import dbConnect from "@/lib/mongodb";
+import { getSettings } from '@/lib/settings/server';
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import User from "@/models/User";
@@ -379,13 +380,14 @@ export default async function handler(req, res) {
     const totalSkus = allInventories.length || (await Product.countDocuments());
     const totalUnits = allInventories.reduce((sum, inv) => sum + (inv.availableQuantity || 0), 0);
 
+    const { lowStockThreshold } = (await getSettings()).ordersShipping;
     const lowStockItems = [];
     let outOfStockCount = 0;
     let lowStockCount = 0;
 
     allInventories.forEach((inv) => {
       const qty = inv.availableQuantity || 0;
-      const threshold = inv.reorderThreshold ?? 15;
+      const threshold = lowStockThreshold;
       if (qty <= 0) {
         outOfStockCount += 1;
         lowStockItems.push({

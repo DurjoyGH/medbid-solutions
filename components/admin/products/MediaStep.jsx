@@ -44,7 +44,7 @@ export default function MediaStep({ images, uploading, progress, onUpload, onRem
 
         {images.length < MAX_IMAGES && (
           <li>
-            <label className={`flex aspect-[3/4] h-full w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/25 text-ink/55 transition-colors hover:border-ink hover:text-ink focus-within:border-ink ${uploading ? 'pointer-events-none opacity-70' : ''}`}>
+            <label className={`relative flex aspect-[3/4] h-full w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/25 text-ink/55 transition-colors hover:border-ink hover:text-ink focus-within:border-ink ${uploading ? 'pointer-events-none opacity-70' : ''}`}>
               {uploading ? (
                 <>
                   <span className="tabular text-xs font-semibold" aria-live="polite">Uploading {progress}%</span>

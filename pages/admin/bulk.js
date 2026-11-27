@@ -1,250 +1,251 @@
-// pages/admin/bulk.js
-import { useState, useRef, useEffect } from 'react';
+// pages/admin/bulk.js — import many products from a CSV file.
+import { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import axios from 'axios';
-import {
-  AdminPageHeader, AdminCard, AdminBtn, AdminField, SectionTitle, AdminTable, Td, AdminLoading,
-  AdminSelect,
-} from '@/components/admin/AdminShared';
+import { Upload, Download, CheckCircle2, XCircle } from 'lucide-react';
+import { AdminPageHeader, AdminCard, AdminBtn, AdminField, SectionTitle, AdminTable, Td, AdminLoading, AdminSelect } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import { Upload, Download, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
+import Spinner from '@/components/ui/Spinner';
+import { MAX_BULK_ROWS, MAX_FILE_BYTES, OPTIONAL_COLUMNS, REQUIRED_COLUMNS, buildTemplate, parseBulkCSV } from '@/lib/products/bulkCsv';
+import { NO_SIZE } from '@/lib/products/validation';
+import { formatPrice } from '@/utils/format';
 
-function parseCSV(text) {
-  const rows = []; let row = []; let field = ''; let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i], next = text[i + 1];
-    if (inQuotes) {
-      if (char === '"' && next === '"') { field += '"'; i++; }
-      else if (char === '"') inQuotes = false;
-      else field += char;
-    } else if (char === '"') inQuotes = true;
-    else if (char === ',') { row.push(field); field = ''; }
-    else if (char === '\n' || char === '\r') {
-      if (char === '\r' && next === '\n') i++;
-      row.push(field); field = '';
-      if (row.some((c) => c.trim() !== '')) rows.push(row);
-      row = [];
-    } else field += char;
-  }
-  if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
-  if (rows.length === 0) return [];
-  const headers = rows[0].map((h) => h.trim());
-  return rows.slice(1).map((r) => headers.reduce((obj, h, i) => ({ ...obj, [h]: (r[i] || '').trim() }), {}));
+const describeStock = (sizes) =>
+  sizes.map((s) => (s.size === NO_SIZE ? `${s.quantity} units` : `${s.size}: ${s.quantity}`)).join(', ');
+
+function downloadFile(name, content) {
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
-function parsePipeList(value) { return value ? value.split('|').map((v) => v.trim()).filter(Boolean) : []; }
-function parseSizes(value) { return parsePipeList(value).map((entry) => { const [size, qty] = entry.split(':').map((v) => v.trim()); return { size, quantity: Number(qty) }; }); }
+function Counts({ good, goodLabel, bad, badLabel }) {
+  return (
+    <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+      <p className="flex items-center gap-2 text-success"><CheckCircle2 size={16} aria-hidden="true" /> {good} {goodLabel}</p>
+      <p className="flex items-center gap-2 text-danger"><XCircle size={16} aria-hidden="true" /> {bad} {badLabel}</p>
+    </div>
+  );
+}
+
+function ProblemList({ items }) {
+  return (
+    <ul className="mt-4 divide-y divide-ink/10 rounded-lg border border-danger/30">
+      {items.map((item) => (
+        <li key={item.line} className="break-words px-4 py-2.5 text-[13px] text-ink/75">
+          <strong className="text-ink">Row {item.line}</strong>
+          {item.name ? ` (${item.name})` : ''}: {item.error}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function BulkImportPage() {
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
-  const [loadingTaxonomy, setLoadingTaxonomy] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [categoryId, setCategoryId] = useState('');
   const [file, setFile] = useState(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [isImporting, setIsImporting] = useState(false);
-  const [result, setResult] = useState(null);
-  const [importResult, setImportResult] = useState(null);
+  const [busy, setBusy] = useState(null); // 'checking' | 'importing'
+  const [check, setCheck] = useState(null); // { rows, results, ignored }
+  const [outcome, setOutcome] = useState(null);
   const resultRef = useRef(null);
 
   useEffect(() => {
     Promise.all([axios.get('/api/admin/categories'), axios.get('/api/admin/brands')])
-      .then(([catsRes, brandsRes]) => { setCategories(catsRes.data); setBrands(brandsRes.data.filter((b) => b.isActive)); })
-      .catch(() => toast.error('Failed to load categories/brands.'))
-      .finally(() => setLoadingTaxonomy(false));
+      .then(([cats, brandList]) => {
+        setCategories(cats.data);
+        setBrands(brandList.data.filter((b) => b.isActive));
+      })
+      .catch(() => toast.error('Failed to load categories and brands.'))
+      .finally(() => setIsLoading(false));
   }, []);
 
-  const selectedCategory = categories.find((c) => c._id === categoryId);
+  useEffect(() => {
+    if (check || outcome) resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [check, outcome]);
 
-  const downloadTemplate = () => {
-    const headers = 'name,sku,type,brand,price,salePrice,shortDescription,description,materials,colors,sizes,care,specifications\n';
-    const example = ['Wireless Earbuds Pro', 'NM-ELC-010', 'Audio', 'LUMORA', '3200', '2800', 'True wireless earbuds with ANC', 'Compact true wireless earbuds with active noise cancellation.', 'Plastic housing with silicone ear tips', 'black|white', 'Standard:40', 'Wipe with a dry cloth|Avoid water exposure', 'Bluetooth 5.3|24-hour battery|IPX4 water resistance']
-      .map((v) => (v.includes(',') ? `"${v}"` : v)).join(',') + '\n';
-    const blob = new Blob([headers + example], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'medbidsolutions-bulk-product-template.csv'; a.click();
-    URL.revokeObjectURL(url);
+  const category = categories.find((c) => c._id === categoryId);
+  const types = category?.subcategories || [];
+
+  const reset = () => {
+    setCheck(null);
+    setOutcome(null);
   };
 
-  const validateRow = (row, index) => {
-    const errors = [];
-    if (!row.name) errors.push('Missing product name');
-    if (!row.sku) errors.push('Missing SKU');
-    if (!row.type) errors.push('Missing product type');
-    else if (selectedCategory && !selectedCategory.subcategories.some((s) => s.name === row.type)) {
-      errors.push(`Type "${row.type}" is not valid for ${selectedCategory.name} (expected one of: ${selectedCategory.subcategories.map((s) => s.name).join(', ')})`);
-    }
-    const brandMatch = brands.find((b) => b.name.toLowerCase() === row.brand?.toLowerCase());
-    if (!row.brand) errors.push('Missing brand');
-    else if (!brandMatch) errors.push(`Unknown brand "${row.brand}"`);
-    if (!row.price || isNaN(Number(row.price))) errors.push('Price must be a number');
-    if (row.salePrice && isNaN(Number(row.salePrice))) errors.push('Sale price must be a number');
-    const sizes = parseSizes(row.sizes);
-    if (row.sizes && sizes.some((s) => !s.size || isNaN(s.quantity))) errors.push('Sizes must be Name:Quantity, e.g. "Standard:25" or "M:15|L:12"');
+  const downloadTemplate = () =>
+    downloadFile('bulk-products-template.csv', buildTemplate({ type: types[0]?.name || '', brand: brands[0]?.name || '' }));
 
-    return {
-      row: index + 2,
-      data: {
-        name: row.name, sku: row.sku, type: row.type, brand: brandMatch?.name || row.brand,
-        price: Number(row.price) || 0, salePrice: row.salePrice ? Number(row.salePrice) : null,
-        shortDescription: row.shortDescription || '', description: row.description || '', materials: row.materials || '',
-        colors: parsePipeList(row.colors), sizes, care: parsePipeList(row.care), specifications: parsePipeList(row.specifications),
-      },
-      errors,
-    };
-  };
+  const validateFile = async () => {
+    if (!categoryId) return toast.error('Select a category first.');
+    if (!file) return toast.error('Choose a CSV file.');
+    if (file.size > MAX_FILE_BYTES) return toast.error('The file is larger than 1MB.');
 
-  const handleProcess = () => {
-    if (!categoryId) return toast.error('Please select a category first.');
-    if (!file) return toast.error('Please choose a CSV file.');
-
-    setIsProcessing(true);
-    setResult(null);
-    setImportResult(null);
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const parsedRows = parseCSV(e.target.result);
-        if (parsedRows.length === 0) { toast.error('The CSV file appears to be empty.'); setIsProcessing(false); return; }
-
-        const validated = parsedRows.map((row, i) => validateRow(row, i));
-        const validRows = validated.filter((r) => r.errors.length === 0);
-        const invalidRows = validated.filter((r) => r.errors.length > 0);
-        setResult({ validRows, invalidRows, total: parsedRows.length });
-
-        toast[invalidRows.length > 0 ? 'error' : 'success'](`${validRows.length} valid, ${invalidRows.length} with errors.`);
-        setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
-      } catch {
-        toast.error('Failed to parse the CSV file. Please check the format.');
-      } finally {
-        setIsProcessing(false);
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const handleImport = async () => {
-    if (!result?.validRows?.length) return;
-    setIsImporting(true);
+    reset();
+    setBusy('checking');
     try {
-      const res = await axios.post('/api/admin/products/bulk-import', {
-        categoryId, rows: result.validRows.map((r) => r.data),
-      });
-      setImportResult(res.data);
-      if (res.data.failed.length === 0) {
-        toast.success(`${res.data.created.length} products imported as Draft.`);
+      const { rows, ignored } = parseBulkCSV(await file.text());
+      const { data } = await axios.post('/api/admin/products/bulk-import', { categoryId, rows, dryRun: true });
+      setCheck({ rows, ignored, results: data.results });
+    } catch (err) {
+      // Browsers refuse to read a file that was edited after it was selected.
+      if (err.name === 'NotReadableError' || err.name === 'NotFoundError') {
+        setFile(null);
+        toast.error('The file changed after you selected it. Select it again.');
       } else {
-        toast.error(`${res.data.created.length} imported, ${res.data.failed.length} failed server-side.`);
+        toast.error(err.response?.data?.error || (err.response ? 'Could not check the file.' : err.message));
       }
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const valid = check?.results.filter((r) => r.preview) || [];
+  const invalid = check?.results.filter((r) => !r.preview) || [];
+
+  const importRows = async () => {
+    const lines = new Set(valid.map((r) => r.line));
+    setBusy('importing');
+    try {
+      const { data } = await axios.post('/api/admin/products/bulk-import', {
+        categoryId,
+        rows: check.rows.filter((row) => lines.has(row.line)),
+      });
+      setOutcome(data);
+      setCheck(null);
+      if (data.failed.length) toast.error(`${data.created.length} imported, ${data.failed.length} failed.`);
+      else toast.success(`${data.created.length} product(s) imported as Draft.`);
     } catch (err) {
       toast.error(err.response?.data?.error || 'Import failed.');
     } finally {
-      setIsImporting(false);
+      setBusy(null);
     }
   };
 
-  if (loadingTaxonomy) return <AdminLoading variant="form" />;
+  if (isLoading) return <AdminLoading variant="form" />;
 
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <div className="mx-auto max-w-4xl space-y-6">
-        <AdminPageHeader title="Bulk Import" subtitle="Validate, preview, and import multiple products at once via CSV" />
+        <AdminPageHeader title="Bulk Import" subtitle="Add many products at once from a CSV file" />
 
         <AdminCard>
-          <SectionTitle>1. Select Category for This Batch</SectionTitle>
-          <AdminField label="Category" required>
-            <AdminSelect value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setResult(null); setImportResult(null); }} className="w-full">
+          <SectionTitle>1. Choose the category</SectionTitle>
+          <AdminField label="Category" required hint="All products in one file belong to this category.">
+            <AdminSelect value={categoryId} onChange={(e) => { setCategoryId(e.target.value); reset(); }} disabled={Boolean(busy)} className="w-full">
               <option value="">Select category</option>
               {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
             </AdminSelect>
           </AdminField>
-          {selectedCategory && (
-            <p className="mt-3 border border-ink/20 bg-mist px-3 py-2 text-[12px] text-black">
-              Every row in this batch must use one of these types: <strong>{selectedCategory.subcategories.map((s) => s.name).join(', ')}</strong>
-            </p>
+        </AdminCard>
+
+        <AdminCard>
+          <SectionTitle>2. Fill in the template</SectionTitle>
+          <p className="mb-4 text-sm text-ink/60">Every column is required, just like in Add Product. Up to {MAX_BULK_ROWS} products per file.</p>
+
+          <dl className="divide-y divide-ink/10 rounded-lg border border-ink/10">
+            {REQUIRED_COLUMNS.map((column) => (
+              <div key={column.key} className="grid gap-1 px-4 py-2.5 sm:grid-cols-[6rem_1fr_1fr] sm:gap-4">
+                <dt className="font-mono text-[13px] font-bold text-ink">{column.key}</dt>
+                <dd className="text-[13px] text-ink/70">{column.label}</dd>
+                <dd className="break-words font-mono text-xs text-ink/50">{column.example}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {category && (
+            <div className="mt-4 space-y-1 rounded-lg bg-mist px-4 py-3 text-[13px] text-ink/70">
+              <p><strong className="text-ink">Types you can use:</strong> {types.map((t) => t.name).join(', ') || 'none — add a subcategory first'}</p>
+              <p><strong className="text-ink">Brands you can use:</strong> {brands.map((b) => b.name).join(', ') || 'none — add a brand first'}</p>
+            </div>
           )}
-        </AdminCard>
 
-        <AdminCard>
-          <SectionTitle>2. Download CSV Template</SectionTitle>
-          <p className="mb-3 text-[12px] text-black/60">
-            Columns: name, sku, type, brand, price, salePrice, shortDescription, description, materials, colors, sizes, care, specifications.
-            Pipe-separate ( <span className="font-mono">|</span> ) multi-value fields. Sizes use <span className="font-mono">Name:Quantity</span> pairs.
-          </p>
-          <AdminBtn variant="ghost" onClick={downloadTemplate}><Download size={13} strokeWidth={1.75} /> Download Template</AdminBtn>
-        </AdminCard>
+          <details className="mt-4 text-[13px] text-ink/60">
+            <summary className="cursor-pointer font-semibold">Optional columns</summary>
+            <p className="mt-2">
+              You may add: <span className="break-words font-mono text-xs">{OPTIONAL_COLUMNS.join(', ')}</span>. Separate list items with <span className="font-mono">|</span>.
+            </p>
+          </details>
 
-        <AdminCard>
-          <SectionTitle>3. Upload CSV File</SectionTitle>
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-black/30 py-10 text-black/50 transition hover:border-ink hover:bg-black/5 hover:text-black">
-            <Upload size={22} strokeWidth={1.75} />
-            <span className="text-[13px] font-semibold">{file ? file.name : 'Click to select CSV file'}</span>
-            <input type="file" accept=".csv" className="hidden" onChange={(e) => { setFile(e.target.files[0]); setResult(null); setImportResult(null); }} />
-          </label>
-          <div className="mt-5 flex justify-end">
-            <AdminBtn onClick={handleProcess} disabled={isProcessing}>{isProcessing ? 'Validating…' : 'Validate & Preview'}</AdminBtn>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <AdminBtn variant="ghost" onClick={downloadTemplate} disabled={!category || !types.length || !brands.length}>
+              <Download size={14} aria-hidden="true" /> Download template
+            </AdminBtn>
+            {!category && <p className="text-xs text-ink/50">Select a category to download.</p>}
           </div>
         </AdminCard>
 
-        {result && (
-          <div ref={resultRef} className="space-y-6">
+        <AdminCard>
+          <SectionTitle>3. Upload and check</SectionTitle>
+          <label className="relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/25 px-4 py-10 text-center text-ink/55 transition-colors hover:border-ink hover:text-ink focus-within:border-ink">
+            <Upload size={22} strokeWidth={1.75} aria-hidden="true" />
+            <span className="break-all text-sm font-semibold">{file ? file.name : 'Select a CSV file'}</span>
+            {/* Cleared on click so a corrected file with the same name is read again. */}
+            <input type="file" accept=".csv,text/csv" className="sr-only" disabled={Boolean(busy)} onClick={(e) => { e.target.value = ''; }} onChange={(e) => { setFile(e.target.files[0] || null); reset(); }} />
+          </label>
+          <div className="mt-4 flex justify-end">
+            <AdminBtn onClick={validateFile} disabled={Boolean(busy)} aria-busy={busy === 'checking' || undefined}>
+              {busy === 'checking' ? <><Spinner size={14} /> Checking…</> : 'Check file'}
+            </AdminBtn>
+          </div>
+        </AdminCard>
+
+        <div ref={resultRef} className="space-y-6" aria-live="polite">
+          {check && (
             <AdminCard>
-              <SectionTitle>Validation Result</SectionTitle>
-              <div className="mb-4 flex gap-6">
-                <p className="flex items-center gap-2 text-[13px] text-success"><CheckCircle2 size={15} strokeWidth={1.75} /> {result.validRows.length} valid</p>
-                <p className="flex items-center gap-2 text-[13px] text-danger"><XCircle size={15} strokeWidth={1.75} /> {result.invalidRows.length} with errors</p>
+              <SectionTitle>Check result</SectionTitle>
+              <Counts good={valid.length} goodLabel="ready to import" bad={invalid.length} badLabel="with errors" />
+              {check.ignored.length > 0 && <p className="mt-3 text-[13px] text-ochre">Ignored unknown column(s): {check.ignored.join(', ')}</p>}
+              {invalid.length > 0 && <ProblemList items={invalid.map((r) => ({ line: r.line, name: r.name, error: r.errors.join(' ') }))} />}
+            </AdminCard>
+          )}
+
+          {valid.length > 0 && (
+            <div>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <SectionTitle>Ready to import</SectionTitle>
+                <AdminBtn onClick={importRows} disabled={Boolean(busy)} aria-busy={busy === 'importing' || undefined}>
+                  {busy === 'importing' ? <><Spinner size={14} /> Importing…</> : `Import ${valid.length} product${valid.length === 1 ? '' : 's'} as Draft`}
+                </AdminBtn>
               </div>
-              {result.invalidRows.length > 0 && (
-                <div className="max-h-56 divide-y divide-black/10 overflow-y-auto border border-ink/15">
-                  {result.invalidRows.map((r) => (
-                    <div key={r.row} className="px-3 py-2 text-[11px] text-black/70"><span className="font-bold text-black">Row {r.row}:</span> {r.errors.join('; ')}</div>
-                  ))}
-                </div>
+              <AdminTable headers={['Row', 'Name', 'SKU', 'Type', 'Brand', 'Price', 'Stock']}>
+                {valid.map((r) => (
+                  <tr key={r.line}>
+                    <Td className="text-ink/45">{r.line}</Td>
+                    <Td className="font-semibold">{r.name}</Td>
+                    <Td className="font-mono text-xs">{r.sku}</Td>
+                    <Td>{r.preview.type}</Td>
+                    <Td>{r.preview.brand}</Td>
+                    <Td className="tabular whitespace-nowrap">{formatPrice(r.preview.price)}</Td>
+                    <Td className="text-xs text-ink/60">{describeStock(r.preview.sizes)}</Td>
+                  </tr>
+                ))}
+              </AdminTable>
+            </div>
+          )}
+
+          {outcome && (
+            <AdminCard>
+              <SectionTitle>Import result</SectionTitle>
+              <Counts good={outcome.created.length} goodLabel="created" bad={outcome.failed.length} badLabel="failed" />
+              {outcome.failed.length > 0 && <ProblemList items={outcome.failed} />}
+              {outcome.created.length > 0 && (
+                <p className="mt-4 text-sm text-ink/65">
+                  Saved as <strong className="text-ink">Draft</strong>. Add photos and set them Active in{' '}
+                  <Link href="/admin/products" className="font-semibold text-ink underline">Products</Link>.
+                </p>
               )}
             </AdminCard>
-
-            {result.validRows.length > 0 && !importResult && (
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <SectionTitle>Preview — Valid Rows</SectionTitle>
-                  <AdminBtn onClick={handleImport} disabled={isImporting}>{isImporting ? 'Importing…' : `Import ${result.validRows.length} Products as Draft`}</AdminBtn>
-                </div>
-                <AdminTable headers={['Row', 'Name', 'SKU', 'Type', 'Brand', 'Price', 'Variants']}>
-                  {result.validRows.map((r) => (
-                    <tr key={r.row} className="hover:bg-black/[0.02]">
-                      <Td className="text-black/40">{r.row}</Td><Td className="font-bold">{r.data.name}</Td><Td className="font-mono text-[11px]">{r.data.sku}</Td>
-                      <Td>{r.data.type}</Td><Td>{r.data.brand}</Td><Td className="font-mono">৳{r.data.price.toLocaleString()}</Td>
-                      <Td className="text-[11px] text-black/60">{r.data.sizes.map((s) => `${s.size} (${s.quantity})`).join(', ') || '—'}</Td>
-                    </tr>
-                  ))}
-                </AdminTable>
-              </div>
-            )}
-
-            {importResult && (
-              <AdminCard>
-                <SectionTitle>Import Result</SectionTitle>
-                <div className="mb-4 flex gap-6">
-                  <p className="flex items-center gap-2 text-[13px] text-success"><CheckCircle2 size={15} strokeWidth={1.75} /> {importResult.created.length} created</p>
-                  <p className="flex items-center gap-2 text-[13px] text-danger"><XCircle size={15} strokeWidth={1.75} /> {importResult.failed.length} failed</p>
-                </div>
-                {importResult.failed.length > 0 && (
-                  <div className="max-h-56 divide-y divide-black/10 overflow-y-auto border border-ink/15 mb-4">
-                    {importResult.failed.map((f, i) => <div key={i} className="px-3 py-2 text-[11px] text-black/70"><span className="font-bold text-black">Row {f.row}:</span> {f.error}</div>)}
-                  </div>
-                )}
-                <p className="flex items-start gap-2 border-2 border-dashed border-ink/20 bg-white p-3 text-[11px] text-black/60">
-                  <AlertTriangle size={13} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-ochre" />
-                  Imported products are saved as <strong className="mx-1">Draft</strong> — review and activate them from the Products page.
-                </p>
-              </AdminCard>
-            )}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </>
   );

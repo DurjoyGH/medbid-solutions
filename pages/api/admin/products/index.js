@@ -9,7 +9,8 @@ import AuditLog from '@/models/AuditLog';
 import { requireAdmin } from '@/lib/auth/rbac';
 import { slugify } from '@/lib/utils/slugify';
 import { generateSku } from '@/lib/utils/generateSku';
-import { validateProduct, variantSkuFor, isBaseSize } from '@/lib/products/validation';
+import { validateProduct } from '@/lib/products/validation';
+import { createProduct } from '@/lib/products/createProduct';
 import { findProductConflicts } from '@/lib/products/conflicts';
 
 export default async function handler(req, res) {
@@ -71,7 +72,7 @@ export default async function handler(req, res) {
     const brand = await Brand.findById(body.brandId);
     const productSku = sku || await generateSku((await Category.findById(rootCategoryId)).slug);
 
-    const product = await Product.create({
+    const product = await createProduct({
       name, slug, sku: productSku,
       category: category._id, rootCategory: rootCategoryId, brand: brand._id,
       price: body.price, salePrice: body.salePrice || null, weight: body.weight || null,
@@ -83,18 +84,7 @@ export default async function handler(req, res) {
       colors: body.colors || [],
       images: (body.images || []).map((url, i) => ({ url, displayOrder: i })),
       status, isNew: !!body.isNew, isBestSeller: !!body.isBestSeller,
-    });
-
-    // One ProductVariant per size (color stays a presentational, non-stock-
-    // tracked Product field) — see the top-of-response note on scoping.
-    for (const s of body.sizes || []) {
-      const sizeName = typeof s === 'string' ? s : s.size;
-      const quantity = typeof s === 'string' ? 0 : Number(s.quantity) || 0;
-      
-      const variantSku = variantSkuFor(productSku, sizeName);
-      const variant = await ProductVariant.create({ product: product._id, sku: variantSku, size: isBaseSize(sizeName) ? null : sizeName, color: null });
-      await Inventory.create({ variant: variant._id, sku: variantSku, availableQuantity: quantity });
-    }
+    }, body.sizes || []);
 
     await AuditLog.create({
       adminUser: session.user.id, action: 'product.created', targetEntity: 'Product', targetId: product.sku,

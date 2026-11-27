@@ -265,7 +265,7 @@ export default function AdminLayout({ children }) {
           </div>
         </header>
 
-        <main id="admin-main" tabIndex={-1} className="flex-1 overflow-auto overscroll-contain p-4 outline-none sm:p-6 lg:p-8" data-lenis-prevent="true">
+        <main id="admin-main" tabIndex={-1} className="relative flex-1 overflow-auto overscroll-contain p-4 outline-none sm:p-6 lg:p-8" data-lenis-prevent="true">
           <div className="mx-auto w-full max-w-[1400px]">{children}</div>
         </main>
       </div>

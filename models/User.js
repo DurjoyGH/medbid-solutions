@@ -1,6 +1,7 @@
 // models/User.js
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { NOTIFICATION_OPTIONS } from '../lib/notifications/preferences.js';
 
 const UserSchema = new mongoose.Schema(
   {
@@ -33,11 +34,9 @@ const UserSchema = new mongoose.Schema(
     preferredLocale: { type: String, enum: ['en', 'bn'], default: 'en' }, // FR-030
     darkModeEnabled: { type: Boolean, default: false }, // FR-031
 
-    notificationPreferences: {
-      emailEnabled: { type: Boolean, default: true },
-      smsEnabled: { type: Boolean, default: true },
-      pushEnabled: { type: Boolean, default: true },
-    },
+    notificationPreferences: Object.fromEntries(
+      NOTIFICATION_OPTIONS.map(({ key, defaultValue }) => [key, { type: Boolean, default: defaultValue }])
+    ),
 
     lastLogin: { type: Date },
   },

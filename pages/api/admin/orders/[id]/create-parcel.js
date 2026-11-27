@@ -8,7 +8,7 @@ import User from "@/models/User";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
 import { pathaoFetch } from "@/lib/pathao";
-import { sendOrderStatusUpdateEmail } from "@/lib/email/emails";
+import { notifyOrderStatus } from "@/lib/notifications/orderStatus";
 
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
@@ -97,14 +97,7 @@ export default async function handler(req, res) {
       ]
     });
 
-    // Send email to customer
-    try {
-      if (updatedOrder.user && updatedOrder.user.email && updatedOrder.user.notifications?.orderUpdates !== false) {
-        await sendOrderStatusUpdateEmail(updatedOrder.user.email, updatedOrder);
-      }
-    } catch (err) {
-      console.error("Failed to send Shipped email:", err);
-    }
+    await notifyOrderStatus(updatedOrder);
 
     return res.status(200).json({ message: "Parcel created successfully.", order: updatedOrder });
   }

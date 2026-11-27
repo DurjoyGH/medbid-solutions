@@ -10,16 +10,23 @@ export default function useConfirm() {
     setIsOpen(true);
   };
 
+  /** For irreversible actions that are not deletions, e.g. sending email. */
+  const confirmAction = ({ title, message, confirmText, onConfirm }) => {
+    setModalConfig({ title, message, confirmText, onConfirm, tone: 'primary' });
+    setIsOpen(true);
+  };
+
   const ConfirmModal = () => (
     <ConfirmModalComponent
       isOpen={isOpen}
       title={modalConfig.title}
       message={modalConfig.message}
       confirmText={modalConfig.confirmText}
+      tone={modalConfig.tone}
       onConfirm={modalConfig.onConfirm}
       onCancel={() => setIsOpen(false)}
     />
   );
 
-  return { confirmDelete, ConfirmModal };
+  return { confirmDelete, confirmAction, ConfirmModal };
 }

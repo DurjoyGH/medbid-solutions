@@ -4,7 +4,7 @@ import Order, { ORDER_TRANSITIONS } from '@/models/Order';
 import AuditLog from '@/models/AuditLog';
 import { requireAdmin } from '@/lib/auth/rbac';
 import { restoreOrderStock, serializeOrder } from '@/lib/services/orderService';
-import { sendOrderStatusUpdateEmail } from '@/lib/email/emails';
+import { notifyOrderStatus } from '@/lib/notifications/orderStatus';
 
 export default async function handler(req, res) {
   if (req.method !== 'PATCH') return res.status(405).json({ error: 'Method not allowed' });
@@ -42,10 +42,7 @@ export default async function handler(req, res) {
     previousValue: { status: previousStatus }, newValue: { status },
   });
 
-  try {
-    const email = order.guestEmail; // populate('user') if you need registered-customer email here too
-    if (email) await sendOrderStatusUpdateEmail(email, order);
-  } catch (err) { console.error('Status update email failed:', err); }
+  const emailSent = previousStatus !== order.status && (await notifyOrderStatus(order));
 
-  return res.status(200).json(serializeOrder(order));
+  return res.status(200).json({ ...serializeOrder(order), emailSent });
 }

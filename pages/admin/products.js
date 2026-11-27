@@ -4,6 +4,7 @@ import Head from 'next/head';
 import { toast } from 'sonner';
 import axios from 'axios';
 import useConfirm from '@/hooks/useConfirm';
+import AnnounceButton from '@/components/admin/AnnounceButton';
 import {
   AdminPageHeader, AdminCard, AdminBtn, AdminSearch, AdminTable, Td, StatusBadge,
   SectionTitle, AdminField, AdminInput, AdminTextarea, AdminSelect, EmptyState, AdminLoading,
@@ -48,7 +49,7 @@ const WIZARD_STEPS = [
 // parent. `rootCategoryId` here is UI-only, used to filter which
 // subcategories are offered in the "Type" dropdown.
 export default function ProductsPage() {
-  const { confirmDelete, ConfirmModal } = useConfirm();
+  const { confirmDelete, confirmAction, ConfirmModal } = useConfirm();
 
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
@@ -310,6 +311,16 @@ export default function ProductsPage() {
                   <Td><StatusBadge status={p.status} /></Td>
                   <Td>
                     <div className="flex items-center gap-3">
+                      {p.status === 'Active' && p.isNew && (
+                        <AnnounceButton
+                          endpoint={`/api/admin/products/${p._id}/announce`}
+                          subject={`"${p.name}"`}
+                          audience="New Arrivals"
+                          announcedAt={p.announcedAt}
+                          confirm={confirmAction}
+                          onSent={(announcedAt) => setProducts((prev) => prev.map((x) => (x._id === p._id ? { ...x, announcedAt } : x)))}
+                        />
+                      )}
                       <button onClick={() => openView(p)} className="text-black/40 hover:text-black"><Eye size={15} strokeWidth={1.75} /></button>
                       <button onClick={() => openEdit(p)} className="text-black/40 hover:text-black"><Pencil size={14} strokeWidth={1.75} /></button>
                       <button onClick={() => handleDelete(p)} className="text-black/40 hover:text-danger"><Trash2 size={14} strokeWidth={1.75} /></button>

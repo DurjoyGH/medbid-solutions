@@ -46,6 +46,7 @@ export default async function handler(req, res) {
             description: c.description,
             status: c.isActive ? 'Active' : 'Inactive',
             used: usedCount,
+            announcedAt: c.announcedAt || null,
           };
         })
       );

@@ -7,7 +7,7 @@ import Order from "@/models/Order";
 import User from "@/models/User";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
-import { sendOrderStatusUpdateEmail } from "@/lib/email/emails";
+import { notifyOrderStatus } from "@/lib/notifications/orderStatus";
 
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
@@ -62,15 +62,8 @@ export default async function handler(req, res) {
       });
     if (!order) return res.status(404).json({ error: "Order not found" });
     
-    try {
-      const user = order.user;
-      if (user && user.email && user.notifications?.orderUpdates !== false) {
-        await sendOrderStatusUpdateEmail(user.email, order);
-      }
-    } catch (emailError) {
-      console.error("Failed to send order status update email:", emailError);
-    }
-    
+    if (oldOrder.status !== order.status) await notifyOrderStatus(order);
+
     return res.status(200).json(order);
   }
 

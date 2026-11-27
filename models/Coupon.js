@@ -14,6 +14,7 @@ const CouponSchema = new mongoose.Schema(
     validUntil: { type: Date, required: true },
     isActive: { type: Boolean, default: true },
     description: { type: String, default: '' },
+    announcedAt: { type: Date, default: null }, // set once subscribers have been emailed
   },
   MONEY_SCHEMA_OPTIONS
 );

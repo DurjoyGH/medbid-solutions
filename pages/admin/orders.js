@@ -105,7 +105,7 @@ export default function OrdersPage() {
       if (viewing?.orderId === orderId) {
         setViewing(updatedOrder);
       }
-      toast.success(`Order moved to ${newStatus}. Customer will be notified by email.`);
+      toast.success(`Order moved to ${newStatus}.${updatedOrder.emailSent ? ' Customer notified by email.' : ' No email sent.'}`);
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to update order status.');
     }

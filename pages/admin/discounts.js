@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from 'react';
 import Head from 'next/head';
 import { toast } from 'sonner';
 import useConfirm from '@/hooks/useConfirm';
+import AnnounceButton from '@/components/admin/AnnounceButton';
 import {
   AdminPageHeader,
   AdminCard,
@@ -34,7 +35,7 @@ const emptyForm = {
 // Design doc's coupons table (with coupon_usages tracked separately per
 // customer/order) is Step 2 (Database) / Step 3 (Backend).
 export default function DiscountsPage() {
-  const { confirmDelete, ConfirmModal } = useConfirm();
+  const { confirmDelete, confirmAction, ConfirmModal } = useConfirm();
   const [coupons, setCoupons] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -194,6 +195,16 @@ export default function DiscountsPage() {
                 <Td><StatusBadge status={d.effectiveStatus} /></Td>
                 <Td>
                   <div className="flex gap-3">
+                    {d.effectiveStatus === 'Active' && (
+                      <AnnounceButton
+                        endpoint={`/api/admin/coupons/${d.id}/announce`}
+                        subject={`coupon ${d.code}`}
+                        audience="Promotions & Offers"
+                        announcedAt={d.announcedAt}
+                        confirm={confirmAction}
+                        onSent={(announcedAt) => setCoupons((prev) => prev.map((c) => (c.id === d.id ? { ...c, announcedAt } : c)))}
+                      />
+                    )}
                     <button onClick={() => openEdit(d)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
                     <button onClick={() => handleDelete(d.id)} className="text-black/40 hover:text-danger"><Trash2 size={13} strokeWidth={1.75} /></button>
                   </div>

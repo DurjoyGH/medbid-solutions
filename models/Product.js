@@ -62,6 +62,7 @@ const ProductSchema = new mongoose.Schema(
     isBestSeller: { type: Boolean, default: false },
 
     clicks: { type: Number, default: 0 },
+    announcedAt: { type: Date, default: null }, // set once "New Arrivals" subscribers have been emailed
 
     // Maintained rollup — avoids a live aggregation query on every
     // product-page view, matching the DB Design doc's stated rationale for

@@ -1,7 +1,6 @@
 import dbConnect from "@/lib/mongodb";
 import Faq from "@/models/Faq";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   if (req.method !== "POST" && req.method !== "PUT") {
@@ -11,10 +10,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== "admin") {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+    const session = await requireAdmin(req, res, 'Policies & FAQs');
+    if (!session) return;
 
     if (req.method === "POST") {
       const { question, answer, category, isActive, order } = req.body;
@@ -35,6 +32,6 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     console.error("Faqs API Error:", err);
-    return res.status(500).json({ message: "Internal Server Error", error: err.message });
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 }

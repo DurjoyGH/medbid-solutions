@@ -1,8 +1,7 @@
 import dbConnect from "@/lib/mongodb";
 import ContactInquiry from "@/models/ContactInquiry";
 import AdminUser from "@/models/AdminUser";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -12,10 +11,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== "admin") {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+    const session = await requireAdmin(req, res, 'Contact Inquiries');
+    if (!session) return;
 
     const inquiries = await ContactInquiry.find({})
       .populate("assignedTo", "name")
@@ -43,6 +40,6 @@ export default async function handler(req, res) {
     return res.status(200).json(formatted);
   } catch (err) {
     console.error("Contact API Error:", err);
-    return res.status(500).json({ message: "Internal Server Error", error: err.message });
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 }

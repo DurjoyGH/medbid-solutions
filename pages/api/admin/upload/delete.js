@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     return res.status(405).end();
   }
 
-  if (!(await requireAdmin(req, res))) return;
+  if (!(await requireAdmin(req, res, ['Products', 'Brands', 'Homepage & Banners', 'Blog']))) return;
 
   const { imageUrl } = req.body;
   if (!imageUrl) return res.status(400).json({ error: "imageUrl is required." });
@@ -20,6 +20,7 @@ export default async function handler(req, res) {
     const deleted = await deleteUnusedImages([imageUrl]);
     return res.status(200).json({ success: true, deleted: deleted.length });
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    console.error("Image delete failed:", e);
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }

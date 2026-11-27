@@ -21,6 +21,6 @@ export default async function handler(req, res) {
       
     return res.status(200).json(orders.map(serializeOrder));
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }

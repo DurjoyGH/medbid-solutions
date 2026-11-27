@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import LoadError from '@/components/admin/LoadError';
 import {
   AdminPageHeader,
   AdminCard,
@@ -67,6 +68,7 @@ function ExportButton({ filename, rows }) {
 
 export default function AnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [period, setPeriod] = useState('monthly');
   const [salesByPeriod, setSalesByPeriod] = useState(initialSalesByPeriod);
   const [topClickedProducts, setTopClickedProducts] = useState(initialTopClickedProducts);
@@ -99,7 +101,10 @@ export default function AnalyticsPage() {
         if (res.data.lowStockInventory) setLowStockInventory(res.data.lowStockInventory);
         if (res.data.recentActivity) setRecentActivity(res.data.recentActivity);
       })
-      .catch((err) => console.error('Analytics data fetch error:', err))
+      .catch((err) => {
+        console.error('Analytics data fetch error:', err);
+        if (isMounted) setLoadError(err.response?.status === 403 ? 'Your role does not include this page. Use the menu to open one you have access to.' : 'Could not load the data. Please refresh the page.');
+      })
       .finally(() => {
         if (isMounted) setIsLoading(false);
       });
@@ -108,6 +113,7 @@ export default function AnalyticsPage() {
   }, []);
 
   if (isLoading) return <AdminLoading variant="analytics" />;
+  if (loadError) return <LoadError message={loadError} />;
 
   const salesData = salesByPeriod[period] || [];
 
@@ -248,8 +254,8 @@ export default function AnalyticsPage() {
             </div>
           </div>
           <AdminTable headers={['Customer', 'Orders', 'Total Spent']}>
-            {topCustomers.map((c) => (
-              <tr key={c.email} className="hover:bg-black/[0.02]">
+            {topCustomers.map((c, i) => (
+              <tr key={`${i}-${c.email}`} className="hover:bg-black/[0.02]">
                 <Td>
                   <p className="font-bold text-black">{c.name}</p>
                   <p className="text-[11px] text-black/50">{c.email}</p>

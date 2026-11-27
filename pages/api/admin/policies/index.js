@@ -2,9 +2,8 @@ import dbConnect from "@/lib/mongodb";
 import Policy from "@/models/Policy";
 import Faq from "@/models/Faq";
 import About from "@/models/About";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
 import { initialPolicies, initialFaqs, initialAbout } from "@/data/admin/policiesData";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "PUT") {
@@ -14,10 +13,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== "admin") {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+    const session = await requireAdmin(req, res, 'Policies & FAQs');
+    if (!session) return;
 
     if (req.method === "GET") {
       // Seed if empty
@@ -68,6 +65,6 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     console.error("Policies API Error:", err);
-    return res.status(500).json({ message: "Internal Server Error", error: err.message });
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 }

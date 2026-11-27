@@ -1,16 +1,13 @@
 import dbConnect from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).end();
   
-  const session = await getServerSession(req, res, authOptions);
-  if (!session || session.user.role !== "admin") {
-    return res.status(403).json({ error: "Forbidden" });
-  }
+  const session = await requireAdmin(req, res, 'Products');
+  if (!session) return;
 
   await dbConnect();
   
@@ -65,6 +62,6 @@ export default async function handler(req, res) {
       sizesStats
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }

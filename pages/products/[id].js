@@ -15,7 +15,8 @@ export async function getServerSideProps({ params, req, res }) {
   if (!product) return { notFound: true };
 
   const session = await getServerSession(req, res, authOptions);
-  const isAdmin = session?.user?.accountType === 'admin';
+  // Moderating reviews (and seeing hidden ones) is a catalogue permission.
+  const isAdmin = session?.user?.accountType === 'admin' && Boolean(session.user.permissions?.includes('Products'));
 
   const [relatedProducts, rawReviews] = await Promise.all([
     getRelatedProducts(product, 8),

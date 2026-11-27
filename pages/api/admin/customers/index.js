@@ -2,8 +2,7 @@ import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import Order from '@/models/Order';
 import Address from '@/models/Address';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth/authOptions';
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -13,11 +12,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   try {
-    const session = await getServerSession(req, res, authOptions);
-    const isDev = process.env.NODE_ENV !== 'production';
-    if (!isDev && (!session || session.user?.accountType !== 'admin')) {
-      return res.status(403).json({ message: 'Forbidden' });
-    }
+    const session = await requireAdmin(req, res, 'Customers');
+    if (!session) return;
 
     // 1. Fetch Registered Customers from User collection
     const users = await User.find({}).sort({ createdAt: -1 }).lean();

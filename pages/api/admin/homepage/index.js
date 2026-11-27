@@ -1,8 +1,7 @@
 import dbConnect from "@/lib/mongodb";
 import Homepage from "@/models/Homepage";
 import Category from "@/models/Category";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "PUT") {
@@ -12,10 +11,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== "admin") {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+    const session = await requireAdmin(req, res, 'Homepage & Banners');
+    if (!session) return;
 
     if (req.method === "GET") {
       let hp = await Homepage.getSingleton();
@@ -89,6 +86,6 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     console.error('Error handling homepage:', err);
-    return res.status(500).json({ message: 'Internal Server Error', error: err.message });
+    return res.status(500).json({ message: 'Internal Server Error' });
   }
 }

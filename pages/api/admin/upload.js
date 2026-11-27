@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   }
 
   // Staff only. Customers upload their photo through /api/users/avatar.
-  if (!(await requireAdmin(req, res))) return;
+  if (!(await requireAdmin(req, res, ['Products', 'Brands', 'Homepage & Banners', 'Blog']))) return;
 
   const form = formidable({
     multiples: true,
@@ -26,7 +26,8 @@ export default async function handler(req, res) {
     if (err) return res.status(500).json({ error: "Upload failed." });
 
     const folderField = fields.folder;
-    const folderName = Array.isArray(folderField) ? folderField[0] : folderField || "products";
+    const requested = String([folderField].flat()[0] || "");
+    const folderName = /^[a-z-]{1,30}$/.test(requested) ? requested : "products";
 
     const uploaded = Array.isArray(files.images) ? files.images : [files.images].filter(Boolean);
     if (uploaded.length === 0) return res.status(400).json({ error: "No images received." });
@@ -42,7 +43,8 @@ export default async function handler(req, res) {
       );
       return res.status(200).json({ urls });
     } catch (e) {
-      return res.status(500).json({ error: "Cloudinary upload failed: " + e.message });
+      console.error("Cloudinary upload failed:", e);
+      return res.status(500).json({ error: "The image upload failed. Please try again." });
     }
   });
 }

@@ -1,15 +1,11 @@
 import dbConnect from "@/lib/dbConnect";
 import LoginActivity from "@/models/LoginActivity";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   await dbConnect();
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session || session.user.role !== "admin") {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  const session = await requireAdmin(req, res);
+  if (!session) return;
 
   if (req.method === "GET") {
     try {

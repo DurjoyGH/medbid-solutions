@@ -20,7 +20,7 @@ export default async function handler(req, res) {
 
   // 2. Handle real delivery status events — verify incoming secret header
   const secret = req.headers["x-pathao-merchant-webhook-integration-secret"];
-  if (secret !== process.env.PATHAO_WEBHOOK_SECRET) {
+  if (!process.env.PATHAO_WEBHOOK_SECRET || secret !== process.env.PATHAO_WEBHOOK_SECRET) {
     return res.status(401).json({ error: "Invalid webhook secret" });
   }
 

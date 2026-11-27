@@ -10,7 +10,8 @@ import ReturnRequest from "@/models/ReturnRequest";
 import Inventory from "@/models/Inventory";
 import ProductVariant from "@/models/ProductVariant";
 import AuditLog from "@/models/AuditLog";
-import { getAuthSession } from "@/lib/auth/rbac";
+import { requireAdmin } from '@/lib/auth/rbac';
+import { limitAnalytics } from '@/lib/admin/privacy';
 
 function formatTimeAgo(date) {
   if (!date) return 'Recently';
@@ -27,11 +28,8 @@ function formatTimeAgo(date) {
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
 
-  const session = await getAuthSession(req, res);
-  const isDev = process.env.NODE_ENV !== "production";
-  if (!isDev && (!session || session.user.accountType !== "admin")) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  const session = await requireAdmin(req, res, 'Analytics & Reports');
+  if (!session) return;
 
   await dbConnect();
 
@@ -419,7 +417,9 @@ export default async function handler(req, res) {
     const lowStockInventory = lowStockItems.slice(0, 10);
 
     // ---------------- 12. Recent Activity ----------------
-    const auditLogs = await AuditLog.find({}).sort({ createdAt: -1 }).limit(6).lean();
+    const auditLogs = session.user.permissions.includes('Audit Logs')
+      ? await AuditLog.find({}).sort({ createdAt: -1 }).limit(6).lean()
+      : [];
 
     let recentActivity = auditLogs.map((a) => {
       let eventTitle = a.action;
@@ -456,7 +456,7 @@ export default async function handler(req, res) {
       }));
     }
 
-    return res.status(200).json({
+    return res.status(200).json(limitAnalytics(session.user, {
       salesByPeriod,
       topClickedProducts,
       topProductsByRevenue,
@@ -469,10 +469,10 @@ export default async function handler(req, res) {
       inventorySummary,
       lowStockInventory,
       recentActivity,
-    });
+    }));
   } catch (error) {
     console.error("Analytics API error:", error);
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }
 

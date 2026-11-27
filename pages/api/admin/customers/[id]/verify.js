@@ -1,8 +1,7 @@
 import dbConnect from '@/lib/mongodb';
 import { recordAudit } from '@/lib/audit';
 import User from '@/models/User';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth/authOptions';
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   const { id } = req.query;
@@ -14,10 +13,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== 'admin') {
-      return res.status(403).json({ message: 'Forbidden' });
-    }
+    const session = await requireAdmin(req, res, 'Customers');
+    if (!session) return;
 
     const user = await User.findById(id);
     if (!user) {

@@ -1,19 +1,16 @@
 //pages/api/admin/orders/[id]/index.js
 
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
 import dbConnect from "@/lib/dbConnect";
 import Order from "@/models/Order";
 import User from "@/models/User";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
 import { notifyOrderStatus } from "@/lib/notifications/orderStatus";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
-  const session = await getServerSession(req, res, authOptions);
-  if (!session || session.user.role !== "admin") {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  const session = await requireAdmin(req, res, 'Orders');
+  if (!session) return;
 
   await dbConnect();
   const { id } = req.query; // orderId

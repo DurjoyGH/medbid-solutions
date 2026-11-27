@@ -3,8 +3,7 @@ import { alertRefund } from '@/lib/notifications/adminAlerts';
 import { recordAudit } from '@/lib/audit';
 import ReturnRequest from '@/models/ReturnRequest';
 import RefundRecord from '@/models/RefundRecord'; // Optional for future integration
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth/authOptions';
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   const { id } = req.query;
@@ -16,10 +15,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== 'admin') {
-      return res.status(403).json({ message: 'Forbidden' });
-    }
+    const session = await requireAdmin(req, res, 'Returns & Refunds');
+    if (!session) return;
 
     const adminId = session.user.id;
     const adminName = session.user.name || 'Admin';

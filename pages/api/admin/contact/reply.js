@@ -1,9 +1,8 @@
 import dbConnect from "@/lib/mongodb";
 import ContactInquiry from "@/models/ContactInquiry";
 import AdminUser from "@/models/AdminUser";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
 import { sendContactReplyEmail } from "@/lib/email/emails";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -13,10 +12,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   try {
-    const session = await getServerSession(req, res, authOptions);
-    if (!session || session.user?.accountType !== "admin") {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+    const session = await requireAdmin(req, res, 'Contact Inquiries');
+    if (!session) return;
 
     const { id, message } = req.body;
     if (!id || !message) return res.status(400).json({ message: "ID and message are required." });
@@ -72,6 +69,6 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     console.error("Contact Reply API Error:", err);
-    return res.status(500).json({ message: "Internal Server Error", error: err.message });
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 }

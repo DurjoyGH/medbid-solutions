@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import LoadError from '@/components/admin/LoadError';
 import { dashboardKpis as initialKpis, recentOrders as initialOrders, bestSellingProducts as initialBestSellers, lowStockProducts as initialLowStock } from '@/data/admin/dashboardData';
 
 const quickLinks = [
@@ -41,6 +42,7 @@ function formatDate(iso) {
 
 export default function AdminDashboard() {
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [dashboardKpis, setDashboardKpis] = useState(initialKpis);
   const [recentOrders, setRecentOrders] = useState(initialOrders);
   const [bestSellingProducts, setBestSellingProducts] = useState(initialBestSellers);
@@ -56,7 +58,10 @@ export default function AdminDashboard() {
         if (res.data.bestSellingProducts) setBestSellingProducts(res.data.bestSellingProducts);
         if (res.data.lowStockProducts) setLowStockProducts(res.data.lowStockProducts);
       })
-      .catch((err) => console.error('Dashboard data fetch error:', err))
+      .catch((err) => {
+        console.error('Dashboard data fetch error:', err);
+        if (isMounted) setLoadError(err.response?.status === 403 ? 'Your role does not include this page. Use the menu to open one you have access to.' : 'Could not load the data. Please refresh the page.');
+      })
       .finally(() => {
         if (isMounted) setIsLoading(false);
       });
@@ -65,6 +70,7 @@ export default function AdminDashboard() {
   }, []);
 
   if (isLoading) return <AdminLoading variant="dashboard" />;
+  if (loadError) return <LoadError message={loadError} />;
   return (
     <>
       <Head>

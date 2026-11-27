@@ -1,7 +1,7 @@
 // pages/api/orders/[id]/track.js
 import dbConnect from '@/lib/mongodb';
 import Order from '@/models/Order';
-import { getAuthSession } from '@/lib/auth/rbac';
+import { getAuthSession, requireAdmin } from '@/lib/auth/rbac';
 import { getPathaoOrderStatus } from '@/lib/services/pathaoService';
 
 export default async function handler(req, res) {
@@ -11,7 +11,9 @@ export default async function handler(req, res) {
   await dbConnect();
 
   const { id } = req.query;
-  const query = session.user.accountType === 'admin' ? { orderId: id } : { orderId: id, user: session.user.id };
+  const isAdmin = session.user.accountType === 'admin';
+  if (isAdmin && !(await requireAdmin(req, res, 'Orders'))) return;
+  const query = isAdmin ? { orderId: id } : { orderId: id, user: session.user.id };
   const order = await Order.findOne(query);
   if (!order) return res.status(404).json({ error: 'Order not found.' });
   if (!order.pathao?.consignmentId) return res.status(400).json({ error: 'This order has no courier consignment yet.' });

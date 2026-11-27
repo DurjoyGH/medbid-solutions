@@ -5,16 +5,15 @@ import Order from "@/models/Order";
 import Product from "@/models/Product";
 import Inventory from "@/models/Inventory";
 import ProductVariant from "@/models/ProductVariant";
-import { getAuthSession } from "@/lib/auth/rbac";
+import { requireAdmin } from '@/lib/auth/rbac';
+import { canSeeCustomerNames } from '@/lib/admin/privacy';
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
 
-  const session = await getAuthSession(req, res);
-  const isDev = process.env.NODE_ENV !== "production";
-  if (!isDev && (!session || session.user.accountType !== "admin")) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  const session = await requireAdmin(req, res, 'Dashboard');
+  if (!session) return;
+  const seesNames = canSeeCustomerNames(session.user);
 
   await dbConnect();
 
@@ -119,7 +118,7 @@ export default async function handler(req, res) {
 
       return {
         orderId: o.orderId,
-        customerName: o.shippingAddressSnapshot?.fullName || o.guestName || o.user?.name || 'Customer',
+        customerName: seesNames ? o.shippingAddressSnapshot?.fullName || o.guestName || o.user?.name || 'Customer' : 'Customer',
         paymentMethod: o.paymentMethod || 'Cash on Delivery',
         status: formattedStatus,
         createdAt: o.createdAt,
@@ -170,7 +169,7 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error("Dashboard API error:", error);
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }
 

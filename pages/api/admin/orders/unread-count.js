@@ -13,6 +13,6 @@ export default async function handler(req, res) {
     const count = await Order.countDocuments({ isRead: { $ne: true } });
     return res.status(200).json({ count });
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }

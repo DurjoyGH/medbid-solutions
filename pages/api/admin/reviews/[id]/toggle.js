@@ -1,15 +1,12 @@
 import dbConnect from '@/lib/mongodb';
 import Review from '@/models/Review';
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth/authOptions";
+import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {
   if (req.method !== 'PUT') return res.status(405).end();
 
-  const session = await getServerSession(req, res, authOptions);
-  if (!session || session.user.accountType !== 'admin') {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  const session = await requireAdmin(req, res, 'Products');
+  if (!session) return;
 
   await dbConnect();
   
@@ -44,6 +41,6 @@ export default async function handler(req, res) {
 
     return res.status(200).json(updatedReview);
   } catch (error) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }

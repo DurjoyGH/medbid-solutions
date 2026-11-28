@@ -36,7 +36,7 @@ const rawProducts = [
   {
     id: 'p01',
     slug: 'wireless-noise-cancelling-headphones',
-    sku: 'NM-ELC-001',
+    sku: 'MB-ELC-001',
     name: 'Wireless Noise-Cancelling Headphones',
     category: 'electronics',
     type: 'Audio',
@@ -64,8 +64,8 @@ const rawProducts = [
     colors: ['black', 'white'],
     sizes: [{ size: 'Standard', quantity: 34 }],
     images: [
-      'https://picsum.photos/seed/novamart-headphones-a/700/900',
-      'https://picsum.photos/seed/novamart-headphones-b/700/900',
+      'https://picsum.photos/seed/medbid-headphones-a/700/900',
+      'https://picsum.photos/seed/medbid-headphones-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -75,7 +75,7 @@ const rawProducts = [
   {
     id: 'p02',
     slug: 'smart-fitness-band',
-    sku: 'NM-ELC-002',
+    sku: 'MB-ELC-002',
     name: 'Smart Fitness Band',
     category: 'electronics',
     type: 'Wearables',
@@ -103,8 +103,8 @@ const rawProducts = [
     colors: ['black', 'navy'],
     sizes: [{ size: 'Standard', quantity: 50 }],
     images: [
-      'https://picsum.photos/seed/novamart-fitband-a/700/900',
-      'https://picsum.photos/seed/novamart-fitband-b/700/900',
+      'https://picsum.photos/seed/medbid-fitband-a/700/900',
+      'https://picsum.photos/seed/medbid-fitband-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -114,7 +114,7 @@ const rawProducts = [
   {
     id: 'p03',
     slug: 'portable-bluetooth-speaker',
-    sku: 'NM-ELC-003',
+    sku: 'MB-ELC-003',
     name: 'Portable Bluetooth Speaker',
     category: 'electronics',
     type: 'Audio',
@@ -142,8 +142,8 @@ const rawProducts = [
     colors: ['black', 'red'],
     sizes: [{ size: 'Standard', quantity: 40 }],
     images: [
-      'https://picsum.photos/seed/novamart-speaker-a/700/900',
-      'https://picsum.photos/seed/novamart-speaker-b/700/900',
+      'https://picsum.photos/seed/medbid-speaker-a/700/900',
+      'https://picsum.photos/seed/medbid-speaker-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -153,7 +153,7 @@ const rawProducts = [
   {
     id: 'p04',
     slug: 'fast-charge-power-bank-20000mah',
-    sku: 'NM-ELC-004',
+    sku: 'MB-ELC-004',
     name: 'Fast-Charge Power Bank 20000mAh',
     category: 'electronics',
     type: 'Mobile & Accessories',
@@ -192,8 +192,8 @@ const rawProducts = [
       { size: '20000mAh', quantity: 60 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-powerbank-a/700/900',
-      'https://picsum.photos/seed/novamart-powerbank-b/700/900',
+      'https://picsum.photos/seed/medbid-powerbank-a/700/900',
+      'https://picsum.photos/seed/medbid-powerbank-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -203,7 +203,7 @@ const rawProducts = [
   {
     id: 'p05',
     slug: 'ultraslim-laptop-14-inch',
-    sku: 'NM-ELC-005',
+    sku: 'MB-ELC-005',
     name: 'UltraSlim Laptop 14-inch',
     category: 'electronics',
     type: 'Computers',
@@ -242,8 +242,8 @@ const rawProducts = [
       { size: '512GB SSD', quantity: 6 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-laptop-a/700/900',
-      'https://picsum.photos/seed/novamart-laptop-b/700/900',
+      'https://picsum.photos/seed/medbid-laptop-a/700/900',
+      'https://picsum.photos/seed/medbid-laptop-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -255,7 +255,7 @@ const rawProducts = [
   {
     id: 'p06',
     slug: 'ceramic-pour-over-coffee-set',
-    sku: 'NM-HMK-001',
+    sku: 'MB-HMK-001',
     name: 'Ceramic Pour-Over Coffee Set',
     category: 'home-kitchen',
     type: 'Kitchenware',
@@ -283,8 +283,8 @@ const rawProducts = [
     colors: ['white', 'terracotta'],
     sizes: [{ size: 'Standard', quantity: 22 }],
     images: [
-      'https://picsum.photos/seed/novamart-coffee-a/700/900',
-      'https://picsum.photos/seed/novamart-coffee-b/700/900',
+      'https://picsum.photos/seed/medbid-coffee-a/700/900',
+      'https://picsum.photos/seed/medbid-coffee-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -294,7 +294,7 @@ const rawProducts = [
   {
     id: 'p07',
     slug: 'ceramic-aroma-diffuser',
-    sku: 'NM-HMK-002',
+    sku: 'MB-HMK-002',
     name: 'Ceramic Aroma Diffuser',
     category: 'home-kitchen',
     type: 'Home Decor',
@@ -322,8 +322,8 @@ const rawProducts = [
     colors: ['white', 'grey'],
     sizes: [{ size: 'Standard', quantity: 30 }],
     images: [
-      'https://picsum.photos/seed/novamart-diffuser-a/700/900',
-      'https://picsum.photos/seed/novamart-diffuser-b/700/900',
+      'https://picsum.photos/seed/medbid-diffuser-a/700/900',
+      'https://picsum.photos/seed/medbid-diffuser-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -333,7 +333,7 @@ const rawProducts = [
   {
     id: 'p08',
     slug: 'solid-oak-bookshelf',
-    sku: 'NM-HMK-003',
+    sku: 'MB-HMK-003',
     name: 'Solid Oak Bookshelf',
     category: 'home-kitchen',
     type: 'Furniture',
@@ -372,8 +372,8 @@ const rawProducts = [
       { size: '5-Shelf', quantity: 3 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-bookshelf-a/700/900',
-      'https://picsum.photos/seed/novamart-bookshelf-b/700/900',
+      'https://picsum.photos/seed/medbid-bookshelf-a/700/900',
+      'https://picsum.photos/seed/medbid-bookshelf-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -383,7 +383,7 @@ const rawProducts = [
   {
     id: 'p09',
     slug: 'egyptian-cotton-bedsheet-set',
-    sku: 'NM-HMK-004',
+    sku: 'MB-HMK-004',
     name: 'Egyptian Cotton Bedsheet Set',
     category: 'home-kitchen',
     type: 'Bedding',
@@ -422,8 +422,8 @@ const rawProducts = [
       { size: 'King', quantity: 10 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-bedsheet-a/700/900',
-      'https://picsum.photos/seed/novamart-bedsheet-b/700/900',
+      'https://picsum.photos/seed/medbid-bedsheet-a/700/900',
+      'https://picsum.photos/seed/medbid-bedsheet-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -433,7 +433,7 @@ const rawProducts = [
   {
     id: 'p10',
     slug: 'non-stick-cookware-set-7-piece',
-    sku: 'NM-HMK-005',
+    sku: 'MB-HMK-005',
     name: 'Non-Stick Cookware Set (7-Piece)',
     category: 'home-kitchen',
     type: 'Kitchenware',
@@ -472,8 +472,8 @@ const rawProducts = [
       { size: '12-Piece', quantity: 6 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-cookware-a/700/900',
-      'https://picsum.photos/seed/novamart-cookware-b/700/900',
+      'https://picsum.photos/seed/medbid-cookware-a/700/900',
+      'https://picsum.photos/seed/medbid-cookware-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -485,7 +485,7 @@ const rawProducts = [
   {
     id: 'p11',
     slug: 'vitamin-c-brightening-serum',
-    sku: 'NM-BPC-001',
+    sku: 'MB-BPC-001',
     name: 'Vitamin C Brightening Serum',
     category: 'beauty-personal-care',
     type: 'Skincare',
@@ -513,8 +513,8 @@ const rawProducts = [
     colors: ['gold'],
     sizes: [{ size: '30ml', quantity: 45 }],
     images: [
-      'https://picsum.photos/seed/novamart-serum-a/700/900',
-      'https://picsum.photos/seed/novamart-serum-b/700/900',
+      'https://picsum.photos/seed/medbid-serum-a/700/900',
+      'https://picsum.photos/seed/medbid-serum-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -524,7 +524,7 @@ const rawProducts = [
   {
     id: 'p12',
     slug: 'matte-liquid-lipstick-set',
-    sku: 'NM-BPC-002',
+    sku: 'MB-BPC-002',
     name: 'Matte Liquid Lipstick Set',
     category: 'beauty-personal-care',
     type: 'Makeup',
@@ -552,8 +552,8 @@ const rawProducts = [
     colors: ['red', 'pink', 'purple'],
     sizes: [{ size: 'Standard', quantity: 38 }],
     images: [
-      'https://picsum.photos/seed/novamart-lipstick-a/700/900',
-      'https://picsum.photos/seed/novamart-lipstick-b/700/900',
+      'https://picsum.photos/seed/medbid-lipstick-a/700/900',
+      'https://picsum.photos/seed/medbid-lipstick-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -563,7 +563,7 @@ const rawProducts = [
   {
     id: 'p13',
     slug: 'argan-oil-hair-repair-mask',
-    sku: 'NM-BPC-003',
+    sku: 'MB-BPC-003',
     name: 'Argan Oil Hair Repair Mask',
     category: 'beauty-personal-care',
     type: 'Haircare',
@@ -591,8 +591,8 @@ const rawProducts = [
     colors: ['natural'],
     sizes: [{ size: '200g', quantity: 26 }],
     images: [
-      'https://picsum.photos/seed/novamart-hairmask-a/700/900',
-      'https://picsum.photos/seed/novamart-hairmask-b/700/900',
+      'https://picsum.photos/seed/medbid-hairmask-a/700/900',
+      'https://picsum.photos/seed/medbid-hairmask-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -602,7 +602,7 @@ const rawProducts = [
   {
     id: 'p14',
     slug: 'oud-amber-eau-de-parfum',
-    sku: 'NM-BPC-004',
+    sku: 'MB-BPC-004',
     name: 'Oud & Amber Eau de Parfum',
     category: 'beauty-personal-care',
     type: 'Fragrance',
@@ -641,8 +641,8 @@ const rawProducts = [
       { size: '100ml', quantity: 12 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-perfume-a/700/900',
-      'https://picsum.photos/seed/novamart-perfume-b/700/900',
+      'https://picsum.photos/seed/medbid-perfume-a/700/900',
+      'https://picsum.photos/seed/medbid-perfume-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -654,7 +654,7 @@ const rawProducts = [
   {
     id: 'p15',
     slug: 'pro-grip-yoga-mat',
-    sku: 'NM-SPO-001',
+    sku: 'MB-SPO-001',
     name: 'Pro-Grip Yoga Mat',
     category: 'sports-outdoor',
     type: 'Fitness Equipment',
@@ -682,8 +682,8 @@ const rawProducts = [
     colors: ['black', 'teal'],
     sizes: [{ size: 'Standard', quantity: 33 }],
     images: [
-      'https://picsum.photos/seed/novamart-yogamat-a/700/900',
-      'https://picsum.photos/seed/novamart-yogamat-b/700/900',
+      'https://picsum.photos/seed/medbid-yogamat-a/700/900',
+      'https://picsum.photos/seed/medbid-yogamat-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -693,7 +693,7 @@ const rawProducts = [
   {
     id: 'p16',
     slug: '2-person-camping-tent',
-    sku: 'NM-SPO-002',
+    sku: 'MB-SPO-002',
     name: '2-Person Camping Tent',
     category: 'sports-outdoor',
     type: 'Outdoor Gear',
@@ -732,8 +732,8 @@ const rawProducts = [
       { size: '4-Person', quantity: 5 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-tent-a/700/900',
-      'https://picsum.photos/seed/novamart-tent-b/700/900',
+      'https://picsum.photos/seed/medbid-tent-a/700/900',
+      'https://picsum.photos/seed/medbid-tent-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -743,7 +743,7 @@ const rawProducts = [
   {
     id: 'p17',
     slug: 'mens-running-jacket',
-    sku: 'NM-SPO-003',
+    sku: 'MB-SPO-003',
     name: "Men's Running Jacket",
     category: 'sports-outdoor',
     type: 'Sportswear',
@@ -784,8 +784,8 @@ const rawProducts = [
       { size: 'XL', quantity: 8 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-runningjacket-a/700/900',
-      'https://picsum.photos/seed/novamart-runningjacket-b/700/900',
+      'https://picsum.photos/seed/medbid-runningjacket-a/700/900',
+      'https://picsum.photos/seed/medbid-runningjacket-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -795,7 +795,7 @@ const rawProducts = [
   {
     id: 'p18',
     slug: 'adjustable-dumbbell-set-5-25kg',
-    sku: 'NM-SPO-004',
+    sku: 'MB-SPO-004',
     name: 'Adjustable Dumbbell Set (5–25kg)',
     category: 'sports-outdoor',
     type: 'Fitness Equipment',
@@ -834,8 +834,8 @@ const rawProducts = [
       { size: '10–40kg', quantity: 4 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-dumbbell-a/700/900',
-      'https://picsum.photos/seed/novamart-dumbbell-b/700/900',
+      'https://picsum.photos/seed/medbid-dumbbell-a/700/900',
+      'https://picsum.photos/seed/medbid-dumbbell-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -847,7 +847,7 @@ const rawProducts = [
   {
     id: 'p19',
     slug: 'leather-laptop-backpack',
-    sku: 'NM-ACC-001',
+    sku: 'MB-ACC-001',
     name: 'Leather Laptop Backpack',
     category: 'accessories',
     type: 'Backpacks',
@@ -875,8 +875,8 @@ const rawProducts = [
     colors: ['black', 'brown'],
     sizes: [{ size: 'Standard', quantity: 19 }],
     images: [
-      'https://picsum.photos/seed/novamart-backpack-a/700/900',
-      'https://picsum.photos/seed/novamart-backpack-b/700/900',
+      'https://picsum.photos/seed/medbid-backpack-a/700/900',
+      'https://picsum.photos/seed/medbid-backpack-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -886,7 +886,7 @@ const rawProducts = [
   {
     id: 'p20',
     slug: 'genuine-leather-bifold-wallet',
-    sku: 'NM-ACC-002',
+    sku: 'MB-ACC-002',
     name: 'Genuine Leather Bifold Wallet',
     category: 'accessories',
     type: 'Wallets',
@@ -914,8 +914,8 @@ const rawProducts = [
     colors: ['black', 'brown'],
     sizes: [{ size: 'One Size', quantity: 41 }],
     images: [
-      'https://picsum.photos/seed/novamart-wallet-a/700/900',
-      'https://picsum.photos/seed/novamart-wallet-b/700/900',
+      'https://picsum.photos/seed/medbid-wallet-a/700/900',
+      'https://picsum.photos/seed/medbid-wallet-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -925,7 +925,7 @@ const rawProducts = [
   {
     id: 'p21',
     slug: 'sterling-silver-pendant-necklace',
-    sku: 'NM-ACC-003',
+    sku: 'MB-ACC-003',
     name: 'Sterling Silver Pendant Necklace',
     category: 'accessories',
     type: 'Jewelry',
@@ -953,8 +953,8 @@ const rawProducts = [
     colors: ['silver'],
     sizes: [{ size: 'One Size', quantity: 16 }],
     images: [
-      'https://picsum.photos/seed/novamart-necklace-a/700/900',
-      'https://picsum.photos/seed/novamart-necklace-b/700/900',
+      'https://picsum.photos/seed/medbid-necklace-a/700/900',
+      'https://picsum.photos/seed/medbid-necklace-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -964,7 +964,7 @@ const rawProducts = [
   {
     id: 'p22',
     slug: 'classic-analog-chronograph-watch',
-    sku: 'NM-ACC-004',
+    sku: 'MB-ACC-004',
     name: 'Classic Analog Chronograph Watch',
     category: 'accessories',
     type: 'Watches',
@@ -992,8 +992,8 @@ const rawProducts = [
     colors: ['black', 'brown'],
     sizes: [{ size: 'One Size', quantity: 11 }],
     images: [
-      'https://picsum.photos/seed/novamart-watch-a/700/900',
-      'https://picsum.photos/seed/novamart-watch-b/700/900',
+      'https://picsum.photos/seed/medbid-watch-a/700/900',
+      'https://picsum.photos/seed/medbid-watch-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -1005,7 +1005,7 @@ const rawProducts = [
   {
     id: 'p23',
     slug: 'the-silent-orchard-fiction-novel',
-    sku: 'NM-BKS-001',
+    sku: 'MB-BKS-001',
     name: 'The Silent Orchard (Fiction Novel)',
     category: 'books-stationery',
     type: 'Fiction',
@@ -1035,8 +1035,8 @@ const rawProducts = [
       { size: 'Hardcover', quantity: 20 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-novel-a/700/900',
-      'https://picsum.photos/seed/novamart-novel-b/700/900',
+      'https://picsum.photos/seed/medbid-novel-a/700/900',
+      'https://picsum.photos/seed/medbid-novel-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -1046,7 +1046,7 @@ const rawProducts = [
   {
     id: 'p24',
     slug: 'atomic-focus-building-better-systems',
-    sku: 'NM-BKS-002',
+    sku: 'MB-BKS-002',
     name: 'Atomic Focus: Building Better Systems',
     category: 'books-stationery',
     type: 'Non-Fiction',
@@ -1073,8 +1073,8 @@ const rawProducts = [
     colors: ['black'],
     sizes: [{ size: 'Paperback', quantity: 48 }],
     images: [
-      'https://picsum.photos/seed/novamart-nonfiction-a/700/900',
-      'https://picsum.photos/seed/novamart-nonfiction-b/700/900',
+      'https://picsum.photos/seed/medbid-nonfiction-a/700/900',
+      'https://picsum.photos/seed/medbid-nonfiction-b/700/900',
     ],
     status: 'Active',
     isNew: false,
@@ -1084,7 +1084,7 @@ const rawProducts = [
   {
     id: 'p25',
     slug: 'premium-a5-hardcover-notebook-set-of-3',
-    sku: 'NM-BKS-003',
+    sku: 'MB-BKS-003',
     name: 'Premium A5 Hardcover Notebook (Set of 3)',
     category: 'books-stationery',
     type: 'Stationery',
@@ -1122,8 +1122,8 @@ const rawProducts = [
       { size: 'A4', quantity: 25 },
     ],
     images: [
-      'https://picsum.photos/seed/novamart-notebook-a/700/900',
-      'https://picsum.photos/seed/novamart-notebook-b/700/900',
+      'https://picsum.photos/seed/medbid-notebook-a/700/900',
+      'https://picsum.photos/seed/medbid-notebook-b/700/900',
     ],
     status: 'Active',
     isNew: true,
@@ -1133,7 +1133,7 @@ const rawProducts = [
   {
     id: 'p26',
     slug: 'executive-fountain-pen-gift-set',
-    sku: 'NM-BKS-004',
+    sku: 'MB-BKS-004',
     name: 'Executive Fountain Pen Gift Set',
     category: 'books-stationery',
     type: 'Office Supplies',
@@ -1161,8 +1161,8 @@ const rawProducts = [
     colors: ['black', 'blue'],
     sizes: [{ size: 'Standard', quantity: 17 }],
     images: [
-      'https://picsum.photos/seed/novamart-penset-a/700/900',
-      'https://picsum.photos/seed/novamart-penset-b/700/900',
+      'https://picsum.photos/seed/medbid-penset-a/700/900',
+      'https://picsum.photos/seed/medbid-penset-b/700/900',
     ],
     status: 'Active',
     isNew: false,

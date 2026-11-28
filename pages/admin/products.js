@@ -402,7 +402,7 @@ export default function ProductsPage() {
                     <AdminInput value={form.name} onChange={(e) => updateForm({ name: e.target.value })} aria-invalid={Boolean(errors.name)} placeholder="e.g. Wireless Noise-Cancelling Headphones" />
                   </AdminField>
                   <AdminField label="SKU" required error={errors.sku} hint={editingId ? 'The SKU cannot be changed after the product is created.' : undefined}>
-                    <AdminInput value={form.sku} onChange={(e) => updateForm({ sku: e.target.value })} aria-invalid={Boolean(errors.sku)} disabled={Boolean(editingId)} placeholder="e.g. NM-ELC-006" />
+                    <AdminInput value={form.sku} onChange={(e) => updateForm({ sku: e.target.value })} aria-invalid={Boolean(errors.sku)} disabled={Boolean(editingId)} placeholder="e.g. MB-ELC-006" />
                   </AdminField>
                   <AdminField label="Price (৳)" required error={errors.price}>
                     <AdminInput type="number" min="0" value={form.price} onChange={(e) => updateForm({ price: e.target.value })} aria-invalid={Boolean(errors.price)} />

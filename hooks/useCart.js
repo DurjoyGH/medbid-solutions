@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { getHex } from '@/utils/getHex';
 
-const GUEST_CART_KEY = 'novamart_guest_cart';
+export const GUEST_CART_KEY = 'medbid_guest_cart';
 
 function readGuestCart() {
   if (typeof window === 'undefined') return [];

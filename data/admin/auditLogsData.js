@@ -44,7 +44,7 @@ export const initialActionLogs = [
     previousValue: { permissions: ['Dashboard', 'Products'] }, newValue: { permissions: ['Dashboard', 'Products', 'Categories', 'Brands'] }, createdAt: '2026-09-03T13:40:00Z',
   },
   {
-    id: 'al5', adminName: 'Admin (Rafiq)', action: 'product.updated', targetEntity: 'Product', targetId: 'NM-ELC-005',
+    id: 'al5', adminName: 'Admin (Rafiq)', action: 'product.updated', targetEntity: 'Product', targetId: 'MB-ELC-005',
     previousValue: { price: 65000 }, newValue: { price: 62000 }, createdAt: '2026-09-02T16:20:00Z',
   },
   {

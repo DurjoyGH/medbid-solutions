@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     let about = await About.findOne({});
     if (!about) {
-      about = await About.create({ content: "Welcome to 64/4 Ateliers. Tell your story here..." });
+      about = await About.create({ content: "Welcome to MedBid Solutions. Tell your story here..." });
     }
     return res.status(200).json(about);
   }

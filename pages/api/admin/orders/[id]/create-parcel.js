@@ -25,8 +25,8 @@ export default async function handler(req, res) {
     const payload = {
       store_id,
       merchant_order_id: order.orderId,
-      sender_name: "64 by 4 Ateliers",
-      sender_phone: "01726002931", // Update with your actual merchant phone
+      sender_name: "MedBid Solutions",
+      sender_phone: "01570237565", // +880 1570-237565, in the local format
       recipient_name: order.shippingAddress.fullName,
       recipient_phone: order.shippingAddress.phone,
       recipient_address: order.shippingAddress.address,

@@ -60,7 +60,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-mist">
-            <Image src="https://picsum.photos/seed/novamart-about/900/700" alt="MedBid Solutions warehouse" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <Image src="https://picsum.photos/seed/medbid-about/900/700" alt="MedBid Solutions warehouse" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
         </section>
 

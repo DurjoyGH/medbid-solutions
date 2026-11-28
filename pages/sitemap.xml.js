@@ -3,7 +3,7 @@ import Product from '@/models/Product';
 import Category from '@/models/Category';
 import BlogPost from '@/models/BlogPost';
 
-const SITE_URL = 'https://64by4ateliers.com';
+const SITE_URL = 'https://medbidsolutions.com';
 
 function generateSiteMap(products, categories, blogPosts) {
   const staticPages = [

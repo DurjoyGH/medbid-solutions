@@ -14,7 +14,7 @@ import { FormSkeleton, Skeleton, SkeletonRegion } from '@/components/ui/Skeleton
 import CheckoutContactForm from '@/components/checkout/CheckoutContactForm';
 import CheckoutOrderSummary from '@/components/checkout/CheckoutOrderSummary';
 import OrderConfirmation from '@/components/checkout/OrderConfirmation';
-import useCart from '@/hooks/useCart';
+import useCart, { GUEST_CART_KEY } from '@/hooks/useCart';
 import useBdLocation from '@/hooks/useBdLocation';
 import { endCheckout, hasCheckoutAccess } from '@/lib/client/checkoutAccess';
 import { BD_PHONE_PATTERN } from '@/constants/checkout';
@@ -345,7 +345,7 @@ export default function CheckoutPage() {
       setPlacedOrder(res.data.order);
       // Lets the public tracking page open this order without retyping the phone.
       window.sessionStorage.setItem(`trackPhone:${res.data.orderId}`, form.phone.trim());
-      if (!session && typeof window !== 'undefined') window.localStorage.removeItem('novamart_guest_cart');
+      if (!session && typeof window !== 'undefined') window.localStorage.removeItem(GUEST_CART_KEY);
 
       setOrderPlaced(true);
       endCheckout();

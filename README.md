@@ -51,7 +51,6 @@ A full-stack e-commerce platform for a Dhaka-based men's ready-to-wear fashion b
 - Order tracking and history in user account
 - Dynamic size guide pages managed via admin
 - "Read Into 64/4" editorial content pages (Philosophy & Craftsmanship)
-- Archive pages for past seasonal collections
 - Contact form with message storage
 - Dynamic policy pages (Shipping, Returns, Privacy, Terms of Service)
 - FAQ section managed via admin
@@ -65,9 +64,7 @@ A full-stack e-commerce platform for a Dhaka-based men's ready-to-wear fashion b
 - Order management with status updates and email notifications
 - Customer management with user listing
 - Discount and coupon management with promotion email blasts
-- Homepage content editor (hero, Ready-to-Wear, collections, archives, announcement bar)
-- Archive management with cover and grid images
-- Schedule & status management for product launches
+- Homepage content editor (hero, Ready-to-Wear, collections, announcement bar)
 - Size guide editor with dynamic table builder
 - Read Into content editor with section-based layout and Cloudinary image uploads
 - Policy and FAQ editor
@@ -209,7 +206,7 @@ graph TD
 ateliers/
 ├── components/
 │   ├── admin/          # Admin dashboard layout, shared UI, confirm modal
-│   ├── home/           # Homepage sections (Hero, Collections, Archive, ReadInto, etc.)
+│   ├── home/           # Homepage sections (Hero, Collections, ReadInto, etc.)
 │   ├── layout/         # Public layout (Navbar, Footer, AnnouncementBar)
 │   ├── products/       # Product cards, grids, filters, single product views
 │   ├── ui/             # Reusable UI primitives (Input, Loader, Logo, Toaster)
@@ -220,7 +217,7 @@ ateliers/
 │   ├── orders/         # Order display components
 │   └── wishlist/       # Wishlist card components
 ├── constants/          # Brand info, navigation, footer links, product filters
-├── data/               # Static data files (account, archive, auth, bag, etc.)
+├── data/               # Static data files (account, auth, bag, etc.)
 ├── hooks/              # Custom React hooks (useAuthForm, useConfirm, useFilters, etc.)
 ├── lib/
 │   ├── cloudinary.js   # Cloudinary upload/delete helpers
@@ -236,7 +233,6 @@ ateliers/
 │   ├── shop/           # Product listing with filters
 │   ├── products/       # Product detail pages
 │   ├── read-into/      # Editorial content pages
-│   ├── archive/        # Past collection archives
 │   └── ...             # Static pages (contact, FAQs, policies, sitemap)
 ├── public/             # Static assets (images, favicon, robots.txt)
 ├── scripts/            # Database seed script (seedAdmin.js)
@@ -350,7 +346,7 @@ Create Products (manual or bulk CSV) → Assign Categories/Collections
     ↓
 Process Orders → Update Status → Send to Pathao → Customer Email Notifications
     ↓
-Manage Homepage Content, Policies, Size Guides, Archives, Editorial Pages
+Manage Homepage Content, Policies, Size Guides, Editorial Pages
 ```
 
 ---
@@ -377,7 +373,7 @@ Route protection is enforced at two levels:
 |---|---|
 | `super_admin` | Full access to all admin modules |
 | `editor` | Analytics, Categories, Products, Homepage, Policies, Size Guides, Read Into |
-| `order_manager` | Analytics, Orders, Customers, Schedule |
+| `order_manager` | Analytics, Orders, Customers |
 | `viewer` | Analytics only |
 
 Regular users (`role: "user"`) can access `/account/*` routes but are blocked from `/admin/*`.
@@ -401,8 +397,6 @@ Regular users (`role: "user"`) can access `/account/*` routes but are blocked fr
 | `Wishlist` | User wishlist (product references) |
 | `Review` | Product reviews with ratings |
 | `Coupon` | Discount codes (percentage or fixed, with limits and expiry) |
-| `Archive` | Past seasonal collections with cover/grid images |
-| `Schedule` | Product launch scheduling with status management |
 | `Homepage` | CMS data for homepage sections |
 | `ReadInto` | Editorial content (Philosophy, Craftsmanship) with sections |
 | `Policy` | Dynamic policy pages (shipping, returns, privacy, terms) |
@@ -419,8 +413,6 @@ Regular users (`role: "user"`) can access `/account/*` routes but are blocked fr
 - `Order` → belongs to `User`, contains embedded `OrderItem` subdocuments referencing `Product`
 - `Cart` / `Wishlist` → belongs to `User`, references `Product`
 - `Review` → belongs to `Product` and `User`
-- `Archive` → references `Collection`
-- `Schedule` → references `Category`, `Collection`, and `Product`
 
 ---
 
@@ -470,11 +462,7 @@ Regular users (`role: "user"`) can access `/account/*` routes but are blocked fr
 | CRUD | `/api/admin/products` | Product management |
 | CRUD | `/api/admin/categories` | Category management |
 | PUT | `/api/admin/categories/reorder` | Reorder categories |
-| CRUD | `/api/admin/collections` | Collection management |
-| PUT | `/api/admin/collections/reorder` | Reorder collections |
 | CRUD | `/api/admin/orders` | Order management |
-| CRUD | `/api/admin/archive` | Archive management |
-| CRUD | `/api/admin/schedule` | Schedule management |
 | CRUD | `/api/admin/coupons` | Coupon management |
 | CRUD | `/api/admin/accounts` | Admin account management |
 | CRUD | `/api/admin/size-guides` | Size guide management |

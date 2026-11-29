@@ -141,6 +141,16 @@ Custom roles can be created in **Admin Accounts & Roles**. New admins receive an
 
 Run `npm run build`, then `npm run start`, with the environment variables set. The build reads from the database, so `MONGODB_URI` must be available while building.
 
+### cPanel over SSH
+
+| Command | Purpose |
+| --- | --- |
+| `npm run deploy -- check` | Test the connection; changes nothing |
+| `npm run deploy` | Build, upload, restart and check the live site |
+| `npm run deploy -- rollback` | Put the previous version back |
+
+The server settings are in `.env.deploy`, which is not committed: `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH` (app folder), `DEPLOY_NODE_ENV` (the app's `nodevenv` folder), `DEPLOY_SITE` and, optionally, `DEPLOY_KEY` (default `~/.ssh/medbid_deploy`). The server keeps its own `.env`.
+
 `next.config.mjs` produces `standalone` output and a `Dockerfile` is included, but the Docker build has not been verified.
 
 ## Current limitations

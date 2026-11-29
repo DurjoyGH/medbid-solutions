@@ -3,13 +3,16 @@ import dbConnect from '@/lib/mongodb';
 import Coupon from '@/models/Coupon';
 import CouponUsage from '@/models/CouponUsage';
 import { getAuthSession } from '@/lib/auth/rbac';
+import { clientIp } from '@/lib/security/clientIp';
+import { allowRequest } from '@/lib/security/rateLimit';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   await dbConnect();
 
-  const { code, subtotal } = req.body;
-  if (!code) return res.status(400).json({ error: 'Coupon code is required.' });
+  const { code, subtotal } = req.body || {};
+  if (typeof code !== 'string' || !code.trim()) return res.status(400).json({ error: 'Coupon code is required.' });
+  if (!(await allowRequest(res, [['couponPerIp', clientIp(req)]]))) return;
 
   const session = await getAuthSession(req, res);
   const userId = session?.user?.accountType === 'customer' ? session.user.id : null;

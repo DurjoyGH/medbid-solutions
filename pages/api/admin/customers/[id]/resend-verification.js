@@ -1,7 +1,7 @@
 import dbConnect from '@/lib/mongodb';
 import { recordAudit } from '@/lib/audit';
 import User from '@/models/User';
-import { generateOtp, otpExpiry } from '@/lib/auth/otp';
+import { setVerificationCode } from '@/lib/auth/otp';
 import { sendVerificationEmail } from '@/lib/email/emails';
 import { requireAdmin } from '@/lib/auth/rbac';
 
@@ -27,8 +27,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ message: 'Customer is already verified' });
     }
 
-    user.verificationCode = generateOtp();
-    user.verificationCodeExpiresAt = otpExpiry();
+    setVerificationCode(user);
     await user.save();
 
     if (user.email) {

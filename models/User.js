@@ -17,8 +17,10 @@ const UserSchema = new mongoose.Schema(
     isVerified: { type: Boolean, default: false },
     verificationCode: { type: String, select: false },
     verificationCodeExpiresAt: { type: Date, select: false },
+    verificationAttempts: { type: Number, default: 0, select: false },
     resetToken: { type: String, select: false },
     resetTokenExpiry: { type: Date, select: false },
+    resetAttempts: { type: Number, default: 0, select: false },
     autoLoginToken: { type: String, select: false },
     autoLoginTokenExpiresAt: { type: Date, select: false },
 

@@ -10,6 +10,7 @@ import AuthHeader from '@/components/auth/AuthHeader';
 import AuthInput from '@/components/auth/AuthInput';
 import AuthButton from '@/components/auth/AuthButton';
 import { authContent } from '@/data/auth/authContent';
+import { OTP_LENGTH } from '@/constants/auth';
 
 export default function VerifyPage() {
   const router = useRouter();
@@ -105,7 +106,7 @@ export default function VerifyPage() {
       <meta name="robots" content="noindex, nofollow" />
     </Head>
     <AuthLayout>
-      <AuthHeader eyebrow="Verification" title="Verify Email" subtitle="Enter the 4-digit code sent to your email to verify your account." />
+      <AuthHeader eyebrow="Verification" title="Verify Email" subtitle={`Enter the ${OTP_LENGTH}-digit code sent to your email to verify your account.`} />
       
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         <AuthInput
@@ -120,15 +121,15 @@ export default function VerifyPage() {
         />
 
         <AuthInput
-          label="4-Digit Code"
+          label={`${OTP_LENGTH}-Digit Code`}
           type="text"
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="e.g. 1234"
+          placeholder="e.g. 123456"
           inputMode="numeric"
           autoComplete="one-time-code"
           className="tabular tracking-[0.5em] text-lg font-semibold"
-          maxLength={4}
+          maxLength={OTP_LENGTH}
           required
         />
 

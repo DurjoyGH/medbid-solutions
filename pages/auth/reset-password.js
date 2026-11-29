@@ -10,7 +10,7 @@ import AuthHeader from '@/components/auth/AuthHeader';
 import AuthInput from '@/components/auth/AuthInput';
 import PasswordInput from '@/components/auth/PasswordInput';
 import AuthButton from '@/components/auth/AuthButton';
-import { PASSWORD_MIN_LENGTH, PASSWORD_PATTERN } from '@/constants/auth';
+import { PASSWORD_MIN_LENGTH, PASSWORD_PATTERN, OTP_LENGTH } from '@/constants/auth';
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -86,6 +86,10 @@ export default function ResetPasswordPage() {
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.message || data.error || 'Failed to send a new code.');
+        return;
+      }
       toast.success(data.message || 'A new code has been sent.');
       setResendTimer(60);
     } catch (error) {
@@ -104,7 +108,7 @@ export default function ResetPasswordPage() {
       <AuthHeader
         eyebrow="Account Recovery"
         title="Reset Password"
-        subtitle="Enter the 4-digit code we sent to your email, then choose a new password."
+        subtitle={`Enter the ${OTP_LENGTH}-digit code we sent to your email, then choose a new password.`}
       />
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
@@ -120,15 +124,15 @@ export default function ResetPasswordPage() {
         />
 
         <AuthInput
-          label="4-Digit Code"
+          label={`${OTP_LENGTH}-Digit Code`}
           type="text"
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="e.g. 1234"
+          placeholder="e.g. 123456"
           inputMode="numeric"
           autoComplete="one-time-code"
           className="tabular tracking-[0.5em] text-lg font-semibold"
-          maxLength={4}
+          maxLength={OTP_LENGTH}
           required
         />
 

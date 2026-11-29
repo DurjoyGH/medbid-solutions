@@ -3,6 +3,8 @@ import dbConnect from '@/lib/mongodb';
 import Order from '@/models/Order';
 import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
 import { BD_PHONE_PATTERN } from '@/constants/checkout';
+import { clientIp } from '@/lib/security/clientIp';
+import { allowRequest } from '@/lib/security/rateLimit';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -20,6 +22,10 @@ export default async function handler(req, res) {
   if (!BD_PHONE_PATTERN.test(digits)) {
     return res.status(400).json({ error: 'Enter the phone number used at checkout (e.g. 01XXXXXXXXX).' });
   }
+
+  // Stops guessing order numbers for a known phone, and phones for a known order.
+  const allowed = await allowRequest(res, [['trackPerIp', clientIp(req)], ['trackPerOrder', orderId.trim()], ['trackPerPhone', digits.slice(-10)]]);
+  if (!allowed) return;
 
   // Last 10 digits, tolerating spaces or dashes in the stored number.
   const phoneRegex = new RegExp(digits.slice(-10).split('').join('[-\\s]*') + '$');

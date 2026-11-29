@@ -41,7 +41,7 @@ export default function useAuthForm({ defaultValues, successMessage, redirectTo 
               ? 'Incorrect password.'
               : res.error.includes('CredentialsSignin') || res.error.includes('Invalid')
               ? 'Invalid email or password.'
-              : res.error.includes('No account') ? res.error : 'Unable to sign in. Please try again later.';
+              : res.error.includes('No account') || res.error.startsWith('Too many') ? res.error : 'Unable to sign in. Please try again later.';
             toast.error(friendlyError);
             return;
           }

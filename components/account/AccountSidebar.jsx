@@ -41,7 +41,7 @@ export default function AccountSidebar() {
     <aside aria-label="Account" className="min-w-0">
       <div className="flex items-center gap-3.5 rounded-xl bg-ink p-4 text-white">
         <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-signal font-display text-lg font-extrabold text-ink">
-          {profile.image ? <Image src={profile.image} alt="" fill className="object-cover" sizes="48px" /> : profile.name.charAt(0).toUpperCase()}
+          {profile.image ? <Image src={profile.image} alt="" fill unoptimized className="object-cover" sizes="48px" /> : profile.name.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
           <p className="truncate font-display text-base font-extrabold tracking-tight">{profile.name}</p>

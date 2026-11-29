@@ -187,7 +187,7 @@ export default function AccountDashboard() {
           <div className="flex flex-col gap-7 sm:flex-row sm:items-start">
             <div className="flex flex-col items-center gap-3">
               <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink font-display text-3xl font-extrabold text-signal">
-                {profile?.image ? <Image src={profile.image} alt={profile.name || ''} fill className="object-cover" sizes="96px" /> : profile?.name ? profile.name.charAt(0).toUpperCase() : 'U'}
+                {profile?.image ? <Image src={profile.image} alt={profile.name || ''} fill unoptimized className="object-cover" sizes="96px" /> : profile?.name ? profile.name.charAt(0).toUpperCase() : 'U'}
                 {isUploading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-ink/60 text-white">
                     <Spinner size={22} />

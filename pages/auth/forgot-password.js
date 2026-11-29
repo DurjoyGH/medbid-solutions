@@ -10,6 +10,7 @@ import AuthLayout from '@/components/auth/AuthLayout';
 import AuthHeader from '@/components/auth/AuthHeader';
 import AuthInput from '@/components/auth/AuthInput';
 import AuthButton from '@/components/auth/AuthButton';
+import { OTP_LENGTH } from '@/constants/auth';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -32,8 +33,12 @@ export default function ForgotPasswordPage() {
       });
       const data = await res.json();
 
-      // Generic response regardless of whether the account exists (FR-002).
-      toast.success(data.message || 'If an account exists for that email, a reset code has been sent.');
+      if (!res.ok) {
+        toast.error(data.message || data.error || 'Could not send the code. Please try again.');
+        return;
+      }
+
+      toast.success(data.message || 'A reset code has been sent to your email.');
       router.push(`/auth/reset-password?email=${encodeURIComponent(email)}`);
     } catch (error) {
       toast.error('An error occurred. Please try again.');
@@ -51,7 +56,7 @@ export default function ForgotPasswordPage() {
       <AuthHeader
         eyebrow="Account Recovery"
         title="Forgot Password"
-        subtitle="Enter the email associated with your account and we'll send you a 4-digit code to reset your password."
+        subtitle={`Enter the email associated with your account and we'll send you a ${OTP_LENGTH}-digit code to reset your password.`}
       />
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">

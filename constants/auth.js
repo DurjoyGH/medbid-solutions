@@ -9,6 +9,8 @@ export const AUTH_ROUTES = {
 
 export const DEFAULT_COUNTRY_CODE = '+880';
 
+export const OTP_LENGTH = 6; // digits in an emailed code
+
 export const PASSWORD_MIN_LENGTH = 8;
 export const ADMIN_PASSWORD_MIN_LENGTH = 10;
 

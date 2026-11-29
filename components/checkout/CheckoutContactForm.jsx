@@ -2,14 +2,12 @@
 import Link from 'next/link';
 import { UserRound } from 'lucide-react';
 import AuthInput from '@/components/auth/AuthInput';
-import CheckoutSelect from './CheckoutSelect';
+import LocationSelects from './LocationSelects';
 
 export default function CheckoutContactForm({
   form, errors, onChange, isGuest,
-  cities, loadingCities, citiesError, onRetryCities,
-  zones, areas, location,
-  onCityChange, onZoneChange, onAreaChange,
-  loadingZones, loadingAreas,
+  shippingGeo, onCityChange, onZoneChange,
+  billingGeo, onBillingCityChange, onBillingZoneChange,
   billingSameAsShipping, onBillingToggle,
   billingForm, billingErrors, onBillingChange,
 }) {
@@ -110,87 +108,23 @@ export default function CheckoutContactForm({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
-              <CheckoutSelect
-                label={<>City / District <span className="text-danger" aria-hidden="true">*</span></>}
-                value={location.cityId || ''}
-                onChange={onCityChange}
-                options={
-                  Array.isArray(cities)
-                    ? cities.map((c) => ({
-                        value: c.id ?? c.city_id,
-                        label: c.bn_name ? `${c.name || c.city_name} (${c.bn_name})` : (c.name || c.city_name),
-                      }))
-                    : []
-                }
-                placeholder={loadingCities ? 'Loading districts…' : 'Select City / District'}
-                disabled={loadingCities || !!citiesError}
-                error={errors.city || citiesError}
-              />
-              {citiesError ? (
-                <p className="field-error" role="alert">
-                  {citiesError}{' '}
-                  <button type="button" onClick={onRetryCities} className="font-bold underline">
-                    Retry
-                  </button>
-                </p>
-              ) : (
-                errors.city && <p className="field-error" role="alert">{errors.city}</p>
-              )}
-            </div>
-            <div>
-              <AuthInput
-                label="Alt. Phone"
-                type="tel"
-                placeholder="01XXXXXXXXX (optional)"
-                value={form.altPhone}
-                onChange={(e) => onChange('altPhone', e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
-              <CheckoutSelect
-                label={<>Zone <span className="text-danger" aria-hidden="true">*</span></>}
-                value={location.zoneId || ''}
-                onChange={onZoneChange}
-                options={
-                  Array.isArray(zones)
-                    ? zones.map((z) => ({
-                        value: z.id ?? z.zone_id,
-                        label: z.bn_name ? `${z.name || z.zone_name} (${z.bn_name})` : (z.name || z.zone_name),
-                      }))
-                    : []
-                }
-                placeholder={loadingZones ? 'Loading zones…' : location.cityId ? 'Select Zone' : 'Select a district first'}
-                disabled={!location.cityId || loadingZones}
-                error={errors.zone}
-              />
-              {errors.zone && <p className="field-error" role="alert">{errors.zone}</p>}
-            </div>
-
-            {(loadingAreas || areas.length > 0) && (
+          <LocationSelects
+            geo={shippingGeo}
+            onCityChange={onCityChange}
+            onZoneChange={onZoneChange}
+            errors={errors}
+            beside={
               <div>
-                <CheckoutSelect
-                  label="Unions (Area)"
-                  value={location.areaId || ''}
-                  onChange={onAreaChange}
-                  options={
-                    Array.isArray(areas)
-                      ? areas.map((a) => ({
-                          value: a.id ?? a.area_id,
-                          label: a.bn_name ? `${a.name || a.area_name} (${a.bn_name})` : (a.name || a.area_name),
-                        }))
-                      : []
-                  }
-                  placeholder={loadingAreas ? 'Loading unions…' : 'Select Union (Area)'}
-                  disabled={loadingAreas}
+                <AuthInput
+                  label="Alt. Phone"
+                  type="tel"
+                  placeholder="01XXXXXXXXX (optional)"
+                  value={form.altPhone}
+                  onChange={(e) => onChange('altPhone', e.target.value)}
                 />
               </div>
-            )}
-          </div>
+            }
+          />
 
           <div>
             <label htmlFor="checkout-note" className="field-label">
@@ -228,30 +162,23 @@ export default function CheckoutContactForm({
               onChange={(e) => onBillingChange('fullName', e.target.value)}
               error={billingErrors.fullName}
             />
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <AuthInput
-                label={<>Phone Number <span className="text-danger" aria-hidden="true">*</span></>}
-                type="tel"
-                placeholder="01XXXXXXXXX"
-                value={billingForm.phone}
-                onChange={(e) => onBillingChange('phone', e.target.value)}
-                error={billingErrors.phone}
-              />
-              <AuthInput
-                label={<>City <span className="text-danger" aria-hidden="true">*</span></>}
-                placeholder="e.g. Dhaka"
-                value={billingForm.city}
-                onChange={(e) => onBillingChange('city', e.target.value)}
-                error={billingErrors.city}
-              />
-            </div>
             <AuthInput
-              label={<>Billing Address <span className="text-danger" aria-hidden="true">*</span></>}
+              label={<>Phone Number <span className="text-danger" aria-hidden="true">*</span></>}
+              type="tel"
+              placeholder="01XXXXXXXXX"
+              inputMode="tel"
+              value={billingForm.phone}
+              onChange={(e) => onBillingChange('phone', e.target.value)}
+              error={billingErrors.phone}
+            />
+            <AuthInput
+              label={<>Detailed Address <span className="text-danger" aria-hidden="true">*</span></>}
               placeholder="House, Road, Area"
               value={billingForm.address}
               onChange={(e) => onBillingChange('address', e.target.value)}
               error={billingErrors.address}
             />
+            <LocationSelects geo={billingGeo} onCityChange={onBillingCityChange} onZoneChange={onBillingZoneChange} errors={billingErrors} />
           </div>
         )}
       </section>

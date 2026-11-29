@@ -491,7 +491,7 @@ export default function ProductsPage() {
                 <SectionTitle>Shipping & Extras</SectionTitle>
                 <div className="mt-4 space-y-4">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <AdminField label="Estimated Delivery"><AdminInput value={form.estimatedDelivery} onChange={(e) => updateForm({ estimatedDelivery: e.target.value })} /></AdminField>
+                    <AdminField label="Estimated Delivery" hint="Leave empty to show the delivery days from Settings."><AdminInput value={form.estimatedDelivery} onChange={(e) => updateForm({ estimatedDelivery: e.target.value })} /></AdminField>
                     <AdminField label="Shipping Notice"><AdminInput value={form.shippingNotice} onChange={(e) => updateForm({ shippingNotice: e.target.value })} /></AdminField>
                   </div>
                   <AdminField label="Return Policy"><AdminInput value={form.returnPolicy} onChange={(e) => updateForm({ returnPolicy: e.target.value })} /></AdminField>

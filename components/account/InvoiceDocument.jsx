@@ -10,7 +10,8 @@ export default function InvoiceDocument({ order, generatedAt }) {
   const shipping = order.shippingAddressSnapshot || {};
   const billing = order.billingAddressSnapshot;
   // Billing usually repeats the delivery address; only print it when it differs.
-  const billingDiffers = Boolean(billing?.address) && (billing.address !== shipping.address || billing.fullName !== shipping.fullName);
+  // Only the parts billing has are compared: older orders stored fewer of them.
+  const billingDiffers = Boolean(billing?.address) && ['fullName', 'address', 'area', 'zone', 'city'].some((part) => billing[part] && billing[part] !== shipping[part]);
 
   const details = [
     ['Order placed', formatDateTime(order.placedAt || order.createdAt)],

@@ -1,9 +1,12 @@
 // components/products/single/ProductTabs.jsx
 import { useState, useEffect } from 'react';
 import ProductReviews from './ProductReviews';
+import usePublicSettings from '@/hooks/usePublicSettings';
+import { productDeliveryText } from '@/lib/orders/delivery';
 
 export default function ProductTabs({ product, reviews = [], summary = { average: 0, total: 0 }, isAdmin = false }) {
-  const hasDeliveryAndReturns = Boolean(product.estimatedDelivery || product.shippingNotice || product.returnPolicy);
+  const deliveryText = productDeliveryText(product, usePublicSettings());
+  const hasDeliveryAndReturns = Boolean(deliveryText || product.shippingNotice || product.returnPolicy);
   const hasCareInstructions = Array.isArray(product.care) && product.care.length > 0;
   const hasMaterials = Array.isArray(product.materials) ? product.materials.length > 0 : Boolean(product.materials);
   const hasSpecifications = Array.isArray(product.specifications) && product.specifications.length > 0;
@@ -145,7 +148,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
         {activeTab === 'delivery' && hasDeliveryAndReturns && (
           <div className="max-w-3xl">
             <ul className="list-disc space-y-2.5 pl-5 marker:text-ink/40">
-              {product.estimatedDelivery && <li>{product.estimatedDelivery}</li>}
+              {deliveryText && <li>{deliveryText}</li>}
               {product.shippingNotice && <li>{product.shippingNotice}</li>}
               {product.returnPolicy && <li>{product.returnPolicy}</li>}
             </ul>

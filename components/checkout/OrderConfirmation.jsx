@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Check, Truck } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 import { formatAddress, variantLabel } from '@/utils/variant';
+import usePublicSettings from '@/hooks/usePublicSettings';
+import { deliveryArea, deliveryOption } from '@/lib/orders/delivery';
 
 function Summary({ order }) {
   const address = order.shippingAddressSnapshot || {};
@@ -66,8 +68,9 @@ function Summary({ order }) {
 }
 
 export default function OrderConfirmation({ firstName, orderNumber, order, trackHref }) {
-  const city = order?.shippingAddressSnapshot?.city;
-  const days = city ? (city.toLowerCase().includes('dhaka') ? '1–2' : '3–5') : '2–5';
+  const settings = usePublicSettings();
+  const address = order?.shippingAddressSnapshot;
+  const days = deliveryOption(deliveryArea(address?.cityId, address?.zoneId), settings)?.days;
 
   return (
     <div className="container-page flex justify-center py-10 sm:py-16">
@@ -78,7 +81,7 @@ export default function OrderConfirmation({ firstName, orderNumber, order, track
           </span>
           <h1 className="heading-display mt-6 text-3xl sm:text-4xl">Order Confirmed</h1>
           <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-ink/65">
-            Thank you, {firstName}. Your order has been placed and will be delivered within {days} business days.
+            Thank you, {firstName}. Your order has been placed{days ? ` and will be delivered within ${days} business days` : ''}.
           </p>
           {orderNumber && (
             <p className="mt-5 inline-flex items-center gap-2 rounded-lg bg-mist px-4 py-2 text-sm">

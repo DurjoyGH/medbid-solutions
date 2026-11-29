@@ -9,11 +9,10 @@ import usePublicSettings from '@/hooks/usePublicSettings';
 import { shippingCharge, taxCharge } from '@/lib/orders/pricing';
 import { toast } from 'sonner';
 import PaymentMethodSelector from './PaymentMethodSelector';
-import ShippingMethodSelector from './ShippingMethodSelector';
 
 export default function CheckoutOrderSummary({
-   items, shippingFee, loadingFee, cityName, agreedToTerms, onAgreeChange, onSummaryChange,
-   paymentMethod, onPaymentMethodChange, shippingMethod, onShippingMethodChange,
+   items, delivery, cityName, agreedToTerms, onAgreeChange, onSummaryChange,
+   paymentMethod, onPaymentMethodChange,
  }) {
   const [promoCode, setPromoCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -22,6 +21,7 @@ export default function CheckoutOrderSummary({
 
   const settings = usePublicSettings();
   const shippingLabel = cityName || null;
+  const shippingFee = delivery?.fee ?? null;
 
   const subtotal = items.reduce((sum, item) => {
     return sum + (item.salePrice ?? item.price) * item.quantity;
@@ -174,7 +174,7 @@ export default function CheckoutOrderSummary({
           )}
           <div className="flex justify-between gap-4">
             <dt className="text-ink/65">Shipping {shippingLabel ? `(${shippingLabel})` : ''}</dt>
-            <dd className="price">{loadingFee ? 'Calculating…' : shippingPrice === null ? <span className="text-ink/45">Select district</span> : shippingPrice === 0 ? <span className="font-semibold text-success">Free</span> : formatPrice(shippingPrice)}</dd>
+            <dd className="price">{shippingPrice === null ? <span className="text-ink/45">{cityName ? 'Select zone' : 'Select district'}</span> : shippingPrice === 0 ? <span className="font-semibold text-success">Free</span> : formatPrice(shippingPrice)}</dd>
           </div>
           {tax > 0 && (
             <div className="flex justify-between gap-4">
@@ -190,19 +190,17 @@ export default function CheckoutOrderSummary({
           </div>
         </dl>
 
-        {shippingPrice !== null && (
-          <p className="mt-4 flex items-center gap-2 rounded-lg bg-mist px-3 py-2.5 text-[13px] text-ink/70">
-            <Truck size={15} aria-hidden="true" className="shrink-0" />
-            Delivery to {cityName} within {cityName?.toLowerCase().includes('dhaka') ? '1–2' : '3–5'} business days
-          </p>
+        {delivery && shippingPrice !== null && (
+          <div className="mt-4 flex gap-2 rounded-lg bg-mist px-3 py-2.5 text-[13px] text-ink/70">
+            <Truck size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <div>
+              <p>Delivery to {cityName} within {delivery.days} business days ({delivery.label})</p>
+              {shippingPrice === 0 && shippingFee > 0 && (
+                <p className="font-semibold text-success">Free because your order is {formatPrice(settings.freeShippingThreshold)} or more.</p>
+              )}
+            </div>
+          </div>
         )}
-      </section>
-
-      <section aria-labelledby="ship-method-heading" className="card p-5 sm:p-6">
-        <h2 id="ship-method-heading" className="mb-4 font-display text-lg font-extrabold tracking-tight">
-          Shipping Method
-        </h2>
-        <ShippingMethodSelector value={shippingMethod} onChange={onShippingMethodChange} />
       </section>
 
       <section aria-labelledby="pay-method-heading" className="card p-5 sm:p-6">

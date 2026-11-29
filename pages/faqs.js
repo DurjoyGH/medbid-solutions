@@ -6,8 +6,10 @@ import { Plus, Minus, MessageCircle } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
 import ContentHero from '@/components/content/ContentHero';
 import CtaBand from '@/components/content/CtaBand';
+import { getSettings } from '@/lib/settings/server';
+import { deliveryTimes } from '@/lib/orders/delivery';
 
-const faqGroups = [
+const buildFaqGroups = (shipping) => [
   {
     group: 'Orders & Checkout',
     items: [
@@ -47,7 +49,7 @@ const faqGroups = [
     items: [
       {
         q: 'How long does delivery take?',
-        a: 'Inside Dhaka: typically 1–2 business days. Outside Dhaka: 3–5 business days via courier partner. Delivery timelines are always shown on the product page and at checkout before you confirm.',
+        a: `${deliveryTimes(shipping)} The charge and time for your address are shown at checkout before you confirm.`,
       },
       {
         q: 'Can I track my order without an account?',
@@ -74,7 +76,7 @@ const faqGroups = [
   },
 ];
 
-const faqJsonLd = {
+const buildJsonLd = (faqGroups) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: faqGroups.flatMap((g) =>
@@ -84,9 +86,16 @@ const faqJsonLd = {
       acceptedAnswer: { '@type': 'Answer', text: item.a },
     }))
   ),
-};
+});
 
-export default function FaqsPage() {
+// Read on each visit, so a change in admin Settings shows at once.
+export async function getServerSideProps() {
+  const { ordersShipping } = await getSettings();
+  return { props: { shipping: JSON.parse(JSON.stringify(ordersShipping)) } };
+}
+
+export default function FaqsPage({ shipping }) {
+  const faqGroups = buildFaqGroups(shipping);
   const [openKey, setOpenKey] = useState(null);
   const toggle = (key) => setOpenKey(openKey === key ? null : key);
 
@@ -100,7 +109,7 @@ export default function FaqsPage() {
         <meta property="og:description" content="Frequently asked questions about MedBid Solutions." />
         <meta property="og:url" content="https://medbidsolutions.com/faqs" />
         <meta property="og:type" content="website" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(buildJsonLd(faqGroups)) }} />
       </Head>
 
       <Layout>

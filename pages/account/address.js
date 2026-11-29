@@ -6,9 +6,9 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import AccountLayout from '@/components/account/AccountLayout';
 import AuthInput from '@/components/auth/AuthInput';
-import CheckoutSelect from '@/components/checkout/CheckoutSelect';
 import { BD_PHONE_PATTERN } from '@/constants/checkout';
-import useBdLocation, { toGeoOptions } from '@/hooks/useBdLocation';
+import useBdLocation from '@/hooks/useBdLocation';
+import LocationSelects from '@/components/checkout/LocationSelects';
 import { formatAddress } from '@/utils/variant';
 import EmptyState from '@/components/ui/EmptyState';
 import AccountPageHeader from '@/components/account/AccountPageHeader';
@@ -27,10 +27,8 @@ export default function ManageAddressPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_ADDR);
   const [isSaving, setIsSaving] = useState(false);
-  const {
-    location, cities, loadingCities, citiesError, reloadCities, zones, loadingZones, areas, loadingAreas,
-    selectCity, selectZone, selectArea, restore,
-  } = useBdLocation();
+  const geo = useBdLocation();
+  const { location, restore } = geo;
   const field = (key) => ({ value: form[key] || '', onChange: (e) => setForm({ ...form, [key]: e.target.value }) });
 
   useEffect(() => {
@@ -164,24 +162,10 @@ export default function ManageAddressPage() {
                 <AuthInput label={<>WhatsApp Number {optional}</>} type="tel" inputMode="tel" {...field('whatsapp')} placeholder="01XXXXXXXXX" />
               </div>
               <AuthInput label={<>Detailed Address {required}</>} {...field('addressLine1')} placeholder="House, Road, Area" autoComplete="street-address" required />
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <CheckoutSelect label={<>City / District {required}</>} value={location.cityId || ''} onChange={selectCity} options={toGeoOptions(cities)} placeholder={loadingCities ? 'Loading districts…' : 'Select City / District'} disabled={loadingCities || !!citiesError} />
-                  {citiesError ? (
-                    <p className="field-error" role="alert">
-                      {citiesError}{' '}
-                      <button type="button" onClick={reloadCities} className="font-bold underline">Retry</button>
-                    </p>
-                  ) : null}
-                </div>
-                <AuthInput label={<>Alt. Phone {optional}</>} type="tel" inputMode="tel" {...field('altPhone')} placeholder="01XXXXXXXXX" />
-              </div>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <CheckoutSelect label={<>Zone {required}</>} value={location.zoneId || ''} onChange={selectZone} options={toGeoOptions(zones)} placeholder={loadingZones ? 'Loading zones…' : location.cityId ? 'Select Zone' : 'Select a district first'} disabled={!location.cityId || loadingZones} />
-                {(loadingAreas || areas.length > 0) && (
-                  <CheckoutSelect label="Unions (Area)" value={location.areaId || ''} onChange={selectArea} options={toGeoOptions(areas)} placeholder={loadingAreas ? 'Loading unions…' : 'Select Union (Area)'} disabled={loadingAreas} />
-                )}
-              </div>
+              <LocationSelects
+                geo={geo}
+                beside={<AuthInput label={<>Alt. Phone {optional}</>} type="tel" inputMode="tel" {...field('altPhone')} placeholder="01XXXXXXXXX" />}
+              />
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Button type="submit" loading={isSaving}>
                   {isSaving ? null : <Check size={15} aria-hidden="true" />}

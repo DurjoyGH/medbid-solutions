@@ -10,6 +10,7 @@ import RequireAdmin from '@/components/admin/RequireAdmin';
 import Spinner from '@/components/ui/Spinner';
 import useConfirm from '@/hooks/useConfirm';
 import { SETTINGS_SCHEMA, parseEmailList, validateSettings } from '@/lib/settings/schema';
+import { DELIVERY_AREAS } from '@/lib/orders/delivery';
 
 const TABS = [
   { id: 'general', label: 'General' },
@@ -215,8 +216,21 @@ export default function SettingsPage() {
             <SectionTitle>Order rules</SectionTitle>
             {number('ordersShipping', 'cancellationWindowHours', { label: 'Cancellation window (hours)', hint: 'How long a customer can cancel an order that has not shipped. 0 turns it off.' })}
             {number('ordersShipping', 'returnWindowDays', { label: 'Return window (days)', hint: 'Saved for your records. Online return requests are not built yet, so it is not enforced.' })}
-            <SectionTitle>Shipping and stock</SectionTitle>
-            {number('ordersShipping', 'freeShippingThreshold', { label: 'Free shipping from (৳)', hint: 'Orders worth this much or more (after discounts) ship free. 0 turns it off.' })}
+            <SectionTitle>Delivery charges and days</SectionTitle>
+            <div className="space-y-4">
+              {DELIVERY_AREAS.map((area) => (
+                <fieldset key={area.key} className="rounded-lg border border-ink/10 px-4 pb-4">
+                  <legend className="px-1 text-sm font-semibold text-ink">{area.label}</legend>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {number('ordersShipping', area.feeField, { label: 'Charge (৳)' })}
+                    {input('ordersShipping', area.daysField, { label: 'Delivery days', maxLength: 7, placeholder: '2–3' })}
+                  </div>
+                </fieldset>
+              ))}
+              <p className="text-xs text-ink/50">Savar, Dhamrai, Keraniganj, Nawabganj and Dohar count as outside Dhaka city. New values apply to new orders only.</p>
+            </div>
+            <SectionTitle>Free shipping and stock</SectionTitle>
+            {number('ordersShipping', 'freeShippingThreshold', { label: 'Free shipping from (৳)', hint: 'Orders worth this much or more (after discounts) ship free, in every area. 0 turns it off.' })}
             {number('ordersShipping', 'lowStockThreshold', { label: 'Low stock threshold (units)', hint: 'Used for the "Low stock" label, dashboard, analytics and low stock alerts.' })}
             {saveBar('ordersShipping')}
           </AdminCard>

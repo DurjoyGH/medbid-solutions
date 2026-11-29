@@ -12,7 +12,7 @@ export const CATEGORY_TAXONOMY = [
   { slug: 'books-stationery', name: 'Books & Stationery', types: ['Fiction', 'Non-Fiction', 'Stationery', 'Office Supplies'] },
 ];
 
-export const DEFAULT_ESTIMATED_DELIVERY = 'Delivered in 3–5 business days within Dhaka, 5–7 days nationwide.';
+export const DEFAULT_ESTIMATED_DELIVERY = ''; // empty: the product page shows the delivery days from Settings
 export const DEFAULT_SHIPPING_NOTICE = 'Fast Shipping, 48-72 Hours';
 export const DEFAULT_RETURN_POLICY = 'Return within 7 days';
 

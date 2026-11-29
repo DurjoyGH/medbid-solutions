@@ -16,6 +16,8 @@ import CheckoutOrderSummary from '@/components/checkout/CheckoutOrderSummary';
 import OrderConfirmation from '@/components/checkout/OrderConfirmation';
 import useCart, { GUEST_CART_KEY } from '@/hooks/useCart';
 import useBdLocation from '@/hooks/useBdLocation';
+import usePublicSettings from '@/hooks/usePublicSettings';
+import { deliveryArea, deliveryOption } from '@/lib/orders/delivery';
 import { endCheckout, hasCheckoutAccess } from '@/lib/client/checkoutAccess';
 import { BD_PHONE_PATTERN } from '@/constants/checkout';
 
@@ -44,8 +46,8 @@ const INITIAL_ERRORS = {
   zone: '',
 };
 
-const INITIAL_BILLING_FORM = { fullName: '', phone: '', address: '', city: '' };
-const INITIAL_BILLING_ERRORS = { fullName: '', phone: '', address: '', city: '' };
+const INITIAL_BILLING_FORM = { fullName: '', phone: '', address: '' };
+const INITIAL_BILLING_ERRORS = { fullName: '', phone: '', address: '', city: '', zone: '' };
 
 // NOTE (FR-008/FR-009): Guest checkout is now fully supported at the
 // frontend layer. Registered-customer orders still POST to the real
@@ -69,7 +71,6 @@ export default function CheckoutPage() {
   const [billingForm, setBillingForm] = useState(INITIAL_BILLING_FORM);
   const [billingErrors, setBillingErrors] = useState(INITIAL_BILLING_ERRORS);
   const [paymentMethod, setPaymentMethod] = useState('cod');
-  const [shippingMethod, setShippingMethod] = useState('pathao');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -79,88 +80,13 @@ export default function CheckoutPage() {
   const [orderSummary, setOrderSummary] = useState({
     subtotal: 0, discountAmount: 0, couponCode: '', shippingFee: 0, total: 0
   });
-  const [shippingFee, setShippingFee] = useState(null);
-  const {
-    location, cities, loadingCities, citiesError, reloadCities, zones, loadingZones, areas, loadingAreas,
-    selectCity, selectZone, selectArea, restore: restoreLocation,
-  } = useBdLocation();
+  const shippingGeo = useBdLocation();
+  const billingGeo = useBdLocation();
+  const { location, selectCity, selectZone, restore: restoreLocation } = shippingGeo;
 
-  /*
-  // =========================================================================
-  // PATHAO COURIER CODE (Commented out - API timeout issues)
-  // Kept for future use when Pathao integration is re-enabled.
-  // =========================================================================
-  const loadCities = useCallback(() => {
-    setLoadingCities(true);
-    setCitiesError('');
-    axios.get('/api/delivery/cities')
-      .then((res) => setCities(Array.isArray(res.data) ? res.data : []))
-      .catch((err) => {
-        setCities([]);
-        setCitiesError(err.response?.data?.error || 'Could not load cities.');
-      })
-      .finally(() => setLoadingCities(false));
-  }, []);
-
-  useEffect(() => { loadCities(); }, [loadCities]);
-
-  const handleCityChange = (cityId) => {
-    const city = cities.find((c) => String(c.city_id) === String(cityId));
-    setLocation({ cityId, cityName: city?.city_name || '', zoneId: null, zoneName: '', areaId: null, areaName: '' });
-    setZones([]);
-    setAreas([]);
-    setShippingFee(null);
-    if (errors.city) setErrors((prev) => ({ ...prev, city: '' }));
-
-    setLoadingZones(true);
-    axios.get(`/api/delivery/zones?city_id=${cityId}`)
-      .then((res) => setZones(Array.isArray(res.data) ? res.data : []))
-      .catch((err) => {
-        toast.error(err.response?.data?.error || 'Could not load zones. Please try again.');
-        setZones([]);
-      })
-      .finally(() => setLoadingZones(false));
-  };
-
-  const handleZoneChange = (zoneId) => {
-    const zone = zones.find((z) => String(z.zone_id) === String(zoneId));
-    setLocation((prev) => ({ ...prev, zoneId, zoneName: zone?.zone_name || '', areaId: null, areaName: '' }));
-    setAreas([]);
-    if (errors.zone) setErrors((prev) => ({ ...prev, zone: '' }));
-
-    setLoadingAreas(true);
-    axios.get(`/api/delivery/areas?zone_id=${zoneId}`)
-      .then((res) => setAreas(Array.isArray(res.data) ? res.data : []))
-      .catch((err) => {
-        toast.error(err.response?.data?.error || 'Could not load areas. Please try again.');
-        setAreas([]);
-      })
-      .finally(() => setLoadingAreas(false));
-  };
-
-  const handleAreaChange = (areaId) => {
-    const area = areas.find((a) => String(a.area_id) === String(areaId));
-    setLocation((prev) => ({ ...prev, areaId, areaName: area?.area_name || '' }));
-  };
-
-  useEffect(() => {
-    if (!location.cityId || !location.zoneId || shippingMethod !== 'pathao') return;
-    setLoadingFee(true);
-    axios.post('/api/delivery/price', {
-      recipient_city: location.cityId,
-      recipient_zone: location.zoneId,
-    })
-      .then((res) => setShippingFee(res.data.price))
-      .catch(() => setShippingFee(null))
-      .finally(() => setLoadingFee(false));
-  }, [location.cityId, location.zoneId, shippingMethod]);
-  // =========================================================================
-  */
-
-  // Standard courier rate: ৳60 inside Dhaka, ৳120 outside Dhaka
-  useEffect(() => {
-    setShippingFee(location.cityName ? (location.cityName.toLowerCase().includes('dhaka') ? 60 : 120) : null);
-  }, [location.cityName]);
+  // The server works the same charge out again; this is what the customer is shown.
+  const settings = usePublicSettings();
+  const delivery = deliveryOption(deliveryArea(location.cityId, location.zoneId), settings);
 
   // Prefill from the customer's saved profile — registered customers only
   // (FR-009). Guests simply fill the form themselves (FR-008).
@@ -217,6 +143,16 @@ export default function CheckoutPage() {
     if (errors.zone) setErrors((prev) => ({ ...prev, zone: '' }));
   };
 
+  const handleBillingCityChange = (cityId) => {
+    billingGeo.selectCity(cityId);
+    if (billingErrors.city) setBillingErrors((prev) => ({ ...prev, city: '' }));
+  };
+
+  const handleBillingZoneChange = (zoneId) => {
+    billingGeo.selectZone(zoneId);
+    if (billingErrors.zone) setBillingErrors((prev) => ({ ...prev, zone: '' }));
+  };
+
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -269,8 +205,10 @@ export default function CheckoutPage() {
       const newBillingErrors = { ...INITIAL_BILLING_ERRORS };
       if (!billingForm.fullName.trim()) { newBillingErrors.fullName = 'Required.'; billingValid = false; }
       if (!billingForm.phone.trim()) { newBillingErrors.phone = 'Required.'; billingValid = false; }
+      else if (!BD_PHONE_PATTERN.test(billingForm.phone.trim().replace(/[-\s]/g, ''))) { newBillingErrors.phone = 'Enter a valid Bangladeshi phone number.'; billingValid = false; }
       if (!billingForm.address.trim()) { newBillingErrors.address = 'Required.'; billingValid = false; }
-      if (!billingForm.city.trim()) { newBillingErrors.city = 'Required.'; billingValid = false; }
+      if (!billingGeo.location.cityId) { newBillingErrors.city = 'Please select a city / district.'; billingValid = false; }
+      if (!billingGeo.location.zoneId) { newBillingErrors.zone = 'Please select a zone.'; billingValid = false; }
       setBillingErrors(newBillingErrors);
     }
 
@@ -302,9 +240,12 @@ export default function CheckoutPage() {
 
     setIsSubmitting(true);
 
+    const placeOf = ({ cityName, zoneName, areaName, cityId, zoneId, areaId }) => ({
+      city: cityName, zone: zoneName, area: areaName, cityId, zoneId, areaId,
+    });
     const billingAddress = billingSameAsShipping
-      ? { fullName: form.fullName, phone: form.phone, address: form.address, city: location.cityName }
-      : billingForm;
+      ? { fullName: form.fullName, phone: form.phone, address: form.address, ...placeOf(location) }
+      : { ...billingForm, ...placeOf(billingGeo.location) };
 
     const orderItems = items.map((item) => ({
       productId: item.productId,
@@ -338,7 +279,6 @@ export default function CheckoutPage() {
         whatsapp: form.whatsapp || '',
         email: form.email || session?.user?.email || '',
         paymentMethod: paymentMethod === 'cod' ? 'Cash on Delivery' : paymentMethod,
-        shippingMethod,
         couponCode: orderSummary.couponCode,
       });
       setOrderNumber(res.data.orderId);
@@ -430,18 +370,12 @@ export default function CheckoutPage() {
                     errors={errors}
                     onChange={handleChange}
                     isGuest={isGuest}
-                    cities={cities}
-                    loadingCities={loadingCities}
-                    citiesError={citiesError}
-                    onRetryCities={reloadCities}
-                    zones={zones}
-                    areas={areas}
-                    location={location}
+                    shippingGeo={shippingGeo}
                     onCityChange={handleCityChange}
                     onZoneChange={handleZoneChange}
-                    onAreaChange={selectArea}
-                    loadingZones={loadingZones}
-                    loadingAreas={loadingAreas}
+                    billingGeo={billingGeo}
+                    onBillingCityChange={handleBillingCityChange}
+                    onBillingZoneChange={handleBillingZoneChange}
                     billingSameAsShipping={billingSameAsShipping}
                     onBillingToggle={setBillingSameAsShipping}
                     billingForm={billingForm}
@@ -452,16 +386,13 @@ export default function CheckoutPage() {
                 <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
                   <CheckoutOrderSummary
                     items={items}
-                    shippingFee={shippingFee}
-                    loadingFee={false}
+                    delivery={delivery}
                     cityName={location.cityName}
                     agreedToTerms={agreedToTerms}
                     onAgreeChange={setAgreedToTerms}
                     onSummaryChange={setOrderSummary}
                     paymentMethod={paymentMethod}
                     onPaymentMethodChange={setPaymentMethod}
-                    shippingMethod={shippingMethod}
-                    onShippingMethodChange={setShippingMethod}
                   />
                   <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="btn btn-signal btn-lg btn-block h-14 text-base">
                     <Lock size={17} aria-hidden="true" />

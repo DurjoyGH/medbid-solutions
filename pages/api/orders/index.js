@@ -38,7 +38,6 @@ export default async function handler(req, res) {
         shippingAddress: req.body.shippingAddress,
         billingAddress: req.body.billingAddress,
         paymentMethod: req.body.paymentMethod,
-        shippingMethod: req.body.shippingMethod,
         couponCode: req.body.couponCode,
         note: req.body.note,
         altPhone: req.body.altPhone,

@@ -1,11 +1,13 @@
 // hooks/useBdLocation.js — District -> Zone (upazila) -> Area (union) pickers,
 // shared by checkout and Manage Addresses so both save the same shape.
-// Data: https://bdapis.pro.bd/
+// A zone is an upazila or a city thana. Data: data/locations (see its README).
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 
-const BASE = 'https://bdapis.pro.bd/geo/v2.0';
+// Spellings that older saved addresses may carry.
+const RENAMED = { comilla: 'cumilla', barisal: 'barishal', chittagong: 'chattogram', jessore: 'jashore', bogra: 'bogura' };
+const sameName = (name) => RENAMED[name.toLowerCase()] || name.toLowerCase();
 
 export const EMPTY_LOCATION = { cityId: null, cityName: '', zoneId: null, zoneName: '', areaId: null, areaName: '' };
 
@@ -18,14 +20,13 @@ function useGeoList(path) {
     let cancelled = false;
     setState({ path, list: [], loading: true, error: false });
     axios
-      .get(`${BASE}/${path}`)
+      .get(path)
       .then((res) => {
         const list = Array.isArray(res.data?.data) ? res.data.data : [];
-        list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         if (!cancelled) setState({ path, list, loading: false, error: false });
       })
       .catch((err) => {
-        console.error(`Failed to load ${path} from bdapis:`, err);
+        console.error(`Failed to load ${path}:`, err);
         if (!cancelled) setState({ path, list: [], loading: false, error: true });
       });
     return () => {
@@ -46,9 +47,9 @@ const findById = (list, id) => list.find((x) => String(x.id) === String(id));
 
 export default function useBdLocation() {
   const [location, setLocation] = useState(EMPTY_LOCATION);
-  const districts = useGeoList('districts');
-  const zones = useGeoList(location.cityId ? `upazilas/${location.cityId}` : null);
-  const areas = useGeoList(location.zoneId ? `unions/${location.zoneId}` : null);
+  const districts = useGeoList('/api/locations');
+  const zones = useGeoList(location.cityId ? `/api/locations?district=${location.cityId}` : null);
+  const areas = useGeoList(location.zoneId ? `/api/locations?zone=${location.zoneId}` : null);
 
   useEffect(() => {
     if (zones.error) toast.error('Could not load zones / upazilas. Please select the district again.');
@@ -57,7 +58,7 @@ export default function useBdLocation() {
   // Addresses saved before the district id was stored only have its name.
   useEffect(() => {
     if (location.cityId || !location.cityName) return;
-    const match = districts.list.find((d) => d.name?.toLowerCase() === location.cityName.toLowerCase());
+    const match = districts.list.find((d) => sameName(d.name) === sameName(location.cityName));
     if (match) setLocation((prev) => ({ ...prev, cityId: match.id, cityName: match.name }));
   }, [location.cityId, location.cityName, districts.list]);
 

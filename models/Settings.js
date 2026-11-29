@@ -19,6 +19,12 @@ const SettingsSchema = new mongoose.Schema(
     ordersShipping: {
       cancellationWindowHours: { type: Number, default: 12 }, // FR-010 — currently hardcoded in the API route; Step 3 should read this instead
       freeShippingThreshold: { type: Number, default: 2000 },
+      shippingFeeDhakaCity: { type: Number, default: 60 },
+      shippingFeeDhakaDivision: { type: Number, default: 90 },
+      shippingFeeOutsideDhaka: { type: Number, default: 120 },
+      deliveryDaysDhakaCity: { type: String, default: '1–2' },
+      deliveryDaysDhakaDivision: { type: String, default: '2–3' },
+      deliveryDaysOutsideDhaka: { type: String, default: '3–5' },
       lowStockThreshold: { type: Number, default: 15 },
       returnWindowDays: { type: Number, default: 7 },
     },

@@ -6,15 +6,28 @@ import ContentHero from '@/components/content/ContentHero';
 import HighlightStrip from '@/components/content/HighlightStrip';
 import PolicySections from '@/components/content/PolicySections';
 import CtaBand from '@/components/content/CtaBand';
+import { getSettings } from '@/lib/settings/server';
+import { DELIVERY_AREAS, deliveryOption } from '@/lib/orders/delivery';
 
-const highlights = [
+const buildHighlights = (shipping) => [
   { icon: Truck,   title: 'Nationwide Coverage',      body: 'We deliver to all 64 districts of Bangladesh via trusted courier partners.' },
-  { icon: Clock,   title: 'Dhaka: 1–2 Days',          body: 'Orders inside Dhaka are typically delivered within 1–2 business days.' },
-  { icon: MapPin,  title: 'Outside Dhaka: 3–5 Days',  body: 'Courier deliveries to other districts take 3–5 business days.' },
+  { icon: Clock,   title: `Dhaka City: ${shipping.deliveryDaysDhakaCity} Days`, body: `Orders inside Dhaka city are typically delivered within ${shipping.deliveryDaysDhakaCity} business days.` },
+  { icon: MapPin,  title: `Elsewhere: ${shipping.deliveryDaysOutsideDhaka} Days`, body: `Dhaka division takes ${shipping.deliveryDaysDhakaDivision} business days, other divisions ${shipping.deliveryDaysOutsideDhaka}.` },
   { icon: Package, title: 'Own Fleet Available',       body: 'In select Dhaka areas, our own delivery fleet offers faster turnaround.' },
 ];
 
-const sections = [
+const costText = (shipping) =>
+  `${DELIVERY_AREAS.map((area) => {
+    const { label, fee, days } = deliveryOption(area.key, shipping);
+    return `${label}: ৳${fee}, ${days} business days.`;
+  }).join(' ')} The cost is shown at checkout before you confirm your order.`;
+
+const freeText = (shipping) =>
+  shipping.freeShippingThreshold > 0
+    ? `Orders of ৳${shipping.freeShippingThreshold.toLocaleString('en-US')} or more (after discounts) are delivered free.`
+    : 'Free shipping may be offered from time to time. When it is, it is shown at checkout.';
+
+const buildSections = (shipping) => [
   {
     title: 'Shipping Methods',
     content: [
@@ -25,8 +38,8 @@ const sections = [
   {
     title: 'Shipping Costs',
     content: [
-      { heading: 'How cost is calculated', body: 'Shipping cost is calculated automatically at checkout based on your delivery zone (Inside Dhaka or Outside Dhaka) and the total weight or volume of your order. The full shipping cost is always shown before you confirm your order — no surprises at the door.' },
-      { heading: 'Free shipping thresholds', body: 'Free shipping is periodically offered on orders above a certain value. When active, the threshold and eligibility will be shown in the cart and at checkout.' },
+      { heading: 'Delivery charges', body: costText(shipping) },
+      { heading: 'Free shipping', body: freeText(shipping) },
     ],
   },
   {
@@ -52,7 +65,13 @@ const sections = [
   },
 ];
 
-export default function ShippingPage() {
+// Read on each visit, so a change in admin Settings shows at once.
+export async function getServerSideProps() {
+  const { ordersShipping } = await getSettings();
+  return { props: { shipping: JSON.parse(JSON.stringify(ordersShipping)) } };
+}
+
+export default function ShippingPage({ shipping }) {
   return (
     <>
       <Head>
@@ -67,8 +86,8 @@ export default function ShippingPage() {
 
       <Layout>
         <ContentHero label="Shipping & Delivery" title="Shipping & Delivery" updated="August 2026" intro="Nationwide delivery, clear costs and real-time tracking for every order." />
-        <HighlightStrip items={highlights} />
-        <PolicySections sections={sections} itemsKey="content" bodyKey="body" />
+        <HighlightStrip items={buildHighlights(shipping)} />
+        <PolicySections sections={buildSections(shipping)} itemsKey="content" bodyKey="body" />
         <CtaBand icon={Truck} title="Need to track an order right now?" href="/track-order" label="Track Your Order" />
       </Layout>
     </>

@@ -11,6 +11,7 @@ import useProductSelection from '@/hooks/useProductSelection';
 import { colors as colorOptions } from '@/data/products/colorsData';
 import ProductBadge from '@/components/products/ProductBadge';
 import usePublicSettings from '@/hooks/usePublicSettings';
+import { productDeliveryText } from '@/lib/orders/delivery';
 
 function StockStatus({ isOutOfStock, totalQuantity }) {
   const threshold = usePublicSettings()?.lowStockThreshold ?? 15;
@@ -28,6 +29,7 @@ function StockStatus({ isOutOfStock, totalQuantity }) {
 }
 
 export default function ProductInfo({ product }) {
+  const deliveryText = productDeliveryText(product, usePublicSettings());
   const selection = useProductSelection(product);
   const colorLabel = colorOptions.find((option) => option.id === selection.selectedColor)?.label || selection.selectedColor;
 
@@ -121,10 +123,10 @@ export default function ProductInfo({ product }) {
       </div>
 
       <ul className="mt-6 space-y-3 rounded-xl bg-mist p-4 text-sm text-ink/80 sm:p-5">
-        {product.estimatedDelivery ? (
+        {deliveryText ? (
           <li className="flex items-start gap-3">
             <Truck size={18} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0 text-ink" />
-            <span>{product.estimatedDelivery}</span>
+            <span>{deliveryText}</span>
           </li>
         ) : null}
         <li className="flex items-start gap-3">

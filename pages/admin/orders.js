@@ -458,6 +458,8 @@ export default function OrdersPage() {
                     const billingPhone = (billing.phone || '').trim();
                     const billingAddress = (billing.address || '').trim();
                     const billingCity = (billing.city || '').trim();
+                    const billingZone = (billing.zone || '').trim();
+                    const billingArea = (billing.area || '').trim();
                     const hasBilling = Boolean(billingName || billingPhone || billingAddress || billingCity);
 
                     return (
@@ -498,6 +500,8 @@ export default function OrdersPage() {
                             {billingPhone && <p><span className="text-black/50 font-medium">Phone:</span> <span className="font-mono text-black">{billingPhone}</span></p>}
                             {billingAddress && <p><span className="text-black/50 font-medium">Address:</span> {billingAddress}</p>}
                             {billingCity && <p><span className="text-black/50 font-medium">City:</span> {billingCity}</p>}
+                            {billingZone && <p><span className="text-black/50 font-medium">Zone:</span> {billingZone}</p>}
+                            {billingArea && <p><span className="text-black/50 font-medium">Area / Union:</span> {billingArea}</p>}
                           </div>
                         )}
 

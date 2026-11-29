@@ -1,6 +1,7 @@
 import connectDB from "@/lib/mongodb";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
+import { escapeRegex } from '@/utils/escapeRegex';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -8,7 +9,7 @@ export default async function handler(req, res) {
   }
 
   const { q } = req.query;
-  if (!q || q.trim() === '') {
+  if (typeof q !== 'string' || !q.trim()) {
     return res.status(200).json([]);
   }
 
@@ -16,7 +17,7 @@ export default async function handler(req, res) {
     await connectDB();
 
     // Perform case-insensitive regex search
-    const regex = new RegExp(q.trim(), 'i');
+    const regex = new RegExp(escapeRegex(q.trim().slice(0, 100)), 'i');
 
     // Find matching categories to cross-reference their IDs
     const matchingCategories = await Category.find({ name: regex }).select('_id');

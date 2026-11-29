@@ -139,7 +139,7 @@ CAP=()
 if command -v systemd-run >/dev/null && systemd-run --user --scope -q true 2>/dev/null; then
   CAP=(systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=1G)
 fi
-NEXT_PUBLIC_SITE_URL="$DEPLOY_SITE" NEXT_PUBLIC_APP_URL="$DEPLOY_SITE" "${CAP[@]}" npx --no-install next build ||
+NEXT_PUBLIC_SITE_URL="$DEPLOY_SITE" "${CAP[@]}" npx --no-install next build ||
   fail "The build failed. The live site was not changed."
 BUILD_ID="$(cat .next/BUILD_ID)"
 

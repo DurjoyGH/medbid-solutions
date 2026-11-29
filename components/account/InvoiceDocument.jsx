@@ -1,6 +1,6 @@
 // components/account/InvoiceDocument.jsx
 // Printable invoice body shared by the account InvoiceModal and the
-// server-rendered /invoice/[id] page (used for PDF generation).
+// /invoice/[id] page that the browser prints or saves as a PDF.
 import Logo from '@/components/ui/Logo';
 import { brand } from '@/constants/brand';
 import { formatDateTime, formatPrice, formatStatus } from '@/utils/format';
@@ -23,7 +23,8 @@ export default function InvoiceDocument({ order, generatedAt }) {
     <div className="text-ink">
       <div className="flex flex-col items-start justify-between gap-6 border-b-2 border-ink pb-7 sm:flex-row">
         <div>
-          <Logo />
+          {/* Loaded at once: a lazy image can be missing from a printout. */}
+          <Logo priority />
           <p className="mt-3 max-w-[260px] text-xs leading-relaxed text-ink/55">{brand.tagline}</p>
         </div>
         <div className="sm:text-right">

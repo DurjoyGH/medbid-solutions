@@ -6,6 +6,7 @@ import ProductVariant from '@/models/ProductVariant';
 import Inventory from '@/models/Inventory';
 import Brand from '@/models/Brand';
 import { requireCustomer } from '@/lib/auth/rbac';
+import { isQuantity } from '@/utils/quantity';
 
 async function getOrCreateCart(userId) {
   let cart = await Cart.findOne({ user: userId });
@@ -41,6 +42,7 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     const { productId, quantity = 1, size, color } = req.body;
     if (!productId) return res.status(400).json({ error: 'productId is required.' });
+    if (!isQuantity(quantity)) return res.status(400).json({ error: 'Quantity must be a whole number of at least 1.' });
 
     const rawSize = typeof size === 'string' ? size.trim() : size;
     const searchSize = (rawSize === 'No Size' || !rawSize) ? null : rawSize;
@@ -88,6 +90,7 @@ export default async function handler(req, res) {
   if (req.method === 'PUT') {
     const { itemId, quantity } = req.body;
     if (!itemId || quantity == null) return res.status(400).json({ error: 'itemId and quantity are required.' });
+    if (!isQuantity(quantity)) return res.status(400).json({ error: 'Quantity must be a whole number of at least 1.' });
 
     const cart = await Cart.findOne({ user: session.user.id });
     const line = cart?.items.id(itemId);

@@ -12,6 +12,7 @@ import { generateSku } from '@/lib/utils/generateSku';
 import { validateProduct } from '@/lib/products/validation';
 import { createProduct } from '@/lib/products/createProduct';
 import { findProductConflicts } from '@/lib/products/conflicts';
+import { escapeRegex } from '@/utils/escapeRegex';
 
 export default async function handler(req, res) {
   const session = await requireAdmin(req, res, 'Products');
@@ -22,7 +23,7 @@ export default async function handler(req, res) {
     const { search = '', status = 'all', page = 1, limit = 20 } = req.query;
     const match = {};
     if (status !== 'all') match.status = status;
-    if (search) match.$or = [{ name: new RegExp(search, 'i') }, { sku: new RegExp(search, 'i') }];
+    if (search) match.$or = [{ name: new RegExp(escapeRegex(search), 'i') }, { sku: new RegExp(escapeRegex(search), 'i') }];
 
     const skip = (Number(page) - 1) * Number(limit);
     const [products, total] = await Promise.all([

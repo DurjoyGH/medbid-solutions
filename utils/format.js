@@ -26,7 +26,7 @@ export function formatStatus(status) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-// Fixed to Bangladesh time so a PDF rendered on a UTC server matches the screen.
+// Fixed to Bangladesh time so a page rendered on a UTC server matches the browser.
 const dateTimeFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' });
 export function formatDateTime(value) {
   if (!value) return '—';

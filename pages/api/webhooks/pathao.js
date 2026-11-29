@@ -1,37 +1,48 @@
-// pages/api/webhooks/pathao.js
-import dbConnect from "@/lib/mongodb";
-import Order from "@/models/Order";
+// pages/api/webhooks/pathao.js — delivery status updates from Pathao.
+//
+// Two different settings, on purpose:
+//  PATHAO_WEBHOOK_INTEGRATION_SECRET  the value Pathao asks to get back when the
+//    address is first added. Anyone can ask for it, so it proves nothing.
+//  PATHAO_WEBHOOK_SECRET  your own secret, which Pathao sends with each update.
+//    It is never sent out.
+import crypto from 'crypto';
+import dbConnect from '@/lib/mongodb';
+import Order from '@/models/Order';
 
-export const config = { api: { bodyParser: true } };
+const INTEGRATION_HEADER = 'X-Pathao-Merchant-Webhook-Integration-Secret';
+
+function sameSecret(received, expected) {
+  if (typeof received !== 'string' || !expected) return false;
+  const hash = (value) => crypto.createHash('sha256').update(value).digest();
+  return crypto.timingSafeEqual(hash(received), hash(expected));
+}
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).end();
+  if (req.method !== 'POST') return res.status(405).end();
 
-  const { event } = req.body || {};
+  const body = req.body || {};
+  const integrationSecret = process.env.PATHAO_WEBHOOK_INTEGRATION_SECRET;
 
-  // 1. Handle Pathao's webhook verification handshake
-  if (event === "webhook_integration") {
-    res.setHeader(
-      "X-Pathao-Merchant-Webhook-Integration-Secret",
-      process.env.PATHAO_WEBHOOK_SECRET
-    );
+  // 1. Handshake when the webhook address is added in Pathao
+  if (body.event === 'webhook_integration') {
+    if (!integrationSecret) return res.status(503).json({ error: 'Webhook is not set up.' });
+    res.setHeader(INTEGRATION_HEADER, integrationSecret);
     return res.status(202).end();
   }
 
-  // 2. Handle real delivery status events — verify incoming secret header
-  const secret = req.headers["x-pathao-merchant-webhook-integration-secret"];
-  if (!process.env.PATHAO_WEBHOOK_SECRET || secret !== process.env.PATHAO_WEBHOOK_SECRET) {
-    return res.status(401).json({ error: "Invalid webhook secret" });
+  // 2. Status updates
+  if (!sameSecret(req.headers['x-pathao-signature'], process.env.PATHAO_WEBHOOK_SECRET)) {
+    return res.status(401).json({ error: 'Invalid webhook secret' });
   }
 
-  await dbConnect();
-  const { merchant_order_id, order_status } = req.body;
+  const { merchant_order_id: orderId, consignment_id: consignmentId, order_status: orderStatus, event } = body;
+  const status = orderStatus || event;
+  if (typeof status === 'string' && (typeof orderId === 'string' || typeof consignmentId === 'string')) {
+    await dbConnect();
+    const match = typeof orderId === 'string' ? { orderId } : { 'pathao.consignmentId': consignmentId };
+    await Order.updateOne(match, { 'pathao.orderStatus': status });
+  }
 
-  await Order.findOneAndUpdate(
-    { orderId: merchant_order_id },
-    { "pathao.order_status": order_status }
-  );
-
-  // Pathao expects 202 Accepted for webhook deliveries too
+  if (integrationSecret) res.setHeader(INTEGRATION_HEADER, integrationSecret);
   return res.status(202).json({ received: true });
 }

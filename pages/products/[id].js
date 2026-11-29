@@ -1,4 +1,5 @@
 // pages/products/[id].js
+import { jsonLdString } from '@/utils/jsonLd';
 import Head from 'next/head';
 import SingleProductLayout from '@/components/products/single/SingleProductLayout';
 import ProductGallery from '@/components/products/single/ProductGallery';
@@ -81,7 +82,7 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
         <title>{`${product.name} | MedBid Solutions`}</title>
         <meta name="description" content={metaDesc.slice(0, 160)} />
         <link rel="canonical" href={productUrl} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       </Head>
       <SingleProductLayout breadcrumbItems={breadcrumbItems} relatedProducts={<RelatedProducts products={relatedProducts} />}>
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12 xl:gap-16">

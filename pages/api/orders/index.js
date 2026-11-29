@@ -4,6 +4,8 @@ import Order from '@/models/Order';
 import { getAuthSession } from '@/lib/auth/rbac';
 import { placeOrder, CheckoutError } from '@/lib/services/checkoutService';
 import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
+import { clientIp } from '@/lib/security/clientIp';
+import { allowRequest } from '@/lib/security/rateLimit';
 
 export default async function handler(req, res) {
   await dbConnect();
@@ -21,6 +23,10 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     const session = await getAuthSession(req, res);
     const isGuest = !session || session.user.accountType !== 'customer';
+
+    // Each order holds stock and sends email, so they cannot be placed endlessly.
+    const buyer = isGuest ? String(req.body?.guestInfo?.phone || '').replace(/\D/g, '').slice(-10) : session.user.id;
+    if (!(await allowRequest(res, [['orderPerIp', clientIp(req)], ['orderPerBuyer', buyer]]))) return;
 
     try {
       const order = await placeOrder({

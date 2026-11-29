@@ -12,7 +12,7 @@ Website: [medbidsolutions.com](https://medbidsolutions.com)
 - Product pages with image gallery, sizes, colours, size guide and reviews
 - Shopping bag for guests and signed-in customers, plus a wishlist
 - Checkout with coupons, tax and free-shipping rules, paid by Cash on Delivery
-- Order history, order tracking and PDF invoices
+- Order history, order tracking and invoices that can be saved as PDF
 - Email and password sign-up with a verification code; optional Google and Facebook sign-in
 - Customer email preferences and one-click unsubscribe
 - Articles ("Read Into"), FAQs, policy pages and a contact form
@@ -38,7 +38,6 @@ Website: [medbidsolutions.com](https://medbidsolutions.com)
 | Email | Nodemailer |
 | Images | Cloudinary |
 | Courier | Pathao |
-| PDF invoices | Puppeteer |
 
 ## Getting started
 
@@ -95,14 +94,14 @@ The shop is at `http://localhost:3000`. Sign in at `/auth/login`; admins are tak
 | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | First admin account |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads |
 | `EMAIL_USER`, `EMAIL_PASSWORD` | Sending email |
-| `SMTP_HOST`, `SMTP_PORT` | An SMTP provider other than Gmail |
+| `SMTP_HOST`, `SMTP_PORT` | An SMTP server other than Gmail; needed on hosts that block outside mail servers |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO` | Optional sender and reply addresses |
 | `NEXT_PUBLIC_SITE_URL` | Optional address used in email links; defaults to `NEXTAUTH_URL` |
-| `NEXT_PUBLIC_APP_URL` | Optional address the server uses to render invoice PDFs |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
 | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | Facebook sign-in |
 | `PATHAO_BASE_URL`, `PATHAO_CLIENT_ID`, `PATHAO_CLIENT_SECRET`, `PATHAO_USERNAME`, `PATHAO_PASSWORD`, `PATHAO_STORE_ID` | Pathao courier |
-| `PATHAO_WEBHOOK_SECRET` | Pathao delivery status webhook |
+| `PATHAO_WEBHOOK_SECRET` | Your own secret that Pathao sends with each delivery update |
+| `PATHAO_WEBHOOK_INTEGRATION_SECRET` | The value Pathao asks to get back when the webhook address is added |
 | `CRON_SECRET` | Protecting the scheduled and maintenance endpoints |
 
 Never commit `.env`.

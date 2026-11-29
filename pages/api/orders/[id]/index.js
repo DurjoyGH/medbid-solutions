@@ -7,6 +7,7 @@ import { sendOrderCancellationEmail } from '@/lib/email/emails';
 import { alertOrderCancelled } from '@/lib/notifications/adminAlerts';
 import { getSettings } from '@/lib/settings/server';
 import { CUSTOMER_CANCELLABLE_STATUSES } from '@/lib/orders/status';
+import { escapeRegex } from '@/utils/escapeRegex';
 
 export default async function handler(req, res) {
   const session = await getAuthSession(req, res);
@@ -15,7 +16,7 @@ export default async function handler(req, res) {
 
   const { id } = req.query;
   const order = await Order.findOne({
-    orderId: new RegExp(`^${id}$`, 'i'),
+    orderId: new RegExp(`^${escapeRegex(id)}$`, 'i'),
     user: session.user.id,
   }).populate(ORDER_PRODUCT_POPULATE);
   if (!order) return res.status(404).json({ error: 'Order not found.' });

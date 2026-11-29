@@ -1,4 +1,5 @@
 // pages/faqs.js
+import { jsonLdString } from '@/utils/jsonLd';
 import Head from 'next/head';
 import { useState } from 'react';
 import { Plus, Minus, MessageCircle } from 'lucide-react';
@@ -99,7 +100,7 @@ export default function FaqsPage() {
         <meta property="og:description" content="Frequently asked questions about MedBid Solutions." />
         <meta property="og:url" content="https://medbidsolutions.com/faqs" />
         <meta property="og:type" content="website" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd) }} />
       </Head>
 
       <Layout>

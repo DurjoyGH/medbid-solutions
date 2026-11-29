@@ -5,8 +5,7 @@ import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderServ
 import { BD_PHONE_PATTERN } from '@/constants/checkout';
 import { clientIp } from '@/lib/security/clientIp';
 import { allowRequest } from '@/lib/security/rateLimit';
-
-const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+import { escapeRegex } from '@/utils/escapeRegex';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });

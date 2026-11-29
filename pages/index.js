@@ -1,3 +1,4 @@
+import { jsonLdString } from '@/utils/jsonLd';
 import Head from 'next/head';
 import Layout from '@/components/layout/Layout';
 import HeroSection from '@/components/home/Hero/HeroSection';
@@ -70,7 +71,7 @@ export default function Home({ homepageData }) {
         <meta name="twitter:image" content="https://medbidsolutions.com/logo.png" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd) }}
         />
       </Head>
       <Layout>

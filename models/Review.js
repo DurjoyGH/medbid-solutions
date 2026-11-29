@@ -3,7 +3,8 @@ import mongoose from 'mongoose';
 
 const ReviewSchema = new mongoose.Schema(
   {
-    // Null when someone reviews without signing in; their typed name is kept instead.
+    // Only signed-in customers review now. A few older reviews have no account and
+    // keep the name that was typed instead.
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     guestName: { type: String, default: '', maxlength: 60 },
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },

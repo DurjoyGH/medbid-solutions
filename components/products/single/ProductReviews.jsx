@@ -1,26 +1,28 @@
-// components/products/single/ProductReviews.jsx — the rating summary, the reviews
-// and a form that anyone can use.
+// components/products/single/ProductReviews.jsx — the rating summary and reviews,
+// which anyone can read, and the form for signed-in customers.
 import { useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import { Star } from 'lucide-react';
 import RatingStars from './RatingStars';
 import ReviewCard from './ReviewCard';
-import { REVIEW_NAME_MAX, REVIEW_TEXT_MAX } from '@/constants/reviews';
+import { REVIEW_TEXT_MAX } from '@/constants/reviews';
 import { refreshPage } from '@/utils/refreshPage';
 
-const EMPTY = { rating: 0, name: '', text: '', website: '' };
+const EMPTY = { rating: 0, text: '' };
 
 function FieldError({ id, message }) {
   return message ? <p id={id} className="field-error" role="alert">{message}</p> : null;
 }
 
 export default function ProductReviews({ reviews = [], summary = { average: 0, total: 0 }, productId, isAdmin }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const formRef = useRef(null);
+  const asideRef = useRef(null);
   const isCustomer = session?.user?.accountType === 'customer';
 
   const [form, setForm] = useState(EMPTY);
@@ -35,7 +37,7 @@ export default function ProductReviews({ reviews = [], summary = { average: 0, t
 
   const showErrors = (found) => {
     setErrors(found);
-    const first = ['rating', 'name', 'text'].find((field) => found[field]);
+    const first = ['rating', 'text'].find((field) => found[field]);
     if (first) formRef.current?.querySelector(`[data-field="${first}"]`)?.focus();
   };
 
@@ -43,7 +45,6 @@ export default function ProductReviews({ reviews = [], summary = { average: 0, t
     e.preventDefault();
     const found = {};
     if (!form.rating) found.rating = 'Choose a rating from 1 to 5 stars.';
-    if (!isCustomer && form.name.trim().length < 2) found.name = 'Enter your name.';
     if (!form.text.trim()) found.text = 'Write a few words about the product.';
     if (Object.keys(found).length) return showErrors(found);
 
@@ -70,7 +71,7 @@ export default function ProductReviews({ reviews = [], summary = { average: 0, t
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="reviews-heading" className="font-display text-2xl font-extrabold tracking-tight text-ink">Customer Reviews</h2>
-            <button type="button" onClick={() => formRef.current?.querySelector('[data-field="rating"]')?.focus()} className="btn btn-outline btn-sm lg:hidden">
+            <button type="button" onClick={() => asideRef.current?.querySelector('[data-field="rating"], [data-signin]')?.focus()} className="btn btn-outline btn-sm lg:hidden">
               Write a Review
             </button>
           </div>
@@ -108,56 +109,62 @@ export default function ProductReviews({ reviews = [], summary = { average: 0, t
           )}
         </div>
 
-        <form ref={formRef} onSubmit={handleSubmit} className="card p-5 sm:p-6 lg:sticky lg:top-24" noValidate>
-          <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">Write a Review</h3>
-          <div className="mt-4 space-y-4">
-            <fieldset aria-describedby={errors.rating ? 'review-rating-error' : undefined}>
-              <legend className="field-label">Your rating</legend>
-              <div className="-ml-2 flex items-center" onMouseLeave={() => setHoverRating(0)}>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    data-field={star === 1 ? 'rating' : undefined}
-                    onClick={() => set('rating', star)}
-                    onMouseEnter={() => setHoverRating(star)}
-                    aria-label={`${star} star${star > 1 ? 's' : ''}`}
-                    aria-pressed={form.rating === star}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg transition-transform hover:scale-110"
-                  >
-                    <Star size={24} strokeWidth={1.5} aria-hidden="true" className={star <= (hoverRating || form.rating) ? 'fill-signal text-ink' : 'text-ink/25'} />
-                  </button>
-                ))}
-              </div>
-              <FieldError id="review-rating-error" message={errors.rating} />
-            </fieldset>
+        <div ref={asideRef} className="min-w-0 lg:sticky lg:top-24">
+          {status === 'loading' ? (
+            <div className="card h-40 animate-pulse bg-mist" aria-hidden="true" />
+          ) : isCustomer ? (
+          <form ref={formRef} onSubmit={handleSubmit} className="card p-5 sm:p-6" noValidate>
+            <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">Write a Review</h3>
+            <div className="mt-4 space-y-4">
+              <fieldset aria-describedby={errors.rating ? 'review-rating-error' : undefined}>
+                <legend className="field-label">Your rating</legend>
+                <div className="-ml-2 flex items-center" onMouseLeave={() => setHoverRating(0)}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      data-field={star === 1 ? 'rating' : undefined}
+                      onClick={() => set('rating', star)}
+                      onMouseEnter={() => setHoverRating(star)}
+                      aria-label={`${star} star${star > 1 ? 's' : ''}`}
+                      aria-pressed={form.rating === star}
+                      className="flex h-10 w-10 items-center justify-center rounded-lg transition-transform hover:scale-110"
+                    >
+                      <Star size={24} strokeWidth={1.5} aria-hidden="true" className={star <= (hoverRating || form.rating) ? 'fill-signal text-ink' : 'text-ink/25'} />
+                    </button>
+                  ))}
+                </div>
+                <FieldError id="review-rating-error" message={errors.rating} />
+              </fieldset>
 
-            {!isCustomer && (
               <div>
-                <label htmlFor="review-name" className="field-label">Your name</label>
-                <input id="review-name" name="name" data-field="name" autoComplete="name" maxLength={REVIEW_NAME_MAX} value={form.name} onChange={(e) => set('name', e.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'review-name-error' : undefined} className="field" />
-                <FieldError id="review-name-error" message={errors.name} />
+                <label htmlFor="review-text" className="field-label">Your review</label>
+                <textarea id="review-text" name="review" data-field="text" maxLength={REVIEW_TEXT_MAX} value={form.text} onChange={(e) => set('text', e.target.value)} placeholder="What did you like or dislike…" rows={4} aria-invalid={Boolean(errors.text)} aria-describedby={errors.text ? 'review-text-error' : undefined} className="field" />
+                <FieldError id="review-text-error" message={errors.text} />
               </div>
-            )}
 
-            <div>
-              <label htmlFor="review-text" className="field-label">Your review</label>
-              <textarea id="review-text" name="review" data-field="text" maxLength={REVIEW_TEXT_MAX} value={form.text} onChange={(e) => set('text', e.target.value)} placeholder="What did you like or dislike…" rows={4} aria-invalid={Boolean(errors.text)} aria-describedby={errors.text ? 'review-text-error' : undefined} className="field" />
-              <FieldError id="review-text-error" message={errors.text} />
+              <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="btn btn-primary btn-block">
+                {isSubmitting ? 'Submitting…' : 'Submit Review'}
+              </button>
+              <p className="text-xs text-ink/55">Your name and review are shown publicly on this page.</p>
             </div>
-
-            {/* Left empty by people; filled in by spam programs. */}
-            <div className="hidden" aria-hidden="true">
-              <label htmlFor="review-website">Website</label>
-              <input id="review-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => set('website', e.target.value)} />
+          </form>
+          ) : (
+            <div className="card p-5 sm:p-6">
+              <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">Write a Review</h3>
+              {session ? (
+                <p className="mt-2 text-sm text-ink/70">Staff accounts cannot write reviews. Sign in with a customer account.</p>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm text-ink/70">Sign in to share your experience with this product.</p>
+                  <Link data-signin href={`/auth/login?returnTo=${encodeURIComponent(`${router.asPath.split(/[?#]/)[0]}#reviews`)}`} className="btn btn-primary btn-block mt-4">
+                    Sign In to Write a Review
+                  </Link>
+                </>
+              )}
             </div>
-
-            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="btn btn-primary btn-block">
-              {isSubmitting ? 'Submitting…' : 'Submit Review'}
-            </button>
-            <p className="text-xs text-ink/55">Your name and review are shown publicly on this page.</p>
-          </div>
-        </form>
+          )}
+        </div>
       </div>
     </section>
   );

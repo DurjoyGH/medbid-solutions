@@ -1,5 +1,7 @@
 // components/auth/LoginForm.jsx
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { safeReturnPath } from '@/utils/returnPath';
 import AuthInput from './AuthInput';
 import PasswordInput from './PasswordInput';
 import AuthButton from './AuthButton';
@@ -11,6 +13,7 @@ import { AUTH_ROUTES, EMAIL_PATTERN } from '@/constants/auth';
 
 export default function LoginForm() {
   const content = authContent.login;
+  const returnTo = safeReturnPath(useRouter().query.returnTo) || '/account';
 
   const {
     register,
@@ -19,7 +22,7 @@ export default function LoginForm() {
     formState: { errors },
   } = useAuthForm({
     successMessage: 'Welcome back to MedBid Solutions.',
-    redirectTo: '/account',
+    redirectTo: returnTo,
   });
 
   const onSubmit = handleLoginSubmit();
@@ -58,7 +61,7 @@ export default function LoginForm() {
       <AuthButton loading={isSubmitting}>{content.submitLabel}</AuthButton>
 
       <AuthDivider />
-      <SocialLoginButtons />
+      <SocialLoginButtons returnTo={returnTo} />
 
       <div className="mt-6 flex items-center justify-center text-sm text-ink/65">
         <p>

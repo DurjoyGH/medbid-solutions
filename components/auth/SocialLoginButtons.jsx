@@ -12,12 +12,12 @@ import { signIn } from 'next-auth/react';
 // "phone login" button would have nowhere to send an OTP. Flagging as a
 // Step 3 (Backend) infrastructure gap rather than building a non-functional
 // button.
-export default function SocialLoginButtons() {
+export default function SocialLoginButtons({ returnTo = '/account' }) {
   return (
     <div className="flex flex-col gap-3">
       <button
         type="button"
-        onClick={() => signIn('google', { callbackUrl: '/account' })}
+        onClick={() => signIn('google', { callbackUrl: returnTo })}
         className="btn btn-outline btn-lg btn-block"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">

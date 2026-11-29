@@ -2,7 +2,6 @@ import dbConnect from '@/lib/mongodb';
 import { alertRefund } from '@/lib/notifications/adminAlerts';
 import { recordAudit } from '@/lib/audit';
 import ReturnRequest from '@/models/ReturnRequest';
-import RefundRecord from '@/models/RefundRecord'; // Optional for future integration
 import { requireAdmin } from '@/lib/auth/rbac';
 
 export default async function handler(req, res) {

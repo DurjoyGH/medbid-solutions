@@ -57,15 +57,13 @@ npm install
 cp .env.example .env
 ```
 
-Fill in `.env`. The example file does not list every variable, so add the others you need from [Environment variables](#environment-variables). Then create the roles and the first admin account:
+Fill in `.env`. The example file does not list every variable, so add the others you need from [Environment variables](#environment-variables). Then create the first admin account:
 
 ```bash
-node -r dotenv/config scripts/seed-rbac.js
+npm run create-admin
 ```
 
-Set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` before running it. Without them the script uses a default password that is visible in its source.
-
-The script is safe to run again. It restores the built-in roles' permissions and creates an admin only if no Super Admin exists.
+It asks for an email and a password, and also sets up the permissions and built-in roles. Running it again can add another Super Admin, or reset the password of an existing admin. It works on the database named by `MONGODB_URI`.
 
 Start the development server:
 
@@ -82,6 +80,7 @@ The shop is at `http://localhost:3000`. Sign in at `/auth/login`; admins are tak
 | `npm run dev` | Development server |
 | `npm run build` | Production build |
 | `npm run start` | Run the production build |
+| `npm run create-admin` | Create a Super Admin, or reset an admin's password |
 | `node scripts/pathao-doctor.mjs` | Check the Pathao connection |
 
 ## Environment variables
@@ -91,7 +90,6 @@ The shop is at `http://localhost:3000`. Sign in at `/auth/login`; admins are tak
 | `MONGODB_URI` | Database connection (required) |
 | `NEXTAUTH_URL` | Site address, without a trailing slash. Use the public `https` address in production (required) |
 | `NEXTAUTH_SECRET` | Signing sessions and email links (required) |
-| `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | First admin account |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads |
 | `EMAIL_USER`, `EMAIL_PASSWORD` | Sending email |
 | `SMTP_HOST`, `SMTP_PORT` | An SMTP server other than Gmail; needed on hosts that block outside mail servers |

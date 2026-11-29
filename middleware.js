@@ -3,7 +3,7 @@ import { withAuth } from 'next-auth/middleware';
 
 // Maps each protected path to the exact permission label stored on Role.permissions
 // (matching AdminLayout's nav item names 1:1). Single source of truth is now
-// the database (via seed-rbac.js) — this map only translates URL -> label.
+// the database (set up by `npm run create-admin`) — this map only translates URL -> label.
 const PATH_TO_PERMISSION = {
   '/admin/analytics': 'Analytics & Reports',
   '/admin/categories': 'Categories',

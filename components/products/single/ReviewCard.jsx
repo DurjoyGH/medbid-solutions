@@ -41,11 +41,13 @@ export default function ReviewCard({ review, isAdmin }) {
             {review.initials}
           </span>
           <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-ink">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
               <span className="min-w-0 break-words">{review.name}</span>
+              {/* The words are kept for screen readers and as a hover tip. */}
               {review.verified && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
-                  <BadgeCheck size={14} strokeWidth={1.75} aria-hidden="true" /> Verified purchase
+                <span className="inline-flex shrink-0 text-success" title="Verified purchase">
+                  <BadgeCheck size={16} strokeWidth={2} aria-hidden="true" />
+                  <span className="sr-only">Verified purchase</span>
                 </span>
               )}
             </p>

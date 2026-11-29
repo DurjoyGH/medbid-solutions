@@ -1,5 +1,6 @@
 import { BadgeCheck, Eye, EyeOff } from 'lucide-react';
 import RatingStars from './RatingStars';
+import { refreshPage } from '@/utils/refreshPage';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useRouter } from 'next/router';
@@ -23,7 +24,7 @@ export default function ReviewCard({ review, isAdmin }) {
         isHidden: newStatus
       });
       toast.success(`Review ${newStatus ? 'hidden' : 'shown'} successfully`);
-      router.replace(router.asPath, undefined, { scroll: false });
+      refreshPage(router);
     } catch (error) {
       setIsHidden(!newStatus);
       toast.error('Failed to toggle review visibility');
@@ -33,25 +34,26 @@ export default function ReviewCard({ review, isAdmin }) {
   };
 
   return (
-    <article className={`py-6 ${isHidden ? 'my-3 rounded-xl bg-mist px-4 opacity-75' : ''}`}>
+    <article className={`py-5 ${isHidden ? 'my-3 rounded-xl bg-mist px-4 opacity-75' : ''}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold uppercase text-signal" aria-hidden="true">
             {review.initials}
           </span>
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
-              {review.name}
+            <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-ink">
+              <span className="min-w-0 break-words">{review.name}</span>
               {review.verified && (
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
                   <BadgeCheck size={14} strokeWidth={1.75} aria-hidden="true" /> Verified purchase
                 </span>
               )}
             </p>
-            <p className="text-xs text-ink/55">
-              {review.city ? `${review.city}, ` : ''}
-              {review.country || 'Bangladesh'}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2.5">
+              <RatingStars rating={review.rating} />
+              <span className="text-xs text-ink/55">{review.date}</span>
+              {review.status && review.status !== 'Approved' && <span className="badge bg-signal/30 text-ink">Hidden</span>}
+            </div>
           </div>
         </div>
 
@@ -76,13 +78,7 @@ export default function ReviewCard({ review, isAdmin }) {
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2.5">
-        <RatingStars rating={review.rating} />
-        <span className="text-xs text-ink/50">{review.date}</span>
-        {review.status && review.status !== 'Approved' && <span className="badge bg-signal/30 text-ink">{review.status}</span>}
-      </div>
-
-      <p className="mt-3 max-w-prose text-[15px] leading-relaxed text-ink/75">{review.text}</p>
+      <p className="mt-3 max-w-prose whitespace-pre-line break-words text-[15px] leading-relaxed text-ink/75">{review.text}</p>
     </article>
   );
 }

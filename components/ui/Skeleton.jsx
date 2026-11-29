@@ -97,29 +97,24 @@ export function CatalogSkeleton() {
 
 export function ProductDetailSkeleton() {
   return (
-    <SkeletonRegion label="Loading product…" className="container-page pb-16 pt-6">
+    <SkeletonRegion label="Loading product…" className="container-page pb-16 pt-4">
       <Skeleton className="h-3 w-64 max-w-full" />
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
-        <div>
-          <Skeleton className="aspect-square w-full rounded-2xl" />
-          <div className="mt-3 flex gap-2">
+      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="flex flex-col gap-3 lg:h-[clamp(22rem,calc(100svh-14rem),40rem)] lg:flex-row-reverse">
+          <Skeleton className="aspect-square max-h-[56svh] w-full rounded-2xl lg:aspect-auto lg:h-full lg:max-h-none lg:flex-1" />
+          <div className="flex gap-2.5 lg:flex-col">
             {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-20 w-20 rounded-lg" />
+              <Skeleton key={i} className="h-16 w-16 rounded-lg sm:h-[72px] sm:w-[72px]" />
             ))}
           </div>
         </div>
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-10 w-11/12" />
-          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-9 w-11/12" />
+          <Skeleton className="h-14 w-full" />
           <SkeletonText lines={3} />
-          <Skeleton className="h-11 w-full rounded-lg" />
-          <div className="flex gap-3">
-            <Skeleton className="h-12 w-32 rounded-lg" />
-            <Skeleton className="h-12 flex-1 rounded-lg" />
-            <Skeleton className="h-12 flex-1 rounded-lg" />
-          </div>
-          <Skeleton className="h-28 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-lg" />
+          <Skeleton className="h-44 w-full rounded-xl" />
         </div>
       </div>
     </SkeletonRegion>

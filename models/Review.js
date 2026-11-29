@@ -3,9 +3,11 @@ import mongoose from 'mongoose';
 
 const ReviewSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // Null when someone reviews without signing in; their typed name is kept instead.
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    guestName: { type: String, default: '', maxlength: 60 },
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
-    order: { type: mongoose.Schema.Types.ObjectId, ref: 'Order', required: true }, // used for purchase verification
+    order: { type: mongoose.Schema.Types.ObjectId, ref: 'Order', default: null }, // set only for a verified purchase
     rating: { type: Number, required: true, min: 1, max: 5 },
     reviewText: { type: String, default: '' },
     status: { type: String, enum: ['Pending Moderation', 'Approved', 'Rejected'], default: 'Pending Moderation' },

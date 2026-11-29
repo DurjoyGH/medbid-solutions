@@ -10,6 +10,8 @@ import { getProductBySlug, getRelatedProducts } from '@/lib/services/productServ
 import Review from '@/models/Review';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/authOptions';
+import { formatDate } from '@/utils/format';
+import { toParagraph } from '@/utils/lines';
 
 export async function getServerSideProps({ params, req, res }) {
   const product = await getProductBySlug(params.id);
@@ -24,20 +26,18 @@ export async function getServerSideProps({ params, req, res }) {
     Review.find({ product: product.id, ...(isAdmin ? {} : { status: 'Approved' }) }).populate('user', 'name').sort({ createdAt: -1 }).lean(),
   ]);
 
-  const reviews = rawReviews.map(r => {
-    const name = r.user?.name || 'Guest User';
-    const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  // Only what the page shows: the stored review also holds order and staff ids.
+  const reviews = rawReviews.map((r) => {
+    const name = r.user?.name || r.guestName || 'Customer';
     return {
-      ...r,
       id: r._id.toString(),
-      user: r.user ? { ...r.user, id: r.user._id.toString() } : null,
       name,
-      initials,
-      date: new Date(r.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+      initials: name.split(/\s+/).map((part) => Array.from(part)[0] || '').join('').substring(0, 2).toUpperCase(),
+      date: formatDate(r.createdAt),
+      rating: r.rating,
       text: r.reviewText,
-      verified: !!r.order,
-      city: r.user?.address?.city || '',
-      country: r.user?.address?.country || 'Bangladesh'
+      status: r.status,
+      verified: Boolean(r.order),
     };
   });
 
@@ -58,7 +58,7 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
   const price = product.salePrice || product.price;
   const availabilityMap = { 'in-stock': 'https://schema.org/InStock', 'low-stock': 'https://schema.org/LimitedAvailability', 'out-of-stock': 'https://schema.org/OutOfStock' };
 
-  const shortDescStr = Array.isArray(product.shortDescription) ? product.shortDescription.join(' ') : (product.shortDescription || '');
+  const shortDescStr = toParagraph(product.shortDescription);
   const descStr = Array.isArray(product.description) ? product.description.join(' ') : (product.description || '');
   const metaDesc = shortDescStr || descStr;
 
@@ -85,9 +85,9 @@ export default function SingleProductPage({ product, relatedProducts, reviews, r
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       </Head>
       <SingleProductLayout breadcrumbItems={breadcrumbItems} relatedProducts={<RelatedProducts products={relatedProducts} />}>
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12 xl:gap-16">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
           <ProductGallery images={product.images} alt={product.name} />
-          <ProductInfo product={product} />
+          <ProductInfo key={product.slug} product={product} />
         </div>
         <ProductTabs product={product} reviews={reviews} summary={reviewsSummary} isAdmin={isAdmin} />
       </SingleProductLayout>

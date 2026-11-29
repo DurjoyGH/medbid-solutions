@@ -8,11 +8,11 @@ export default function ProductThumbnail({ src, alt, isActive, onClick }) {
       onClick={onClick}
       aria-label={alt}
       aria-current={isActive ? 'true' : undefined}
-      className={`relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-mist transition-shadow sm:h-20 sm:w-20 ${
-        isActive ? 'ring-2 ring-ink ring-offset-2' : 'opacity-75 hover:opacity-100'
+      className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-mist transition-[border-color,opacity] sm:h-[72px] sm:w-[72px] ${
+        isActive ? 'border-ink' : 'border-transparent opacity-70 hover:opacity-100'
       }`}
     >
-      <Image src={src} alt="" fill sizes="80px" className="object-contain p-1.5 mix-blend-multiply" />
+      <Image src={src} alt="" fill sizes="72px" className="object-contain p-1 mix-blend-multiply" />
     </button>
   );
 }

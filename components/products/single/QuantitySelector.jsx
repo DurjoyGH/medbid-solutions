@@ -5,7 +5,7 @@ export default function QuantitySelector({ quantity, onIncrement, onDecrement, s
   const h = size === 'sm' ? 'h-9' : 'h-12';
   const w = size === 'sm' ? 'w-9' : 'w-11';
   return (
-    <div className={`inline-flex ${h} w-fit shrink-0 items-center self-start rounded-lg border border-ink/20 bg-white xl:self-auto`} role="group" aria-label="Quantity">
+    <div className={`inline-flex ${h} w-fit shrink-0 items-center rounded-lg border border-ink/20 bg-white`} role="group" aria-label="Quantity">
       <button
         type="button"
         onClick={onDecrement}

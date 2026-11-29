@@ -1,6 +1,7 @@
 // components/products/single/ProductTabs.jsx
 import { useState, useEffect } from 'react';
 import ProductReviews from './ProductReviews';
+import MarkedList from './MarkedList';
 import usePublicSettings from '@/hooks/usePublicSettings';
 import { productDeliveryText } from '@/lib/orders/delivery';
 
@@ -57,7 +58,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
   }, [hasSizeGuide]);
 
   return (
-    <section id="size-guide" aria-label="Product information" className="mt-14 sm:mt-20">
+    <section id="size-guide" aria-label="Product information" className="mt-10 sm:mt-14">
       <span id="reviews" className="block" aria-hidden="true" />
       <div className="border-b border-ink/10">
         <div
@@ -97,87 +98,23 @@ export default function ProductTabs({ product, reviews = [], summary = { average
       </div>
 
       {/* Tab Panels — Only original data from admin/product */}
-      <div id="product-tabpanel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={0} className="rounded-sm py-7 text-[15px] leading-relaxed text-ink/80 outline-none sm:py-9">
-        {/* Product Details (Description + Specifications if any) */}
+      <div id="product-tabpanel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={0} className="rounded-sm py-7 text-[15px] leading-relaxed text-ink/80 sm:py-9">
         {activeTab === 'details' && (
-          <div className="max-w-3xl space-y-4">
-            {Array.isArray(product.description) ? (
-              <div className="space-y-3">
-                {product.description.map((line, i) => (
-                  <p key={i}>{line}</p>
-                ))}
-              </div>
-            ) : product.description ? (
-              <p className="whitespace-pre-line">{product.description}</p>
-            ) : (
-              <p className="text-ink/60">No details provided for this product.</p>
-            )}
-          </div>
+          Array.isArray(product.description) && product.description.length > 0 ? (
+            <MarkedList lines={product.description} prose />
+          ) : typeof product.description === 'string' && product.description ? (
+            <p className="max-w-3xl whitespace-pre-line break-words">{product.description}</p>
+          ) : (
+            <p className="text-ink/60">No details provided for this product.</p>
+          )
         )}
 
-        {/* Benefits */}
-        {activeTab === 'benefits' && hasBenefits && (
-          <div className="max-w-3xl">
-            <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
-              {product.benefits.map((b, i) => <li key={i}>{b}</li>)}
-            </ul>
-          </div>
-        )}
-
-        {/* Use Cases */}
-        {activeTab === 'useCases' && hasUseCases && (
-          <div className="max-w-3xl">
-            <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
-              {product.useCases.map((u, i) => <li key={i}>{u}</li>)}
-            </ul>
-          </div>
-        )}
-
-        {/* Specifications */}
-        {activeTab === 'specifications' && hasSpecifications && (
-          <div className="max-w-3xl">
-            <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
-              {product.specifications.map((spec, i) => (
-                <li key={i}>{spec}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Delivery & Returns */}
-        {activeTab === 'delivery' && hasDeliveryAndReturns && (
-          <div className="max-w-3xl">
-            <ul className="list-disc space-y-2.5 pl-5 marker:text-ink/40">
-              {deliveryText && <li>{deliveryText}</li>}
-              {product.shippingNotice && <li>{product.shippingNotice}</li>}
-              {product.returnPolicy && <li>{product.returnPolicy}</li>}
-            </ul>
-          </div>
-        )}
-
-        {/* Materials */}
-        {activeTab === 'materials' && hasMaterials && (
-          <div className="max-w-3xl">
-            {Array.isArray(product.materials) ? (
-              <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
-                {product.materials.map((line, i) => <li key={i}>{line}</li>)}
-              </ul>
-            ) : (
-              <p>{product.materials}</p>
-            )}
-          </div>
-        )}
-
-        {/* Care Instructions */}
-        {activeTab === 'care' && hasCareInstructions && (
-          <div className="max-w-3xl">
-            <ul className="list-disc space-y-2 pl-5 marker:text-ink/40">
-              {product.care.map((instruction, i) => (
-                <li key={i}>{instruction}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {activeTab === 'benefits' && hasBenefits && <MarkedList lines={product.benefits} />}
+        {activeTab === 'useCases' && hasUseCases && <MarkedList lines={product.useCases} />}
+        {activeTab === 'specifications' && hasSpecifications && <MarkedList lines={product.specifications} />}
+        {activeTab === 'delivery' && hasDeliveryAndReturns && <MarkedList lines={[deliveryText, product.shippingNotice, product.returnPolicy].filter(Boolean)} />}
+        {activeTab === 'materials' && hasMaterials && <MarkedList lines={Array.isArray(product.materials) ? product.materials : [product.materials]} />}
+        {activeTab === 'care' && hasCareInstructions && <MarkedList lines={product.care} />}
 
         {/* Size / Spec Guide */}
         {activeTab === 'sizeGuide' && hasSizeGuide && (
@@ -235,7 +172,6 @@ export default function ProductTabs({ product, reviews = [], summary = { average
               summary={summary}
               productId={product.id || product._id}
               isAdmin={isAdmin}
-              embedded
             />
           </div>
         )}

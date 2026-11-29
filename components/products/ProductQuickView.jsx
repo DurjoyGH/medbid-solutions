@@ -11,10 +11,10 @@ import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import ProductColorSelector from './ProductColorSelector';
 import { discountPercent, formatPrice } from '@/utils/format';
+import { toParagraph } from '@/utils/lines';
 
 function summaryText(product) {
-  const sd = product.shortDescription;
-  let text = Array.isArray(sd) ? sd.filter(Boolean).join(' ') : sd || '';
+  let text = toParagraph(product.shortDescription);
   if (!text.trim() && product.description) {
     const desc = product.description;
     text = Array.isArray(desc) ? desc.filter(Boolean).join(' ') : desc || '';

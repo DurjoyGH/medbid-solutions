@@ -9,7 +9,7 @@ Website: [medbidsolutions.com](https://medbidsolutions.com)
 ### Shop
 
 - Product catalogue with categories, brands, filters and search
-- Product pages with image gallery, sizes, colours, size guide and reviews
+- Product pages with image gallery, sizes, colours, size guide and reviews that anyone can write
 - Shopping bag for guests and signed-in customers, plus a wishlist
 - Checkout with coupons, tax and free-shipping rules, paid by Cash on Delivery
 - Order history, order tracking and invoices that can be saved as PDF

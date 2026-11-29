@@ -461,7 +461,8 @@ export default function ProductsPage() {
               <div>
                 <SectionTitle>Product Details</SectionTitle>
                 <div className="mt-4 space-y-4">
-                  <AdminField label="Short Description (one per line)"><AdminTextarea className="no-scrollbar" value={form.shortDescription} onChange={(e) => updateForm({ shortDescription: e.target.value })} rows={2} /></AdminField>
+                  <AdminField label="Short Description" hint="One short paragraph, shown beside the product photo."><AdminTextarea className="no-scrollbar" value={form.shortDescription} onChange={(e) => updateForm({ shortDescription: e.target.value })} rows={3} /></AdminField>
+                  <p className="rounded-lg bg-mist px-3 py-2 text-[12px] text-black/60">In the fields below, write one item per line. Start a line with an emoji or ✓ and it is used as that line’s bullet.</p>
                   <AdminField label="Full Description (one per line)"><AdminTextarea className="no-scrollbar" value={form.description} onChange={(e) => updateForm({ description: e.target.value })} rows={4} /></AdminField>
                   <AdminField label="Materials (one per line)"><AdminTextarea className="no-scrollbar" value={form.materials} onChange={(e) => updateForm({ materials: e.target.value })} rows={2} /></AdminField>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

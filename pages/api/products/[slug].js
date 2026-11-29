@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
   const [relatedProducts, reviews] = await Promise.all([
     getRelatedProducts(product, 8),
-    Review.find({ product: product.id, status: 'Approved' }).populate('user', 'name').sort({ createdAt: -1 }).lean(),
+    Review.find({ product: product.id, status: 'Approved' }).select('rating reviewText createdAt guestName user').populate('user', 'name').sort({ createdAt: -1 }).lean(),
   ]);
 
   return res.status(200).json({

@@ -1,430 +1,214 @@
-// pages/admin/homepage.js
-import { useState, useEffect } from 'react';
+// pages/admin/homepage.js — the home page's words and pictures, section by section
+// in the order visitors see them, with a look at what the automatic sections show.
+import { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
-import { toast } from 'sonner';
-import {
-  AdminPageHeader,
-  AdminCard,
-  AdminBtn,
-  AdminField,
-  AdminInput,
-  AdminTextarea,
-  SectionTitle,
-  AdminLoading,
-  AdminSelect,
-} from '@/components/admin/AdminShared';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { AdminPageHeader } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import { Save, Upload, Trash2, Plus, ArrowRight, Truck, CreditCard, RotateCcw, ShieldCheck } from 'lucide-react';
-import axios from 'axios';
+import ContentEditor from '@/components/admin/content/ContentEditor';
+import { HOME_PAGE } from '@/lib/content/schema';
 
-const TABS = ['announcement', 'hero', 'categories', 'deals-promo', 'trust-badges', 'auto-generated'];
-const ICON_OPTIONS = [
-  { id: 'Truck', label: 'Delivery Truck', icon: Truck },
-  { id: 'CreditCard', label: 'Payment Card', icon: CreditCard },
-  { id: 'RotateCcw', label: 'Return Arrow', icon: RotateCcw },
-  { id: 'ShieldCheck', label: 'Shield / Security', icon: ShieldCheck },
-];
+const SHORT_NAMES = {
+  announcement: 'Announcement',
+  hero: 'Opening screen',
+  newArrivals: 'New arrivals',
+  bestSellers: 'Best sellers',
+  categories: 'Categories',
+  brands: 'Brands',
+  trustBadges: 'Dark strip',
+  deals: 'Deals banner',
+  articles: 'Guides',
+};
 
-// NOTE (MVP Step 1 — Frontend): Seeded from the exact data files that
-// currently power the live homepage (data/home/*.js). All edits here are
-// local-state only — nothing persists across a refresh. Real persistence
-// (a Homepage CMS document, matching what pages/index.js will eventually
-// fetch server-side instead of importing these files directly) is Step 2/3.
-export default function HomepageAdminPage() {
-  const [activeTab, setActiveTab] = useState('announcement');
-  const [isLoading, setIsLoading] = useState(true);
+function Manage({ href, children }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 rounded-md text-[13px] font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 hover:text-ochre">
+      {children} <ArrowRight size={13} aria-hidden="true" />
+    </Link>
+  );
+}
 
-  const [announcement, setAnnouncement] = useState({ text: '' });
-  const [hero, setHero] = useState({ eyebrow: '', headline: '', subcopy: '', searchPlaceholder: '' });
-  const [quickLinks, setQuickLinks] = useState([]);
-  const [heroStats, setHeroStats] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [promo, setPromo] = useState({ heading: '', ctaLabel: '', ctaLink: '', panels: [] });
-  const [trustBadges, setTrustBadges] = useState([]);
-  const [autoGen, setAutoGen] = useState({ bestSellers: [], newArrivals: [], brands: [], latestPosts: [] });
+function Showing({ title, count, how, manage, children }) {
+  return (
+    <div className="mt-4 rounded-xl bg-mist p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[13px] font-semibold text-ink">{title} <span className="font-normal text-ink/55">({count})</span></p>
+        {manage}
+      </div>
+      <p className="mt-0.5 text-xs text-ink/55">{how}</p>
+      <div className="mt-3">{children}</div>
+    </div>
+  );
+}
+
+function Products({ items }) {
+  if (!items.length) return <p className="text-sm text-ink/60">Nothing to show, so this part of the page is empty.</p>;
+  return (
+    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      {items.map((p) => (
+        <li key={p.id} className="min-w-0 rounded-lg bg-white p-1.5">
+          <div className="relative aspect-square">
+            {p.image ? <Image src={p.image} alt="" fill sizes="120px" className="object-contain" /> : null}
+          </div>
+          <p className="mt-1 truncate text-[11px] font-medium text-ink" title={p.name}>{p.name}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const Names = ({ items, empty }) => (items.length
+  ? <ul className="flex flex-wrap gap-1.5">{items.map((name, i) => <li key={i} className="rounded-md bg-white px-2.5 py-1 text-xs text-ink/75">{name}</li>)}</ul>
+  : <p className="text-sm text-ink/60">{empty}</p>);
+
+/** What sits under a section's fields: the content that fills itself. */
+function automaticContent(section, { preview }) {
+  if (section === 'hero') {
+    return (
+      <Showing title="Products in the carousel" count={preview.slides.length} how="Your top sellers, picked automatically from orders." manage={<Manage href="/admin/products">Products</Manage>}>
+        <Products items={preview.slides} />
+      </Showing>
+    );
+  }
+  if (section === 'newArrivals') {
+    return (
+      <Showing title="Showing now" count={preview.newArrivals.length} how="Products marked “New Arrival”, newest first. With none, the section is hidden." manage={<Manage href="/admin/products">Products</Manage>}>
+        <Products items={preview.newArrivals} />
+      </Showing>
+    );
+  }
+  if (section === 'bestSellers') {
+    return (
+      <Showing title="Showing now" count={preview.bestSellers.length} how="Products marked “Best Seller” come first, then those ordered most." manage={<Manage href="/admin/products">Products</Manage>}>
+        <Products items={preview.bestSellers} />
+      </Showing>
+    );
+  }
+  if (section === 'categories') {
+    const { name, total, subcategories } = preview.categories;
+    return (
+      <Showing title={name || 'No category'} count={`${total} products`} how="One tab for each subcategory that has products. The list updates after you save." manage={<Manage href="/admin/categories">Categories</Manage>}>
+        <Names items={subcategories.map((s) => `${s.name} (${s.count})`)} empty="No subcategory has products yet." />
+      </Showing>
+    );
+  }
+  if (section === 'brands') {
+    return (
+      <Showing title="Showing now" count={preview.brands.length} how="Every active brand, with its logo if it has one." manage={<Manage href="/admin/brands">Brands</Manage>}>
+        <Names items={preview.brands} empty="No active brands, so the section is hidden." />
+      </Showing>
+    );
+  }
+  if (section === 'articles') {
+    return (
+      <Showing title="Showing now" count={preview.articles.length} how="These are the articles built into the website. Posts written in the Blog screen do not appear on the website yet.">
+        <Names items={preview.articles} empty="No articles." />
+      </Showing>
+    );
+  }
+  return null;
+}
+
+const SECTIONS = Object.keys(HOME_PAGE.fields);
+const sectionElement = (name) => document.getElementById(`section-${name}`);
+
+/** The section being read, followed as the page scrolls, and a way to jump to one. */
+function useSections() {
+  const [active, setActive] = useState(SECTIONS[0]);
+  // A chosen section stays highlighted while the page is still scrolling to it.
+  const chosenUntil = useRef(0);
 
   useEffect(() => {
-    fetchHomepageData();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const main = document.getElementById('admin-main');
+      if (!main || Date.now() < chosenUntil.current) return;
+      const line = main.getBoundingClientRect().top + main.clientHeight * 0.3;
+      const atEnd = main.scrollTop > 0 && main.scrollTop + main.clientHeight >= main.scrollHeight - 4;
+      const passed = SECTIONS.filter((name) => sectionElement(name)?.getBoundingClientRect().top <= line);
+      setActive(atEnd ? SECTIONS.at(-1) : passed.at(-1) || SECTIONS[0]);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    // Captured, because the admin area scrolls inside itself, not the window.
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener('scroll', onScroll, { capture: true });
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  const fetchHomepageData = async () => {
-    try {
-      setIsLoading(true);
-      const res = await axios.get('/api/admin/homepage');
-      const d = res.data;
-      setAnnouncement(d.announcement || { text: '' });
-      setHero(d.hero || { eyebrow: '', headline: '', subcopy: '', searchPlaceholder: '' });
-      setQuickLinks(d.heroQuickLinks || []);
-      setHeroStats(d.heroStats || []);
-      setCategories(d.categories || []);
-      setPromo(d.dealsPromo || { heading: '', ctaLabel: '', ctaLink: '', panels: [] });
-      setTrustBadges(d.trustBadges || []);
-      if (d.autoGenerated) setAutoGen(d.autoGenerated);
-    } catch (err) {
-      console.error('Error fetching homepage:', err);
-      toast.error('Failed to load homepage data.');
-    } finally {
-      setIsLoading(false);
-    }
+  const jumpTo = (name) => {
+    const section = sectionElement(name);
+    if (!section) return;
+    chosenUntil.current = Date.now() + 900;
+    setActive(name);
+    section.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
-  const handleFileUpload = async (e, callback) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append('images', file);
-    const toastId = toast.loading('Uploading image...');
-    try {
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Upload failed');
-      callback(data.urls[0]);
-      toast.success('Image uploaded.', { id: toastId });
-    } catch (err) {
-      toast.error(err.message, { id: toastId });
-    }
-  };
+  return { active, jumpTo };
+}
 
-  const handleSave = async (section, data) => {
-    const toastId = toast.loading(`Saving ${section}...`);
-    try {
-      await axios.put('/api/admin/homepage', { section, data });
-      toast.success(`${section} saved successfully.`, { id: toastId });
-    } catch (err) {
-      console.error(`Error saving ${section}:`, err);
-      toast.error(err.response?.data?.message || `Failed to save ${section}.`, { id: toastId });
-    }
-  };
+export default function HomepageAdminPage() {
+  const { active, jumpTo } = useSections();
+  const chips = useRef(null);
 
-  if (isLoading) return <AdminLoading variant="form" />;
+  // On a narrow screen, keep the highlighted chip in view.
+  useEffect(() => {
+    const row = chips.current;
+    const chip = row?.querySelector('[aria-current]');
+    if (chip) row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.clientWidth) / 2, behavior: 'smooth' });
+  }, [active]);
 
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
+      <div className="mx-auto max-w-6xl">
+        <AdminPageHeader title="Homepage & Banners" subtitle="Everything on your home page, from top to bottom. A change shows on the website as soon as you save." />
 
-      <div className="mx-auto max-w-5xl space-y-6">
-        <AdminPageHeader title="Homepage & Banners" subtitle="Manage editable homepage sections" />
+        <div className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-6">
+          {/* Wide screens: a list beside the form, which stays while it scrolls. */}
+          <nav aria-label="Sections of the home page" className="sticky top-0 hidden space-y-1 lg:block">
+            {SECTIONS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => jumpTo(name)}
+                aria-current={name === active ? 'true' : undefined}
+                className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${name === active ? 'bg-ink text-white' : 'text-ink hover:bg-white'}`}
+              >
+                {SHORT_NAMES[name]}
+              </button>
+            ))}
+          </nav>
 
-        <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink/10">
-          {TABS.map((t) => (
-            <button
-              key={t}
-              onClick={() => setActiveTab(t)}
-              role="tab"
-              aria-selected={activeTab === t}
-              className={`relative h-11 whitespace-nowrap px-4 text-[14px] font-semibold capitalize transition-colors ${
- activeTab === t ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-signal' : 'text-ink/55 hover:text-ink'
- }`}
-            >
-              {t.replace(/-/g, ' ')}
-            </button>
-          ))}
+          {/* Narrow screens: the same list as a row that stays at the top. */}
+          <nav ref={chips} aria-label="Sections of the home page" className="no-scrollbar sticky -top-4 z-10 -mx-4 mb-2 flex gap-1.5 overflow-x-auto bg-mist px-4 py-2 sm:-top-6 sm:-mx-6 sm:px-6 lg:hidden">
+            {SECTIONS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => jumpTo(name)}
+                aria-current={name === active ? 'true' : undefined}
+                className={`h-9 shrink-0 rounded-full border px-3 text-[13px] font-medium transition-colors ${name === active ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink'}`}
+              >
+                {SHORT_NAMES[name]}
+              </button>
+            ))}
+          </nav>
+
+          <div className="min-w-0">
+            <ContentEditor page={HOME_PAGE} endpoint="/api/admin/homepage" after={automaticContent} />
+          </div>
         </div>
-
-        {/* ---------------- Announcement ---------------- */}
-        {activeTab === 'announcement' && (
-          <AdminCard className="space-y-6">
-            <SectionTitle>Announcement Bar</SectionTitle>
-            <AdminField label="Announcement Text">
-              <AdminInput
-                value={announcement.text}
-                onChange={(e) => setAnnouncement({ text: e.target.value })}
-                placeholder="e.g. Free delivery inside Dhaka on orders over ৳2,000"
-              />
-            </AdminField>
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('announcement', announcement)}><Save size={13} strokeWidth={1.75} /> Save Announcement</AdminBtn>
-            </div>
-          </AdminCard>
-        )}
-
-        {/* ---------------- Hero ---------------- */}
-        {activeTab === 'hero' && (
-          <div className="space-y-6">
-            <AdminCard className="space-y-5">
-              <SectionTitle>Hero Content</SectionTitle>
-              <AdminField label="Eyebrow Label">
-                <AdminInput value={hero.eyebrow} onChange={(e) => setHero({ ...hero, eyebrow: e.target.value })} />
-              </AdminField>
-              <AdminField label="Headline">
-                <AdminInput value={hero.headline} onChange={(e) => setHero({ ...hero, headline: e.target.value })} />
-              </AdminField>
-              <AdminField label="Subcopy">
-                <AdminTextarea value={hero.subcopy} onChange={(e) => setHero({ ...hero, subcopy: e.target.value })} rows={2} />
-              </AdminField>
-              <AdminField label="Search Placeholder">
-                <AdminInput value={hero.searchPlaceholder} onChange={(e) => setHero({ ...hero, searchPlaceholder: e.target.value })} />
-              </AdminField>
-            </AdminCard>
-
-            <AdminCard className="space-y-4">
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <SectionTitle>Quick Category Links</SectionTitle>
-                <div className="mb-4">
-                  <AdminBtn variant="ghost" onClick={() => setQuickLinks([...quickLinks, { label: 'New Link', href: '/shop' }])}>
-                    <Plus size={12} strokeWidth={2} /> Add Link
-                  </AdminBtn>
-                </div>
-              </div>
-              {quickLinks.map((link, i) => (
-                <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_32px]">
-                  <AdminInput value={link.label} onChange={(e) => setQuickLinks(quickLinks.map((l, idx) => (idx === i ? { ...l, label: e.target.value } : l)))} placeholder="Label" />
-                  <AdminInput value={link.href} onChange={(e) => setQuickLinks(quickLinks.map((l, idx) => (idx === i ? { ...l, href: e.target.value } : l)))} placeholder="/shop?category=..." />
-                  <button onClick={() => setQuickLinks(quickLinks.filter((_, idx) => idx !== i))} className="flex items-center justify-center text-black/40 hover:text-danger">
-                    <Trash2 size={14} strokeWidth={1.75} />
-                  </button>
-                </div>
-              ))}
-            </AdminCard>
-
-            <AdminCard className="space-y-4">
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <SectionTitle>Trust Stats (right-hand stat grid)</SectionTitle>
-                <div className="mb-4">
-                  <AdminBtn variant="ghost" onClick={() => setHeroStats([...heroStats, { label: 'New Stat', value: '0' }])}>
-                    <Plus size={12} strokeWidth={2} /> Add Stat
-                  </AdminBtn>
-                </div>
-              </div>
-              {heroStats.map((stat, i) => (
-                <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_32px]">
-                  <AdminInput value={stat.value} onChange={(e) => setHeroStats(heroStats.map((s, idx) => (idx === i ? { ...s, value: e.target.value } : s)))} placeholder="Value, e.g. 3,000+" />
-                  <AdminInput value={stat.label} onChange={(e) => setHeroStats(heroStats.map((s, idx) => (idx === i ? { ...s, label: e.target.value } : s)))} placeholder="Label, e.g. Products Listed" />
-                  <button onClick={() => setHeroStats(heroStats.filter((_, idx) => idx !== i))} className="flex items-center justify-center text-black/40 hover:text-danger">
-                    <Trash2 size={14} strokeWidth={1.75} />
-                  </button>
-                </div>
-              ))}
-              <p className="text-[10px] text-black/40">Recommended: exactly 4 stats, to match the 2×2 grid layout on the homepage.</p>
-            </AdminCard>
-
-            <div className="flex justify-end">
-              <AdminBtn onClick={() => handleSave('hero', { hero, heroQuickLinks: quickLinks, heroStats })}><Save size={13} strokeWidth={1.75} /> Save Hero Section</AdminBtn>
-            </div>
-          </div>
-        )}
-
-        {/* ---------------- Categories ---------------- */}
-        {activeTab === 'categories' && (
-          <AdminCard className="space-y-6">
-            <SectionTitle>Shop by Category</SectionTitle>
-            <p className="text-[11px] text-black/50">
-              Category names and URLs come from the real taxonomy managed on the{' '}
-              <a href="/admin/categories" className="font-bold text-black underline">Categories page</a> — here you control which
-              ones appear on the homepage, their order, and the featured image for each.
-            </p>
-
-            <div className="space-y-4">
-              {categories.map((cat, idx) => (
-                <div key={cat.id} className="flex gap-4 border border-ink/12 bg-white p-4 sm:gap-5">
-                  <div className="group relative aspect-[3/4] w-28 shrink-0 overflow-hidden border border-ink/20 bg-mist">
-                    {cat.image && <img src={cat.image} alt={cat.title} className="h-full w-full object-cover" />}
-                    <div className="absolute inset-0 flex items-center justify-center bg-ink/55 opacity-0 transition-opacity group-hover:opacity-100">
-                      <label className="cursor-pointer bg-white p-2 text-black shadow-sm">
-                        <Upload size={14} strokeWidth={1.75} />
-                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, (url) => setCategories(categories.map((c, i) => (i === idx ? { ...c, image: url } : c))))} />
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="flex-1 space-y-3 min-w-0">
-                    <div>
-                      <p className="text-xs font-semibold text-black/50">Category</p>
-                      <p className="font-bold text-black truncate">{cat.title}</p>
-                      <p className="font-mono text-[11px] text-black/40 truncate">{cat.href}</p>
-                    </div>
-                    <label className="flex w-fit cursor-pointer items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={cat.visible}
-                        onChange={() => setCategories(categories.map((c, i) => (i === idx ? { ...c, visible: !c.visible } : c)))}
-                        className="accent-black"
-                      />
-                      <span className="text-[13px] text-black">Show on homepage</span>
-                    </label>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('categories', categories)}><Save size={13} strokeWidth={1.75} /> Save Categories</AdminBtn>
-            </div>
-          </AdminCard>
-        )}
-
-        {/* ---------------- Deals Promo ---------------- */}
-        {activeTab === 'deals-promo' && (
-          <AdminCard className="space-y-6">
-            <SectionTitle>Deals Promo Banner</SectionTitle>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              <AdminField label="Heading"><AdminInput value={promo.heading} onChange={(e) => setPromo({ ...promo, heading: e.target.value })} /></AdminField>
-              <AdminField label="CTA Label"><AdminInput value={promo.ctaLabel} onChange={(e) => setPromo({ ...promo, ctaLabel: e.target.value })} /></AdminField>
-              <AdminField label="CTA Link"><AdminInput value={promo.ctaLink} onChange={(e) => setPromo({ ...promo, ctaLink: e.target.value })} /></AdminField>
-            </div>
-
-            <div>
-              <p className="mb-3 text-[13px] font-semibold text-black">Panel Images</p>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {promo.panels.map((panel, idx) => (
-                  <div key={panel.id} className="border border-ink/12 bg-white p-4">
-                    <div className="group relative mb-3 aspect-[3/4] overflow-hidden border border-ink/20 bg-mist">
-                      {panel.image && <img src={panel.image} alt={panel.alt} className="h-full w-full object-cover" />}
-                      <div className="absolute inset-0 flex items-center justify-center bg-ink/55 opacity-0 transition-opacity group-hover:opacity-100">
-                        <label className="cursor-pointer bg-white px-4 py-2 text-xs font-semibold text-black shadow-sm">
-                          Change Image
-                          <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, (url) => setPromo({ ...promo, panels: promo.panels.map((p, i) => (i === idx ? { ...p, image: url } : p)) }))} />
-                        </label>
-                      </div>
-                    </div>
-                    <AdminField label={`Panel ${idx + 1} Alt Text`}>
-                      <AdminInput value={panel.alt} onChange={(e) => setPromo({ ...promo, panels: promo.panels.map((p, i) => (i === idx ? { ...p, alt: e.target.value } : p)) })} />
-                    </AdminField>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('deals-promo', promo)}><Save size={13} strokeWidth={1.75} /> Save Deals Promo</AdminBtn>
-            </div>
-          </AdminCard>
-        )}
-
-        {/* ---------------- Trust Badges ---------------- */}
-        {activeTab === 'trust-badges' && (
-          <AdminCard className="space-y-6">
-            <SectionTitle>Trust Badges Strip</SectionTitle>
-            <div className="space-y-4">
-              {trustBadges.map((badge, idx) => {
-                const IconComp = ICON_OPTIONS.find((o) => o.id === badge.icon)?.icon || ShieldCheck;
-                return (
-                  <div key={badge.id} className="flex gap-3 border border-ink/12 bg-white p-4 sm:gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-ink/20">
-                      <IconComp size={20} strokeWidth={1.75} />
-                    </div>
-                    <div className="flex-1 space-y-3 min-w-0">
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[140px_1fr]">
-                        <AdminSelect
-                          aria-label="Badge icon"
-                          value={badge.icon}
-                          onChange={(e) => setTrustBadges(trustBadges.map((b, i) => (i === idx ? { ...b, icon: e.target.value } : b)))}
-                          
-                        >
-                          {ICON_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                        </AdminSelect>
-                        <AdminInput value={badge.title} onChange={(e) => setTrustBadges(trustBadges.map((b, i) => (i === idx ? { ...b, title: e.target.value } : b)))} placeholder="Title" />
-                      </div>
-                      <AdminTextarea rows={2} value={badge.description} onChange={(e) => setTrustBadges(trustBadges.map((b, i) => (i === idx ? { ...b, description: e.target.value } : b)))} placeholder="Description" />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-[10px] text-black/40">Fixed at 4 badges to match the homepage's 4-column grid layout.</p>
-
-            <div className="flex justify-end border-t border-ink/10 pt-4">
-              <AdminBtn onClick={() => handleSave('trust-badges', trustBadges)}><Save size={13} strokeWidth={1.75} /> Save Trust Badges</AdminBtn>
-            </div>
-          </AdminCard>
-        )}
-
-        {/* ---------------- Auto-Generated Sections (read-only) ---------------- */}
-        {activeTab === 'auto-generated' && (
-          <div className="space-y-6">
-            <div className="border-2 border-dashed border-ink/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
-              These four homepage sections aren&apos;t independently-curated content — they&apos;re computed live from your
-              catalog, so there&apos;s nothing to edit here directly. This is a preview of what&apos;s currently showing.
-            </div>
-
-            <AdminCard>
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <SectionTitle>Best Sellers <span className="block font-normal text-black/40 sm:inline sm:ml-2">(from Product &quot;Best Seller&quot; flag)</span></SectionTitle>
-                <div className="mb-4">
-                  <a href="/admin/products" className="flex items-center gap-1 text-[13px] font-semibold text-black hover:text-ochre">
-                    Manage in Products <ArrowRight size={12} strokeWidth={2} />
-                  </a>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {autoGen.bestSellers.map((p) => (
-                  <div key={p.id} className="border border-ink/12 p-2">
-                    <div className="aspect-[3/4] overflow-hidden bg-mist">
-                      {p.images?.[0] ? <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover" /> : null}
-                    </div>
-                    <p className="mt-2 truncate text-[11px] font-bold text-black">{p.name}</p>
-                  </div>
-                ))}
-              </div>
-            </AdminCard>
-
-            <AdminCard>
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <SectionTitle>New Arrivals <span className="block font-normal text-black/40 sm:inline sm:ml-2">(from Product &quot;New Arrival&quot; flag)</span></SectionTitle>
-                <div className="mb-4">
-                  <a href="/admin/products" className="flex items-center gap-1 text-[13px] font-semibold text-black hover:text-ochre">
-                    Manage in Products <ArrowRight size={12} strokeWidth={2} />
-                  </a>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {autoGen.newArrivals.map((p) => (
-                  <div key={p.id} className="border border-ink/12 p-2">
-                    <div className="aspect-[3/4] overflow-hidden bg-mist">
-                      {p.images?.[0] ? <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover" /> : null}
-                    </div>
-                    <p className="mt-2 truncate text-[11px] font-bold text-black">{p.name}</p>
-                  </div>
-                ))}
-              </div>
-            </AdminCard>
-
-            <AdminCard>
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <SectionTitle>Shop by Brand Strip</SectionTitle>
-                <div className="mb-4">
-                  <a href="/admin/brands" className="flex items-center gap-1 text-[13px] font-semibold text-black hover:text-ochre">
-                    Manage in Brands <ArrowRight size={12} strokeWidth={2} />
-                  </a>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {autoGen.brands.map((b) => (
-                  <span key={b.id} className="border border-ink/15 px-3 py-1.5 text-[11px] font-bold text-black/70">{b.name}</span>
-                ))}
-              </div>
-            </AdminCard>
-
-            <AdminCard>
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <SectionTitle>Guides & Specs (Blog Teaser)</SectionTitle>
-                <div className="mb-4">
-                  <a href="/admin/read-into" className="flex items-center gap-1 text-[13px] font-semibold text-black hover:text-ochre">
-                    Manage in Blog <ArrowRight size={12} strokeWidth={2} />
-                  </a>
-                </div>
-              </div>
-              <div className="space-y-2">
-                {autoGen.latestPosts.map((post) => (
-                  <div key={post.id} className="flex items-center justify-between border-b border-black/10 py-2 text-[12px]">
-                    <span className="font-bold text-black">{post.title}</span>
-                    <span className="text-black/40">{post.category}</span>
-                  </div>
-                ))}
-              </div>
-            </AdminCard>
-          </div>
-        )}
       </div>
     </>
   );
 }
 
-HomepageAdminPage.getLayout = function getLayout(page) {
-  return (
-    <RequireAdmin>
-      <AdminLayout>{page}</AdminLayout>
-    </RequireAdmin>
-  );
-};
+HomepageAdminPage.getLayout = (page) => <RequireAdmin><AdminLayout>{page}</AdminLayout></RequireAdmin>;

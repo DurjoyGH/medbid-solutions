@@ -2,8 +2,6 @@
 import { useEffect, useState } from 'react';
 import { loadSiteStatus } from '@/lib/client/siteData';
 
-const FALLBACK = 'Free delivery inside Dhaka on orders over ৳2,000';
-
 export default function AnnouncementBar() {
   const [status, setStatus] = useState({ announcement: '', maintenance: false });
 
@@ -23,7 +21,7 @@ export default function AnnouncementBar() {
             Site under maintenance — some features may be unavailable
           </p>
         ) : (
-          <p className="truncate text-center text-xs text-white/85 sm:text-[13px]">{status.announcement || FALLBACK}</p>
+          <p className="truncate text-center text-xs text-white/85 sm:text-[13px]">{status.announcement}</p>
         )}
       </div>
     </div>

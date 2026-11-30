@@ -9,13 +9,8 @@ import BestSellersSection from '@/components/home/BestSellers/BestSellersSection
 import NewArrivalsSection from '@/components/home/NewArrivals/NewArrivalsSection';
 import BrandsSection from '@/components/home/Brands/BrandsSection';
 import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
-import dbConnect from "@/lib/mongodb";
-import Homepage from "@/models/Homepage";
-import Category from "@/models/Category";
-import Product from "@/models/Product";
-import Brand from "@/models/Brand";
-import BlogPost from "@/models/BlogPost";
-import { attachVariantsAndStock, getTopSellingProducts } from "@/lib/services/productService";
+import { readHomeContent } from '@/lib/home/content';
+import { getHomeData } from '@/lib/home/data';
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -44,7 +39,7 @@ const organizationJsonLd = {
   ]
 };
 
-export default function Home({ homepageData }) {
+export default function Home({ content, data }) {
   return (
     <>
       <Head>
@@ -75,151 +70,24 @@ export default function Home({ homepageData }) {
         />
       </Head>
       <Layout>
-        <HeroSection data={homepageData} />
-        <NewArrivalsSection products={homepageData.newArrivals} />
-        <BestSellersSection products={homepageData.bestSellers} />
-        <CollectionSection categoryData={homepageData.categorySection} />
-        <BrandsSection brands={homepageData.brands} />
-        <TrustBadgesSection data={homepageData.trustBadges} />
-        <ReadyToWearSection data={homepageData.dealsPromo} />
-        <ReadIntoSection posts={homepageData.latestPosts} />
+        <HeroSection hero={content.hero} slides={data.slides} />
+        {content.newArrivals.show ? <NewArrivalsSection heading={content.newArrivals} products={data.newArrivals} /> : null}
+        {content.bestSellers.show ? <BestSellersSection heading={content.bestSellers} products={data.bestSellers} /> : null}
+        {content.categories.show ? <CollectionSection heading={content.categories} shelf={data.categoryShelf} /> : null}
+        {content.brands.show ? <BrandsSection heading={content.brands} brands={data.brands} /> : null}
+        {content.trustBadges.show ? <TrustBadgesSection data={content.trustBadges.items} /> : null}
+        {content.deals.show ? <ReadyToWearSection data={content.deals} /> : null}
+        {content.articles.show ? <ReadIntoSection heading={content.articles} posts={data.articles} /> : null}
       </Layout>
     </>
   );
 }
 
-export async function getServerSideProps() {
-  await dbConnect();
-  const hp = await Homepage.getSingleton();
-  
-  const allCategories = await Category.find({ isActive: true }).sort({ displayOrder: 1 }).lean();
-  
-  const mergedCategories = hp.categorySelection
-    .filter(sel => sel.visible)
-    .map(sel => {
-      const cat = allCategories.find(c => c._id.toString() === sel.category.toString());
-      if (!cat) return null;
-      return {
-        id: cat._id.toString(),
-        title: cat.name,
-        href: `/shop?category=${cat.slug}`,
-        image: sel.image || '',
-        order: sel.order || 0
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.order - b.order);
-
-  const [rawBestSellers, newArrivals, brandsList, latestPosts] = await Promise.all([
-    Product.find({ isBestSeller: true, status: 'Active' })
-      .populate('brand')
-      .populate('category')
-      .sort({ soldCount: -1 })
-      .limit(6).lean(),
-    Product.find({ isNew: true, status: 'Active' })
-      .populate('brand')
-      .populate('category')
-      .sort({ createdAt: -1 })
-      .limit(6).lean(),
-    Brand.find({ isActive: true }).select('name slug logo').lean(),
-    BlogPost.find({ status: 'Published' }).sort({ publishedAt: -1 }).limit(4).lean()
-  ]);
-
-  // Fill up to 6 if fewer than 6 best sellers exist
-  let bestSellers = rawBestSellers;
-  if (bestSellers.length < 6) {
-    const existingIds = bestSellers.map(p => p._id.toString());
-    const needed = 6 - bestSellers.length;
-    const fillers = await Product.find({
-      status: 'Active',
-      _id: { $nin: existingIds },
-    })
-      .populate('brand')
-      .populate('category')
-      .sort({ soldCount: -1 })
-      .limit(needed)
-      .lean();
-    bestSellers = [...bestSellers, ...fillers];
-  }
-
-  const medicalRoot = allCategories.find(c => c.slug === 'medical-equipment' && !c.parentCategory) || allCategories.find(c => !c.parentCategory);
-
-  const subcategories = allCategories
-    .filter(c => c.parentCategory && medicalRoot && c.parentCategory.toString() === medicalRoot._id.toString())
-    .map(c => ({
-      id: c._id.toString(),
-      name: c.name,
-      slug: c.slug,
-    }));
-
-  const rawCategoryProducts = await Product.find({
-    status: 'Active',
-    ...(medicalRoot ? { rootCategory: medicalRoot._id } : {}),
-  })
-    .populate('brand')
-    .populate('category')
-    .sort({ createdAt: -1 })
-    .lean();
-
-  const [topSelling, shapedBestSellers, shapedNewArrivals, shapedCategoryProducts] = await Promise.all([
-    getTopSellingProducts(5),
-    attachVariantsAndStock(bestSellers),
-    attachVariantsAndStock(newArrivals),
-    attachVariantsAndStock(rawCategoryProducts),
-  ]);
-
-  const formatProduct = p => ({
-    id: (p._id || p.id).toString(),
-    slug: p.slug,
-    name: p.name,
-    brand: typeof p.brand === 'object' && p.brand ? p.brand.name : (p.brand || ''),
-    price: p.price != null ? parseFloat(p.price.toString()) : null,
-    salePrice: p.salePrice != null ? parseFloat(p.salePrice.toString()) : null,
-    isNew: p.isNew || false,
-    isBestSeller: p.isBestSeller || false,
-    colors: p.colors || [],
-    images: p.images?.map(i => typeof i === 'object' ? i.url : i) || [],
-    status: p.status,
-    shortDescription: p.shortDescription || [],
-    description: p.description || [],
-    sizes: p.sizes || [],
-    categoryId: p.category?._id ? p.category._id.toString() : (p.category ? p.category.toString() : ''),
-    categoryName: typeof p.category === 'object' && p.category?.name ? p.category.name : '',
-    categorySlug: typeof p.category === 'object' && p.category?.slug ? p.category.slug : '',
-  });
-
-  const homepageData = {
-    announcement: hp.announcement || null,
-    hero: hp.hero || null,
-    heroQuickLinks: hp.heroQuickLinks || [],
-    heroStats: hp.heroStats || [],
-    dealsPromo: hp.dealsPromo || null,
-    trustBadges: hp.trustBadges || [],
-    categories: mergedCategories,
-    categorySection: {
-      categoryName: medicalRoot ? medicalRoot.name : 'Medical Equipment',
-      categorySlug: medicalRoot ? medicalRoot.slug : 'medical-equipment',
-      subcategories,
-      products: shapedCategoryProducts.map(formatProduct),
-    },
-    topSelling: topSelling.map(formatProduct),
-    bestSellers: shapedBestSellers.map(formatProduct),
-    newArrivals: shapedNewArrivals.map(formatProduct),
-    brands: brandsList.map(b => ({ id: b._id.toString(), slug: b.slug, name: b.name, logo: b.logo || '' })),
-    latestPosts: latestPosts.map(bp => ({ 
-      id: bp._id.toString(), 
-      title: bp.title, 
-      slug: bp.slug, 
-      category: bp.category,
-      coverImage: bp.coverImage || '',
-      publishedAt: bp.publishedAt ? bp.publishedAt.toISOString() : null,
-      author: bp.author || 'MedBid Solutions',
-    }))
-  };
-
-  return {
-    props: {
-      homepageData: JSON.parse(JSON.stringify(homepageData))
-    }
-  };
+// The page is built ahead of time and served from that copy, so a visit does not
+// wait for the database. It is rebuilt at most once a minute, and at once after a
+// save in admin. If a rebuild fails, visitors keep getting the last good copy.
+export async function getStaticProps() {
+  const { content } = await readHomeContent();
+  const data = await getHomeData(content);
+  return { props: JSON.parse(JSON.stringify({ content, data })), revalidate: 60 };
 }

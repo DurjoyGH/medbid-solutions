@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 
 export default function ReadyToWearSection({ data }) {
-  if (!data || !data.panels) return null;
 
   return (
     <section aria-labelledby="deals-promo-heading" className="py-16 sm:py-20">
@@ -12,8 +11,8 @@ export default function ReadyToWearSection({ data }) {
         <div className="relative overflow-hidden rounded-2xl bg-ink">
           <div className="grid grid-cols-1 sm:grid-cols-2">
             {data.panels.map((panel, idx) => (
-              <div key={panel._id || panel.id || idx} className="relative aspect-[4/3] sm:aspect-auto sm:min-h-[420px]">
-                {panel.image ? <Image src={panel.image} alt={panel.alt || ''} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover opacity-80 grayscale" /> : null}
+              <div key={idx} className="relative aspect-[4/3] sm:aspect-auto sm:min-h-[420px]">
+                {panel.image ? <Image src={panel.image} alt={panel.alt} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover opacity-80 grayscale" /> : null}
               </div>
             ))}
           </div>
@@ -21,10 +20,10 @@ export default function ReadyToWearSection({ data }) {
           <div className="absolute inset-0 flex items-end p-6 sm:items-center sm:p-12">
             <div className="max-w-md">
               <h2 id="deals-promo-heading" className="heading-display text-3xl text-white sm:text-5xl">
-                {data.heading || 'Featured Equipment'}
+                {data.heading}
               </h2>
-              <Link href={data.ctaLink || '/shop'} className="btn btn-signal btn-lg mt-6">
-                {data.ctaLabel || 'Shop Now'} <ArrowRight size={17} aria-hidden="true" />
+              <Link href={data.buttonLink} className="btn btn-signal btn-lg mt-6">
+                {data.buttonLabel} <ArrowRight size={17} aria-hidden="true" />
               </Link>
             </div>
           </div>

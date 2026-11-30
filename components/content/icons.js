@@ -1,5 +1,5 @@
 // components/content/icons.js — the icons a page card can use, by the name stored.
-import { CheckCircle, Clock, Heart, Lock, Mail, MapPin, Package, Phone, RefreshCcw, ShieldCheck, Star, Truck, Users, XCircle } from 'lucide-react';
+import { CheckCircle, Clock, CreditCard, Heart, Lock, Mail, MapPin, Package, Phone, RefreshCcw, RotateCcw, ShieldCheck, Star, Truck, Users, XCircle } from 'lucide-react';
 
 export const CONTENT_ICONS = {
   shield: ShieldCheck,
@@ -16,6 +16,8 @@ export const CONTENT_ICONS = {
   mail: Mail,
   lock: Lock,
   heart: Heart,
+  card: CreditCard,
+  return: RotateCcw,
 };
 
 /** Swaps each item's stored icon name for the icon itself. */

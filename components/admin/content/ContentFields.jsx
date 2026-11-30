@@ -9,7 +9,7 @@ import Spinner from '@/components/ui/Spinner';
 import { CONTENT_ICONS } from '@/components/content/icons';
 import { ICON_NAMES, emptyValue } from '@/lib/content/schema';
 
-/** { errors, change(path, value), openItems, toggleItem(key), openItem(key), confirmRemove(fn) } */
+/** { errors, change(path, value), openItems, toggleItem(key), openItem(key), confirmRemove(fn), options } */
 export const EditorContext = createContext(null);
 
 let counter = 0;
@@ -46,7 +46,7 @@ function ImageField({ field, value, path, error }) {
     if (!file) return;
     const body = new FormData();
     body.append('images', file);
-    body.append('folder', 'about');
+    body.append('folder', field.folder || 'about');
     setUploading(true);
     try {
       const res = await fetch('/api/admin/upload', { method: 'POST', body });
@@ -165,6 +165,7 @@ export function Field({ field, value, path, nested = true, labelHidden = false }
   const error = errors[path.join('.')];
   const id = controlId(path);
   const invalid = { 'aria-invalid': Boolean(error), name: path.join('.') };
+  const { options } = useContext(EditorContext);
 
   if (field.type === 'group') {
     if (!nested) return <div className="space-y-4"><Fields fields={field.fields} value={value} path={path} /></div>;
@@ -205,7 +206,18 @@ export function Field({ field, value, path, nested = true, labelHidden = false }
     );
   }
 
-  const props = { value: value || '', onChange: (e) => change(path, e.target.value), maxLength: field.max, autoComplete: 'off', ...invalid };
+  if (field.type === 'category') {
+    return (
+      <AdminField label={field.label} error={error}>
+        <AdminSelect value={value || ''} onChange={(e) => change(path, e.target.value)} className="w-full">
+          <option value="">The first main category</option>
+          {(options?.[field.options] || []).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </AdminSelect>
+      </AdminField>
+    );
+  }
+
+  const props = { value: value || '', onChange: (e) => change(path, e.target.value), maxLength: field.max, autoComplete: 'off', ...invalid, ...(field.type === 'link' ? { placeholder: '/shop?category=…', spellCheck: false } : {}) };
   const control = field.type === 'textarea'
     ? <AdminTextarea rows={Math.min(10, Math.max(3, Math.ceil(String(value || '').length / 70) + 1))} {...props} />
     : <AdminInput {...props} />;
@@ -221,7 +233,7 @@ export function Field({ field, value, path, nested = true, labelHidden = false }
   }
 
   return (
-    <AdminField label={field.label} required={field.required} error={error} hint={countHint(field, value)}>
+    <AdminField label={field.label} required={field.required} error={error} hint={field.type === 'link' ? 'A page of this site, starting with "/".' : countHint(field, value)}>
       {control}
     </AdminField>
   );

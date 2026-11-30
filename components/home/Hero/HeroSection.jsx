@@ -24,13 +24,23 @@ import {
 } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 
-const FALLBACK_SLIDES = [
-  { id: '1', name: 'Smart LED TV — 43"', price: 28900, image: null },
-  { id: '2', name: 'Wireless Earbuds Pro', price: 2499, image: null },
-  { id: '3', name: 'Stainless Steel Cookware Set', price: 3850, image: null },
+const AUTOPLAY_MS = 2000;
+
+// The icons beside the figures, by position.
+const FIGURE_STYLES = [
+  { icon: Star, iconClass: 'fill-signal text-signal', duration: 1200 },
+  { icon: MessageSquareText, duration: 1600 },
+  { icon: BadgeCheck, duration: 1800 },
 ];
 
-const AUTOPLAY_MS = 2000;
+/** "12,800+" counts up from zero; words such as "Nationwide" are shown as they are. */
+function Figure({ value, duration }) {
+  const match = value.match(/^(\d[\d,]*)(?:\.(\d+))?(\D*)$/);
+  if (!match) return value;
+  const [, whole, decimals = '', suffix] = match;
+  const number = Number(`${whole.replace(/,/g, '')}.${decimals || 0}`);
+  return <AnimatedCounter value={number} decimals={decimals.length} suffix={suffix} duration={duration} />;
+}
 
 function chipIcon(label = '') {
   const l = label.toLowerCase();
@@ -232,18 +242,15 @@ function BenefitCard({ tone, icon: Icon, title, sub, art, className = '' }) {
 
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 
-export default function HeroSection({ data }) {
+export default function HeroSection({ hero, slides }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const heroContent = data?.hero || {};
-  const heroQuickLinks = data?.heroQuickLinks || [];
-  const slides = (data?.topSelling?.length ? data.topSelling : FALLBACK_SLIDES).slice(0, 5);
-  const [lineOne, lineTwo] = splitHeadline(heroContent.headline || 'Online Shopping in Bangladesh, All in One Place');
-  const showEyebrow = heroContent.eyebrow && heroContent.eyebrow !== 'MedBid Solutions Marketplace';
+  const [lineOne, lineTwo] = splitHeadline(hero.headline);
+  const [cashCard, deliveryCard] = hero.cards;
 
   useEffect(() => {
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -285,8 +292,8 @@ export default function HeroSection({ data }) {
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 pt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-8 lg:pt-8 xl:pt-0 xl:grid-cols-[minmax(0,1.08fr)_minmax(0,0.8fr)_minmax(0,0.6fr)] xl:gap-10">
           {/* left: copy */}
           <div className="hero-rise relative min-w-0">
-            {showEyebrow ? (
-              <span className="mb-4 inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink shadow-lift ring-1 ring-ink/10">{heroContent.eyebrow}</span>
+            {hero.eyebrow ? (
+              <span className="mb-4 inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink shadow-lift ring-1 ring-ink/10">{hero.eyebrow}</span>
             ) : null}
 
             <h1 id="hero-heading" className="heading-display text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[clamp(2.5rem,min(4.6vw,7vh),4.1rem)]">
@@ -305,7 +312,7 @@ export default function HeroSection({ data }) {
               ) : null}
             </h1>
 
-            <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-ink/70 lg:mt-[min(1.75rem,2.4vh)] xl:text-[min(17px,2.3vh)]">{heroContent.subcopy || 'Buy everything — pay Cash on Delivery'}</p>
+            <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-ink/70 lg:mt-[min(1.75rem,2.4vh)] xl:text-[min(17px,2.3vh)]">{hero.subcopy}</p>
 
             <form onSubmit={handleSubmit} role="search" className="mt-6 flex max-w-[44rem] flex-col gap-3 sm:flex-row lg:mt-[min(2rem,3vh)]">
               <label htmlFor="hero-search" className="sr-only">
@@ -318,7 +325,7 @@ export default function HeroSection({ data }) {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={heroContent.searchPlaceholder || 'Search for products, brands and more…'}
+                  placeholder={hero.searchPlaceholder}
                   autoComplete="off"
                   enterKeyHint="search"
                   className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] text-ink placeholder:text-ink/45 focus-visible:!shadow-none"
@@ -332,16 +339,16 @@ export default function HeroSection({ data }) {
               </Link>
             </form>
 
-            {heroQuickLinks.length > 0 && (
+            {hero.quickLinks.length > 0 && (
               // One line at every width: icons drop out when the column is narrow, and phones scroll sideways.
               <div className="@container mt-5 lg:mt-[min(1.5rem,2.4vh)]">
                 <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:gap-1 sm:px-px @[31rem]:gap-1.5">
                   <span className="shrink-0 text-sm text-ink/60 sm:text-[13px]">Popular:</span>
-                  {heroQuickLinks.map((link) => {
+                  {hero.quickLinks.map((link, i) => {
                     const Icon = chipIcon(link.label);
                     return (
                       <Link
-                        key={link.href}
+                        key={`${link.href}-${i}`}
                         href={link.href}
                         className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-3.5 text-sm font-medium text-ink ring-1 ring-ink/15 transition-colors hover:bg-ink hover:text-white hover:ring-ink sm:h-9 sm:gap-1.5 sm:px-2.5 sm:text-[13px] @[31rem]:px-3"
                       >
@@ -354,35 +361,36 @@ export default function HeroSection({ data }) {
               </div>
             )}
 
-            <dl className="mt-7 flex max-w-[40rem] items-center lg:mt-[min(2.25rem,3vh)]">
-              {[
-                { icon: Star, iconClass: 'fill-signal text-signal', value: <AnimatedCounter value={4.9} decimals={1} duration={1200} />, label: 'Overall Rating' },
-                { icon: MessageSquareText, value: <AnimatedCounter value={12800} suffix="+" />, label: 'Customer Reviews' },
-                { icon: BadgeCheck, value: <AnimatedCounter value={3500} suffix="+" duration={1800} />, label: 'Verified Products' },
-              ].map(({ icon: Icon, iconClass, value, label }, i) => (
-                <div key={label} className={`flex min-w-0 items-center gap-2.5 ${i > 0 ? 'ml-3 border-l border-ink/15 pl-3 sm:ml-4 sm:pl-4 2xl:ml-6 2xl:pl-6' : ''}`}>
-                  {iconClass ? (
-                    <Icon size={30} aria-hidden="true" className={`hidden shrink-0 sm:block ${iconClass}`} />
-                  ) : (
-                    <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-signal text-ink sm:flex">
-                      <Icon size={18} strokeWidth={2} aria-hidden="true" />
-                    </span>
-                  )}
-                  <div className="min-w-0">
-                    <dt className="sr-only">{label}</dt>
-                    <dd className="font-display text-xl font-extrabold leading-none text-ink sm:text-[26px]">{value}</dd>
-                    <dd aria-hidden="true" className="mt-1 whitespace-nowrap text-xs text-ink/60 sm:text-[13px]">
-                      {label}
-                    </dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
+            {hero.figures.length > 0 && (
+              <dl className="mt-7 flex max-w-[40rem] items-center lg:mt-[min(2.25rem,3vh)]">
+                {hero.figures.map(({ value, label }, i) => {
+                  const { icon: Icon, iconClass, duration } = FIGURE_STYLES[i];
+                  return (
+                    <div key={i} className={`flex min-w-0 items-center gap-2.5 ${i > 0 ? 'ml-3 border-l border-ink/15 pl-3 sm:ml-4 sm:pl-4 2xl:ml-6 2xl:pl-6' : ''}`}>
+                      {iconClass ? (
+                        <Icon size={30} aria-hidden="true" className={`hidden shrink-0 sm:block ${iconClass}`} />
+                      ) : (
+                        <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-signal text-ink sm:flex">
+                          <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <dt className="sr-only">{label}</dt>
+                        <dd className="font-display text-xl font-extrabold leading-none text-ink sm:text-[26px]"><Figure value={value} duration={duration} /></dd>
+                        <dd aria-hidden="true" className="mt-1 whitespace-nowrap text-xs text-ink/60 sm:text-[13px]">
+                          {label}
+                        </dd>
+                      </div>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
           </div>
 
           {/* middle: showcase */}
           <section aria-roledescription="carousel" aria-label="Top selling products" className="relative flex flex-col items-center">
-            <Showcase slides={slides} index={index} setIndex={setIndex} playing={playing} setPaused={setPaused} />
+            {slides.length ? <Showcase slides={slides} index={index} setIndex={setIndex} playing={playing} setPaused={setPaused} /> : null}
           </section>
 
           {/* right: benefits */}
@@ -390,15 +398,15 @@ export default function HeroSection({ data }) {
             <BenefitCard
               tone="signal"
               icon={Wallet}
-              title="100% Cash on Delivery"
-              sub="Pay in cash when your order arrives"
+              title={cashCard.title}
+              sub={cashCard.sub}
               art={<img src="/illustrations/parcel-box.svg" alt="" aria-hidden="true" width={420} height={360} className="pointer-events-none absolute -bottom-3 -right-3 w-[52%] max-w-[170px] transition-transform duration-300 group-hover:-translate-y-1" />}
             />
             <BenefitCard
               tone="light"
               icon={Truck}
-              title="Nationwide Delivery"
-              sub="Fast delivery across Bangladesh"
+              title={deliveryCard.title}
+              sub={deliveryCard.sub}
               art={<img src="/illustrations/bangladesh-delivery-map.webp" alt="" aria-hidden="true" width={376} height={560} className="pointer-events-none absolute -bottom-1 right-3 w-[34%] max-w-[118px] drop-shadow-[0_8px_14px_rgb(39_41_48/0.18)] transition-transform duration-300 group-hover:-translate-y-1" />}
             />
           </div>

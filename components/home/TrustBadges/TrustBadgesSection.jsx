@@ -1,7 +1,6 @@
 // components/home/TrustBadges/TrustBadgesSection.jsx
-import { Truck, CreditCard, RotateCcw, ShieldCheck } from 'lucide-react';
-
-const ICONS = { Truck, CreditCard, RotateCcw, ShieldCheck };
+import { ShieldCheck } from 'lucide-react';
+import { CONTENT_ICONS } from '@/components/content/icons';
 
 export default function TrustBadgesSection({ data = [] }) {
   const trustBadges = data || [];
@@ -11,9 +10,9 @@ export default function TrustBadgesSection({ data = [] }) {
     <section aria-label="Why shop with us" className="bg-ink text-white">
       <ul className="container-page grid grid-cols-1 gap-px py-2 sm:grid-cols-2 lg:grid-cols-4">
         {trustBadges.map((badge, i) => {
-          const Icon = ICONS[badge.icon] || ShieldCheck;
+          const Icon = CONTENT_ICONS[badge.icon] || ShieldCheck;
           return (
-            <li key={badge.id || badge._id || `${badge.title}-${i}`} className="flex items-start gap-4 py-8 sm:px-4 lg:px-6">
+            <li key={i} className="flex items-start gap-4 py-8 sm:px-4 lg:px-6">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-signal text-ink">
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
               </span>

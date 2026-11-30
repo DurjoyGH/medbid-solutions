@@ -23,7 +23,7 @@ function BrandTile({ brand, hidden }) {
   );
 }
 
-export default function BrandsSection({ brands = [] }) {
+export default function BrandsSection({ heading, brands = [] }) {
   if (!brands.length) return null;
   const multiplier = Math.max(1, Math.ceil(10 / brands.length));
   const base = Array(multiplier).fill(brands).flat();
@@ -31,7 +31,7 @@ export default function BrandsSection({ brands = [] }) {
   return (
     <section aria-labelledby="brands-heading" className="overflow-hidden bg-mist py-16 sm:py-20">
       <div className="container-page">
-        <SectionHeader title={<span id="brands-heading">Shop by Brand</span>} description="Trusted brands, verified sellers." href="/shop" linkLabel="All products" />
+        <SectionHeader title={<span id="brands-heading">{heading.title}</span>} description={heading.description} href="/shop" linkLabel="All products" />
       </div>
       <div className="marquee group relative mt-10 flex [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
         <ul className="marquee-track flex shrink-0 gap-4 pr-4">

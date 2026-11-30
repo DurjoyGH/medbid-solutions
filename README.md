@@ -81,6 +81,7 @@ The shop is at `http://localhost:3000`. Sign in at `/auth/login`; admins are tak
 | `npm run build` | Production build |
 | `npm run start` | Run the production build |
 | `npm run create-admin` | Create a Super Admin, or reset an admin's password |
+| `npm run seed-content` | Add the starting text of the information pages to a new database |
 | `node scripts/pathao-doctor.mjs` | Check the Pathao connection |
 
 ## Environment variables

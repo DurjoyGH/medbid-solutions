@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   }
 
   // Staff only. Customers upload their photo through /api/users/avatar.
-  if (!(await requireAdmin(req, res, ['Products', 'Brands', 'Homepage & Banners', 'Blog']))) return;
+  if (!(await requireAdmin(req, res, ['Products', 'Brands', 'Homepage & Banners', 'Blog', 'Policies & FAQs']))) return;
 
   const form = formidable({
     multiples: true,

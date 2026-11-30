@@ -2,7 +2,7 @@
 // Long-form policy content with an on-page contents list (desktop sticky).
 import { Check } from 'lucide-react';
 
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const slug = (s) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/(^-|-$)/g, '');
 
 export default function PolicySections({ sections, itemsKey = 'items', bodyKey = 'text' }) {
   return (

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import AnnouncementBar from './AnnouncementBar';
+import PageScrollbar from './PageScrollbar';
 
 /** Smooth scrolling is progressive: loaded after hydration, skipped for reduced motion and touch. */
 function useSmoothScroll() {
@@ -48,6 +49,7 @@ export default function Layout({ children, mainClassName = '' }) {
         {children}
       </main>
       <Footer />
+      <PageScrollbar />
     </div>
   );
 }

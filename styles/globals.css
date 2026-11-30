@@ -547,6 +547,40 @@
   .scrollbar-on-dark::-webkit-scrollbar-thumb:hover {
     background: var(--color-signal);
   }
+
+  /* The storefront page itself: its bar is drawn over the content instead
+     (components/layout/PageScrollbar.jsx), so no column is reserved for it. */
+  html.floating-scrollbar {
+    scrollbar-width: none;
+  }
+  html.floating-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .page-scrollbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 80; /* above the header, below dialogs */
+    width: 12px;
+    cursor: default;
+    touch-action: none;
+  }
+  /* Narrower than the area that can be grabbed, with a pale edge so that it
+     shows on both light and dark sections. */
+  .page-scrollbar::before {
+    content: "";
+    position: absolute;
+    inset: 2px 2px 2px 4px;
+    border-radius: 999px;
+    background: rgb(110 112 118 / 0.65);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.55);
+  }
+  .page-scrollbar:hover::before {
+    background: var(--color-ink);
+  }
+  .page-scrollbar[data-dragging]::before {
+    background: var(--color-signal);
+  }
 }
 
 /* ── Dropdowns: shared panel and row styles ───────────────────────────── */

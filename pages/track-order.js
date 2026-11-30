@@ -9,6 +9,7 @@ import axios from 'axios';
 import Layout from '@/components/layout/Layout';
 import ContentHero from '@/components/content/ContentHero';
 import OrderTrackingTimeline from '@/components/account/OrderTrackingTimeline';
+import { TrackResultSkeleton } from '@/components/ui/Skeleton';
 import { BD_PHONE_PATTERN } from '@/constants/checkout';
 
 export default function TrackOrderPublicPage() {
@@ -143,6 +144,12 @@ export default function TrackOrderPublicPage() {
                 </p>
               )}
             </form>
+
+            {isSearching && (
+              <div className="mt-8">
+                <TrackResultSkeleton />
+              </div>
+            )}
 
             {order && (
               <div className="mt-8 animate-fade-in">

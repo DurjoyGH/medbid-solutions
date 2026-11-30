@@ -1,7 +1,7 @@
 // pages/unsubscribe.js — confirmation page reached from the link in an email.
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 import Layout from '@/components/layout/Layout';
@@ -9,10 +9,14 @@ import { findMarketingOption } from '@/lib/notifications/preferences';
 
 export default function UnsubscribePage() {
   const { query, isReady } = useRouter();
+  // The link is only read in the browser: its first render must match the server's.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const ready = mounted && isReady;
   const [state, setState] = useState({ status: 'idle', error: '' });
 
   const option = findMarketingOption(query.c);
-  const isInvalid = isReady && !(option && query.u && query.t);
+  const isInvalid = ready && !(option && query.u && query.t);
 
   const unsubscribe = async () => {
     setState({ status: 'saving', error: '' });

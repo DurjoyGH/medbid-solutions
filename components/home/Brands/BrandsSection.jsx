@@ -14,7 +14,7 @@ function BrandTile({ brand, hidden }) {
       >
         {brand.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={brand.logo} alt={brand.name} width={136} height={48} loading="lazy" className="h-full max-h-12 w-full object-contain opacity-60 grayscale transition-[filter,opacity] group-hover:opacity-100 group-hover:grayscale-0" />
+          <img src={brand.logo} alt={brand.name} width={136} height={48} loading="lazy" className="h-full max-h-12 w-full object-contain" />
         ) : (
           <span className="text-center font-display text-[15px] font-extrabold tracking-tight text-ink/55 transition-colors group-hover:text-ink">{brand.name}</span>
         )}

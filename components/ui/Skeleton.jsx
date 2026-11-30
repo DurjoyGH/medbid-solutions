@@ -197,14 +197,35 @@ export function FormSkeleton({ fields = 4, columns = 2 }) {
   );
 }
 
-export function ArticleSkeleton() {
+/** Where an order's progress and summary appear while it is being looked up. */
+export function TrackResultSkeleton() {
   return (
-    <SkeletonRegion label="Loading…" className="container-page max-w-3xl pb-16 pt-6">
-      <Skeleton className="h-3 w-32" />
-      <Skeleton className="mt-4 h-10 w-full" />
-      <Skeleton className="mt-2 h-10 w-2/3" />
-      <Skeleton className="mt-8 aspect-[16/9] w-full rounded-2xl" />
-      <SkeletonText lines={6} className="mt-8" />
+    <SkeletonRegion label="Looking up your order…" className="space-y-5">
+      <div className="card overflow-hidden">
+        <div className="border-b border-ink/10 bg-mist/60 p-5 sm:p-6">
+          <Skeleton className="h-7 w-44" />
+          <Skeleton className="mt-3 h-3.5 w-60 max-w-full" />
+        </div>
+        <div className="space-y-6 p-5 sm:p-6">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="flex items-center gap-4">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-36" />
+                <Skeleton className="h-3 w-2/3" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="card p-5 sm:p-6">
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="mt-4 h-20 w-full rounded-xl" />
+        <div className="mt-4 flex items-center gap-4">
+          <Skeleton className="h-16 w-16 shrink-0 rounded-lg" />
+          <SkeletonText lines={2} className="flex-1" />
+        </div>
+      </div>
     </SkeletonRegion>
   );
 }

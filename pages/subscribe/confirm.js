@@ -2,15 +2,19 @@
 // presses a button, so a mail scanner opening the link subscribes nobody.
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 import Layout from '@/components/layout/Layout';
 
 export default function ConfirmSubscriptionPage() {
   const { query, isReady } = useRouter();
+  // The link is only read in the browser: its first render must match the server's.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const ready = mounted && isReady;
   const [state, setState] = useState({ status: 'idle', error: '' });
-  const isInvalid = isReady && !(query.s && query.t);
+  const isInvalid = ready && !(query.s && query.t);
 
   const confirm = async () => {
     setState({ status: 'saving', error: '' });
@@ -43,7 +47,7 @@ export default function ConfirmSubscriptionPage() {
             {state.error ? <p className="field-error mt-3" role="alert">{state.error}</p> : null}
             <div className="mt-6 flex flex-col gap-2.5">
               {!done && !isInvalid ? (
-                <button type="button" onClick={confirm} disabled={!isReady || state.status === 'saving'} className="btn btn-signal btn-block">
+                <button type="button" onClick={confirm} disabled={!ready || state.status === 'saving'} className="btn btn-signal btn-block">
                   {state.status === 'saving' ? 'Confirming…' : 'Confirm subscription'}
                 </button>
               ) : null}

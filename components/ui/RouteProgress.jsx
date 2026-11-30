@@ -7,16 +7,39 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import {
   AccountSkeleton,
-  ArticleSkeleton,
   BagSkeleton,
   CatalogSkeleton,
   CheckoutSkeleton,
   HomeSkeleton,
   ProductDetailSkeleton,
 } from './Skeleton';
+import {
+  AboutSkeleton,
+  ArticleSkeleton,
+  BlogListSkeleton,
+  ContactSkeleton,
+  FaqSkeleton,
+  LegalSkeleton,
+  ReturnsSkeleton,
+  ShippingSkeleton,
+  SizeGuideSkeleton,
+} from '@/components/content/ContentSkeletons';
 import { hasCheckoutAccess } from '@/lib/client/checkoutAccess';
 
 const SKELETON_DELAY_MS = 150;
+
+// Pages with one fixed address, each with a loader of its own shape.
+const PAGES = {
+  '/about': AboutSkeleton,
+  '/contact': ContactSkeleton,
+  '/faqs': FaqSkeleton,
+  '/shipping': ShippingSkeleton,
+  '/returns': ReturnsSkeleton,
+  '/privacy-policy': LegalSkeleton,
+  '/terms-of-service': LegalSkeleton,
+  '/read-into': BlogListSkeleton,
+  '/size-guide': SizeGuideSkeleton,
+};
 
 function skeletonFor(url) {
   const path = url.split(/[?#]/)[0];
@@ -26,8 +49,10 @@ function skeletonFor(url) {
   if (path.startsWith('/bag') || path.startsWith('/wishlist')) return BagSkeleton;
   if (path.startsWith('/checkout')) return hasCheckoutAccess() ? CheckoutSkeleton : null;
   if (path.startsWith('/account')) return AccountSkeleton;
-  if (path.startsWith('/admin') || path.startsWith('/auth') || path.startsWith('/invoice')) return null;
-  return ArticleSkeleton;
+  if (path.startsWith('/read-into/')) return ArticleSkeleton;
+  // Anything else (order tracking included) shows only the progress bar: a loader
+  // of the wrong shape is worse than none.
+  return PAGES[path] || null;
 }
 
 export default function RouteProgress() {

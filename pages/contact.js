@@ -7,6 +7,7 @@ import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import ContentHero from '@/components/content/ContentHero';
 import usePublicSettings from '@/hooks/usePublicSettings';
 import { CONTACT_FALLBACK } from '@/lib/settings/schema';
+import { CONTACT_LIMITS } from '@/lib/contact/schema';
 
 export default function ContactPage() {
   const settings = usePublicSettings();
@@ -91,15 +92,15 @@ export default function ContactPage() {
           <form className="card flex flex-col gap-5 p-5 sm:p-8" onSubmit={handleSubmit}>
             <h2 className="font-display text-xl font-extrabold tracking-tight">Send us a message</h2>
             <div className="grid gap-5 sm:grid-cols-2">
-              <AuthInput label={<>Full Name <span className="text-danger" aria-hidden="true">*</span></>} id="name" name="name" required autoComplete="name" placeholder="Enter your full name" value={formData.name} onChange={handleChange} />
-              <AuthInput label={<>Email Address <span className="text-danger" aria-hidden="true">*</span></>} type="email" id="email" name="email" required autoComplete="email" placeholder="you@example.com" value={formData.email} onChange={handleChange} />
+              <AuthInput label={<>Full Name <span className="text-danger" aria-hidden="true">*</span></>} id="name" name="name" required maxLength={CONTACT_LIMITS.name} autoComplete="name" placeholder="Enter your full name" value={formData.name} onChange={handleChange} />
+              <AuthInput label={<>Email Address <span className="text-danger" aria-hidden="true">*</span></>} type="email" id="email" name="email" required maxLength={CONTACT_LIMITS.email} autoComplete="email" placeholder="you@example.com" value={formData.email} onChange={handleChange} />
             </div>
-            <AuthInput label={<>Subject <span className="text-danger" aria-hidden="true">*</span></>} id="subject" name="subject" required autoComplete="off" placeholder="What is this regarding?" value={formData.subject} onChange={handleChange} />
+            <AuthInput label={<>Subject <span className="text-danger" aria-hidden="true">*</span></>} id="subject" name="subject" required maxLength={CONTACT_LIMITS.subject} autoComplete="off" placeholder="What is this regarding?" value={formData.subject} onChange={handleChange} />
             <div>
               <label htmlFor="message" className="field-label">
                 Message <span className="text-danger" aria-hidden="true">*</span>
               </label>
-              <textarea id="message" name="message" rows={6} required placeholder="How can we help you?" value={formData.message} onChange={handleChange} className="field" />
+              <textarea id="message" name="message" rows={6} required maxLength={CONTACT_LIMITS.message} placeholder="How can we help you?" value={formData.message} onChange={handleChange} className="field" />
             </div>
             <button type="submit" disabled={isLoading} aria-busy={isLoading || undefined} className="btn btn-primary btn-lg sm:self-start">
               <Send size={16} aria-hidden="true" /> {isLoading ? 'Sending…' : 'Send Message'}

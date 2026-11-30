@@ -33,6 +33,7 @@ const SettingsSchema = new mongoose.Schema(
       refundAlerts: { type: Boolean, default: true },
       lowStockAlerts: { type: Boolean, default: true },
       newCustomerAlerts: { type: Boolean, default: false },
+      contactMessageAlerts: { type: Boolean, default: true },
       alertRecipients: { type: String, default: '' },
     },
     maintenance: {

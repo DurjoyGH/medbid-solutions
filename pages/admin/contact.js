@@ -1,263 +1,61 @@
-// pages/admin/contact.js
-import { useState, useMemo, useEffect } from 'react';
+// pages/admin/contact.js — messages from the contact form, the people who
+// subscribe to email, and the announcements sent to them.
 import Head from 'next/head';
-import { toast } from 'sonner';
-import {
-  AdminPageHeader,
-  AdminCard,
-  AdminSearch,
-  AdminTable,
-  Td,
-  StatusBadge,
-  EmptyState,
-  AdminBtn,
-  AdminLoading,
-  AdminSelect,
-} from '@/components/admin/AdminShared';
+import { useRouter } from 'next/router';
+import { useSession } from 'next-auth/react';
+import { AdminLoading, AdminPageHeader } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import { Eye, X, Mail, Phone, Send, UserCheck } from 'lucide-react';
-import { INQUIRY_STATUSES } from '@/data/admin/inquiriesData';
-import axios from 'axios';
+import AnnouncementsPanel from '@/components/admin/contact/AnnouncementsPanel';
+import MessagesPanel from '@/components/admin/contact/MessagesPanel';
+import SubscribersPanel from '@/components/admin/contact/SubscribersPanel';
 
-// NOTE (MVP Step 1 — Frontend): Local state only, seeded with mock inquiries
-// — nothing persists across a refresh, and "Send Reply" is simulated. Real
-// persistence needs the contact_inquiries table from the DB Design doc
-// (Step 2/Database) and a real submission endpoint for the public /contact
-// form (Step 3/Backend). The reply action is designed to plug directly
-// into lib/email/emails.js's existing sendContactReplyEmail() function,
-// which is already built for exactly this but currently unused.
-export default function ContactInquiriesPage() {
-  const [inquiries, setInquiries] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [viewing, setViewing] = useState(null);
-  const [replyText, setReplyText] = useState('');
-  const [isSending, setIsSending] = useState(false);
+const TABS = [
+  { id: 'messages', label: 'Messages', Panel: MessagesPanel },
+  // Subscriber lists hold customer contact details.
+  { id: 'subscribers', label: 'Subscribers', Panel: SubscribersPanel, needs: 'Customers' },
+  { id: 'announcements', label: 'Announcements', Panel: AnnouncementsPanel, needs: 'Customers' },
+];
 
-  const filtered = useMemo(() => {
-    return inquiries
-      .filter((i) => {
-        const s = search.toLowerCase();
-        const matchSearch = i.name.toLowerCase().includes(s) || i.email.toLowerCase().includes(s) || i.subject.toLowerCase().includes(s);
-        const matchStatus = filterStatus === 'all' || i.status === filterStatus;
-        return matchSearch && matchStatus;
-      })
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  }, [inquiries, search, filterStatus]);
+export default function ContactAdminPage() {
+  const router = useRouter();
+  const { data: session } = useSession();
+  const tabs = TABS.filter((tab) => !tab.needs || session?.user?.permissions?.includes(tab.needs));
+  const active = tabs.find((tab) => tab.id === router.query.tab) || tabs[0];
 
-  const counts = {
-    Open: inquiries.filter((i) => i.status === 'Open').length,
-    'In Progress': inquiries.filter((i) => i.status === 'In Progress').length,
-    Resolved: inquiries.filter((i) => i.status === 'Resolved').length,
-  };
-
-  const fetchInquiries = async () => {
-    try {
-      setIsLoading(true);
-      const res = await axios.get('/api/admin/contact');
-      setInquiries(res.data);
-    } catch (err) {
-      toast.error('Failed to load inquiries.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchInquiries();
-  }, []);
-
-  const openView = (inquiry) => { setViewing(inquiry); setReplyText(''); };
-
-  const handleAssignToSelf = async (inquiry) => {
-    const toastId = toast.loading('Assigning...');
-    try {
-      const res = await axios.put(`/api/admin/contact/${inquiry.id}`, { assignToMe: true });
-      setInquiries((prev) => prev.map((i) => (i.id === inquiry.id ? res.data : i)));
-      setViewing(res.data);
-      toast.success('Assigned to you.', { id: toastId });
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to assign.', { id: toastId });
-    }
-  };
-
-  const handleStatusChange = async (inquiry, newStatus) => {
-    const toastId = toast.loading(`Marking as ${newStatus}...`);
-    try {
-      const res = await axios.put(`/api/admin/contact/${inquiry.id}`, { status: newStatus });
-      setInquiries((prev) => prev.map((i) => (i.id === inquiry.id ? res.data : i)));
-      setViewing(res.data);
-      toast.success(`Marked as ${newStatus}.`, { id: toastId });
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update status.', { id: toastId });
-    }
-  };
-
-  const handleSendReply = async () => {
-    if (!replyText.trim()) return toast.error('Write a reply first.');
-
-    setIsSending(true);
-    const toastId = toast.loading('Sending reply...');
-    try {
-      const res = await axios.post('/api/admin/contact/reply', { id: viewing.id, message: replyText.trim() });
-      setInquiries((prev) => prev.map((i) => (i.id === viewing.id ? res.data : i)));
-      setViewing(res.data);
-      setReplyText('');
-      toast.success(`Reply sent to ${viewing.email}.`, { id: toastId });
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to send reply.', { id: toastId });
-    } finally {
-      setIsSending(false);
-    }
-  };
-
-  if (isLoading) return <AdminLoading />;
+  const open = (id) => router.replace({ pathname: router.pathname, query: id === 'messages' ? {} : { tab: id } }, undefined, { shallow: true });
 
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
+      <div className="mx-auto max-w-6xl space-y-5">
+        <AdminPageHeader title="Contact & Subscribers" subtitle="Reply to messages and follow the emails your subscribers receive." />
 
-      <div className="mx-auto max-w-6xl space-y-6">
-        <AdminPageHeader title="Contact Inquiries" subtitle={`${counts.Open} open`} />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {INQUIRY_STATUSES.map((s) => (
-            <AdminCard key={s} className="text-center">
-              <p className="font-display font-extrabold text-2xl text-black">{counts[s]}</p>
-              <div className="mt-2"><StatusBadge status={s === 'In Progress' ? 'pending' : s} /></div>
-            </AdminCard>
-          ))}
-        </div>
-
-        <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email, or subject…" /></div>
-          <AdminSelect aria-label="Filter by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="sm:w-44 w-full">
-            <option value="all">All Statuses</option>
-            {INQUIRY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </AdminSelect>
-        </AdminCard>
-
-        {filtered.length === 0 ? (
-          <EmptyState message="No inquiries match your filters." />
-        ) : (
-          <AdminTable headers={['Name', 'Subject', 'Contact', 'Assigned To', 'Status', 'Received', '']}>
-            {filtered.map((i) => (
-              <tr key={i.id} className="transition hover:bg-black/[0.02]">
-                <Td className="font-bold">{i.name}</Td>
-                <Td><span className="line-clamp-1 max-w-xs">{i.subject}</span></Td>
-                <Td className="text-black/60">{i.email}</Td>
-                <Td className="text-black/60">{i.assignedTo || '—'}</Td>
-                <Td><StatusBadge status={i.status === 'In Progress' ? 'pending' : i.status} /></Td>
-                <Td className="whitespace-nowrap text-black/50">{new Date(i.createdAt).toLocaleDateString()}</Td>
-                <Td>
-                  <button onClick={() => openView(i)} className="text-black/40 hover:text-black">
-                    <Eye size={15} strokeWidth={1.75} />
-                  </button>
-                </Td>
-              </tr>
+        {tabs.length > 1 && (
+          <div role="tablist" aria-label="Contact sections" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink/10">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`tab-${tab.id}`}
+                aria-selected={active.id === tab.id}
+                aria-controls="contact-panel"
+                onClick={() => open(tab.id)}
+                className={`relative h-11 shrink-0 px-2.5 text-[13px] font-semibold transition-colors sm:px-4 sm:text-sm ${active.id === tab.id ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-signal' : 'text-ink/55 hover:text-ink'}`}
+              >
+                {tab.label}
+              </button>
             ))}
-          </AdminTable>
-        )}
-
-        {/* Detail Drawer */}
-        {viewing && (
-          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex justify-end bg-ink/55">
-            <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-pop overscroll-contain">
-              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
-                <div>
-                  <h3 className="text-[13px] font-semibold text-black">Inquiry</h3>
-                  <p className="font-mono text-sm font-bold text-black">{viewing.id}</p>
-                </div>
-                <button onClick={() => setViewing(null)} className="text-black/50 hover:text-black"><X size={20} /></button>
-              </div>
-
-              <div className="flex-1 space-y-5 p-6">
-                <div>
-                  <p className="mb-2 text-xs font-semibold text-black/50">Status</p>
-                  <div className="flex flex-wrap gap-2">
-                    {INQUIRY_STATUSES.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => handleStatusChange(viewing, s)}
-                        className={`inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] font-semibold capitalize transition-colors ${
- viewing.status === s ? 'border-ink bg-ink text-white' : 'border-black/20 text-black/60 hover:border-ink hover:text-black'
- }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="border border-ink/12 p-4 space-y-2">
-                  <p className="mb-1 text-xs font-semibold text-black/50">From</p>
-                  <p className="font-bold text-black">{viewing.name}</p>
-                  <p className="flex items-center gap-1.5 text-[12px] text-black/60"><Mail size={12} strokeWidth={1.75} /> {viewing.email}</p>
-                  {viewing.phone && <p className="flex items-center gap-1.5 text-[12px] text-black/60"><Phone size={12} strokeWidth={1.75} /> {viewing.phone}</p>}
-                  <p className="text-[10px] text-black/40">Received {new Date(viewing.createdAt).toLocaleString()}</p>
-                </div>
-
-                <div>
-                  <div className="mb-2 flex items-center justify-between">
-                    <p className="text-xs font-semibold text-black/50">Assignment</p>
-                    {!viewing.assignedTo && (
-                      <button onClick={() => handleAssignToSelf(viewing)} className="flex items-center gap-1 text-xs font-semibold text-black underline hover:text-ochre">
-                        <UserCheck size={11} strokeWidth={1.75} /> Assign to Me
-                      </button>
-                    )}
-                  </div>
-                  <p className="text-[13px] text-black">{viewing.assignedTo || 'Unassigned'}</p>
-                </div>
-
-                <div className="border border-ink/12 p-4 space-y-2">
-                  <p className="text-xs font-semibold text-black/50">{viewing.subject}</p>
-                  <p className="text-[13px] leading-relaxed text-black/80">{viewing.message}</p>
-                </div>
-
-                {viewing.replies.length > 0 && (
-                  <div>
-                    <p className="mb-2 text-xs font-semibold text-black/50">Reply History</p>
-                    <div className="space-y-2">
-                      {viewing.replies.map((r, i) => (
-                        <div key={i} className="border border-ink/20 bg-mist p-3">
-                          <p className="text-[12px] leading-relaxed text-black">{r.message}</p>
-                          <p className="mt-1.5 text-[10px] text-black/50">{r.by} — {new Date(r.at).toLocaleString()}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {viewing.status !== 'Resolved' && (
-                  <div className="space-y-2 border-t border-ink/20 pt-4">
-                    <p className="text-xs font-semibold text-black/70">Send Reply</p>
-                    <textarea
-                      value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
-                      rows={4}
-                      placeholder={`Reply to ${viewing.name}…`}
-                      className="field text-[13.5px] w-full"
-                    />
-                    <AdminBtn onClick={handleSendReply} disabled={isSending} className="w-full justify-center">
-                      <Send size={13} strokeWidth={1.75} /> {isSending ? 'Sending…' : 'Send Reply'}
-                    </AdminBtn>
-                  </div>
-                )}
-              </div>
-            </div>
           </div>
         )}
+
+        <div id="contact-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? `tab-${active.id}` : undefined}>
+          {session && router.isReady ? <active.Panel /> : <AdminLoading variant="rows" />}
+        </div>
       </div>
     </>
   );
 }
 
-ContactInquiriesPage.getLayout = function getLayout(page) {
-  return (
-    <RequireAdmin>
-      <AdminLayout>{page}</AdminLayout>
-    </RequireAdmin>
-  );
-};
+ContactAdminPage.getLayout = (page) => <RequireAdmin><AdminLayout>{page}</AdminLayout></RequireAdmin>;

@@ -1,7 +1,8 @@
 // models/User.js
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import { NOTIFICATION_OPTIONS } from '../lib/notifications/preferences.js';
+import { MARKETING_KEYS, NOTIFICATION_OPTIONS } from '../lib/notifications/preferences.js';
+import Subscriber from './Subscriber.js';
 
 const UserSchema = new mongoose.Schema(
   {
@@ -74,6 +75,14 @@ UserSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 10);
   next();
+});
+
+// Someone who subscribed before registering keeps what they chose then.
+UserSchema.pre('save', async function () {
+  if (!this.isNew || !this.email) return;
+  const subscriber = await Subscriber.findOne({ email: this.email, confirmedAt: { $ne: null } }).lean();
+  if (!subscriber) return;
+  for (const key of MARKETING_KEYS) this.set(`notificationPreferences.${key}`, subscriber.topics[key]);
 });
 
 UserSchema.methods.comparePassword = function (candidate) {

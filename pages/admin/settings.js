@@ -26,6 +26,7 @@ const ALERTS = [
   { key: 'refundAlerts', label: 'Cancellation or refund', hint: 'When an order is cancelled, returned or refunded.' },
   { key: 'lowStockAlerts', label: 'Low stock', hint: 'When a sale takes an item down to the low stock threshold.' },
   { key: 'newCustomerAlerts', label: 'New customer', hint: 'When someone registers.' },
+  { key: 'contactMessageAlerts', label: 'Contact message', hint: 'When someone writes through the contact form.' },
 ];
 
 function Switch({ id, label, hint, checked, onChange }) {

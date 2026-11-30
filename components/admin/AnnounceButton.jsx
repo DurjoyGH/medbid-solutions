@@ -24,7 +24,7 @@ export default function AnnounceButton({ endpoint, subject, audience, announcedA
       toast.success(`Sending to ${data.recipients} subscriber${data.recipients === 1 ? '' : 's'}.`);
       onSent(data.announcedAt);
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Could not send the email.');
+      toast.error(err.response?.data?.message || 'Could not send the email.');
     } finally {
       setIsSending(false);
     }
@@ -39,7 +39,7 @@ export default function AnnounceButton({ endpoint, subject, audience, announcedA
       onClick={() =>
         confirm({
           title: 'Email subscribers?',
-          message: `This emails every verified customer who has "${audience}" turned on about ${subject}. It can only be sent once.`,
+          message: `This emails everyone who subscribes to "${audience}" about ${subject}. You can follow delivery in Contact Inquiries.`,
           confirmText: 'Send email',
           onConfirm: send,
         })

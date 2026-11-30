@@ -15,6 +15,7 @@ Website: [medbidsolutions.com](https://medbidsolutions.com)
 - Order history, order tracking and invoices that can be saved as PDF
 - Email and password sign-up with a verification code; optional Google and Facebook sign-in
 - Customer email preferences and one-click unsubscribe
+- Subscribe box for new arrivals and offers, confirmed by email
 - Articles ("Read Into"), FAQs, policy pages and a contact form
 
 ### Admin panel (`/admin`)
@@ -23,6 +24,7 @@ Website: [medbidsolutions.com](https://medbidsolutions.com)
 - Products (with auto-saved drafts), CSV bulk import, categories, brands and size guide templates
 - Orders, returns, customers and coupons
 - Homepage content, articles, policies, FAQs and contact enquiries
+- Email subscribers and announcements, with what was sent, failed or not yet sent
 - Admin accounts with role-based permissions
 - Store settings, email alerts and maintenance banner
 - Audit log and sign-in history

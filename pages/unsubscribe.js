@@ -26,10 +26,10 @@ export default function UnsubscribePage() {
 
   let title = 'Unsubscribe';
   let message = option ? `Stop receiving “${option.label}” emails from MedBid Solutions?` : 'Checking your link…';
-  if (isInvalid) message = 'This unsubscribe link is not valid. You can manage your emails from your account settings.';
+  if (isInvalid) message = 'This unsubscribe link is not valid. If you have an account, you can manage your emails in your account settings.';
   if (state.status === 'done') {
     title = 'You are unsubscribed';
-    message = `You will no longer receive “${option.label}” emails. You can turn them back on at any time in your account settings.`;
+    message = `You will no longer receive “${option.label}” emails. To get them again, subscribe at the bottom of any page or use your account settings.`;
   }
 
   return (
@@ -52,8 +52,11 @@ export default function UnsubscribePage() {
                   {state.status === 'saving' ? 'Unsubscribing…' : 'Unsubscribe'}
                 </button>
               ) : null}
-              <Link href="/account/settings" className="btn btn-outline btn-block">
-                Manage email preferences
+              <Link href="/" className="btn btn-outline btn-block">
+                Back to the store
+              </Link>
+              <Link href="/account/settings" className="text-[13px] font-semibold text-ink/60 underline underline-offset-4 hover:text-ink">
+                Have an account? Manage email preferences
               </Link>
             </div>
           </div>

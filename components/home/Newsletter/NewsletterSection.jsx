@@ -1,4 +1,6 @@
 // components/home/Newsletter/NewsletterSection.jsx
+import axios from 'axios';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { BellRing } from 'lucide-react';
@@ -12,10 +14,18 @@ export default function NewsletterSection() {
     formState: { errors, isSubmitting },
   } = useForm();
 
-  const onSubmit = async () => {
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    toast.success('You are subscribed to MedBid Solutions restock alerts.');
-    reset();
+  // Stays on screen: the reader still has to confirm by email.
+  const [sent, setSent] = useState('');
+
+  const onSubmit = async ({ email }) => {
+    setSent('');
+    try {
+      const { data } = await axios.post('/api/newsletter/subscribe', { email });
+      setSent(data.message);
+      reset();
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Could not subscribe right now. Please try again.');
+    }
   };
 
   return (
@@ -29,7 +39,7 @@ export default function NewsletterSection() {
             <h2 id="restock-heading" className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
               Get notified when new stock lands
             </h2>
-            <p className="mt-1 text-sm text-ink/60">Restock alerts for the equipment you rely on.</p>
+            <p className="mt-1 text-sm text-ink/60">New arrivals and offers by email. Unsubscribe at any time.</p>
           </div>
         </div>
 
@@ -44,11 +54,12 @@ export default function NewsletterSection() {
               autoComplete="email"
               spellCheck={false}
               placeholder="you@example.com"
+              maxLength={254}
               aria-invalid={errors.email ? 'true' : undefined}
               aria-describedby={errors.email ? 'restock-email-error' : undefined}
               className="field"
               {...register('email', {
-                required: 'Enter your email to get restock alerts.',
+                required: 'Enter your email address.',
                 pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email address, like name@example.com.' },
               })}
             />
@@ -61,6 +72,9 @@ export default function NewsletterSection() {
               {errors.email.message}
             </p>
           ) : null}
+          <p role="status" className={sent ? 'mt-2 text-[13px] font-medium text-success' : 'sr-only'}>
+            {sent}
+          </p>
         </form>
       </div>
     </section>

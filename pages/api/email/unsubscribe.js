@@ -3,8 +3,10 @@
 // GET only redirects, because link scanners open every URL in an email.
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
+import Subscriber from '@/models/Subscriber';
 import { verifyUnsubscribeToken } from '@/lib/email/unsubscribe';
 import { findMarketingOption } from '@/lib/notifications/preferences';
+import { unsubscribe } from '@/lib/notifications/subscribers';
 
 export default async function handler(req, res) {
   const { u: userId, c: category, t: token } = req.query;
@@ -24,7 +26,9 @@ export default async function handler(req, res) {
 
   try {
     await dbConnect();
-    await User.updateOne({ _id: userId }, { $set: { [`notificationPreferences.${option.key}`]: false } });
+    // The signed id is a customer account or a subscribe-box address.
+    const owner = (await User.findById(userId).select('email').lean()) || (await Subscriber.findById(userId).select('email').lean());
+    if (owner?.email) await unsubscribe(owner.email, [option.key]);
     return res.status(200).json({ success: true });
   } catch (err) {
     console.error('Unsubscribe failed:', err);

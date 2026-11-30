@@ -4,6 +4,7 @@ import User from '@/models/User';
 import Address from '@/models/Address';
 import { requireCustomer } from '@/lib/auth/rbac';
 import { normalizePreferences, parsePreferenceChanges } from '@/lib/notifications/preferences';
+import { syncSubscriber } from '@/lib/notifications/subscribers';
 
 const toProfile = (user) => ({ ...user, notificationPreferences: normalizePreferences(user.notificationPreferences) });
 
@@ -29,9 +30,11 @@ export default async function handler(req, res) {
     if (image !== undefined) update.image = image;
     if (preferredLocale !== undefined) update.preferredLocale = preferredLocale;
     if (darkModeEnabled !== undefined) update.darkModeEnabled = darkModeEnabled;
+    let preferenceChanges = null;
     if (notificationPreferences !== undefined) {
       const changes = parsePreferenceChanges(notificationPreferences);
       if (!changes) return res.status(400).json({ error: 'Invalid notification preferences.' });
+      preferenceChanges = changes;
       // Dot paths change only the switches sent, leaving the others untouched.
       for (const [key, value] of Object.entries(changes)) update[`notificationPreferences.${key}`] = value;
     }
@@ -39,6 +42,7 @@ export default async function handler(req, res) {
     try {
       const updated = await User.findByIdAndUpdate(session.user.id, update, { new: true, runValidators: true }).lean();
       if (!updated) return res.status(404).json({ error: 'User not found.' });
+      if (preferenceChanges) await syncSubscriber(updated.email, preferenceChanges);
       return res.status(200).json(toProfile(updated));
     } catch (err) {
       return res.status(400).json({ error: err.message });

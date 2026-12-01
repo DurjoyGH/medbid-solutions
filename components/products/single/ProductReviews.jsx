@@ -22,7 +22,6 @@ export default function ProductReviews({ reviews = [], summary = { average: 0, t
   const { data: session, status } = useSession();
   const router = useRouter();
   const formRef = useRef(null);
-  const asideRef = useRef(null);
   const isCustomer = session?.user?.accountType === 'customer';
 
   const [form, setForm] = useState(EMPTY);
@@ -69,12 +68,7 @@ export default function ProductReviews({ reviews = [], summary = { average: 0, t
     <section className="w-full" aria-labelledby="reviews-heading">
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="reviews-heading" className="font-display text-2xl font-extrabold tracking-tight text-ink">Customer Reviews</h2>
-            <button type="button" onClick={() => asideRef.current?.querySelector('[data-field="rating"], [data-signin]')?.focus()} className="btn btn-outline btn-sm lg:hidden">
-              Write a Review
-            </button>
-          </div>
+          <h2 id="reviews-heading" className="font-display text-2xl font-extrabold tracking-tight text-ink">Customer Reviews</h2>
 
           {reviews.length === 0 ? (
             <p className="mt-4 rounded-xl bg-mist px-5 py-8 text-center text-ink/65">No reviews yet. Be the first to share your experience.</p>
@@ -109,7 +103,7 @@ export default function ProductReviews({ reviews = [], summary = { average: 0, t
           )}
         </div>
 
-        <div ref={asideRef} className="min-w-0 lg:sticky lg:top-24">
+        <div className="min-w-0 lg:sticky lg:top-24">
           {status === 'loading' ? (
             <div className="card h-40 animate-pulse bg-mist" aria-hidden="true" />
           ) : isCustomer ? (

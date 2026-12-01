@@ -90,7 +90,7 @@ export default function ProductTabs({ product, reviews = [], summary = { average
                 }`}
               >
                 {tab.label}
-                <span aria-hidden="true" className={`absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-signal transition-transform sm:inset-x-4 ${isActive ? 'scale-x-100' : 'scale-x-0'}`} />
+                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-[3px] rounded-t bg-signal transition-transform ${isActive ? 'scale-x-100' : 'scale-x-0'}`} />
               </button>
             );
           })}

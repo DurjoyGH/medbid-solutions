@@ -1,6 +1,6 @@
 // components/products/single/ProductInfo.jsx — everything needed to decide and
 // buy, kept short enough to sit beside the photo.
-import { Share2 } from 'lucide-react';
+import { Share2, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import ProductPrice from './ProductPrice';
 import ProductColorSelector from './ProductColorSelector';
@@ -78,7 +78,11 @@ export default function ProductInfo({ product }) {
             <span className="underline underline-offset-4">{reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</span>
           </a>
         ) : (
-          <a href="#reviews" className={textLink}>Write the first review</a>
+          <span className="inline-flex items-center gap-1.5">
+            <Star size={15} strokeWidth={1.75} aria-hidden="true" className="text-ink/35" />
+            No reviews yet <span aria-hidden="true">–</span>{' '}
+            <a href="#reviews" className={`font-semibold text-ink ${textLink}`}>Be first!</a>
+          </span>
         )}
       </div>
 
@@ -107,9 +111,9 @@ export default function ProductInfo({ product }) {
       )}
 
       {/* Quantity and buttons share a row where there is room, and stack where not. */}
-      <div className="mt-5 flex flex-wrap items-center gap-2.5">
+      <div className="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 sm:flex sm:flex-wrap">
         <QuantitySelector quantity={selection.quantity} onIncrement={selection.increment} onDecrement={selection.decrement} />
-        <div className="flex min-w-[17rem] flex-1">
+        <div className="contents sm:flex sm:min-w-[17rem] sm:flex-1">
           <AddToCartSection product={product} selection={selection} />
         </div>
       </div>

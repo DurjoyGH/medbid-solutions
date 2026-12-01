@@ -1,43 +1,33 @@
-import dbConnect from '@/lib/mongodb';
-import { recordAudit } from '@/lib/audit';
+// Emails a new verification code to an unverified account.
+import mongoose from 'mongoose';
 import User from '@/models/User';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
 import { setVerificationCode } from '@/lib/auth/otp';
 import { sendVerificationEmail } from '@/lib/email/emails';
-import { requireAdmin } from '@/lib/auth/rbac';
+import { allowRequest } from '@/lib/security/rateLimit';
 
-export default async function handler(req, res) {
-  const { id } = req.query;
+export default adminRoute('Customers', {
+  async POST(req, res, session) {
+    const { id } = req.query;
+    const user = typeof id === 'string' && mongoose.isValidObjectId(id) ? await User.findById(id).select('+verificationCode +verificationCodeExpiresAt +verificationAttempts email isVerified') : null;
+    if (!user) throw new HttpError(404, 'Customer not found.');
+    if (user.isVerified) throw new HttpError(400, 'This customer is already verified.');
+    if (!user.email) throw new HttpError(400, 'This account has no email address.');
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ message: 'Method Not Allowed' });
-  }
+    // The same limits as the customer's own "resend", so an inbox cannot be flooded.
+    if (!(await allowRequest(res, [['codeEmailShort', user.email], ['codeEmailDaily', user.email]]))) return undefined;
 
-  await dbConnect();
-
-  try {
-    const session = await requireAdmin(req, res, 'Customers');
-    if (!session) return;
-
-    const user = await User.findById(id);
-    if (!user) {
-      return res.status(404).json({ message: 'Customer not found' });
-    }
-
-    if (user.isVerified) {
-      return res.status(400).json({ message: 'Customer is already verified' });
-    }
-
-    setVerificationCode(user);
+    const code = setVerificationCode(user);
     await user.save();
-
-    if (user.email) {
-      await sendVerificationEmail(user.email, user.verificationCode);
+    try {
+      await sendVerificationEmail(user.email, code);
+    } catch (err) {
+      console.error('Verification email failed:', err.message);
+      throw new HttpError(502, 'The email could not be sent. Please try again later.');
     }
 
-    await recordAudit(session, 'customer.verification_resent', 'User', user.email || id);
-    res.status(200).json({ message: 'Verification email resent successfully' });
-  } catch (error) {
-    console.error('Error resending verification email:', error);
-    res.status(500).json({ message: 'Internal Server Error' });
-  }
-}
+    await recordAudit(session, 'customer.verification_resent', 'User', user.email);
+    return res.status(200).json({ message: `Verification code sent to ${user.email}.` });
+  },
+});

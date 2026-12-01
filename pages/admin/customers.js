@@ -1,410 +1,121 @@
-// pages/admin/customers.js
-import { useState, useMemo, useEffect } from 'react';
+// pages/admin/customers.js — everyone who has ordered or signed up: customers with
+// an account, and guests. A page at a time; click a customer for everything.
+import { useCallback, useState } from 'react';
 import Head from 'next/head';
-import { toast } from 'sonner';
-import {
-  AdminPageHeader,
-  AdminCard,
-  AdminBtn,
-  AdminSearch,
-  AdminTable,
-  Td,
-  StatusBadge,
-  EmptyState,
-  AdminLoading,
-  AdminSelect,
-} from '@/components/admin/AdminShared';
+import { Eye } from 'lucide-react';
+import { AdminCard, AdminPageHeader, AdminSearch, AdminSelect, AdminTable, StatusBadge, Td } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import { Eye, X, Mail, MapPin, CheckCircle2, ExternalLink } from 'lucide-react';
-import Link from 'next/link';
-import axios from 'axios';
+import CustomerDialog from '@/components/admin/customers/CustomerDialog';
+import { FilterChips, ListFooter, ListState } from '@/components/admin/lists/ListParts';
+import useApi, { useDebounced } from '@/components/admin/lists/useApi';
+import Avatar from '@/components/ui/Avatar';
+import { formatDate, formatNumber, formatPrice } from '@/utils/format';
+import { DEFAULT_PAGE_SIZE } from '@/utils/pagination';
 
-// NOTE (MVP Step 1 — Frontend): Customer list is mock data, cross-referenced
-// with the mock Orders dataset (#8) so order history/totals here are
-// consistent with what's shown on the Orders page. "Resend Verification
-// Email" and "Mark as Verified" are simulated — a real admin-triggered
-// resend needs a new endpoint (the existing /api/auth/resend-code is
-// scoped to the logged-in user's own session, not an admin acting on
-// someone else's account). Real persistence is Step 2/3.
+const HEADERS = ['Customer', 'Phone', 'Joined', 'Orders', 'Total spent', 'Account', ''];
+
 export default function CustomersPage() {
-  const [customers, setCustomers] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [type, setType] = useState('');
+  const [verified, setVerified] = useState('');
+  const [sort, setSort] = useState('newest');
   const [search, setSearch] = useState('');
-  const [filterType, setFilterType] = useState('all');
-  const [filterVerified, setFilterVerified] = useState('all');
-  const [sortBy, setSortBy] = useState('newest');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
   const [viewing, setViewing] = useState(null);
+  const query = useDebounced(search.trim());
+  const { data, error, isLoading, reload } = useApi('/api/admin/customers', { type, verified: type === 'guest' ? '' : verified, sort, search: query, page, limit });
 
-  useEffect(() => {
-    fetchCustomers();
-  }, []);
-
-  const fetchCustomers = async () => {
-    try {
-      setIsLoading(true);
-      const res = await axios.get('/api/admin/customers');
-      setCustomers(res.data);
-    } catch (error) {
-      console.error('Error fetching customers:', error);
-      toast.error('Failed to load customers.');
-    } finally {
-      setIsLoading(false);
-    }
+  const close = useCallback(() => setViewing(null), []);
+  const restart = (change) => (value) => {
+    change(value);
+    setPage(1);
   };
 
-  const registeredCount = useMemo(() => customers.filter((c) => !c.isGuest).length, [customers]);
-  const guestCount = useMemo(() => customers.filter((c) => c.isGuest).length, [customers]);
-
-  const filtered = useMemo(() => {
-    return customers
-      .filter((c) => {
-        const s = (search || '').toLowerCase().trim();
-        const matchSearch =
-          !s ||
-          (c.name && c.name.toLowerCase().includes(s)) ||
-          (c.email && c.email.toLowerCase().includes(s)) ||
-          (c.phone && c.phone.includes(s));
-
-        const matchType =
-          filterType === 'all' ||
-          (filterType === 'guest' ? c.isGuest : !c.isGuest);
-
-        const matchVerified =
-          filterVerified === 'all' ||
-          (c.isGuest ? true : filterVerified === 'verified' ? c.isVerified : !c.isVerified);
-
-        return matchSearch && matchType && matchVerified;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'orders') return (b.totalOrders || 0) - (a.totalOrders || 0);
-        if (sortBy === 'spent') return (b.totalSpent || 0) - (a.totalSpent || 0);
-        return new Date(b.joined) - new Date(a.joined);
-      });
-  }, [customers, search, filterType, filterVerified, sortBy]);
-
-  const handleResendVerification = async (customer) => {
-    try {
-      await axios.post(`/api/admin/customers/${customer.id}/resend-verification`);
-      toast.success(`Verification email resent to ${customer.email}.`);
-    } catch (error) {
-      console.error('Error resending email:', error);
-      toast.error(error.response?.data?.message || 'Failed to resend verification email.');
-    }
-  };
-
-  const handleMarkVerified = async (customer) => {
-    try {
-      await axios.put(`/api/admin/customers/${customer.id}/verify`);
-      setCustomers((prev) => prev.map((c) => (c.id === customer.id ? { ...c, isVerified: true } : c)));
-      if (viewing?.id === customer.id) setViewing((v) => ({ ...v, isVerified: true }));
-      toast.success(`${customer.name} marked as verified.`);
-    } catch (error) {
-      console.error('Error marking as verified:', error);
-      toast.error('Failed to verify customer.');
-    }
-  };
+  const counts = data?.counts;
 
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
 
-      <div className="mx-auto max-w-7xl space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <AdminPageHeader
-            title="Customers"
-            subtitle={`${customers.length} total customers (${registeredCount} registered, ${guestCount} guest)`}
-          />
+      <div className="mx-auto max-w-7xl space-y-5">
+        <AdminPageHeader
+          title="Customers"
+          subtitle={counts ? `${formatNumber(counts.account + counts.guest)} customers: ${formatNumber(counts.account)} registered, ${formatNumber(counts.guest)} guests` : 'People who signed up or ordered'}
+        />
 
-          {/* Quick Segment Tabs */}
-          <div className="flex border border-ink/20 bg-white shadow-[2px_2px_0px_0px_#272930] self-start sm:self-auto">
-            <button
-              type="button"
-              onClick={() => setFilterType('all')}
-              className={`px-3.5 py-2 text-xs font-semibold transition ${
- filterType === 'all' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
- }`}
-            >
-              All ({customers.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterType('registered')}
-              className={`px-3.5 py-2 text-xs font-semibold transition ${
- filterType === 'registered' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
- }`}
-            >
-              Registered ({registeredCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterType('guest')}
-              className={`px-3.5 py-2 text-xs font-semibold transition ${
- filterType === 'guest' ? 'bg-black text-white' : 'text-black hover:bg-black/5'
- }`}
-            >
-              Guest ({guestCount})
-            </button>
-          </div>
-        </div>
-
-        <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex-1">
-            <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email, or phone…" />
-          </div>
-          <AdminSelect
-            aria-label="Filter by customer type"
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className="sm:w-40 w-full"
-          >
-            <option value="all">All Types</option>
-            <option value="registered">Registered</option>
-            <option value="guest">Guest Customers</option>
-          </AdminSelect>
-          {filterType !== 'guest' && (
-            <AdminSelect
-              aria-label="Filter by verification"
-              value={filterVerified}
-              onChange={(e) => setFilterVerified(e.target.value)}
-              className="sm:w-36 w-full"
-            >
-              <option value="all">All Statuses</option>
-              <option value="verified">Verified</option>
-              <option value="unverified">Unverified</option>
+        <AdminCard className="space-y-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex-1"><AdminSearch value={search} onChange={(e) => restart(setSearch)(e.target.value)} placeholder="Search by name, email or phone…" /></div>
+            {type !== 'guest' && (
+              <AdminSelect aria-label="Filter by account status" value={verified} onChange={(e) => restart(setVerified)(e.target.value)} className="w-full sm:w-44">
+                <option value="">All accounts</option>
+                <option value="verified">Verified</option>
+                <option value="unverified">Not verified</option>
+              </AdminSelect>
+            )}
+            <AdminSelect aria-label="Sort customers" value={sort} onChange={(e) => restart(setSort)(e.target.value)} className="w-full sm:w-44">
+              <option value="newest">Newest first</option>
+              <option value="orders">Most orders</option>
+              <option value="spent">Highest spend</option>
             </AdminSelect>
-          )}
-          <AdminSelect
-            aria-label="Sort customers"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="sm:w-44 w-full"
-          >
-            <option value="newest">Newest First</option>
-            <option value="orders">Most Orders</option>
-            <option value="spent">Highest Spend</option>
-          </AdminSelect>
+          </div>
+          <FilterChips
+            label="Filter by customer type"
+            options={[
+              { value: '', label: 'All', count: counts && counts.account + counts.guest },
+              { value: 'account', label: 'Registered', count: counts?.account },
+              { value: 'guest', label: 'Guests', count: counts?.guest },
+            ]}
+            value={type}
+            onChange={restart(setType)}
+          />
         </AdminCard>
 
-        {isLoading ? (
-          <AdminLoading variant="rows" />
-        ) : filtered.length === 0 ? (
-          <EmptyState message="No customers found matching your filters." />
-        ) : (
-          <AdminTable headers={['Customer', 'Type', 'Phone', 'Joined', 'Orders', 'Total Spent', 'Account', '']}>
-            {filtered.map((c) => (
-              <tr key={c.id} className="transition hover:bg-black/[0.02]">
+        <ListState
+          data={data}
+          error={error}
+          isLoading={isLoading}
+          onRetry={reload}
+          isEmpty={!data?.items.length}
+          emptyMessage={type || verified || query ? 'No customers match.' : 'No customers yet.'}
+        >
+          <AdminTable headers={HEADERS}>
+            {data?.items.map((c) => (
+              <tr key={c.id}>
                 <Td>
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`flex h-9 w-9 items-center justify-center overflow-hidden border border-ink/20 text-[13px] font-semibold ${
- c.isGuest ? 'bg-ink text-signal' : 'bg-black text-white'
- }`}
-                    >
-                      {c.image ? (
-                        <img src={c.image} alt={c.name} className="h-full w-full object-cover" />
-                      ) : (
-                        c.name?.charAt(0) || 'C'
-                      )}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-bold text-black">{c.name}</p>
-                        {c.isGuest && (
-                          <span className="border border-signal bg-signal/15 text-ink px-1.5 py-0.2 rounded text-xs font-extrabold">
-                            Guest
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[10px] text-black/50">{c.email}</p>
-                    </div>
-                  </div>
+                  <button type="button" onClick={() => setViewing(c.id)} className="flex min-w-0 items-center gap-3 text-left">
+                    <Avatar src={c.image} name={c.name} size={38} />
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate font-semibold text-ink hover:underline">{c.name}</span>
+                        {c.kind === 'guest' && <span className="rounded bg-signal/25 px-1.5 text-[11px] font-bold text-ochre">Guest</span>}
+                      </span>
+                      <span className="block max-w-[18rem] truncate text-xs text-ink/55">{c.email || 'No email'}</span>
+                    </span>
+                  </button>
                 </Td>
+                <Td className="tabular whitespace-nowrap text-ink/70">{c.phone || '—'}</Td>
+                <Td className="whitespace-nowrap text-ink/65">{formatDate(c.joined)}</Td>
+                <Td className="tabular font-semibold">{c.orders}</Td>
+                <Td className="tabular whitespace-nowrap font-semibold">{formatPrice(c.spent)}</Td>
+                <Td><StatusBadge status={c.kind === 'guest' ? 'Guest' : c.isVerified ? 'Verified' : 'Pending'} /></Td>
                 <Td>
-                  <span className="font-mono text-xs font-semibold text-black/70">
-                    {c.isGuest ? 'Guest' : 'Registered'}
-                  </span>
-                </Td>
-                <Td className="text-black/60 font-mono">{c.phone}</Td>
-                <Td className="whitespace-nowrap text-black/60 font-mono">{new Date(c.joined).toLocaleDateString()}</Td>
-                <Td className="font-mono font-bold">{c.totalOrders}</Td>
-                <Td className="font-mono font-bold">৳{(c.totalSpent || 0).toLocaleString()}</Td>
-                <Td>
-                  {c.isGuest ? (
-                    <StatusBadge status="Guest" />
-                  ) : (
-                    <StatusBadge status={c.isVerified ? 'Verified' : 'Pending'} />
-                  )}
-                </Td>
-                <Td>
-                  <button onClick={() => setViewing(c)} className="text-black/40 hover:text-black" title="View Details">
-                    <Eye size={15} strokeWidth={1.75} />
+                  <button type="button" onClick={() => setViewing(c.id)} className="flex h-9 w-9 items-center justify-center rounded-lg text-ink/45 transition-colors hover:bg-mist hover:text-ink" aria-label={`View ${c.name}`} title="View details">
+                    <Eye size={15} aria-hidden="true" />
                   </button>
                 </Td>
               </tr>
             ))}
           </AdminTable>
-        )}
+        </ListState>
 
-        {/* Detail Drawer */}
-        {viewing && (
-          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex justify-end bg-ink/55">
-            <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-pop overscroll-contain">
-              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
-                <div>
-                  <h3 className="text-[13px] font-semibold text-black">Customer Profile</h3>
-                  <div className="mt-0.5 flex items-center gap-2">
-                    <p className="font-bold text-black">{viewing.name}</p>
-                    {viewing.isGuest && (
-                      <span className="border border-signal bg-signal/15 text-ink px-1.5 py-0.2 rounded text-xs font-extrabold">
-                        Guest
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <button onClick={() => setViewing(null)} className="text-black/50 hover:text-black"><X size={20} /></button>
-              </div>
+        <ListFooter data={data} onPageChange={setPage} onPageSizeChange={restart(setLimit)} />
 
-              <div className="flex-1 space-y-6 p-6">
-                <div className="flex items-center gap-4">
-                  <div
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-ink/20 text-xl font-semibold ${
- viewing.isGuest ? 'bg-ink text-signal' : 'bg-black text-white'
- }`}
-                  >
-                    {viewing.image ? (
-                      <img src={viewing.image} alt={viewing.name} className="h-full w-full object-cover" />
-                    ) : (
-                      viewing.name.charAt(0)
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-black">{viewing.name}</p>
-                    <p className="break-all text-[12px] text-black/60 font-mono">{viewing.email}</p>
-                    <p className="text-[12px] text-black/60 font-mono">{viewing.phone}</p>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-black/50">
-                      {viewing.isGuest ? 'Customer Type' : 'Account Status'}
-                    </span>
-                    <StatusBadge status={viewing.isGuest ? 'Guest' : viewing.isVerified ? 'Verified' : 'Pending'} />
-                  </div>
-
-                  {viewing.isGuest ? (
-                    <div className="mt-2 border-2 border-signal bg-signal/15/70 p-3 text-[11px] text-ink">
-                      <p className="font-bold">Guest Customer</p>
-                      <p className="mt-0.5 text-ink">
-                        This customer placed orders as a guest without creating an account.
-                      </p>
-                    </div>
-                  ) : !viewing.isVerified ? (
-                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                      <AdminBtn variant="ghost" onClick={() => handleResendVerification(viewing)} className="flex-1 justify-center !py-2">
-                        <Mail size={12} strokeWidth={1.75} /> Resend Email
-                      </AdminBtn>
-                      <AdminBtn onClick={() => handleMarkVerified(viewing)} className="flex-1 justify-center !py-2">
-                        <CheckCircle2 size={12} strokeWidth={1.75} /> Mark Verified
-                      </AdminBtn>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { label: 'Orders', value: viewing.totalOrders },
-                    { label: 'Spent', value: `৳${viewing.totalSpent.toLocaleString()}` },
-                    {
-                      label: viewing.isGuest ? 'First Order' : 'Member Since',
-                      value: new Date(viewing.joined).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-                    },
-                  ].map((s) => (
-                    <div key={s.label} className="border border-ink/12 p-3 text-center">
-                      <p className="font-bold text-black">{s.value}</p>
-                      <p className="text-xs text-black/50">{s.label}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Addresses */}
-                <div>
-                  <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-black/50">
-                    <MapPin size={12} strokeWidth={1.75} /> {viewing.isGuest ? 'Delivery Addresses' : 'Saved Addresses'}
-                  </p>
-                  {(!viewing.addresses || viewing.addresses.length === 0) ? (
-                    <p className="text-[12px] text-black/40">No addresses on file.</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {viewing.addresses.map((a, i) => (
-                        <div key={i} className="border border-ink/12 p-3">
-                          <div className="mb-1 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-black">{a.label}</span>
-                            {a.isDefault && <span className="border border-black px-1.5 py-0.5 text-xs font-semibold text-black">Default</span>}
-                          </div>
-                          <p className="text-[12px] text-black/70">
-                            {a.address}{a.city && !a.address.includes(a.city) ? `, ${a.city}` : ''}
-                          </p>
-                          {a.phone && <p className="text-[11px] text-black/50 font-mono mt-0.5">{a.phone}</p>}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Order History */}
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-xs font-semibold text-black/50">
-                      {viewing.isGuest ? 'Guest Orders' : 'Order History'}
-                    </p>
-                    <span className="text-[10px] font-mono text-black/40">
-                      {(viewing.orders || []).length} order{(viewing.orders || []).length === 1 ? '' : 's'}
-                    </span>
-                  </div>
-                  {(!viewing.orders || viewing.orders.length === 0) ? (
-                    <p className="text-[12px] text-black/40">No orders yet.</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {viewing.orders.map((o) => (
-                        <div key={o.orderId} className="flex items-center justify-between gap-2 border border-ink/12 p-3">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <Link
-                                href={`/admin/orders?search=${o.orderId}`}
-                                className="truncate font-mono text-[11px] font-bold text-black hover:underline inline-flex items-center gap-1"
-                                title="Open in Orders"
-                              >
-                                {o.orderId}
-                                <ExternalLink size={10} className="text-black/50" />
-                              </Link>
-                            </div>
-                            <p className="truncate text-[11px] text-black/60 mt-0.5">{o.product}</p>
-                            <p className="text-[10px] text-black/40">{new Date(o.date).toLocaleDateString()}</p>
-                          </div>
-                          <div className="shrink-0 text-right">
-                            <p className="text-[12px] font-bold text-black font-mono">৳{(o.amount || 0).toLocaleString()}</p>
-                            <div className="mt-1"><StatusBadge status={o.status} /></div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {viewing && <CustomerDialog key={viewing} id={viewing} onClose={close} onChanged={reload} />}
       </div>
     </>
   );
 }
 
-CustomersPage.getLayout = function getLayout(page) {
-  return (
-    <RequireAdmin>
-      <AdminLayout>{page}</AdminLayout>
-    </RequireAdmin>
-  );
-};
+CustomersPage.getLayout = (page) => <RequireAdmin><AdminLayout>{page}</AdminLayout></RequireAdmin>;

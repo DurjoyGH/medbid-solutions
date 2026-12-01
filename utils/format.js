@@ -38,3 +38,12 @@ export function discountPercent(price, salePrice) {
   if (!price || !salePrice || salePrice >= price) return 0;
   return Math.round(((price - salePrice) / price) * 100);
 }
+
+// A calendar day written "2026-12-31" (Bangladesh time), shown as "Dec 31, 2026"
+// wherever the reader is.
+const dayFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Dhaka' });
+export function formatDay(day) {
+  if (!day) return '—';
+  const d = new Date(`${day}T12:00:00+06:00`);
+  return Number.isNaN(d.getTime()) ? '—' : dayFmt.format(d);
+}

@@ -8,9 +8,9 @@ import { AdminBtn } from '@/components/admin/AdminShared';
 import Modal from '@/components/ui/Modal';
 import useConfirm from '@/hooks/useConfirm';
 import { formatDate, formatDateTime } from '@/utils/format';
-import { ListState, Pager, usePaged } from './ListParts';
+import { ListState, Pager, usePaged } from '@/components/admin/lists/ListParts';
 import { PERSON_STATUS, TYPE_LABELS, source } from './labels';
-import useApi from './useApi';
+import useApi from '@/components/admin/lists/useApi';
 
 const PER_PAGE = 5;
 

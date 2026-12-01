@@ -1,4 +1,5 @@
-// components/admin/contact/ListParts.jsx — pieces the three contact lists share.
+// components/admin/lists/ListParts.jsx — pieces the admin lists share: filters,
+// loading and empty states, and pagination.
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AdminBtn, AdminCard, AdminLoading, AdminSelect, EmptyState } from '@/components/admin/AdminShared';

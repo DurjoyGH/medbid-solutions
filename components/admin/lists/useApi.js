@@ -1,4 +1,4 @@
-// components/admin/contact/useApi.js — loads one admin endpoint and reloads it
+// components/admin/lists/useApi.js — loads one admin endpoint and reloads it
 // on demand. A slow old reply never replaces a newer one.
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';

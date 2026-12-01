@@ -2,6 +2,7 @@
 import dbConnect from '@/lib/mongodb';
 import Coupon from '@/models/Coupon';
 import CouponUsage from '@/models/CouponUsage';
+import { couponTiming } from '@/lib/coupons/rules';
 import { getAuthSession } from '@/lib/auth/rbac';
 import { clientIp } from '@/lib/security/clientIp';
 import { allowRequest } from '@/lib/security/rateLimit';
@@ -21,8 +22,9 @@ export default async function handler(req, res) {
   const now = new Date();
 
   if (!coupon || !coupon.isActive) return res.status(404).json({ error: 'Invalid coupon code.' });
-  if (now < coupon.validFrom) return res.status(400).json({ error: 'This coupon is not active yet.' });
-  if (now > coupon.validUntil) return res.status(400).json({ error: 'This coupon has expired.' });
+  const timing = couponTiming(coupon, now);
+  if (timing === 'scheduled') return res.status(400).json({ error: 'This coupon is not active yet.' });
+  if (timing === 'expired') return res.status(400).json({ error: 'This coupon has expired.' });
 
   const minOrderValue = parseFloat(coupon.minOrderValue.toString());
   if (subtotal < minOrderValue) return res.status(400).json({ error: `This coupon requires a minimum order of ৳${minOrderValue.toLocaleString()}.` });

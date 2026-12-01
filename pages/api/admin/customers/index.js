@@ -1,170 +1,25 @@
-import dbConnect from '@/lib/mongodb';
-import User from '@/models/User';
-import Order from '@/models/Order';
-import Address from '@/models/Address';
-import { requireAdmin } from '@/lib/auth/rbac';
+// Customers, a page at a time: ?search&type&verified&sort&page&limit
+// Registered customers and guests (found from their orders) in one list.
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { listCustomers } from '@/lib/customers/server';
 
-export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    return res.status(405).json({ message: 'Method Not Allowed' });
-  }
+// Query values may arrive as arrays; only a single string is ever used.
+const param = (value) => (typeof value === 'string' ? value.trim() : '');
+const oneOf = (value, allowed, label) => {
+  if (value && !allowed.includes(value)) throw new HttpError(400, `Unknown ${label}.`);
+  return value;
+};
 
-  await dbConnect();
-
-  try {
-    const session = await requireAdmin(req, res, 'Customers');
-    if (!session) return;
-
-    // 1. Fetch Registered Customers from User collection
-    const users = await User.find({}).sort({ createdAt: -1 }).lean();
-
-    const registeredCustomers = await Promise.all(
-      users.map(async (user) => {
-        const [orders, addresses] = await Promise.all([
-          Order.find({ user: user._id }).sort({ placedAt: -1, createdAt: -1 }).lean(),
-          Address.find({ user: user._id }).lean(),
-        ]);
-
-        const formattedOrders = orders.map((o) => {
-          const grandTotal =
-            o.grandTotal != null && typeof o.grandTotal === 'object'
-              ? parseFloat(o.grandTotal.toString())
-              : parseFloat(o.grandTotal) || parseFloat(o.total) || 0;
-
-          const dateVal = o.placedAt || o.createdAt || new Date();
-
-          return {
-            orderId: o.orderId,
-            date: new Date(dateVal).toISOString(),
-            product:
-              (o.items || [])
-                .map((i) => i.productNameSnapshot || i.name)
-                .filter(Boolean)
-                .join(', ') || 'Items',
-            amount: grandTotal,
-            status: o.status,
-          };
-        });
-
-        const formattedAddresses = addresses.map((a) => ({
-          label: a.label || 'Home',
-          isDefault: a.isDefault,
-          address: a.addressLine1 || a.address || '',
-          city: a.city || '',
-          phone: a.phone || '',
-        }));
-
-        const totalOrders = orders.length;
-        const totalSpent = formattedOrders.reduce((sum, o) => sum + o.amount, 0);
-
-        return {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email || 'N/A',
-          phone: user.phone || 'N/A',
-          image: user.image || null,
-          joined: (user.createdAt || new Date()).toISOString(),
-          totalOrders,
-          totalSpent,
-          isGuest: false,
-          isVerified: user.isVerified || false,
-          addresses: formattedAddresses,
-          orders: formattedOrders,
-        };
-      })
-    );
-
-    // 2. Fetch and aggregate Guest Customers from guest orders (user: null)
-    const guestOrders = await Order.find({ user: null })
-      .sort({ placedAt: -1, createdAt: -1 })
-      .lean();
-
-    const guestMap = {};
-
-    guestOrders.forEach((o) => {
-      const snap = o.shippingAddressSnapshot || {};
-      const rawPhone = (o.guestPhone || snap.phone || o.altPhone || o.whatsapp || '').trim();
-      const cleanPhone = rawPhone.replace(/[-\s]/g, '');
-      const rawEmail = (o.guestEmail || o.customerEmail || snap.email || '').trim().toLowerCase();
-
-      // Unique guest key (prefer clean phone, then email, then orderId)
-      const guestKey = cleanPhone || rawEmail || o.orderId;
-
-      if (!guestMap[guestKey]) {
-        const guestName = snap.fullName || o.guestName || 'Guest Customer';
-        guestMap[guestKey] = {
-          id: `guest_${guestKey}`,
-          name: guestName,
-          email: rawEmail || 'N/A',
-          phone: rawPhone || 'N/A',
-          image: null,
-          isGuest: true,
-          isVerified: false,
-          joined: (o.placedAt || o.createdAt || new Date()).toISOString(),
-          totalOrders: 0,
-          totalSpent: 0,
-          addresses: [],
-          orders: [],
-        };
-      }
-
-      const g = guestMap[guestKey];
-
-      // Update earliest joined date
-      const orderDate = new Date(o.placedAt || o.createdAt || new Date());
-      if (new Date(g.joined) > orderDate) {
-        g.joined = orderDate.toISOString();
-      }
-
-      const grandTotal =
-        o.grandTotal != null && typeof o.grandTotal === 'object'
-          ? parseFloat(o.grandTotal.toString())
-          : parseFloat(o.grandTotal) || parseFloat(o.total) || 0;
-
-      g.orders.push({
-        orderId: o.orderId,
-        date: orderDate.toISOString(),
-        product:
-          (o.items || [])
-            .map((i) => i.productNameSnapshot || i.name)
-            .filter(Boolean)
-            .join(', ') || 'Items',
-        amount: grandTotal,
-        status: o.status,
-      });
-
-      g.totalOrders += 1;
-      g.totalSpent += grandTotal;
-
-      // Collect delivery address
-      if (snap.address) {
-        const fullAddr = [snap.address, snap.area, snap.zone, snap.city]
-          .filter(Boolean)
-          .join(', ');
-
-        if (!g.addresses.find((a) => a.address === fullAddr)) {
-          g.addresses.push({
-            label: 'Shipping Address',
-            isDefault: g.addresses.length === 0,
-            address: fullAddr,
-            city: snap.city || '',
-            phone: snap.phone || rawPhone || '',
-          });
-        }
-      }
+export default adminRoute('Customers', {
+  async GET(req, res) {
+    const result = await listCustomers({
+      search: param(req.query.search).slice(0, 100),
+      type: oneOf(param(req.query.type), ['account', 'guest'], 'customer type'),
+      verified: oneOf(param(req.query.verified), ['verified', 'unverified'], 'status'),
+      sort: oneOf(param(req.query.sort), ['newest', 'orders', 'spent'], 'sort') || 'newest',
+      page: req.query.page,
+      limit: req.query.limit,
     });
-
-    const guestCustomers = Object.values(guestMap);
-
-    // Combine registered and guest customers
-    const allCustomers = [...registeredCustomers, ...guestCustomers].sort(
-      (a, b) => new Date(b.joined) - new Date(a.joined)
-    );
-
-    return res.status(200).json(allCustomers);
-  } catch (err) {
-    console.error('Error fetching customers:', err);
-    return res.status(500).json({ error: 'Internal Server Error' });
-  }
-}
-
+    return res.status(200).json(result);
+  },
+});

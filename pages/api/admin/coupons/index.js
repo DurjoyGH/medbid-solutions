@@ -1,93 +1,50 @@
-import dbConnect from '@/lib/mongodb';
-import { recordAudit } from '@/lib/audit';
+// Coupons, a page at a time: ?search&status&page&limit. POST creates one.
 import Coupon from '@/models/Coupon';
-import CouponUsage from '@/models/CouponUsage';
-import mongoose from 'mongoose';
-import { requireAdmin } from '@/lib/auth/rbac';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
+import { parseCouponInput } from '@/lib/coupons/rules';
+import { toCoupon, usageCounts } from '@/lib/coupons/server';
+import { pageWindow } from '@/utils/pagination';
 
-export default async function handler(req, res) {
-  if (req.method !== 'GET' && req.method !== 'POST') {
-    return res.status(405).json({ message: 'Method Not Allowed' });
-  }
+const STATUSES = ['Active', 'Scheduled', 'Expired', 'Exhausted', 'Inactive'];
+// Query values may arrive as arrays; only a single string is ever used.
+const param = (value) => (typeof value === 'string' ? value.trim() : '');
 
-  await dbConnect();
+export default adminRoute('Coupons & Discounts', {
+  async GET(req, res) {
+    const status = param(req.query.status);
+    if (status && !STATUSES.includes(status)) throw new HttpError(400, 'Unknown status.');
+    const search = param(req.query.search).slice(0, 100).toLowerCase();
 
-  try {
-    const session = await requireAdmin(req, res, 'Coupons & Discounts');
-    if (!session) return;
+    // A shop has hundreds of coupons at most; each one's state depends on its
+    // usage, so the state is worked out here and the page is cut afterwards.
+    const [coupons, used] = await Promise.all([Coupon.find().sort({ _id: -1 }).lean(), usageCounts()]);
+    const all = coupons.map((coupon) => toCoupon(coupon, used.get(String(coupon._id)) || 0));
 
-    if (req.method === 'GET') {
-      const coupons = await Coupon.find({}).sort({ createdAt: -1 }).lean();
-      
-      const formattedCoupons = await Promise.all(
-        coupons.map(async (c) => {
-          const usedCount = await CouponUsage.countDocuments({ coupon: c._id });
+    const counts = Object.fromEntries(STATUSES.map((s) => [s, all.filter((c) => c.effectiveStatus === s).length]));
+    const matched = all.filter(
+      (c) => (!status || c.effectiveStatus === status) && (!search || c.code.toLowerCase().includes(search) || c.description.toLowerCase().includes(search))
+    );
 
-          const discountValue = c.discountValue != null && typeof c.discountValue === 'object'
-            ? parseFloat(c.discountValue.toString())
-            : parseFloat(c.discountValue) || 0;
+    const { page, pageSize, totalPages, start } = pageWindow(req.query, matched.length);
+    return res.status(200).json({ items: matched.slice(start, start + pageSize), total: matched.length, totalPages, page, pageSize, counts, all: all.length });
+  },
 
-          const minOrderValue = c.minOrderValue != null && typeof c.minOrderValue === 'object'
-            ? parseFloat(c.minOrderValue.toString())
-            : parseFloat(c.minOrderValue) || 0;
+  async POST(req, res, session) {
+    const { values, errors } = parseCouponInput(req.body);
+    if (!values) throw new HttpError(400, 'Please fix the highlighted fields.', errors);
 
-          return {
-            id: c._id.toString(),
-            code: c.code,
-            type: c.discountType === 'percentage' ? 'Percentage' : 'Fixed',
-            value: discountValue,
-            minOrder: minOrderValue,
-            usageLimit: c.maxUsageTotal || 0, // 0 in frontend means unlimited
-            maxUsagePerCustomer: c.maxUsagePerCustomer || 0,
-            validFrom: c.validFrom ? c.validFrom.toISOString().split('T')[0] : '',
-            validUntil: c.validUntil ? c.validUntil.toISOString().split('T')[0] : '',
-            description: c.description,
-            status: c.isActive ? 'Active' : 'Inactive',
-            used: usedCount,
-            announcedAt: c.announcedAt || null,
-          };
-        })
-      );
-      return res.status(200).json(formattedCoupons);
-    }
-
-    if (req.method === 'POST') {
-      const { code, type, value, minOrder, usageLimit, maxUsagePerCustomer, validFrom, validUntil, description, status } = req.body;
-
-      if (!code || !value) {
-        return res.status(400).json({ message: 'Code and value are required.' });
-      }
-
-      const exists = await Coupon.findOne({ code: code.toUpperCase() });
-      if (exists) {
-        return res.status(409).json({ message: 'Coupon code already exists.' });
-      }
-
-      const dbValidFrom = validFrom ? new Date(validFrom) : new Date();
-      const dbValidUntil = new Date(validUntil);
-
-      if (dbValidFrom >= dbValidUntil) {
-         return res.status(400).json({ message: '"Valid From" must be before "Valid Until".' });
-      }
-
-      const coupon = await Coupon.create({
-        code: code.toUpperCase(),
-        discountType: type === 'Percentage' ? 'percentage' : 'fixed',
-        discountValue: Number(value),
-        minOrderValue: Number(minOrder) || 0,
-        maxUsageTotal: Number(usageLimit) > 0 ? Number(usageLimit) : null,
-        maxUsagePerCustomer: Number(maxUsagePerCustomer) > 0 ? Number(maxUsagePerCustomer) : null,
-        validFrom: dbValidFrom,
-        validUntil: dbValidUntil,
-        isActive: status === 'Active',
-        description: description || ''
+    if (await Coupon.exists({ code: values.code })) throw new HttpError(409, 'Please fix the highlighted fields.', { code: 'This coupon code already exists.' });
+    try {
+      const coupon = await Coupon.create(values);
+      await recordAudit(session, 'coupon.created', 'Coupon', coupon.code, null, {
+        type: values.discountType, value: values.discountValue, minOrder: values.minOrderValue, validUntil: values.validUntil, active: values.isActive,
       });
-
-      await recordAudit(session, 'coupon.created', 'Coupon', coupon.code, null, { type, value, validUntil, status });
-      return res.status(201).json(coupon);
+      return res.status(201).json(toCoupon(coupon.toObject(), 0));
+    } catch (err) {
+      // Two admins saving the same code at once: the database refuses the second.
+      if (err.code === 11000) throw new HttpError(409, 'Please fix the highlighted fields.', { code: 'This coupon code already exists.' });
+      throw err;
     }
-  } catch (err) {
-    console.error('Error handling coupons:', err);
-    return res.status(500).json({ message: 'Internal Server Error' });
-  }
-}
+  },
+});

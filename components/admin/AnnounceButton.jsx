@@ -5,13 +5,13 @@ import { toast } from 'sonner';
 import { MailCheck, Send } from 'lucide-react';
 import { formatDate } from '@/utils/format';
 
-export default function AnnounceButton({ endpoint, subject, audience, announcedAt, confirm, onSent }) {
+export default function AnnounceButton({ endpoint, subject, audience, announcedAt, confirm, onSent, className = 'text-black/40 hover:text-black' }) {
   const [isSending, setIsSending] = useState(false);
 
   if (announcedAt) {
     const label = `Subscribers emailed on ${formatDate(announcedAt)}`;
     return (
-      <span title={label} aria-label={label} role="img" className="text-success">
+      <span title={label} aria-label={label} role="img" className="flex h-9 w-9 items-center justify-center text-success">
         <MailCheck size={14} strokeWidth={1.75} aria-hidden="true" />
       </span>
     );
@@ -44,7 +44,7 @@ export default function AnnounceButton({ endpoint, subject, audience, announcedA
           onConfirm: send,
         })
       }
-      className="text-black/40 hover:text-black disabled:opacity-40"
+      className={`${className} disabled:opacity-40`}
     >
       <Send size={14} strokeWidth={1.75} aria-hidden="true" />
     </button>

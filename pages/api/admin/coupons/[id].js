@@ -1,75 +1,58 @@
-import dbConnect from '@/lib/mongodb';
-import { recordAudit } from '@/lib/audit';
+// Edits (PUT) or deletes (DELETE) one coupon.
 import Coupon from '@/models/Coupon';
-import CouponUsage from '@/models/CouponUsage';
-import { requireAdmin } from '@/lib/auth/rbac';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
+import { parseCouponInput } from '@/lib/coupons/rules';
+import { findCoupon, toCoupon, usedCount } from '@/lib/coupons/server';
 
-export default async function handler(req, res) {
-  const { id } = req.query;
+const summary = (coupon) => ({
+  code: coupon.code,
+  type: coupon.discountType,
+  value: Number(String(coupon.discountValue)),
+  minOrder: Number(String(coupon.minOrderValue)),
+  limit: coupon.maxUsageTotal,
+  perCustomer: coupon.maxUsagePerCustomer,
+  validFrom: coupon.validFrom,
+  validUntil: coupon.validUntil,
+  active: coupon.isActive,
+});
 
-  if (req.method !== 'PUT' && req.method !== 'DELETE') {
-    return res.status(405).json({ message: 'Method Not Allowed' });
-  }
+export default adminRoute('Coupons & Discounts', {
+  async PUT(req, res, session) {
+    const before = await findCoupon(req.query.id);
+    const { values, errors } = parseCouponInput(req.body, { keepCode: before.code });
+    if (!values) throw new HttpError(400, 'Please fix the highlighted fields.', errors);
 
-  await dbConnect();
-
-  try {
-    const session = await requireAdmin(req, res, 'Coupons & Discounts');
-    if (!session) return;
-
-    if (req.method === 'PUT') {
-      const { code, type, value, minOrder, usageLimit, maxUsagePerCustomer, validFrom, validUntil, description, status } = req.body;
-
-      if (!code || !value) {
-        return res.status(400).json({ message: 'Code and value are required.' });
-      }
-
-      const existing = await Coupon.findOne({ code: code.toUpperCase(), _id: { $ne: id } });
-      if (existing) {
-        return res.status(409).json({ message: 'Another coupon with this code already exists.' });
-      }
-
-      const dbValidFrom = validFrom ? new Date(validFrom) : new Date();
-      const dbValidUntil = new Date(validUntil);
-
-      if (dbValidFrom >= dbValidUntil) {
-         return res.status(400).json({ message: '"Valid From" must be before "Valid Until".' });
-      }
-
-      const updatedCoupon = await Coupon.findByIdAndUpdate(
-        id,
-        {
-          code: code.toUpperCase(),
-          discountType: type === 'Percentage' ? 'percentage' : 'fixed',
-          discountValue: Number(value),
-          minOrderValue: Number(minOrder) || 0,
-          maxUsageTotal: Number(usageLimit) > 0 ? Number(usageLimit) : null,
-          maxUsagePerCustomer: Number(maxUsagePerCustomer) > 0 ? Number(maxUsagePerCustomer) : null,
-          validFrom: dbValidFrom,
-          validUntil: dbValidUntil,
-          isActive: status === 'Active',
-          description: description || ''
-        },
-        { new: true }
-      );
-
-      if (!updatedCoupon) return res.status(404).json({ message: 'Coupon not found' });
-      await recordAudit(session, 'coupon.updated', 'Coupon', updatedCoupon.code, null, { type, value, validUntil, status });
-      return res.status(200).json({ message: 'Coupon updated successfully' });
+    const used = await usedCount(before);
+    // The code is on emails and in carts, and orders refer to it.
+    if (values.code !== before.code && (used > 0 || before.announcedAt)) {
+      throw new HttpError(400, 'Please fix the highlighted fields.', { code: 'The code cannot be changed after the coupon has been used or announced. Create a new coupon instead.' });
     }
-
-    if (req.method === 'DELETE') {
-      const deleted = await Coupon.findByIdAndDelete(id);
-      if (!deleted) return res.status(404).json({ message: 'Coupon not found' });
-      await recordAudit(session, 'coupon.deleted', 'Coupon', deleted.code, { active: deleted.isActive }, null);
-      
-      // Optionally delete usage records too, but usually it's better to keep them or not delete coupons if used
-      // await CouponUsage.deleteMany({ coupon: id });
-      
-      return res.status(200).json({ message: 'Coupon deleted successfully' });
+    if (values.code !== before.code && (await Coupon.exists({ code: values.code }))) {
+      throw new HttpError(409, 'Please fix the highlighted fields.', { code: 'This coupon code already exists.' });
     }
-  } catch (err) {
-    console.error('Error handling coupon by id:', err);
-    return res.status(500).json({ message: 'Internal Server Error' });
-  }
-}
+    // Saving again must not move the start of a coupon that is already running.
+    if (!req.body.validFrom && before.validFrom) values.validFrom = before.validFrom;
+
+    try {
+      const after = await Coupon.findByIdAndUpdate(before._id, { $set: values }, { new: true, runValidators: true }).lean();
+      if (!after) throw new HttpError(404, 'Coupon not found.');
+      await recordAudit(session, 'coupon.updated', 'Coupon', after.code, summary(before), summary(after));
+      return res.status(200).json(toCoupon(after, used));
+    } catch (err) {
+      if (err.code === 11000) throw new HttpError(409, 'Please fix the highlighted fields.', { code: 'This coupon code already exists.' });
+      throw err;
+    }
+  },
+
+  async DELETE(req, res, session) {
+    const coupon = await findCoupon(req.query.id);
+    // Orders and reports refer to a coupon that has been used: turn it off instead.
+    if ((await usedCount(coupon)) > 0) {
+      throw new HttpError(409, 'This coupon has been used, so it cannot be deleted. Set it to Inactive instead.');
+    }
+    await Coupon.deleteOne({ _id: coupon._id });
+    await recordAudit(session, 'coupon.deleted', 'Coupon', coupon.code, summary(coupon), null);
+    return res.status(200).json({ message: 'Coupon deleted.' });
+  },
+});

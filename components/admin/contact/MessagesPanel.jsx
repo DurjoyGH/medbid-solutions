@@ -4,8 +4,8 @@ import { AdminCard, AdminSearch, StatusBadge } from '@/components/admin/AdminSha
 import { INQUIRY_STATUSES } from '@/lib/contact/schema';
 import { formatDate } from '@/utils/format';
 import MessageDialog from './MessageDialog';
-import { FilterChips, ListFooter, ListState } from './ListParts';
-import useApi, { useDebounced } from './useApi';
+import { FilterChips, ListFooter, ListState } from '@/components/admin/lists/ListParts';
+import useApi, { useDebounced } from '@/components/admin/lists/useApi';
 import { DEFAULT_PAGE_SIZE } from '@/utils/pagination';
 
 export default function MessagesPanel() {

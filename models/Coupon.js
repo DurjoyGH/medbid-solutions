@@ -24,6 +24,10 @@ CouponSchema.pre('validate', function (next) {
   if (this.validFrom && this.validUntil && this.validFrom >= this.validUntil) {
     return next(new Error('validFrom must be before validUntil.'));
   }
+  const value = Number(String(this.discountValue));
+  if (!(value > 0) || (this.discountType === 'percentage' && value > 100)) {
+    return next(new Error('discountValue must be above 0, and at most 100 for a percentage.'));
+  }
   next();
 });
 

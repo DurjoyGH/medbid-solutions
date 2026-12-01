@@ -5,9 +5,9 @@ import { AdminCard, AdminSearch } from '@/components/admin/AdminShared';
 import StatusPill from '@/components/ui/StatusPill';
 import { formatDate } from '@/utils/format';
 import SubscriberDialog from './SubscriberDialog';
-import { FilterChips, ListFooter, ListState } from './ListParts';
+import { FilterChips, ListFooter, ListState } from '@/components/admin/lists/ListParts';
 import { PERSON_STATUS, TYPE_LABELS, source } from './labels';
-import useApi, { useDebounced } from './useApi';
+import useApi, { useDebounced } from '@/components/admin/lists/useApi';
 import { DEFAULT_PAGE_SIZE } from '@/utils/pagination';
 
 const FILTERS = [

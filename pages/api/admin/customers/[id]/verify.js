@@ -1,35 +1,22 @@
-import dbConnect from '@/lib/mongodb';
-import { recordAudit } from '@/lib/audit';
+// Marks an account's email as verified, for when the customer cannot receive the code.
+import mongoose from 'mongoose';
 import User from '@/models/User';
-import { requireAdmin } from '@/lib/auth/rbac';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
 
-export default async function handler(req, res) {
-  const { id } = req.query;
+export default adminRoute('Customers', {
+  async PUT(req, res, session) {
+    const { id } = req.query;
+    const user = typeof id === 'string' && mongoose.isValidObjectId(id) ? await User.findById(id).select('email isVerified').lean() : null;
+    if (!user) throw new HttpError(404, 'Customer not found.');
+    if (user.isVerified) throw new HttpError(400, 'This customer is already verified.');
 
-  if (req.method !== 'PUT') {
-    return res.status(405).json({ message: 'Method Not Allowed' });
-  }
-
-  await dbConnect();
-
-  try {
-    const session = await requireAdmin(req, res, 'Customers');
-    if (!session) return;
-
-    const user = await User.findById(id);
-    if (!user) {
-      return res.status(404).json({ message: 'Customer not found' });
-    }
-
-    user.isVerified = true;
-    user.verificationCode = undefined;
-    user.verificationCodeExpiresAt = undefined;
-    await user.save();
-    await recordAudit(session, 'customer.verified', 'User', user.email || id);
-
-    res.status(200).json({ message: 'Customer marked as verified successfully', user });
-  } catch (error) {
-    console.error('Error verifying customer:', error);
-    res.status(500).json({ message: 'Internal Server Error' });
-  }
-}
+    // updateOne, so the whole account is not rewritten; the pending code is dropped.
+    await User.updateOne(
+      { _id: user._id, isVerified: { $ne: true } },
+      { $set: { isVerified: true }, $unset: { verificationCode: '', verificationCodeExpiresAt: '' } }
+    );
+    await recordAudit(session, 'customer.verified', 'User', user.email || id, { isVerified: false }, { isVerified: true });
+    return res.status(200).json({ isVerified: true });
+  },
+});

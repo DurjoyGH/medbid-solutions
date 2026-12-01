@@ -8,7 +8,7 @@ import { AdminBtn, AdminField, AdminTextarea } from '@/components/admin/AdminSha
 import Modal from '@/components/ui/Modal';
 import { CONTACT_LIMITS, INQUIRY_STATUSES } from '@/lib/contact/schema';
 import { formatDateTime } from '@/utils/format';
-import { FilterChips } from './ListParts';
+import { FilterChips } from '@/components/admin/lists/ListParts';
 
 const link = 'inline-flex min-w-0 items-center gap-1.5 break-all underline decoration-ink/20 underline-offset-4 hover:decoration-signal';
 

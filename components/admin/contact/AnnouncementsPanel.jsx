@@ -8,9 +8,9 @@ import { AdminBtn } from '@/components/admin/AdminShared';
 import useConfirm from '@/hooks/useConfirm';
 import { formatDate } from '@/utils/format';
 import { DEFAULT_PAGE_SIZE } from '@/utils/pagination';
-import { FilterChips, ListFooter, ListState } from './ListParts';
+import { FilterChips, ListFooter, ListState } from '@/components/admin/lists/ListParts';
 import { TYPE_LABELS } from './labels';
-import useApi from './useApi';
+import useApi from '@/components/admin/lists/useApi';
 
 const URL = '/api/admin/subscribers/campaigns';
 const FILTERS = [

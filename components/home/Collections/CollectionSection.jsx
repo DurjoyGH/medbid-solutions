@@ -23,7 +23,7 @@ export default function CollectionSection({ heading, shelf }) {
     }`;
 
   return (
-    <section aria-labelledby="category-heading" className="py-16 sm:py-20">
+    <section aria-labelledby="category-heading" className="py-10 sm:py-14">
       <div className="container-page">
         <SectionHeader title={<span id="category-heading">{heading.title}</span>} description={heading.description} href={viewAllHref} />
 

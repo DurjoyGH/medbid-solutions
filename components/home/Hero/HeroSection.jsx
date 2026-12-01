@@ -232,7 +232,7 @@ function BenefitCard({ tone, icon: Icon, title, sub, art, className = '' }) {
       </span>
       <p className="relative z-10 mt-4 max-w-[11ch] font-display text-[22px] font-extrabold leading-[1.08] tracking-tight xl:text-2xl">{title}</p>
       <p className={`relative z-10 mt-2 max-w-[15ch] text-sm leading-snug ${signal ? 'text-ink/75' : 'text-ink/65'}`}>{sub}</p>
-      <span className="relative z-10 mt-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-lift ring-1 ring-ink/10 transition-transform group-hover:translate-x-1" aria-hidden="true">
+      <span className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-lift ring-1 ring-ink/10 transition-transform group-hover:translate-x-0.5 xl:right-5 xl:top-5" aria-hidden="true">
         <ArrowRight size={18} />
       </span>
       {art}

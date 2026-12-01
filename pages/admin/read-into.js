@@ -49,6 +49,7 @@ export default function BlogAdminPage() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyPost);
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(''); // 'draft' or 'publish' while a save is running
 
   const fetchPosts = useCallback(async () => {
     try {
@@ -131,6 +132,8 @@ export default function BlogAdminPage() {
 
     const payload = { ...form, slug: form.slug || autoSlug(form.title), status: publish ? 'Published' : form.status };
 
+    if (saving) return undefined;
+    setSaving(publish ? 'publish' : 'draft');
     const toastId = toast.loading('Saving post...');
     try {
       if (editingId) {
@@ -143,7 +146,10 @@ export default function BlogAdminPage() {
       fetchPosts();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to save post.', { id: toastId });
+    } finally {
+      setSaving('');
     }
+    return undefined;
   };
 
   // ---------------- List View ----------------
@@ -224,8 +230,8 @@ export default function BlogAdminPage() {
             <ArrowLeft size={13} strokeWidth={1.75} /> Back to Blog
           </button>
           <div className="flex gap-3">
-            <AdminBtn variant="ghost" onClick={() => handleSave(false)} className="flex-1 justify-center sm:flex-none">Save as Draft</AdminBtn>
-            <AdminBtn onClick={() => handleSave(true)} className="flex-1 justify-center sm:flex-none">Publish</AdminBtn>
+            <AdminBtn variant="ghost" loading={saving === 'draft'} disabled={Boolean(saving)} onClick={() => handleSave(false)} className="flex-1 justify-center sm:flex-none">Save as Draft</AdminBtn>
+            <AdminBtn loading={saving === 'publish'} disabled={Boolean(saving)} onClick={() => handleSave(true)} className="flex-1 justify-center sm:flex-none">Publish</AdminBtn>
           </div>
         </div>
 
@@ -348,8 +354,8 @@ export default function BlogAdminPage() {
 
         <div className="flex flex-col gap-3 border-t border-ink/20 pt-5 sm:flex-row sm:justify-end">
           <AdminBtn variant="ghost" onClick={() => setView('list')} className="justify-center">Cancel</AdminBtn>
-          <AdminBtn variant="ghost" onClick={() => handleSave(false)} className="justify-center">Save as Draft</AdminBtn>
-          <AdminBtn onClick={() => handleSave(true)} className="justify-center">Publish</AdminBtn>
+          <AdminBtn variant="ghost" loading={saving === 'draft'} disabled={Boolean(saving)} onClick={() => handleSave(false)} className="justify-center">Save as Draft</AdminBtn>
+          <AdminBtn loading={saving === 'publish'} disabled={Boolean(saving)} onClick={() => handleSave(true)} className="justify-center">Publish</AdminBtn>
         </div>
       </div>
     </>

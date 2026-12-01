@@ -59,7 +59,7 @@ export default function BulkImportPage() {
   const resultRef = useRef(null);
 
   useEffect(() => {
-    Promise.all([axios.get('/api/admin/categories'), axios.get('/api/admin/brands')])
+    Promise.all([axios.get('/api/admin/categories'), axios.get('/api/admin/brands/options')])
       .then(([cats, brandList]) => {
         setCategories(cats.data);
         setBrands(brandList.data.filter((b) => b.isActive));

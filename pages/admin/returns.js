@@ -32,6 +32,7 @@ const STATUS_FILTERS = ['Pending Review', 'Approved', 'Rejected', 'Refunded', 'S
 export default function ReturnsPage() {
   const [returns, setReturns] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [pending, setPending] = useState(''); // 'approve', 'reject' or 'refund' while it is being saved
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [viewing, setViewing] = useState(null);
@@ -91,6 +92,8 @@ export default function ReturnsPage() {
   const handleApproveSubmit = async () => {
     if (!refundMethod) return toast.error('Select a refund method.');
 
+    if (pending) return;
+    setPending('approve');
     const isStoreCredit = refundMethod === 'Store Credit';
     const amount = viewing.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
@@ -130,11 +133,15 @@ export default function ReturnsPage() {
     } catch (error) {
       console.error('Error approving return:', error);
       toast.error('Failed to approve return.');
+    } finally {
+      setPending('');
     }
   };
 
   const handleRejectSubmit = async () => {
     if (!rejectReason.trim()) return toast.error('A reason is required to reject a return.');
+    if (pending) return undefined;
+    setPending('reject');
 
     try {
       await axios.put(`/api/admin/returns/${viewing.id}`, {
@@ -154,10 +161,14 @@ export default function ReturnsPage() {
     } catch (error) {
       console.error('Error rejecting return:', error);
       toast.error('Failed to reject return.');
+    } finally {
+      setPending('');
     }
   };
 
   const handleMarkRefunded = async () => {
+    if (pending) return;
+    setPending('refund');
     const noteText = `Refund of ৳${viewing.refundAmount.toLocaleString()} completed via ${viewing.refundMethod}`;
     
     try {
@@ -176,6 +187,8 @@ export default function ReturnsPage() {
     } catch (error) {
       console.error('Error marking as refunded:', error);
       toast.error('Failed to mark as refunded.');
+    } finally {
+      setPending('');
     }
   };
 
@@ -316,7 +329,7 @@ export default function ReturnsPage() {
                         </AdminSelect>
                         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
                           <AdminBtn variant="ghost" onClick={() => setShowApprove(false)} className="flex-1 justify-center">Cancel</AdminBtn>
-                          <AdminBtn onClick={handleApproveSubmit} className="flex-1 justify-center">Confirm Approval</AdminBtn>
+                          <AdminBtn loading={pending === 'approve'} disabled={Boolean(pending)} onClick={handleApproveSubmit} className="flex-1 justify-center">Confirm Approval</AdminBtn>
                         </div>
                       </div>
                     )}
@@ -333,7 +346,7 @@ export default function ReturnsPage() {
                         />
                         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
                           <AdminBtn variant="ghost" onClick={() => setShowReject(false)} className="flex-1 justify-center">Cancel</AdminBtn>
-                          <AdminBtn variant="danger" onClick={handleRejectSubmit} className="flex-1 justify-center">Confirm Rejection</AdminBtn>
+                          <AdminBtn variant="danger" loading={pending === 'reject'} disabled={Boolean(pending)} onClick={handleRejectSubmit} className="flex-1 justify-center">Confirm Rejection</AdminBtn>
                         </div>
                       </div>
                     )}
@@ -348,7 +361,7 @@ export default function ReturnsPage() {
                     <p className="text-[12px] text-black/60">
                       ৳{viewing.refundAmount?.toLocaleString()} approved. Once the {viewing.refundMethod.toLowerCase()} is completed outside MedBid Solutions, mark it here.
                     </p>
-                    <AdminBtn onClick={handleMarkRefunded} className="w-full justify-center">Mark Refund Completed</AdminBtn>
+                    <AdminBtn loading={pending === 'refund'} disabled={Boolean(pending)} onClick={handleMarkRefunded} className="w-full justify-center">Mark Refund Completed</AdminBtn>
                   </div>
                 )}
 

@@ -1,75 +1,55 @@
-// pages/api/admin/categories/index.js
-import dbConnect from '@/lib/mongodb';
+// The category tree (GET), read by the product form and the bulk import as well.
+// POST creates a category, or a subcategory when `parentCategoryId` is given.
+import mongoose from 'mongoose';
 import Category from '@/models/Category';
 import Product from '@/models/Product';
-import AuditLog from '@/models/AuditLog';
-import { requireAdmin } from '@/lib/auth/rbac';
-import { slugify } from '@/lib/utils/slugify';
+import { adminRoute, HttpError, requirePermission } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
+import { parseCategoryInput, slugOf } from '@/lib/catalog/schema';
+import { nameTaken, notArchived, toCategory } from '@/lib/catalog/server';
 
-export default async function handler(req, res) {
-  const session = await requireAdmin(req, res, 'Categories');
-  if (!session) return;
-  await dbConnect();
+const counts = (field) =>
+  Product.aggregate([{ $match: notArchived }, { $group: { _id: `$${field}`, n: { $sum: 1 } } }]).then((rows) => new Map(rows.map((r) => [String(r._id), r.n])));
 
-  if (req.method === 'GET') {
-    const [topLevel, subcategories] = await Promise.all([
-      Category.find({ parentCategory: null }).sort({ displayOrder: 1 }).lean(),
-      Category.find({ parentCategory: { $ne: null } }).sort({ displayOrder: 1 }).lean(),
-    ]);
+export default adminRoute(['Categories', 'Products', 'Bulk Import'], {
+  async GET(req, res) {
+    const [all, rootCounts, leafCounts] = await Promise.all([Category.find().sort({ displayOrder: 1, _id: 1 }).lean(), counts('rootCategory'), counts('category')]);
+    const roots = all.filter((c) => !c.parentCategory);
+    return res.status(200).json(
+      roots.map((root) => ({
+        ...toCategory(root, rootCounts.get(String(root._id)) || 0),
+        subcategories: all.filter((c) => String(c.parentCategory) === String(root._id)).map((sub) => toCategory(sub, leafCounts.get(String(sub._id)) || 0)),
+      }))
+    );
+  },
 
-    const [rootCounts, leafCounts] = await Promise.all([
-      Product.aggregate([{ $match: { status: { $ne: 'Archived' } } }, { $group: { _id: '$rootCategory', count: { $sum: 1 } } }]),
-      Product.aggregate([{ $match: { status: { $ne: 'Archived' } } }, { $group: { _id: '$category', count: { $sum: 1 } } }]),
-    ]);
-    const rootCountMap = Object.fromEntries(rootCounts.map((c) => [c._id.toString(), c.count]));
-    const leafCountMap = Object.fromEntries(leafCounts.map((c) => [c._id.toString(), c.count]));
+  async POST(req, res, session) {
+    requirePermission(session, 'Categories');
+    const { values, errors } = parseCategoryInput(req.body);
+    if (!values) throw new HttpError(400, 'Please fix the highlighted fields.', errors);
 
-    const categories = topLevel.map((cat) => ({
-      ...cat,
-      productCount: rootCountMap[cat._id.toString()] || 0,
-      subcategories: subcategories
-        .filter((s) => s.parentCategory.toString() === cat._id.toString())
-        .map((s) => ({ ...s, productCount: leafCountMap[s._id.toString()] || 0 })),
-    }));
-
-    return res.status(200).json(categories);
-  }
-
-  if (req.method === 'POST') {
-    const { name, description, status, parentCategoryId } = req.body;
-    if (!name?.trim()) return res.status(400).json({ error: 'Name is required.' });
-
-    let slug, displayOrder;
-    let parentCategory = null;
-
-    if (parentCategoryId) {
-      const parent = await Category.findById(parentCategoryId);
-      if (!parent) return res.status(400).json({ error: 'Invalid parent category.' });
-      parentCategory = parent._id;
-      slug = `${parent.slug}-${slugify(name)}`;
-      displayOrder = await Category.countDocuments({ parentCategory: parent._id });
-    } else {
-      slug = slugify(name);
-      displayOrder = await Category.countDocuments({ parentCategory: null });
+    const parentId = req.body.parentCategoryId;
+    let parent = null;
+    if (parentId != null && parentId !== '') {
+      parent = typeof parentId === 'string' && mongoose.isValidObjectId(parentId) ? await Category.findById(parentId).lean() : null;
+      if (!parent) throw new HttpError(400, 'The parent category was not found.');
+      if (parent.parentCategory) throw new HttpError(400, 'A subcategory cannot have subcategories of its own.');
     }
 
-    if (await Category.findOne({ slug })) {
-      return res.status(409).json({ error: 'A category with this name already exists at this level.' });
+    const level = { parentCategory: parent ? parent._id : null };
+    const slug = parent ? `${parent.slug}-${slugOf(values.name)}` : slugOf(values.name);
+    if ((await nameTaken(Category, values.name, level)) || (await Category.exists({ slug }))) {
+      throw new HttpError(409, 'Please fix the highlighted fields.', { name: `A ${parent ? 'subcategory' : 'category'} with this name already exists${parent ? ' here' : ''}.` });
     }
 
-    const category = await Category.create({
-      name: name.trim(), slug, description: description || '', parentCategory, displayOrder,
-      isActive: status !== 'Inactive',
-    });
-
-    await AuditLog.create({
-      adminUser: session.user.id,
-      action: parentCategory ? 'subcategory.created' : 'category.created',
-      targetEntity: 'Category', targetId: category.slug, previousValue: null, newValue: { name: category.name },
-    });
-
-    return res.status(201).json(category);
-  }
-
-  return res.status(405).json({ error: 'Method not allowed' });
-}
+    const last = await Category.findOne(level).sort({ displayOrder: -1 }).select('displayOrder').lean();
+    try {
+      const category = await Category.create({ ...values, slug, parentCategory: level.parentCategory, displayOrder: last ? last.displayOrder + 1 : 0 });
+      await recordAudit(session, parent ? 'subcategory.created' : 'category.created', 'Category', category.slug, null, { name: category.name, isActive: category.isActive });
+      return res.status(201).json(toCategory(category.toObject()));
+    } catch (err) {
+      if (err.code === 11000) throw new HttpError(409, 'Please fix the highlighted fields.', { name: 'This name is already used.' });
+      throw err;
+    }
+  },
+});

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import ConfirmModalComponent from '@/components/admin/ConfirmModal';
 
 export default function useConfirm() {
@@ -16,16 +16,27 @@ export default function useConfirm() {
     setIsOpen(true);
   };
 
-  const ConfirmModal = () => (
-    <ConfirmModalComponent
-      isOpen={isOpen}
-      title={modalConfig.title}
-      message={modalConfig.message}
-      confirmText={modalConfig.confirmText}
-      tone={modalConfig.tone}
-      onConfirm={modalConfig.onConfirm}
-      onCancel={() => setIsOpen(false)}
-    />
+  // One component for the life of the page, so the window keeps its own state (the
+  // spinner) while the page behind it updates. It reads the latest settings from here.
+  const latest = useRef({});
+  latest.current = { isOpen, modalConfig, close: () => setIsOpen(false) };
+  const ConfirmModal = useMemo(
+    () =>
+      function ConfirmModal() {
+        const { isOpen: open, modalConfig: config, close } = latest.current;
+        return (
+          <ConfirmModalComponent
+            isOpen={open}
+            title={config.title}
+            message={config.message}
+            confirmText={config.confirmText}
+            tone={config.tone}
+            onConfirm={config.onConfirm}
+            onCancel={close}
+          />
+        );
+      },
+    []
   );
 
   return { confirmDelete, confirmAction, ConfirmModal };

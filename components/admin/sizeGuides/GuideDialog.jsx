@@ -58,7 +58,7 @@ export default function GuideDialog({ guide, tagOptions, onClose, onSaved }) {
       footer={
         <>
           <AdminBtn variant="ghost" onClick={onClose}>Cancel</AdminBtn>
-          <AdminBtn type="submit" form="guide-form" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Create template'}</AdminBtn>
+          <AdminBtn type="submit" form="guide-form" loading={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Create template'}</AdminBtn>
         </>
       }
     >

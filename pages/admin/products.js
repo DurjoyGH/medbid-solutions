@@ -88,7 +88,7 @@ export default function ProductsPage() {
   }, []);
 
   const fetchTaxonomy = useCallback(async () => {
-    const [catsRes, brandsRes] = await Promise.all([axios.get('/api/admin/categories'), axios.get('/api/admin/brands')]);
+    const [catsRes, brandsRes] = await Promise.all([axios.get('/api/admin/categories'), axios.get('/api/admin/brands/options')]);
     setCategories(catsRes.data);
     setBrands(brandsRes.data.filter((b) => b.isActive));
   }, []);

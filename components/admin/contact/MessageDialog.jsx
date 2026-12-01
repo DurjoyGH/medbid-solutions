@@ -84,8 +84,8 @@ export default function MessageDialog({ inquiry, onClose, onChanged }) {
             <AdminField label="Reply by email" hint={`Sent in the store's email design to ${inquiry.email}. ${reply.length}/${CONTACT_LIMITS.reply}`}>
               <AdminTextarea value={reply} onChange={(e) => setReply(e.target.value)} rows={5} maxLength={CONTACT_LIMITS.reply} placeholder={`Hi ${inquiry.name}, …`} />
             </AdminField>
-            <AdminBtn type="submit" disabled={Boolean(busy)}>
-              <Send size={14} aria-hidden="true" /> {busy === 'reply' ? 'Sending…' : 'Send reply'}
+            <AdminBtn type="submit" loading={busy === 'reply'} disabled={Boolean(busy)}>
+              {busy !== 'reply' && <Send size={14} aria-hidden="true" />} {busy === 'reply' ? 'Sending…' : 'Send reply'}
             </AdminBtn>
           </form>
         )}

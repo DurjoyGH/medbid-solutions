@@ -1,64 +1,43 @@
-// pages/api/admin/categories/[id].js
-import dbConnect from '@/lib/mongodb';
+// Edits (PUT) or removes (DELETE) one category or subcategory. The web address never changes.
 import Category from '@/models/Category';
-import Product from '@/models/Product';
-import AuditLog from '@/models/AuditLog';
-import { requireAdmin } from '@/lib/auth/rbac';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
+import { parseCategoryInput } from '@/lib/catalog/schema';
+import { findCategory, nameTaken, productsUsing, toCategory } from '@/lib/catalog/server';
 
-export default async function handler(req, res) {
-  const session = await requireAdmin(req, res, 'Categories');
-  if (!session) return;
-  await dbConnect();
-  const { id } = req.query;
+const summary = (category) => ({ name: category.name, isActive: category.isActive !== false });
 
-  const category = await Category.findById(id);
-  if (!category) return res.status(404).json({ error: 'Category not found.' });
+export default adminRoute('Categories', {
+  async PUT(req, res, session) {
+    const before = await findCategory(req.query.id);
+    const { values, errors } = parseCategoryInput(req.body);
+    if (!values) throw new HttpError(400, 'Please fix the highlighted fields.', errors);
+    const level = { parentCategory: before.parentCategory || null };
+    if (values.name !== before.name && (await nameTaken(Category, values.name, level, before._id))) {
+      throw new HttpError(409, 'Please fix the highlighted fields.', { name: `A ${before.parentCategory ? 'subcategory' : 'category'} with this name already exists${before.parentCategory ? ' here' : ''}.` });
+    }
 
-  if (req.method === 'PUT') {
-    const previousValue = { name: category.name, isActive: category.isActive };
-    const { name, description, status, displayOrder } = req.body;
-    // NOTE: renaming does not cascade to child subcategory slugs
-    // ("<parent>-<child>") — a known limitation, not silently broken data;
-    // child slugs simply keep referencing the old parent name segment.
-    if (name !== undefined) category.name = name.trim();
-    if (description !== undefined) category.description = description;
-    if (status !== undefined) category.isActive = status !== 'Inactive';
-    if (displayOrder !== undefined) category.displayOrder = displayOrder;
-    await category.save();
+    // The slug is left alone (shop addresses use it), and so is the order (it has its own action).
+    const after = await Category.findByIdAndUpdate(before._id, { $set: values }, { new: true, runValidators: true }).lean();
+    if (!after) throw new HttpError(404, 'Category not found.');
+    await recordAudit(session, 'category.updated', 'Category', after.slug, summary(before), summary(after));
+    return res.status(200).json(toCategory(after));
+  },
 
-    await AuditLog.create({
-      adminUser: session.user.id, action: 'category.updated', targetEntity: 'Category', targetId: category.slug,
-      previousValue, newValue: { name: category.name, isActive: category.isActive },
-    });
-
-    return res.status(200).json(category);
-  }
-
-  if (req.method === 'DELETE') {
+  async DELETE(req, res, session) {
+    const category = await findCategory(req.query.id);
     const isTopLevel = !category.parentCategory;
 
     if (isTopLevel) {
-      const childCount = await Category.countDocuments({ parentCategory: category._id });
-      if (childCount > 0) {
-        return res.status(409).json({ error: `This category has ${childCount} subcategories. Delete them first.` });
-      }
+      const children = await Category.countDocuments({ parentCategory: category._id });
+      if (children > 0) throw new HttpError(409, `This category has ${children} subcategor${children === 1 ? 'y' : 'ies'}. Remove ${children === 1 ? 'it' : 'them'} first.`);
     }
+    // Archived products still point to it, so they count too.
+    const used = await productsUsing(isTopLevel ? 'rootCategory' : 'category', category._id);
+    if (used > 0) throw new HttpError(409, `${used} product${used === 1 ? ' still uses' : 's still use'} this category (archived ones included). Move them first, or set the category to Inactive.`);
 
-    const productCountField = isTopLevel ? 'rootCategory' : 'category';
-    const productCount = await Product.countDocuments({ [productCountField]: category._id, status: { $ne: 'Archived' } });
-    if (productCount > 0) {
-      return res.status(409).json({ error: `${productCount} product(s) still use this category. Reassign them first.` });
-    }
-
-    await category.deleteOne();
-    await AuditLog.create({
-      adminUser: session.user.id,
-      action: isTopLevel ? 'category.deleted' : 'subcategory.deleted',
-      targetEntity: 'Category', targetId: category.slug, previousValue: { name: category.name }, newValue: null,
-    });
-
-    return res.status(200).json({ success: true });
-  }
-
-  return res.status(405).json({ error: 'Method not allowed' });
-}
+    await Category.deleteOne({ _id: category._id });
+    await recordAudit(session, isTopLevel ? 'category.deleted' : 'subcategory.deleted', 'Category', category.slug, summary(category), null);
+    return res.status(200).json({ message: 'Removed.' });
+  },
+});

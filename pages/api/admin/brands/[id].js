@@ -1,44 +1,47 @@
-// pages/api/admin/brands/[id].js
-import dbConnect from '@/lib/mongodb';
+// Edits (PUT) or deletes (DELETE) one brand. The web address never changes.
 import Brand from '@/models/Brand';
-import Product from '@/models/Product';
-import AuditLog from '@/models/AuditLog';
-import { requireAdmin } from '@/lib/auth/rbac';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
+import { parseBrandInput } from '@/lib/catalog/schema';
+import { brandCounts, findBrand, nameTaken, productsUsing, toBrand } from '@/lib/catalog/server';
+import { deleteUnusedImages } from '@/lib/media/deleteUnusedImages';
+import { isOwnImage } from '@/lib/media/ownImage';
 
-export default async function handler(req, res) {
-  const session = await requireAdmin(req, res, 'Brands');
-  if (!session) return;
-  await dbConnect();
-  const { id } = req.query;
+const summary = (brand) => ({ name: brand.name, isActive: brand.isActive !== false, logo: Boolean(brand.logo) });
+const dropImage = (url) => (url ? deleteUnusedImages([url]).catch((err) => console.error('Old logo was not removed:', err)) : null);
 
-  const brand = await Brand.findById(id);
-  if (!brand) return res.status(404).json({ error: 'Brand not found.' });
+export default adminRoute('Brands', {
+  async PUT(req, res, session) {
+    const before = await findBrand(req.query.id);
+    // A logo already on the brand stays valid even if it is not from our library.
+    const { values, errors } = parseBrandInput(req.body, { allowedLogo: (url) => url === before.logo || isOwnImage(url) });
+    if (!values) throw new HttpError(400, 'Please fix the highlighted fields.', errors);
+    if (values.name !== before.name && (await nameTaken(Brand, values.name, {}, before._id))) {
+      throw new HttpError(409, 'Please fix the highlighted fields.', { name: 'A brand with this name already exists.' });
+    }
 
-  if (req.method === 'PUT') {
-    const previousValue = { name: brand.name, isActive: brand.isActive };
-    const { description, logo, status } = req.body;
-    // Name/slug are intentionally not editable here — every product's
-    // brand reference and every /shop?brand=slug URL depends on the slug
-    // staying stable; a rename needs a deliberate migration, not a PUT.
-    if (description !== undefined) brand.description = description;
-    if (logo !== undefined) brand.logo = logo;
-    if (status !== undefined) brand.isActive = status !== 'Inactive';
-    await brand.save();
+    try {
+      const after = await Brand.findByIdAndUpdate(before._id, { $set: values }, { new: true, runValidators: true }).lean();
+      if (!after) throw new HttpError(404, 'Brand not found.');
+      await recordAudit(session, 'brand.updated', 'Brand', after.slug, summary(before), summary(after));
+      // The replaced or removed logo goes, once nothing shows it.
+      if (before.logo && before.logo !== after.logo) await dropImage(before.logo);
+      return res.status(200).json(toBrand(after, (await brandCounts([after._id])).get(String(after._id)) || 0));
+    } catch (err) {
+      if (err.code === 11000) throw new HttpError(409, 'Please fix the highlighted fields.', { name: 'A brand with this name already exists.' });
+      throw err;
+    }
+  },
 
-    await AuditLog.create({ adminUser: session.user.id, action: 'brand.updated', targetEntity: 'Brand', targetId: brand.slug, previousValue, newValue: { name: brand.name, isActive: brand.isActive } });
+  async DELETE(req, res, session) {
+    const brand = await findBrand(req.query.id);
+    // Archived products still point to the brand, so they count too.
+    const used = await productsUsing('brand', brand._id);
+    if (used > 0) throw new HttpError(409, `${used} product${used === 1 ? ' still uses' : 's still use'} this brand (archived ones included). Move them to another brand first, or set the brand to Inactive.`);
 
-    return res.status(200).json(brand);
-  }
-
-  if (req.method === 'DELETE') {
-    const productCount = await Product.countDocuments({ brand: brand._id, status: { $ne: 'Archived' } });
-    if (productCount > 0) return res.status(409).json({ error: `${productCount} product(s) still use this brand. Reassign them first.` });
-
-    await brand.deleteOne();
-    await AuditLog.create({ adminUser: session.user.id, action: 'brand.deleted', targetEntity: 'Brand', targetId: brand.slug, previousValue: { name: brand.name }, newValue: null });
-
-    return res.status(200).json({ success: true });
-  }
-
-  return res.status(405).json({ error: 'Method not allowed' });
-}
+    await Brand.deleteOne({ _id: brand._id });
+    await recordAudit(session, 'brand.deleted', 'Brand', brand.slug, summary(brand), null);
+    await dropImage(brand.logo);
+    return res.status(200).json({ message: 'Brand deleted.' });
+  },
+});

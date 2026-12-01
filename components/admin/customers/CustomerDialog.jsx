@@ -81,10 +81,11 @@ export default function CustomerDialog({ id, onClose, onChanged }) {
               <div className="flex flex-col gap-3 rounded-xl border border-signal/60 bg-signal/15 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-ink/80">This email address has not been verified, so the customer cannot sign in.</p>
                 <div className="flex shrink-0 flex-wrap gap-2">
-                  <AdminBtn variant="ghost" disabled={Boolean(busy) || !customer.email} onClick={() => act('resend', () => axios.post(`/api/admin/customers/${customer.id}/resend-verification`))}>
-                    <Send size={13} aria-hidden="true" /> {busy === 'resend' ? 'Sending…' : 'Resend code'}
+                  <AdminBtn variant="ghost" loading={busy === 'resend'} disabled={Boolean(busy) || !customer.email} onClick={() => act('resend', () => axios.post(`/api/admin/customers/${customer.id}/resend-verification`))}>
+                    {busy !== 'resend' && <Send size={13} aria-hidden="true" />} {busy === 'resend' ? 'Sending…' : 'Resend code'}
                   </AdminBtn>
                   <AdminBtn
+                    loading={busy === 'verify'}
                     disabled={Boolean(busy)}
                     onClick={() =>
                       confirmAction({

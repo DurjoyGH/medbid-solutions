@@ -91,12 +91,13 @@ export default function SubscriberDialog({ id, onClose, onChanged }) {
                           <AdminBtn
                             variant="ghost"
                             className="shrink-0"
+                            loading={busy === key}
                             disabled={Boolean(busy) || !item.canSend}
                             title={item.canSend ? undefined : 'Your role cannot send this kind of email.'}
                             aria-label={`Send ${item.title}`}
                             onClick={() => act(key, { action: 'send', type: item.type, itemId: item.id })}
                           >
-                            <Send size={13} aria-hidden="true" /> {busy === key ? 'Sending…' : 'Send'}
+                            {busy !== key && <Send size={13} aria-hidden="true" />} {busy === key ? 'Sending…' : 'Send'}
                           </AdminBtn>
                         </li>
                       );
@@ -139,8 +140,8 @@ export default function SubscriberDialog({ id, onClose, onChanged }) {
 
             <div className="flex flex-wrap gap-2 border-t border-ink/10 pt-4">
               {person.status === 'pending' && (
-                <AdminBtn disabled={Boolean(busy)} onClick={() => act('resend', { action: 'resendConfirmation' })}>
-                  <Send size={13} aria-hidden="true" /> {busy === 'resend' ? 'Sending…' : 'Send confirmation again'}
+                <AdminBtn loading={busy === 'resend'} disabled={Boolean(busy)} onClick={() => act('resend', { action: 'resendConfirmation' })}>
+                  {busy !== 'resend' && <Send size={13} aria-hidden="true" />} {busy === 'resend' ? 'Sending…' : 'Send confirmation again'}
                 </AdminBtn>
               )}
               {person.status !== 'unsubscribed' && (

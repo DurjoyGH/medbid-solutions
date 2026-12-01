@@ -1,268 +1,179 @@
-// pages/admin/categories.js
-import { useState, useEffect, useCallback } from 'react';
+// pages/admin/categories.js — the shop's categories and the subcategories inside them,
+// in the order the menu shows them.
+import { useCallback, useState } from 'react';
 import Head from 'next/head';
-import { toast } from 'sonner';
 import axios from 'axios';
-import useConfirm from '@/hooks/useConfirm';
-import {
-  AdminPageHeader, AdminCard, AdminBtn, AdminSearch, StatusBadge, SectionTitle,
-  AdminField, AdminInput, AdminTextarea, EmptyState, AdminLoading,
-  AdminSelect,
-} from '@/components/admin/AdminShared';
+import { toast } from 'sonner';
+import { ArrowDown, ArrowUp, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AdminBtn, AdminCard, AdminPageHeader, AdminSearch, StatusBadge } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import { Plus, Pencil, Trash2, X, GripVertical, ChevronDown, ChevronRight, ArrowUp, ArrowDown } from 'lucide-react';
+import CategoryDialog from '@/components/admin/categories/CategoryDialog';
+import { ListState } from '@/components/admin/lists/ListParts';
+import useApi from '@/components/admin/lists/useApi';
+import useConfirm from '@/hooks/useConfirm';
 
-const emptyCategoryForm = { name: '', description: '', status: 'Active' };
-const emptySubcategoryForm = { name: '' };
+const iconButton = 'flex h-9 w-9 items-center justify-center rounded-lg text-ink/45 transition-colors hover:bg-mist hover:text-ink disabled:pointer-events-none disabled:opacity-25';
+
+/** The four actions on a row. `level` words them: "category" or "subcategory". */
+function RowActions({ name, level, first, last, locked, onMove, onEdit, onDelete, onAdd }) {
+  return (
+    <div className="flex shrink-0 items-center gap-0.5">
+      <button type="button" onClick={() => onMove(-1)} disabled={first || locked} className={iconButton} aria-label={`Move ${name} up`} title="Move up"><ArrowUp size={15} aria-hidden="true" /></button>
+      <button type="button" onClick={() => onMove(1)} disabled={last || locked} className={iconButton} aria-label={`Move ${name} down`} title="Move down"><ArrowDown size={15} aria-hidden="true" /></button>
+      {onAdd && <button type="button" onClick={onAdd} className={iconButton} aria-label={`Add a subcategory to ${name}`} title="Add a subcategory"><Plus size={15} aria-hidden="true" /></button>}
+      <button type="button" onClick={onEdit} className={iconButton} aria-label={`Edit ${level} ${name}`} title="Edit"><Pencil size={15} aria-hidden="true" /></button>
+      <button type="button" onClick={onDelete} className={`${iconButton} hover:!bg-danger/10 hover:!text-danger`} aria-label={`Delete ${level} ${name}`} title="Delete"><Trash2 size={15} aria-hidden="true" /></button>
+    </div>
+  );
+}
 
 export default function CategoriesPage() {
   const { confirmDelete, ConfirmModal } = useConfirm();
-  const [categories, setCategories] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, error, isLoading, reload } = useApi('/api/admin/categories');
   const [search, setSearch] = useState('');
-  const [expanded, setExpanded] = useState({});
+  const [open, setOpen] = useState({});
+  const [editing, setEditing] = useState(null); // { item, parent } or null
+  const [saving, setSaving] = useState(false);
 
-  const [showForm, setShowForm] = useState(false);
-  const [formMode, setFormMode] = useState('category');
-  const [editingCategoryId, setEditingCategoryId] = useState(null);
-  const [editingSubId, setEditingSubId] = useState(null);
-  const [parentForNewSub, setParentForNewSub] = useState(null);
-  const [form, setForm] = useState(emptyCategoryForm);
-  const [draggedId, setDraggedId] = useState(null);
+  const close = useCallback(() => setEditing(null), []);
+  const saved = useCallback(() => {
+    setEditing(null);
+    reload();
+  }, [reload]);
 
-  const fetchCategories = useCallback(async () => {
+  const term = search.trim().toLowerCase();
+  const shown = (data || []).filter((c) => !term || c.name.toLowerCase().includes(term) || c.subcategories.some((s) => s.name.toLowerCase().includes(term)));
+  const subTotal = (data || []).reduce((sum, c) => sum + c.subcategories.length, 0);
+
+  const remove = (item, level) =>
+    confirmDelete(
+      async () => {
+        try {
+          await axios.delete(`/api/admin/categories/${item._id}`);
+          toast.success(`${level === 'category' ? 'Category' : 'Subcategory'} deleted.`);
+          reload();
+        } catch (err) {
+          toast.error(err.response?.data?.message || 'Could not delete it.');
+        }
+      },
+      `Delete "${item.name}"? This cannot be undone.`,
+      `Delete ${level}`
+    );
+
+  // Moves one place; the whole group is sent, so the order is always complete.
+  const move = async (group, index, step) => {
+    const to = index + step;
+    if (to < 0 || to >= group.length || saving) return;
+    const ordered = [...group];
+    [ordered[index], ordered[to]] = [ordered[to], ordered[index]];
+    setSaving(true);
     try {
-      const res = await axios.get('/api/admin/categories');
-      setCategories(res.data);
+      await axios.post('/api/admin/categories/reorder', { orderedIds: ordered.map((c) => c._id) });
+      reload();
     } catch (err) {
-      toast.error('Failed to load categories.');
+      toast.error(err.response?.data?.message || 'Could not save the new order.');
+      reload();
     } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { fetchCategories(); }, [fetchCategories]);
-
-  const filtered = categories.filter(
-    (c) => c.name.toLowerCase().includes(search.toLowerCase()) || c.subcategories.some((s) => s.name.toLowerCase().includes(search.toLowerCase()))
-  );
-
-  const toggleExpand = (id) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
-
-  const openNewCategory = () => { setForm(emptyCategoryForm); setFormMode('category'); setEditingCategoryId(null); setShowForm(true); };
-  const openEditCategory = (cat) => { setForm({ name: cat.name, description: cat.description, status: cat.isActive ? 'Active' : 'Inactive' }); setFormMode('category'); setEditingCategoryId(cat._id); setShowForm(true); };
-
-  const handleDeleteCategory = (cat) => {
-    confirmDelete(
-      async () => {
-        try {
-          await axios.delete(`/api/admin/categories/${cat._id}`);
-          toast.success('Category deleted.');
-          fetchCategories();
-        } catch (err) {
-          toast.error(err.response?.data?.error || 'Failed to delete category.');
-        }
-      },
-      cat.subcategories.length > 0 || cat.productCount > 0
-        ? `"${cat.name}" has ${cat.subcategories.length} subcategories and ${cat.productCount} products. Both must be cleared before it can be deleted.`
-        : `Are you sure you want to delete "${cat.name}"?`,
-      'Delete Category'
-    );
-  };
-
-  const openNewSubcategory = (parentId) => { setForm(emptySubcategoryForm); setFormMode('subcategory'); setParentForNewSub(parentId); setEditingSubId(null); setShowForm(true); setExpanded((prev) => ({ ...prev, [parentId]: true })); };
-  const openEditSubcategory = (parentId, sub) => { setForm({ name: sub.name }); setFormMode('subcategory'); setParentForNewSub(parentId); setEditingSubId(sub._id); setShowForm(true); };
-
-  const handleDeleteSubcategory = (parentId, sub) => {
-    confirmDelete(
-      async () => {
-        try {
-          await axios.delete(`/api/admin/categories/${sub._id}`);
-          toast.success('Subcategory deleted.');
-          fetchCategories();
-        } catch (err) {
-          toast.error(err.response?.data?.error || 'Failed to delete subcategory.');
-        }
-      },
-      sub.productCount > 0
-        ? `"${sub.name}" has ${sub.productCount} product(s) assigned. Reassign them before deleting.`
-        : `Are you sure you want to delete "${sub.name}"?`,
-      'Delete Subcategory'
-    );
-  };
-
-  const handleSave = async () => {
-    if (!form.name.trim()) return toast.error('Name is required.');
-    try {
-      if (formMode === 'category') {
-        if (editingCategoryId) await axios.put(`/api/admin/categories/${editingCategoryId}`, form);
-        else await axios.post('/api/admin/categories', form);
-      } else {
-        if (editingSubId) await axios.put(`/api/admin/categories/${editingSubId}`, { name: form.name });
-        else await axios.post('/api/admin/categories', { name: form.name, parentCategoryId: parentForNewSub });
-      }
-      setShowForm(false);
-      toast.success(`${formMode === 'category' ? 'Category' : 'Subcategory'} saved.`);
-      fetchCategories();
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to save.');
+      setSaving(false);
     }
   };
-
-  const handleDrop = async (targetId) => {
-    if (!draggedId || draggedId === targetId || search) { setDraggedId(null); return; }
-    const reordered = [...categories];
-    const from = reordered.findIndex((c) => c._id === draggedId);
-    const to = reordered.findIndex((c) => c._id === targetId);
-    const [moved] = reordered.splice(from, 1);
-    reordered.splice(to, 0, moved);
-    setCategories(reordered); // optimistic
-    setDraggedId(null);
-    try {
-      await axios.post('/api/admin/categories/reorder', { orderedIds: reordered.map((c) => c._id) });
-    } catch {
-      toast.error('Failed to save new order.');
-      fetchCategories();
-    }
-  };
-
-  const moveSubcategory = async (parentId, subId, direction) => {
-    const parent = categories.find((c) => c._id === parentId);
-    const list = [...parent.subcategories];
-    const idx = list.findIndex((s) => s._id === subId);
-    const swapWith = direction === 'up' ? idx - 1 : idx + 1;
-    if (swapWith < 0 || swapWith >= list.length) return;
-    [list[idx], list[swapWith]] = [list[swapWith], list[idx]];
-
-    setCategories((prev) => prev.map((c) => (c._id === parentId ? { ...c, subcategories: list } : c))); // optimistic
-    try {
-      await axios.post('/api/admin/categories/reorder', { orderedIds: list.map((s) => s._id) });
-    } catch {
-      toast.error('Failed to save new order.');
-      fetchCategories();
-    }
-  };
-
-  if (isLoading) return <AdminLoading />;
 
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
 
-      <AdminPageHeader
-        title="Categories"
-        subtitle={`${categories.length} categories, ${categories.reduce((s, c) => s + c.subcategories.length, 0)} subcategories`}
-        action={<AdminBtn onClick={openNewCategory}><Plus size={13} strokeWidth={2} /> Add Category</AdminBtn>}
-      />
+      <div className="mx-auto max-w-5xl space-y-5">
+        <AdminPageHeader
+          title="Categories"
+          subtitle={data ? `${data.length} categor${data.length === 1 ? 'y' : 'ies'}, ${subTotal} subcategor${subTotal === 1 ? 'y' : 'ies'}` : 'How your products are grouped'}
+          action={<AdminBtn onClick={() => setEditing({ item: null, parent: null })}><Plus size={14} aria-hidden="true" /> Add category</AdminBtn>}
+        />
 
-      <AdminCard className="py-3">
-        <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search categories or subcategories…" />
-      </AdminCard>
+        <AdminCard className="space-y-1">
+          <AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search categories or subcategories…" />
+          <p className="text-xs text-ink/50">Use the arrows to change the order shown in the menu. They are off while a search is active.</p>
+        </AdminCard>
 
-      <div className="mt-6">
-        {filtered.length === 0 ? (
-          <EmptyState message="No categories found." />
-        ) : (
-          <div className="border border-ink/20">
-            <div className="grid grid-cols-[32px_28px_2fr_1.2fr_1fr_100px_110px] items-center gap-2 bg-ink px-4 py-3 text-xs font-semibold text-white">
-              <span /><span /><span>Name</span><span>Slug</span><span>Products</span><span>Status</span><span className="text-right">Actions</span>
-            </div>
-
-            {filtered.map((cat) => {
-              const isExpanded = expanded[cat._id];
+        <ListState data={data} error={error} isLoading={isLoading} onRetry={reload} isEmpty={!shown.length} emptyMessage={term ? 'No categories match.' : 'No categories yet. Add the first one.'}>
+          <ul className="space-y-3">
+            {shown.map((cat) => {
+              const index = (data || []).indexOf(cat);
+              const expanded = Boolean(open[cat._id]) || Boolean(term);
               return (
-                <div key={cat._id} className="border-t border-ink/10">
-                  <div
-                    draggable={!search}
-                    onDragStart={() => setDraggedId(cat._id)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => handleDrop(cat._id)}
-                    className="grid grid-cols-[32px_28px_2fr_1.2fr_1fr_100px_110px] items-center gap-2 px-4 py-3 transition hover:bg-black/[0.02]"
-                  >
-                    <button className={`text-black/30 hover:text-black ${search ? 'cursor-not-allowed opacity-40' : 'cursor-grab active:cursor-grabbing'}`} disabled={!!search}>
-                      <GripVertical size={15} />
+                <li key={cat._id} className="card overflow-hidden">
+                  <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setOpen((o) => ({ ...o, [cat._id]: !o[cat._id] }))}
+                      aria-expanded={expanded}
+                      aria-controls={`subs-${cat._id}`}
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    >
+                      <ChevronRight size={16} aria-hidden="true" className={`shrink-0 text-ink/45 transition-transform ${expanded ? 'rotate-90' : ''}`} />
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-ink">{cat.name}</span>
+                          <StatusBadge status={cat.isActive ? 'Active' : 'Inactive'} />
+                        </span>
+                        <span className="block text-xs text-ink/50">
+                          <span className="font-mono">/{cat.slug}</span> · {cat.productCount} product{cat.productCount === 1 ? '' : 's'} · {cat.subcategories.length} subcategor{cat.subcategories.length === 1 ? 'y' : 'ies'}
+                        </span>
+                      </span>
                     </button>
-                    <button onClick={() => toggleExpand(cat._id)} className="text-black/50 hover:text-black">
-                      {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-                    </button>
-                    <div>
-                      <p className="font-bold text-black">{cat.name}</p>
-                      {cat.description && <p className="text-[11px] text-black/50 line-clamp-1">{cat.description}</p>}
-                    </div>
-                    <span className="font-mono text-[11px] text-black/50">/{cat.slug}</span>
-                    <span className="text-black">{cat.productCount}</span>
-                    <span><StatusBadge status={cat.isActive ? 'Active' : 'Inactive'} /></span>
-                    <div className="flex items-center justify-end gap-3">
-                      <button onClick={() => openNewSubcategory(cat._id)} className="text-black/40 hover:text-black" title="Add subcategory"><Plus size={14} strokeWidth={1.75} /></button>
-                      <button onClick={() => openEditCategory(cat)} className="text-black/40 hover:text-black"><Pencil size={13} strokeWidth={1.75} /></button>
-                      <button onClick={() => handleDeleteCategory(cat)} className="text-black/40 hover:text-danger"><Trash2 size={13} strokeWidth={1.75} /></button>
-                    </div>
+                    <RowActions
+                      name={cat.name}
+                      level="category"
+                      first={index === 0}
+                      last={index === data.length - 1}
+                      locked={Boolean(term) || saving}
+                      onMove={(step) => move(data, index, step)}
+                      onAdd={() => { setOpen((o) => ({ ...o, [cat._id]: true })); setEditing({ item: null, parent: cat }); }}
+                      onEdit={() => setEditing({ item: cat, parent: null })}
+                      onDelete={() => remove(cat, 'category')}
+                    />
                   </div>
 
-                  {isExpanded && (
-                    <div className="bg-mist pb-2 pl-16 pr-4">
+                  {expanded && (
+                    <div id={`subs-${cat._id}`} className="border-t border-ink/10 bg-mist/60">
                       {cat.subcategories.length === 0 ? (
-                        <p className="py-3 text-[11px] text-black/40">No subcategories yet.</p>
+                        <p className="px-4 py-3 text-[13px] text-ink/50">No subcategories yet.</p>
                       ) : (
-                        cat.subcategories.map((sub, i) => (
-                          <div key={sub._id} className="grid grid-cols-[1fr_100px_90px] items-center gap-2 border-t border-black/10 py-2.5">
-                            <span className="text-[13px] text-black">{sub.name}</span>
-                            <span className="text-[12px] text-black/60">{sub.productCount} products</span>
-                            <div className="flex items-center justify-end gap-2.5">
-                              <button onClick={() => moveSubcategory(cat._id, sub._id, 'up')} disabled={i === 0} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowUp size={13} /></button>
-                              <button onClick={() => moveSubcategory(cat._id, sub._id, 'down')} disabled={i === cat.subcategories.length - 1} className="text-black/30 hover:text-black disabled:opacity-20"><ArrowDown size={13} /></button>
-                              <button onClick={() => openEditSubcategory(cat._id, sub)} className="text-black/40 hover:text-black"><Pencil size={12} strokeWidth={1.75} /></button>
-                              <button onClick={() => handleDeleteSubcategory(cat._id, sub)} className="text-black/40 hover:text-danger"><Trash2 size={12} strokeWidth={1.75} /></button>
-                            </div>
-                          </div>
-                        ))
+                        <ul className="divide-y divide-ink/[0.07]">
+                          {cat.subcategories.map((sub, i) => (
+                            <li key={sub._id} className="flex flex-col gap-1 py-2 pl-11 pr-4 sm:flex-row sm:items-center sm:justify-between">
+                              <span className="min-w-0">
+                                <span className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-semibold text-ink">{sub.name}</span>
+                                  {!sub.isActive && <StatusBadge status="Inactive" />}
+                                </span>
+                                <span className="block text-xs text-ink/50">{sub.productCount} product{sub.productCount === 1 ? '' : 's'}</span>
+                              </span>
+                              <RowActions
+                                name={sub.name}
+                                level="subcategory"
+                                first={i === 0}
+                                last={i === cat.subcategories.length - 1}
+                                locked={saving}
+                                onMove={(step) => move(cat.subcategories, i, step)}
+                                onEdit={() => setEditing({ item: sub, parent: cat })}
+                                onDelete={() => remove(sub, 'subcategory')}
+                              />
+                            </li>
+                          ))}
+                        </ul>
                       )}
                     </div>
                   )}
-                </div>
+                </li>
               );
             })}
-          </div>
-        )}
+          </ul>
+        </ListState>
+
+        {editing && <CategoryDialog key={editing.item?._id || `new-${editing.parent?._id || 'top'}`} item={editing.item} parent={editing.parent} onClose={close} onSaved={saved} />}
+        <ConfirmModal />
       </div>
-
-      {showForm && (
-        <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-center justify-center bg-ink/55 p-4">
-          <div className="w-full max-w-md bg-white overflow-hidden rounded-2xl shadow-pop">
-            <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
-              <h3 className="text-[13px] font-semibold text-black">
-                {formMode === 'category' ? (editingCategoryId ? 'Edit Category' : 'New Category') : (editingSubId ? 'Edit Subcategory' : 'New Subcategory')}
-              </h3>
-              <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
-            </div>
-            <div className="space-y-4 p-6">
-              <AdminField label="Name" required>
-                <AdminInput value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} placeholder={formMode === 'category' ? 'e.g. Electronics' : 'e.g. Wearables'} />
-              </AdminField>
-              {formMode === 'category' && (
-                <>
-                  <AdminField label="Description">
-                    <AdminTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
-                  </AdminField>
-                  <AdminField label="Status">
-                    <AdminSelect value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full">
-                      <option value="Active">Active</option>
-                      <option value="Inactive">Inactive</option>
-                    </AdminSelect>
-                  </AdminField>
-                </>
-              )}
-              <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
-                <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
-                <AdminBtn onClick={handleSave}>{editingCategoryId || editingSubId ? 'Save Changes' : 'Create'}</AdminBtn>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <ConfirmModal />
     </>
   );
 }

@@ -104,7 +104,7 @@ export default function OrderDialog({ orderId, version, onClose, onChanged, chan
                 <Link href={`/invoice/${encodeURIComponent(order.orderId)}`} target="_blank" className="btn btn-outline btn-sm h-9">
                   <Printer size={13} aria-hidden="true" /> Invoice
                 </Link>
-                <AdminBtn variant="ghost" disabled={Boolean(busy)} className="!h-9" onClick={() => act('read', () => axios.patch(`${url}/toggle-read`, { isRead: !order.isRead }), order.isRead ? 'Marked as unread.' : 'Marked as read.').then(() => window.dispatchEvent(new Event('adminUnreadCountChanged')))}>
+                <AdminBtn variant="ghost" loading={busy === 'read'} disabled={Boolean(busy)} className="!h-9" onClick={() => act('read', () => axios.patch(`${url}/toggle-read`, { isRead: !order.isRead }), order.isRead ? 'Marked as unread.' : 'Marked as read.').then(() => window.dispatchEvent(new Event('adminUnreadCountChanged')))}>
                   {order.isRead ? 'Mark unread' : 'Mark read'}
                 </AdminBtn>
               </div>
@@ -115,8 +115,8 @@ export default function OrderDialog({ orderId, version, onClose, onChanged, chan
               {allowed.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {allowed.map((s) => (
-                    <AdminBtn key={s} variant={s === 'cancelled' ? 'danger' : 'ghost'} disabled={Boolean(moving)} onClick={() => move(s)}>
-                      {moving === s && <Spinner size={12} />} {statusText(s)}
+                    <AdminBtn key={s} variant={s === 'cancelled' ? 'danger' : 'ghost'} loading={moving === s} disabled={Boolean(moving)} onClick={() => move(s)}>
+                      {statusText(s)}
                     </AdminBtn>
                   ))}
                 </div>
@@ -135,7 +135,7 @@ export default function OrderDialog({ orderId, version, onClose, onChanged, chan
                     {ORDER_STATUSES.filter((s) => s !== order.status).map((s) => <option key={s} value={s}>{statusText(s)}</option>)}
                   </AdminSelect>
                   <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="Reason (required)" aria-label="Reason for the override" className="field h-10 text-[13.5px]" />
-                  <AdminBtn variant="danger" disabled={Boolean(moving)} onClick={submitOverride} className="w-full justify-center">Apply override</AdminBtn>
+                  <AdminBtn variant="danger" loading={Boolean(moving)} onClick={submitOverride} className="w-full justify-center">Apply override</AdminBtn>
                 </div>
               )}
             </Section>
@@ -145,7 +145,7 @@ export default function OrderDialog({ orderId, version, onClose, onChanged, chan
                 <p className="text-sm text-ink">{order.paymentMethod || '—'}</p>
                 <p className={`text-sm font-bold ${paymentTone(order.paymentStatus)}`}>{paymentLabel(order.paymentStatus)}</p>
                 {cashDue && (
-                  <AdminBtn className="w-full justify-center" disabled={Boolean(busy)} onClick={() => act('cash', () => axios.patch(`${url}/payment`, { action: 'confirm_cash' }), 'Cash payment recorded.')}>
+                  <AdminBtn className="w-full justify-center" loading={busy === 'cash'} disabled={Boolean(busy)} onClick={() => act('cash', () => axios.patch(`${url}/payment`, { action: 'confirm_cash' }), 'Cash payment recorded.')}>
                     {busy === 'cash' ? 'Saving…' : 'Cash received'}
                   </AdminBtn>
                 )}
@@ -167,7 +167,7 @@ export default function OrderDialog({ orderId, version, onClose, onChanged, chan
                     {order.trackingReference && <p className="text-[13px] text-ink">Tracking reference: <strong className="font-mono">{order.trackingReference}</strong></p>}
                     <div className="flex gap-2">
                       <input value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={60} placeholder={order.trackingReference ? 'New reference (empty removes it)' : 'Tracking reference'} aria-label="Tracking reference" className="field h-10 flex-1 text-[13.5px]" />
-                      <AdminBtn type="submit" variant="ghost" disabled={Boolean(busy) || (!tracking.trim() && !order.trackingReference)}>{order.trackingReference && !tracking.trim() ? 'Remove' : 'Save'}</AdminBtn>
+                      <AdminBtn type="submit" variant="ghost" loading={busy === 'tracking'} disabled={Boolean(busy) || (!tracking.trim() && !order.trackingReference)}>{order.trackingReference && !tracking.trim() ? 'Remove' : 'Save'}</AdminBtn>
                     </div>
                   </form>
                 )}

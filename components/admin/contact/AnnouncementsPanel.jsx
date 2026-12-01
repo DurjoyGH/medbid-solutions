@@ -106,7 +106,7 @@ export default function AnnouncementsPanel() {
                       })
                     }
                   >
-                    <Send size={13} aria-hidden="true" /> {busy === key ? 'Starting…' : `Send to ${item.waiting}`}
+                    {busy !== key && <Send size={13} aria-hidden="true" />} {busy === key ? 'Starting…' : `Send to ${item.waiting}`}
                   </AdminBtn>
                 )}
               </li>

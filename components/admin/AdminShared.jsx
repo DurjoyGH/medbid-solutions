@@ -4,6 +4,7 @@
 import { createContext, useContext, useId, useState } from 'react';
 import { Eye, EyeOff, Inbox, Search } from 'lucide-react';
 import Select from '@/components/ui/Select';
+import Spinner from '@/components/ui/Spinner';
 import StatusPill from '@/components/ui/StatusPill';
 import { AdminPageSkeleton, SkeletonRegion, TableSkeleton } from '@/components/ui/Skeleton';
 
@@ -30,10 +31,11 @@ const BTN_VARIANTS = {
   subtle: 'btn-ghost',
 };
 
-/** Button */
-export function AdminBtn({ children, onClick, type = 'button', variant = 'primary', disabled = false, className = '', ...rest }) {
+/** Button. `loading` shows a spinner and switches the button off while its action runs. */
+export function AdminBtn({ children, onClick, type = 'button', variant = 'primary', disabled = false, loading = false, className = '', ...rest }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`btn btn-sm h-10 ${BTN_VARIANTS[variant] || BTN_VARIANTS.primary} ${className}`} {...rest}>
+    <button type={type} onClick={onClick} disabled={disabled || loading} aria-busy={loading || undefined} className={`btn btn-sm h-10 ${BTN_VARIANTS[variant] || BTN_VARIANTS.primary} ${className}`} {...rest}>
+      {loading && <Spinner size={14} />}
       {children}
     </button>
   );

@@ -52,7 +52,7 @@ export default function CouponDialog({ coupon, onClose, onSaved }) {
       footer={
         <>
           <AdminBtn variant="ghost" onClick={onClose}>Cancel</AdminBtn>
-          <AdminBtn type="submit" form="coupon-form" disabled={saving}>{saving ? 'Saving…' : coupon ? 'Save changes' : 'Create coupon'}</AdminBtn>
+          <AdminBtn type="submit" form="coupon-form" loading={saving}>{saving ? 'Saving…' : coupon ? 'Save changes' : 'Create coupon'}</AdminBtn>
         </>
       }
     >

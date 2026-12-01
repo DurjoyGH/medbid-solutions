@@ -2,7 +2,9 @@
 import dbConnect from '@/lib/mongodb';
 import Order from '@/models/Order';
 import { getAuthSession } from '@/lib/auth/rbac';
-import { serializeOrder, restoreOrderStock, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
+import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
+import { HttpError } from '@/lib/api/adminRoute';
+import { moveOrder } from '@/lib/orders/admin';
 import { sendOrderCancellationEmail } from '@/lib/email/emails';
 import { alertOrderCancelled } from '@/lib/notifications/adminAlerts';
 import { getSettings } from '@/lib/settings/server';
@@ -24,7 +26,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') return res.status(200).json(serializeOrder(order));
 
   if (req.method === 'PATCH') {
-    const { status } = req.body;
+    const { status } = req.body || {};
     if (status !== 'cancelled') return res.status(400).json({ error: 'Customers can only cancel an order.' });
 
     if (!CUSTOMER_CANCELLABLE_STATUSES.includes(order.status)) {
@@ -37,17 +39,20 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: `This order can no longer be cancelled — the ${windowHours}-hour cancellation window has passed. Please use the returns process instead once it's delivered.` });
     }
 
-    await restoreOrderStock(order);
+    // The same safe move staff use: stock back on the shelf, and not twice if
+    // someone else changed the order at the same moment.
+    try {
+      await moveOrder(order, { status: 'cancelled', note: 'Cancelled by customer within the cancellation window', changedBy: 'Customer' });
+    } catch (err) {
+      if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+      throw err;
+    }
+    const cancelled = await Order.findById(order._id).populate(ORDER_PRODUCT_POPULATE);
 
-    order.status = 'cancelled';
-    order.cancelledAt = new Date();
-    order.statusHistory.push({ status: 'cancelled', changedBy: 'Customer', note: 'Cancelled by customer within the cancellation window', at: new Date() });
-    await order.save();
+    try { await sendOrderCancellationEmail(session.user.email, cancelled); } catch (err) { console.error('Cancellation email failed:', err); }
+    await alertOrderCancelled(cancelled, 'the customer');
 
-    try { await sendOrderCancellationEmail(session.user.email, order); } catch (err) { console.error('Cancellation email failed:', err); }
-    await alertOrderCancelled(order, 'the customer');
-
-    return res.status(200).json(serializeOrder(order));
+    return res.status(200).json(serializeOrder(cancelled));
   }
 
   return res.status(405).json({ error: 'Method not allowed' });

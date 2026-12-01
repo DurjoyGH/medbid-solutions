@@ -1,15 +1,9 @@
 // models/Order.js
 import mongoose from 'mongoose';
 import { money, MONEY_SCHEMA_OPTIONS } from './shared/money.js';
+import { ORDER_STATUSES, ORDER_TRANSITIONS } from '../lib/orders/status.js';
 
-// Full FR-011 lifecycle, replacing the old 5-value enum
-// (Processing/Shipped/Delivered/Cancelled/Returned) that was missing
-// Placed/Confirmed/Out for Delivery as distinct states — a real,
-// previously-flagged gap.
-const ORDER_STATUSES = [
-  'pending_payment', 'placed', 'confirmed', 'processing',
-  'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'returned',
-];
+export { ORDER_TRANSITIONS };
 
 const OrderItemSchema = new mongoose.Schema(
   {
@@ -105,21 +99,6 @@ OrderSchema.pre('validate', function (next) {
   }
   next();
 });
-
-// FR-020: allowed status transitions — server-side enforcement
-// Normal flow: placed -> confirmed -> shipped -> delivered, with cancelled available at each step.
-export const ORDER_TRANSITIONS = {
-  placed: ['confirmed', 'cancelled'],
-  confirmed: ['shipped', 'cancelled'],
-  shipped: ['delivered', 'cancelled'],
-  delivered: [],
-  cancelled: [],
-  // Fallback for legacy / intermediate statuses:
-  pending_payment: ['placed', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
-  out_for_delivery: ['delivered', 'cancelled'],
-  returned: [],
-};
 
 if (mongoose.models.Order) {
   delete mongoose.models.Order;

@@ -187,11 +187,12 @@ export default function AdminLayout({ children }) {
 
   useEffect(() => {
     const fetchCount = () => {
-      if (session?.user?.role === 'admin' || session?.user?.subRole) {
+      // Only people who may see orders can ask how many are new.
+      if (session?.user?.permissions?.includes('Orders')) {
         axios
           .get('/api/admin/orders/unread-count')
           .then((res) => setUnreadOrdersCount(res.data.count))
-          .catch((err) => console.error(err));
+          .catch(() => {});
       }
     };
     fetchCount();

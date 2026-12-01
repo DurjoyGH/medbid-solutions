@@ -1,26 +1,13 @@
-// pages/api/admin/orders/index.js
-import dbConnect from "@/lib/mongodb";
-import Order from "@/models/Order";
-import { requireAdmin } from '@/lib/auth/rbac';
-import { serializeOrder } from '@/lib/services/orderService';
+// Orders, a page at a time: ?search&status&payment&from&to&sort&page&limit
+import { adminRoute } from '@/lib/api/adminRoute';
+import { listOrders } from '@/lib/orders/admin';
 
-export default async function handler(req, res) {
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-  
-  const session = await requireAdmin(req, res, 'Orders');
-  if (!session) return;
-  
-  await dbConnect();
+// Query values may arrive as arrays; only a single string is ever used.
+const one = (value) => (typeof value === 'string' ? value : '');
 
-  try {
-    const orders = await Order.find({})
-      .populate('items.product', 'slug images')
-      .populate('user', 'name email')
-      .sort({ createdAt: -1 })
-      .lean();
-      
-    return res.status(200).json(orders.map(serializeOrder));
-  } catch (error) {
-    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
-  }
-}
+export default adminRoute('Orders', {
+  async GET(req, res) {
+    const { search, status, payment, from, to, sort, page, limit } = req.query;
+    return res.status(200).json(await listOrders({ search: one(search), status: one(status), payment: one(payment), from: one(from), to: one(to), sort: one(sort), page, limit }));
+  },
+});

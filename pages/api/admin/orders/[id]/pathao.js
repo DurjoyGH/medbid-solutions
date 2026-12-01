@@ -1,31 +1,34 @@
-// pages/api/admin/orders/[id]/pathao.js
-import dbConnect from '@/lib/mongodb';
+// Sends an order to Pathao for delivery. (The button is switched off for now.)
 import Order from '@/models/Order';
-import AuditLog from '@/models/AuditLog';
-import { requireAdmin } from '@/lib/auth/rbac';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
 import { createPathaoParcel } from '@/lib/services/pathaoService';
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  const session = await requireAdmin(req, res, 'Orders');
-  if (!session) return;
-  await dbConnect();
+export default adminRoute('Orders', {
+  async POST(req, res, session) {
+    const { id } = req.query;
+    const order = typeof id === 'string' && id.length <= 40 ? await Order.findOne({ orderId: id }) : null;
+    if (!order) throw new HttpError(404, 'Order not found.');
+    if (order.pathao?.consignmentId) throw new HttpError(400, 'This order already has a Pathao consignment.');
+    if (['cancelled', 'returned', 'delivered'].includes(order.status)) throw new HttpError(400, `This order is ${order.status}, so it cannot be sent.`);
 
-  const order = await Order.findOne({ orderId: req.query.id });
-  if (!order) return res.status(404).json({ error: 'Order not found.' });
-  if (order.pathao?.consignmentId) return res.status(400).json({ error: 'This order already has a Pathao consignment.' });
+    let parcel;
+    try {
+      parcel = await createPathaoParcel(order);
+    } catch (err) {
+      console.error('Pathao parcel creation failed:', err);
+      throw new HttpError(502, 'Failed to create Pathao consignment.');
+    }
 
-  try {
-    const { consignmentId, orderStatus } = await createPathaoParcel(order);
-    order.pathao = { consignmentId, orderStatus };
-    order.statusHistory.push({ status: order.status, changedBy: `Admin (${session.user.name})`, note: 'Sent to Pathao', at: new Date() });
-    await order.save();
+    const entry = { status: order.status, changedBy: `Admin (${session.user.name})`, note: 'Sent to Pathao', at: new Date() };
+    // Only if no one else sent it in the meantime.
+    const saved = await Order.updateOne(
+      { _id: order._id, 'pathao.consignmentId': null },
+      { $set: { pathao: { consignmentId: parcel.consignmentId, orderStatus: parcel.orderStatus } }, $push: { statusHistory: entry } }
+    );
+    if (!saved.modifiedCount) console.error(`Pathao consignment ${parcel.consignmentId} was created for ${order.orderId}, but the order already had one.`);
 
-    await AuditLog.create({ adminUser: session.user.id, action: 'order.sent_to_pathao', targetEntity: 'Order', targetId: order.orderId, previousValue: null, newValue: { consignmentId } });
-
-    return res.status(200).json({ consignment_id: consignmentId, order_status: orderStatus });
-  } catch (err) {
-    console.error('Pathao parcel creation failed:', err);
-    return res.status(502).json({ error: 'Failed to create Pathao consignment.' });
-  }
-}
+    await recordAudit(session, 'order.sent_to_pathao', 'Order', order.orderId, null, { consignmentId: parcel.consignmentId });
+    return res.status(200).json({ consignment_id: parcel.consignmentId, order_status: parcel.orderStatus });
+  },
+});

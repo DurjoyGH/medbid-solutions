@@ -187,3 +187,5 @@ AdminDashboard.getLayout = (page) => (
     <AdminLayout>{page}</AdminLayout>
   </RequireAdmin>
 );
+
+export { getAdminProps as getServerSideProps } from '@/lib/auth/adminPage';

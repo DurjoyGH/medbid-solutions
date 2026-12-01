@@ -369,3 +369,5 @@ BlogAdminPage.getLayout = function getLayout(page) {
     </RequireAdmin>
   );
 };
+
+export { getAdminProps as getServerSideProps } from '@/lib/auth/adminPage';

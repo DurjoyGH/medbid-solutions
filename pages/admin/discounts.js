@@ -173,3 +173,5 @@ export default function DiscountsPage() {
 }
 
 DiscountsPage.getLayout = (page) => <RequireAdmin><AdminLayout>{page}</AdminLayout></RequireAdmin>;
+
+export { getAdminProps as getServerSideProps } from '@/lib/auth/adminPage';

@@ -1,5 +1,5 @@
 // components/admin/AdminLayout.jsx
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { signOut, useSession } from "next-auth/react";
@@ -30,6 +30,9 @@ import {
   ExternalLink,
 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
+
+// Runs before the browser paints (and quietly does nothing while the server builds the page).
+const useBeforePaint = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const menuGroups = [
   {
@@ -85,7 +88,7 @@ function SidebarContent({ onClose, session, unreadOrdersCount }) {
   const navRef = useRef(null);
   const permissions = session?.user?.permissions || [];
 
-  useEffect(() => {
+  useBeforePaint(() => {
     const saved = sessionStorage.getItem('adminSidebarScroll');
     if (saved && navRef.current) navRef.current.scrollTop = parseInt(saved, 10);
   }, []);
@@ -96,8 +99,8 @@ function SidebarContent({ onClose, session, unreadOrdersCount }) {
 
   return (
     <>
-      <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-5">
-        <Logo imgClassName="!h-8" />
+      <div className="flex h-20 shrink-0 items-center justify-between gap-2 px-5">
+        <Logo imgClassName="!h-11" />
         {onClose && (
           <button onClick={onClose} className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white" aria-label="Close sidebar">
             <X size={20} aria-hidden="true" />

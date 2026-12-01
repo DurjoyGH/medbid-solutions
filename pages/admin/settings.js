@@ -301,3 +301,5 @@ export default function SettingsPage() {
 }
 
 SettingsPage.getLayout = (page) => <RequireAdmin><AdminLayout>{page}</AdminLayout></RequireAdmin>;
+
+export { getAdminProps as getServerSideProps } from '@/lib/auth/adminPage';

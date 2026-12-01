@@ -252,3 +252,5 @@ export default function BulkImportPage() {
 }
 
 BulkImportPage.getLayout = (page) => <RequireAdmin><AdminLayout>{page}</AdminLayout></RequireAdmin>;
+
+export { getAdminProps as getServerSideProps } from '@/lib/auth/adminPage';

@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react';
 export default function ReadyToWearSection({ data }) {
 
   return (
-    <section aria-labelledby="deals-promo-heading" className="py-4 sm:py-6">
+    <section aria-labelledby="deals-promo-heading" className="pb-4 pt-8 sm:pb-6 sm:pt-12">
       <div className="container-page">
         <div className="relative overflow-hidden rounded-2xl bg-ink">
           {/* Two pictures side by side on a phone too, with the words centred over them. */}

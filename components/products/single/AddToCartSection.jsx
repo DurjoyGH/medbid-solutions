@@ -73,12 +73,12 @@ export default function AddToCartSection({ product, selection }) {
     // Add to Bag and the wishlist heart side by side. From "sm" up it is one row, as before.
     <div className="contents sm:flex sm:w-full sm:min-w-0 sm:flex-1 sm:items-center sm:gap-2.5">
       <Button variant="signal" size="lg" className="min-w-0 flex-1 px-3 max-sm:w-full sm:px-5" onClick={handleBuyNow} disabled={isDisabled} loading={isBuying}>
-        {!isBuying && !statusLabel ? <Zap size={17} aria-hidden="true" className="hidden sm:block" /> : null}
+        {!isBuying && !statusLabel ? <Zap size={17} aria-hidden="true" /> : null}
         {isBuying ? 'Please wait…' : statusLabel || 'Buy Now'}
       </Button>
       <div className="col-span-2 flex items-center gap-2.5 sm:contents">
         <Button variant="primary" size="lg" className="min-w-0 flex-1 px-3 sm:px-5" onClick={handleAddToCart} disabled={isDisabled} loading={isAdding}>
-          {!isAdding && !statusLabel ? <ShoppingBag size={17} aria-hidden="true" className="hidden sm:block" /> : null}
+          {!isAdding && !statusLabel ? <ShoppingBag size={17} aria-hidden="true" /> : null}
           {isAdding ? 'Adding…' : statusLabel || 'Add to Bag'}
         </Button>
         <WishlistButton productId={product._id || product.id} />

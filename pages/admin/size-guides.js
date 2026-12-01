@@ -1,279 +1,146 @@
-// pages/admin/size-guides.js
-import { useState, useEffect } from 'react';
+// pages/admin/size-guides.js — reusable size / spec tables. A product's own table can
+// start from one of these (step "Size / Spec Guide" in the product form).
+import { useCallback, useState } from 'react';
 import Head from 'next/head';
+import axios from 'axios';
 import { toast } from 'sonner';
-import useConfirm from '@/hooks/useConfirm';
-import {
-  AdminPageHeader,
-  AdminCard,
-  AdminBtn,
-  AdminField,
-  AdminInput,
-  AdminTextarea,
-  SectionTitle,
-  EmptyState,
-  AdminLoading,
-  AdminSelect,
-} from '@/components/admin/AdminShared';
+import { ChevronDown, Copy, Info, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AdminBtn, AdminCard, AdminPageHeader, AdminSearch, AdminSelect } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import { Plus, Pencil, Trash2, X, Copy, AlertCircle } from 'lucide-react';
-import { CATEGORY_TAXONOMY } from '@/data/admin/catalogTaxonomy';
-import axios from 'axios';
+import GuideDialog from '@/components/admin/sizeGuides/GuideDialog';
+import { ListFooter, ListState } from '@/components/admin/lists/ListParts';
+import useApi, { useDebounced } from '@/components/admin/lists/useApi';
+import useConfirm from '@/hooks/useConfirm';
+import { formatDate } from '@/utils/format';
+import { DEFAULT_PAGE_SIZE } from '@/utils/pagination';
 
-const emptyTemplate = {
-  name: '', category: '', description: '', tips: '',
-  headers: ['Option', 'Details'],
-  rows: [['', '']],
-};
+const iconButton = 'flex h-9 w-9 items-center justify-center rounded-lg text-ink/45 transition-colors hover:bg-mist hover:text-ink';
+
 export default function SizeGuideTemplatesPage() {
   const { confirmDelete, ConfirmModal } = useConfirm();
-  const [templates, setTemplates] = useState([]);
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState(emptyTemplate);
-  const [expandedId, setExpandedId] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
+  const [open, setOpen] = useState(null); // the template whose table is shown
+  const [editing, setEditing] = useState(null); // a template, a copy to start from ({ ...guide, id: null }), or 'new'
+  const query = useDebounced(search.trim());
+  const { data, error, isLoading, reload } = useApi('/api/admin/size-guides', { search: query, category, page, limit });
 
-  useEffect(() => {
-    const fetchTemplates = async () => {
-      try {
-        setIsLoading(true);
-        const res = await axios.get('/api/admin/size-guides');
-        setTemplates(res.data);
-      } catch (err) {
-        toast.error('Failed to load size guide templates.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchTemplates();
-  }, []);
+  const close = useCallback(() => setEditing(null), []);
+  const saved = useCallback(() => {
+    setEditing(null);
+    reload();
+  }, [reload]);
 
-  const openNew = () => { setForm(emptyTemplate); setEditingId(null); setShowForm(true); };
-  const openEdit = (t) => {
-    setForm({ ...t, rows: t.rows.map((r) => [...r]), headers: [...t.headers] });
-    setEditingId(t.id);
-    setShowForm(true);
-  };
-
-  const handleDelete = (id) => {
-    confirmDelete(async () => {
-      const toastId = toast.loading('Deleting template...');
-      try {
-        await axios.delete(`/api/admin/size-guides/${id}`);
-        setTemplates((prev) => prev.filter((t) => t.id !== id));
-        toast.success('Template deleted successfully.', { id: toastId });
-      } catch (err) {
-        toast.error(err.response?.data?.message || 'Failed to delete template.', { id: toastId });
-      }
-    });
-  };
-
-  const handleCopyJson = (t) => {
-    const payload = { headers: t.headers, rows: t.rows, tips: t.tips };
-    navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-    toast.success('Copied — paste into a product\'s Size / Spec Guide on the Products page.');
-  };
-
-  const addRow = () => setForm((f) => ({ ...f, rows: [...f.rows, f.headers.map(() => '')] }));
-  const removeRow = (i) => setForm((f) => ({ ...f, rows: f.rows.filter((_, idx) => idx !== i) }));
-  const addColumn = () => setForm((f) => ({ ...f, headers: [...f.headers, ''], rows: f.rows.map((r) => [...r, '']) }));
-  const removeColumn = (i) => setForm((f) => ({ ...f, headers: f.headers.filter((_, idx) => idx !== i), rows: f.rows.map((r) => r.filter((_, idx) => idx !== i)) }));
-  const updateCell = (ri, ci, val) => setForm((f) => ({ ...f, rows: f.rows.map((r, ri2) => (ri2 === ri ? r.map((c, ci2) => (ci2 === ci ? val : c)) : r)) }));
-  const updateHeader = (ci, val) => setForm((f) => ({ ...f, headers: f.headers.map((h, i) => (i === ci ? val : h)) }));
-
-  const handleSave = async () => {
-    if (!form.name.trim()) return toast.error('Template name is required.');
-
-    const toastId = toast.loading('Saving template...');
-    try {
-      if (editingId) {
-        const res = await axios.put(`/api/admin/size-guides/${editingId}`, form);
-        setTemplates((prev) => prev.map((t) => (t.id === editingId ? res.data : t)));
-        toast.success('Template updated successfully.', { id: toastId });
-      } else {
-        const res = await axios.post('/api/admin/size-guides', form);
-        setTemplates((prev) => [res.data, ...prev]);
-        toast.success('Template created successfully.', { id: toastId });
-      }
-      setShowForm(false);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to save template.', { id: toastId });
-    }
-  };
-
-  if (isLoading) return <AdminLoading />;
+  const remove = (guide) =>
+    confirmDelete(
+      async () => {
+        try {
+          await axios.delete(`/api/admin/size-guides/${guide.id}`);
+          toast.success('Template deleted.');
+          reload();
+        } catch (err) {
+          toast.error(err.response?.data?.message || 'Could not delete the template.');
+        }
+      },
+      `Delete "${guide.name}"? Products that already use its table keep their own copy.`,
+      'Delete template'
+    );
 
   return (
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
 
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-5">
         <AdminPageHeader
           title="Size Guide Templates"
-          subtitle={`${templates.length} reusable templates`}
-          action={<AdminBtn onClick={openNew}><Plus size={13} strokeWidth={2} /> New Template</AdminBtn>}
+          subtitle={data ? `${data.all} template${data.all === 1 ? '' : 's'}` : 'Reusable size and spec tables'}
+          action={<AdminBtn onClick={() => setEditing('new')}><Plus size={14} aria-hidden="true" /> New template</AdminBtn>}
         />
 
-        <div className="flex items-start gap-2.5 border-2 border-dashed border-ink/20 bg-white p-4 text-[11px] leading-relaxed text-black/60">
-          <AlertCircle size={14} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-ochre" />
-          <p>
-            Templates are reusable starting points. Click <strong>Copy JSON</strong> on a template, then paste it into a
-            product's Size / Spec Guide field when creating or editing it on the Products page.
-          </p>
+        <div className="flex items-start gap-2.5 rounded-xl border border-ink/10 bg-white p-4 text-[13px] leading-relaxed text-ink/65">
+          <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-ochre" />
+          <p>In a product's <strong>Size / Spec Guide</strong> step, choose <strong>Start from a template</strong> to fill its table. The product keeps its own copy, so changing a template later does not change products.</p>
         </div>
 
-        <div className="space-y-4">
-          {templates.length === 0 ? (
-            <EmptyState message="No templates yet." />
-          ) : (
-            templates.map((t) => (
-              <AdminCard key={t.id} className="!p-0 overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4">
-                  <button
-                    onClick={() => setExpandedId(expandedId === t.id ? null : t.id)}
-                    className="flex flex-1 items-center gap-3 text-left"
-                  >
-                    <div>
-                      <p className="font-bold text-black">{t.name}</p>
-                      {t.category && <p className="text-xs text-black/50">{t.category}</p>}
-                    </div>
-                  </button>
-                  <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
-                    <button onClick={() => handleCopyJson(t)} className="flex items-center gap-1.5 text-xs font-semibold text-black/50 hover:text-black">
-                      <Copy size={13} strokeWidth={1.75} /> Copy JSON
-                    </button>
-                    <button onClick={() => openEdit(t)} className="text-black/40 hover:text-black"><Pencil size={14} strokeWidth={1.75} /></button>
-                    <button onClick={() => handleDelete(t.id)} className="text-black/40 hover:text-danger"><Trash2 size={14} strokeWidth={1.75} /></button>
-                  </div>
-                </div>
-
-                {expandedId === t.id && (
-                  <div className="space-y-4 border-t border-ink/10 px-5 pb-5 pt-4">
-                    {t.description && <p className="text-[12px] text-black/70">{t.description}</p>}
-
-                    <div className="overflow-x-auto border border-ink/10">
-                      <table className="w-full text-left text-[13px]">
-                        <thead>
-                          <tr className="border-b border-ink/10 bg-black/[0.02]">
-                            {t.headers.map((h, i) => (
-                              <th key={i} className="px-3 py-2 text-xs font-semibold text-black/50">{h}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-black/10">
-                          {t.rows.map((row, ri) => (
-                            <tr key={ri} className="hover:bg-black/[0.02]">
-                              {row.map((cell, ci) => (
-                                <td key={ci} className={`px-3 py-2 text-black/80 ${ci === 0 ? 'font-bold text-black' : ''}`}>{cell}</td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {t.tips && (
-                      <div className="border-2 border-signal bg-signal/10 px-4 py-3">
-                        <p className="mb-1 text-xs font-semibold text-ochre">Tip</p>
-                        <p className="text-[12px] text-black/80">{t.tips}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </AdminCard>
-            ))
-          )}
-        </div>
-
-        {/* Form Modal */}
-        {showForm && (
-          <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex items-start justify-center overflow-y-auto bg-ink/55 p-4 pt-10">
-            <div className="w-full max-w-3xl bg-white my-10 overflow-hidden rounded-2xl shadow-pop">
-              <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
-                <h3 className="text-[13px] font-semibold text-black">
-                  {editingId ? 'Edit Template' : 'New Template'}
-                </h3>
-                <button onClick={() => setShowForm(false)} className="text-black/50 hover:text-black"><X size={18} /></button>
-              </div>
-
-              <div className="space-y-5 p-6">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <AdminField label="Template Name" required>
-                    <AdminInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Storage Capacity Comparison" />
-                  </AdminField>
-                  <AdminField label="Category Tag (optional)">
-                    <AdminSelect value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full">
-                      <option value="">No tag</option>
-                      {CATEGORY_TAXONOMY.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}
-                    </AdminSelect>
-                  </AdminField>
-                </div>
-
-                <AdminField label="Description">
-                  <AdminTextarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} placeholder="When should this template be used?" />
-                </AdminField>
-
-                <SectionTitle>Table</SectionTitle>
-
-                <div className="overflow-x-auto pb-4">
-                  <div className="min-w-max space-y-2">
-                    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${form.headers.length}, minmax(140px, 1fr)) 32px` }}>
-                      {form.headers.map((h, ci) => (
-                        <div key={ci} className="flex flex-col gap-1">
-                          <AdminInput value={h} onChange={(e) => updateHeader(ci, e.target.value)} placeholder={`Column ${ci + 1}`} className="!text-[11px]" />
-                          {form.headers.length > 1 && (
-                            <button onClick={() => removeColumn(ci)} className="self-end text-[10px] text-danger hover:underline">Remove</button>
-                          )}
-                        </div>
-                      ))}
-                      <div />
-                    </div>
-
-                    <div className="space-y-2">
-                      {form.rows.map((row, ri) => (
-                        <div key={ri} className="grid items-center gap-2" style={{ gridTemplateColumns: `repeat(${form.headers.length}, minmax(140px, 1fr)) 32px` }}>
-                          {row.map((cell, ci) => (
-                            <AdminInput key={ci} value={cell} onChange={(e) => updateCell(ri, ci, e.target.value)} placeholder="—" className="!text-[12px]" />
-                          ))}
-                          <button onClick={() => removeRow(ri)} className="flex items-center justify-center text-black/40 hover:text-danger">
-                            <X size={14} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-3 sm:gap-4">
-                  <AdminBtn variant="ghost" onClick={addRow}><Plus size={12} strokeWidth={2} /> Add Row</AdminBtn>
-                  <AdminBtn variant="ghost" onClick={addColumn}><Plus size={12} strokeWidth={2} /> Add Column</AdminBtn>
-                </div>
-
-                <AdminField label="Tip / Note">
-                  <AdminTextarea value={form.tips} onChange={(e) => setForm({ ...form, tips: e.target.value })} rows={2} placeholder="e.g. Choose the larger option if you expect to upgrade later…" />
-                </AdminField>
-
-                <div className="flex justify-end gap-3 border-t border-ink/10 pt-4">
-                  <AdminBtn variant="ghost" onClick={() => setShowForm(false)}>Cancel</AdminBtn>
-                  <AdminBtn onClick={handleSave}>{editingId ? 'Save Changes' : 'Create Template'}</AdminBtn>
-                </div>
-              </div>
-            </div>
+        <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <AdminSearch value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search by name, description or category…" />
           </div>
-        )}
+          <AdminSelect aria-label="Filter by category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="w-full sm:w-56">
+            <option value="">All categories</option>
+            {(data?.categories || []).map((c) => <option key={c} value={c}>{c}</option>)}
+          </AdminSelect>
+        </AdminCard>
 
+        <ListState
+          data={data}
+          error={error}
+          isLoading={isLoading}
+          onRetry={reload}
+          isEmpty={!data?.items.length}
+          emptyMessage={query || category ? 'No templates match.' : 'No templates yet. Create the first one.'}
+        >
+          <ul className="space-y-3">
+            {data?.items.map((t) => {
+              const expanded = open === t.id;
+              return (
+                <li key={t.id} className="card overflow-hidden">
+                  <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <button type="button" onClick={() => setOpen(expanded ? null : t.id)} aria-expanded={expanded} aria-controls={`guide-${t.id}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                      <ChevronDown size={16} aria-hidden="true" className={`shrink-0 text-ink/45 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                      <span className="min-w-0">
+                        <span className="block truncate font-bold text-ink">{t.name}</span>
+                        <span className="block text-xs text-ink/55">
+                          {[t.category, `${t.headers.length} column${t.headers.length === 1 ? '' : 's'}, ${t.rows.length} row${t.rows.length === 1 ? '' : 's'}`, `Updated ${formatDate(t.updatedAt)}`].filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
+                    </button>
+                    <div className="flex shrink-0 items-center gap-0.5 self-end sm:self-auto">
+                      <button type="button" onClick={() => setEditing({ ...t, id: null, name: `${t.name} (copy)` })} className={iconButton} aria-label={`Duplicate ${t.name}`} title="Duplicate"><Copy size={15} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => setEditing(t)} className={iconButton} aria-label={`Edit ${t.name}`} title="Edit"><Pencil size={15} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => remove(t)} className={`${iconButton} hover:!bg-danger/10 hover:!text-danger`} aria-label={`Delete ${t.name}`} title="Delete"><Trash2 size={15} aria-hidden="true" /></button>
+                    </div>
+                  </div>
+
+                  {expanded && (
+                    <div id={`guide-${t.id}`} className="space-y-3 border-t border-ink/10 px-4 pb-4 pt-3">
+                      {t.description && <p className="text-[13px] text-ink/70">{t.description}</p>}
+                      <div className="overflow-x-auto rounded-lg border border-ink/10">
+                        <table className="w-full text-left text-[13px]">
+                          <thead>
+                            <tr className="border-b border-ink/10 bg-mist">{t.headers.map((h, i) => <th key={i} scope="col" className="px-3 py-2 text-xs font-semibold text-ink/60">{h}</th>)}</tr>
+                          </thead>
+                          <tbody className="divide-y divide-ink/[0.07]">
+                            {t.rows.map((row, ri) => (
+                              <tr key={ri}>{row.map((cell, ci) => <td key={ci} className={`px-3 py-2 ${ci === 0 ? 'font-semibold text-ink' : 'text-ink/75'}`}>{cell}</td>)}</tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {t.tips && (
+                        <div className="rounded-lg bg-signal/15 px-4 py-3">
+                          <p className="text-xs font-semibold text-ochre">Tip</p>
+                          <p className="mt-0.5 text-[13px] text-ink/80">{t.tips}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </ListState>
+
+        <ListFooter data={data} onPageChange={setPage} onPageSizeChange={(size) => { setLimit(size); setPage(1); }} />
+
+        {editing && <GuideDialog key={editing === 'new' ? 'new' : editing.id || `copy-${editing.name}`} guide={editing === 'new' ? null : editing} tagOptions={data?.tagOptions || []} onClose={close} onSaved={saved} />}
         <ConfirmModal />
       </div>
     </>
   );
 }
 
-SizeGuideTemplatesPage.getLayout = function getLayout(page) {
-  return (
-    <RequireAdmin>
-      <AdminLayout>{page}</AdminLayout>
-    </RequireAdmin>
-  );
-};
+SizeGuideTemplatesPage.getLayout = (page) => <RequireAdmin><AdminLayout>{page}</AdminLayout></RequireAdmin>;

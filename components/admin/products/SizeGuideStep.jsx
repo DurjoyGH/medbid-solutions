@@ -1,13 +1,31 @@
 // Step 6: the product's own size / spec table. Columns share the width, and on
 // phones each row becomes a card, so it never scrolls sideways.
+import { useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
-import { AdminField, AdminTextarea } from '@/components/admin/AdminShared';
+import { AdminBtn, AdminField, AdminSelect, AdminTextarea } from '@/components/admin/AdminShared';
+import useApi from '@/components/admin/lists/useApi';
+import useConfirm from '@/hooks/useConfirm';
 
 const MAX_COLUMNS = 5;
 const iconButton = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink/40 transition-colors hover:bg-danger/10 hover:text-danger';
 
 export default function SizeGuideStep({ guide, onChange }) {
   const { headers, rows } = guide;
+  const { data: templates } = useApi('/api/admin/size-guides/options'); // nothing is shown if this role may not see templates
+  const { confirmAction, ConfirmModal } = useConfirm();
+  const [templateId, setTemplateId] = useState('');
+  const hasContent = headers.some((h, i) => i > 1 || (h && !['Option', 'Details'].includes(h))) || rows.some((row) => row.some((cell) => cell?.trim()));
+
+  const useTemplate = () => {
+    const template = templates?.items.find((t) => t.id === templateId);
+    if (!template) return;
+    const apply = () => {
+      onChange({ ...guide, headers: [...template.headers], rows: template.rows.map((r) => [...r]), tips: template.tips || guide.tips || '' });
+      setTemplateId('');
+    };
+    if (!hasContent) return apply();
+    return confirmAction({ title: 'Replace the table?', message: `The table below is replaced by "${template.name}". Your own entries in it are lost.`, confirmText: 'Replace', onConfirm: apply });
+  };
   const update = (patch) => onChange({ ...guide, ...patch });
   const without = (list, index) => list.filter((_, i) => i !== index);
 
@@ -20,6 +38,20 @@ export default function SizeGuideStep({ guide, onChange }) {
 
   return (
     <div className="space-y-4">
+      {templates?.items.length > 0 && (
+        <section aria-label="Start from a template" className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:p-5">
+          <div className="min-w-0 flex-1">
+            <AdminField label="Start from a template" hint="Fills the table below. You can still change it for this product.">
+              <AdminSelect value={templateId} onChange={(e) => setTemplateId(e.target.value)} className="w-full">
+                <option value="">Choose a template…</option>
+                {templates.items.map((t) => <option key={t.id} value={t.id}>{t.name}{t.category ? ` (${t.category})` : ''}</option>)}
+              </AdminSelect>
+            </AdminField>
+          </div>
+          <AdminBtn variant="ghost" onClick={useTemplate} disabled={!templateId}>Use template</AdminBtn>
+        </section>
+      )}
+
       <section aria-labelledby="guide-heading" className="card p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -83,6 +115,7 @@ export default function SizeGuideStep({ guide, onChange }) {
           <AdminTextarea value={guide.tips || ''} onChange={(e) => update({ tips: e.target.value })} rows={3} className="no-scrollbar" />
         </AdminField>
       </section>
+      <ConfirmModal />
     </div>
   );
 }

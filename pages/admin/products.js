@@ -1,6 +1,7 @@
 // pages/admin/products.js
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import { toast } from 'sonner';
 import axios from 'axios';
 import useConfirm from '@/hooks/useConfirm';
@@ -8,8 +9,12 @@ import useProductDraft, { newDraftKey } from '@/hooks/useProductDraft';
 import AnnounceButton from '@/components/admin/AnnounceButton';
 import {
   AdminPageHeader, AdminCard, AdminBtn, AdminSearch, AdminTable, Td, StatusBadge,
-  SectionTitle, AdminField, AdminInput, AdminTextarea, AdminSelect, EmptyState, AdminLoading,
+  SectionTitle, AdminField, AdminInput, AdminTextarea, AdminSelect, AdminLoading,
 } from '@/components/admin/AdminShared';
+import { FilterChips, ListFooter, ListState } from '@/components/admin/lists/ListParts';
+import useApi, { useDebounced } from '@/components/admin/lists/useApi';
+import Modal from '@/components/ui/Modal';
+import usePublicSettings from '@/hooks/usePublicSettings';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
 import WizardStepper from '@/components/admin/products/WizardStepper';
@@ -21,8 +26,19 @@ import Spinner from '@/components/ui/Spinner';
 import { Plus, Pencil, Trash2, X, ImageOff, Eye } from 'lucide-react';
 import { emptyForm, buildPayload, productToForm } from '@/lib/products/form';
 import { FIELD_STEP, validateProduct, firstErrorStep } from '@/lib/products/validation';
+import { formatNumber, formatPrice } from '@/utils/format';
+import { DEFAULT_PAGE_SIZE } from '@/utils/pagination';
 
-const PAGE_SIZE = 20;
+const iconButton = 'flex h-9 w-9 items-center justify-center rounded-lg text-ink/45 transition-colors hover:bg-mist hover:text-ink';
+
+const STATUS_FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'Active', label: 'Active' },
+  { value: 'Draft', label: 'Draft' },
+  { value: 'Coming Soon', label: 'Coming Soon' },
+  { value: 'Sold Out', label: 'Sold Out' },
+  { value: 'Archived', label: 'Archived' },
+];
 
 const WIZARD_STEPS = [
   { id: 1, label: 'Basic Info' },
@@ -50,17 +66,18 @@ const DRAFT_STATUS_TEXT = {
 // parent. `rootCategoryId` here is UI-only, used to filter which
 // subcategories are offered in the "Type" dropdown.
 export default function ProductsPage() {
+  const router = useRouter();
   const { confirmDelete, confirmAction, ConfirmModal } = useConfirm();
 
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
+  const query = useDebounced(search.trim());
+  const { data, error, isLoading, reload } = useApi('/api/admin/products', { search: query, status: filterStatus, page, limit });
+  const lowStock = usePublicSettings()?.lowStockThreshold ?? 15;
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -69,12 +86,14 @@ export default function ProductsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [viewingProduct, setViewingProduct] = useState(null);
   const [viewingStats, setViewingStats] = useState(null);
+  const [loadedForm, setLoadedForm] = useState(null); // what an edit started with, to notice unsaved changes
   const [currentStep, setCurrentStep] = useState(1);
   const [errors, setErrors] = useState({});
   const [isChecking, setIsChecking] = useState(false);
   const [drafts, setDrafts] = useState([]);
   const [draftKey, setDraftKey] = useState(null); // set only while adding a new product
   const bodyRef = useRef(null);
+  const wizardRef = useRef(null);
 
   const draft = useProductDraft(draftKey, form, currentStep);
 
@@ -90,30 +109,20 @@ export default function ProductsPage() {
   const fetchTaxonomy = useCallback(async () => {
     const [catsRes, brandsRes] = await Promise.all([axios.get('/api/admin/categories'), axios.get('/api/admin/brands/options')]);
     setCategories(catsRes.data);
-    setBrands(brandsRes.data.filter((b) => b.isActive));
+    setBrands(brandsRes.data);
   }, []);
 
-  const fetchProducts = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const res = await axios.get('/api/admin/products', { params: { search, status: filterStatus, page: currentPage, limit: PAGE_SIZE } });
-      setProducts(res.data.products);
-      setTotalPages(res.data.totalPages);
-    } catch {
-      toast.error('Failed to load products.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [search, filterStatus, currentPage]);
-
-  useEffect(() => { fetchTaxonomy(); }, [fetchTaxonomy]);
-  useEffect(() => { fetchProducts(); }, [fetchProducts]);
-  useEffect(() => { setCurrentPage(1); }, [search, filterStatus]);
+  useEffect(() => { fetchTaxonomy().catch(() => toast.error('Could not load categories and brands.')); }, [fetchTaxonomy]);
   useEffect(() => { fetchDrafts(); }, [fetchDrafts]);
   useEffect(() => { bodyRef.current?.scrollTo(0, 0); }, [currentStep]);
 
   const rootCategoryOf = (id) => categories.find((c) => c._id === id);
-  const subcategoriesOf = (rootId) => rootCategoryOf(rootId)?.subcategories || [];
+  // Inactive categories and brands cannot be picked, but a product that already has one still shows it.
+  const subcategoriesOf = (rootId) => (rootCategoryOf(rootId)?.subcategories || []).filter((t) => t.isActive || t._id === form.categoryId);
+  const choosableCategories = categories.filter((c) => c.isActive || c._id === form.rootCategoryId);
+  const choosableBrands = brands.filter((b) => b.isActive || b._id === form.brandId);
+
+  const closeView = useCallback(() => setViewingProduct(null), []);
 
   const openView = async (p) => {
     setViewingProduct(p);
@@ -121,13 +130,15 @@ export default function ProductsPage() {
     try {
       const res = await axios.get(`/api/admin/products/${p._id}/stats`);
       setViewingStats(res.data);
-    } catch {
-      toast.error('Failed to load product stats.');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to load product stats.');
+      setViewingProduct(null);
     }
   };
 
   const openWizard = ({ values, id = null, key = null, step = 1 }) => {
     setForm(values);
+    setLoadedForm(id ? JSON.stringify(values) : null);
     setEditingId(id);
     setDraftKey(key);
     setCurrentStep(step);
@@ -137,14 +148,31 @@ export default function ProductsPage() {
 
   const openNew = () => openWizard({ values: emptyForm, key: newDraftKey() });
 
+  // The dashboard's "Add Product" shortcut opens the form straight away.
+  useEffect(() => {
+    if (!router.isReady || router.query.action !== 'new') return;
+    router.replace('/admin/products', undefined, { shallow: true });
+    openNew();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady, router.query.action]);
+
   const resumeDraft = (saved) =>
     openWizard({ values: { ...emptyForm, ...saved.data }, key: saved.key, step: saved.step });
 
-  const closeWizard = async () => {
+  const closeNow = async () => {
     setShowForm(false);
     if (!draftKey) return;
     await draft.flush();
     fetchDrafts();
+  };
+
+  // A new product is kept as a draft, but changes to a saved product are not: ask first.
+  const closeWizard = () => {
+    if (isSaving || uploading) return;
+    if (editingId && loadedForm !== null && JSON.stringify(form) !== loadedForm) {
+      return confirmAction({ title: 'Close without saving?', message: 'The changes you made to this product will be lost.', confirmText: 'Close without saving', onConfirm: closeNow });
+    }
+    return closeNow();
   };
 
   const discardDraft = (saved) => {
@@ -165,21 +193,41 @@ export default function ProductsPage() {
       const res = await axios.get(`/api/admin/products/${p._id}`);
       openWizard({ values: productToForm(res.data, categories), id: res.data._id });
     } catch (err) {
-      console.error(err);
-      toast.error('Failed to load product for editing.');
+      toast.error(err.response?.data?.message || 'Failed to load product for editing.');
     }
   };
+
+  // Escape closes the form (asking first if a saved product has unsaved changes). Focus moves
+  // into the form when it opens, so the keyboard starts there.
+  const closeRef = useRef(closeWizard);
+  closeRef.current = closeWizard;
+  useEffect(() => {
+    if (!showForm) return undefined;
+    const previous = document.activeElement;
+    wizardRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.target?.tagName === 'SELECT') return;
+      if (wizardRef.current?.contains(document.activeElement)) closeRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (previous && typeof previous.focus === 'function') previous.focus();
+    };
+  }, [showForm]);
 
   const handleDelete = (p) => {
     confirmDelete(async () => {
       try {
         const res = await axios.delete(`/api/admin/products/${p._id}`);
-        toast.success(res.data.archived ? 'Product has order history — archived instead of deleted.' : 'Product deleted.');
-        fetchProducts();
+        toast.success(res.data.archived ? res.data.message : 'Product deleted.');
+        reload();
       } catch (err) {
-        toast.error(err.response?.data?.error || 'Failed to delete product.');
+        toast.error(err.response?.data?.message || 'Failed to delete product.');
       }
-    }, `Are you sure you want to delete "${p.name}"? Products with order history will be archived instead.`);
+    }, p.status === 'Archived'
+      ? `Delete "${p.name}"? If customers ordered it, it stays archived for the order history.`
+      : `Delete "${p.name}"? If customers ordered it, it is archived instead, so the order history stays complete.`, 'Delete product?');
   };
 
   /** Updates form fields and clears the errors shown for them. */
@@ -211,7 +259,7 @@ export default function ProductsPage() {
     } catch (err) {
       const serverErrors = err.response?.data?.errors;
       if (serverErrors && Object.keys(serverErrors).length) showErrors(serverErrors);
-      else toast.error(err.response?.data?.error || 'Failed to save product.');
+      else toast.error(err.response?.data?.message || 'Failed to save product.');
       setIsSaving(false);
       return;
     }
@@ -226,7 +274,7 @@ export default function ProductsPage() {
       await draft.discard(key).catch((err) => console.error('Draft cleanup failed:', err));
       fetchDrafts();
     }
-    fetchProducts();
+    reload();
   };
 
   /** Moves on only when everything on the current step is valid. */
@@ -241,7 +289,7 @@ export default function ProductsPage() {
         const res = await axios.post('/api/admin/products/validate', { ...payload, id: editingId });
         found = onThisStep(res.data.errors);
       } catch (err) {
-        toast.error(err.response?.data?.error || 'Could not check the product. Please try again.');
+        toast.error(err.response?.data?.message || 'Could not check the product. Please try again.');
         return;
       } finally {
         setIsChecking(false);
@@ -272,7 +320,7 @@ export default function ProductsPage() {
           try {
             const res = JSON.parse(xhr.responseText);
             if (xhr.status >= 200 && xhr.status < 300) resolve(res);
-            else reject(new Error(res.error || 'Upload failed.'));
+            else reject(new Error(res.error || res.message || 'Upload failed.'));
           } catch { reject(new Error('Upload failed.')); }
         };
         xhr.onerror = () => reject(new Error('Upload failed.'));
@@ -307,41 +355,59 @@ export default function ProductsPage() {
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
 
-      <AdminPageHeader title="Products" subtitle="Manage catalog & inventory" action={<AdminBtn onClick={openNew}><Plus size={13} strokeWidth={2} /> Add Product</AdminBtn>} />
+      <div className="mx-auto max-w-7xl space-y-5">
+        <AdminPageHeader
+          title="Products"
+          subtitle={data ? `${formatNumber(data.counts.all)} product${data.counts.all === 1 ? '' : 's'}${query ? ' match this search' : ''}` : 'Manage catalog & inventory'}
+          action={<AdminBtn onClick={openNew}><Plus size={13} strokeWidth={2} aria-hidden="true" /> Add Product</AdminBtn>}
+        />
 
-      <AdminCard className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="flex-1"><AdminSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or SKU…" /></div>
-        <AdminSelect value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="sm:w-44" options={[
-          { value: 'all', label: 'All Statuses' }, { value: 'Active', label: 'Active' }, { value: 'Coming Soon', label: 'Coming Soon' },
-          { value: 'Sold Out', label: 'Sold Out' }, { value: 'Draft', label: 'Draft' }, { value: 'Archived', label: 'Archived' },
-        ]} />
-      </AdminCard>
+        <AdminCard className="space-y-3">
+          <AdminSearch value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search by name or SKU…" />
+          <FilterChips
+            label="Filter by status"
+            options={STATUS_FILTERS.map((f) => ({ ...f, count: data?.counts[f.value] ?? (data ? 0 : undefined) }))}
+            value={filterStatus}
+            onChange={(value) => { setFilterStatus(value); setPage(1); }}
+          />
+        </AdminCard>
 
-      {(filterStatus === 'all' || filterStatus === 'Draft') && (
-        <DraftList drafts={drafts} totalSteps={WIZARD_STEPS.length} onResume={resumeDraft} onDiscard={discardDraft} />
-      )}
+        {(filterStatus === 'all' || filterStatus === 'Draft') && (
+          <DraftList drafts={drafts} totalSteps={WIZARD_STEPS.length} onResume={resumeDraft} onDiscard={discardDraft} />
+        )}
 
-      <div className="mt-6">
-        {isLoading ? <AdminLoading variant="rows" /> : products.length === 0 ? <EmptyState message="No products match your filters." /> : (
-          <>
-            <AdminTable headers={['Product', 'SKU', 'Category', 'Brand', 'Price', 'Status', '']}>
-              {products.map((p) => (
-                <tr key={p._id} className="hover:bg-black/[0.02] transition">
+        <ListState data={data} error={error} isLoading={isLoading} onRetry={reload} isEmpty={!data?.items.length} emptyMessage={query || filterStatus !== 'all' ? 'No products match your filters.' : 'No products yet. Add the first one.'}>
+          <div className="space-y-4">
+            <AdminTable headers={['Product', 'SKU', 'Category', 'Brand', 'Price', 'Stock', 'Status', '']}>
+              {data?.items.map((p) => (
+                <tr key={p._id} className="transition hover:bg-black/[0.02]">
                   <Td>
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 shrink-0 overflow-hidden border border-ink/20 bg-mist">
-                        {p.images?.[0] ? <img src={typeof p.images[0] === 'string' ? p.images[0] : p.images[0].url} alt={p.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center"><ImageOff size={14} className="text-black/25" /></div>}
+                        {p.image ? <img src={p.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center"><ImageOff size={14} aria-hidden="true" className="text-black/25" /></div>}
                       </div>
-                      <span className="font-bold text-black">{p.name}</span>
+                      <span className="min-w-[9rem] break-words font-bold text-black">{p.name}</span>
                     </div>
                   </Td>
                   <Td><span className="font-mono text-[11px]">{p.sku}</span></Td>
                   <Td>{p.category?.name || '—'}</Td>
                   <Td>{p.brand?.name || '—'}</Td>
-                  <Td>৳{Number(p.price).toLocaleString()}</Td>
+                  <Td className="whitespace-nowrap">
+                    {p.salePrice ? (
+                      <>
+                        <span className="font-semibold text-ink">{formatPrice(p.salePrice)}</span>
+                        <span className="ml-1.5 text-xs text-ink/45 line-through">{formatPrice(p.price)}</span>
+                      </>
+                    ) : formatPrice(p.price)}
+                  </Td>
+                  <Td className="whitespace-nowrap">
+                    <span className={`tabular font-semibold ${p.stock === 0 ? 'text-danger' : p.stock <= lowStock ? 'text-ochre' : 'text-ink'}`}>{formatNumber(p.stock)}</span>
+                    {p.stock === 0 && <span className="ml-1.5 text-xs text-danger">Out</span>}
+                    {p.stock > 0 && p.stock <= lowStock && <span className="ml-1.5 text-xs text-ochre">Low</span>}
+                  </Td>
                   <Td><StatusBadge status={p.status} /></Td>
                   <Td>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-0.5">
                       {p.status === 'Active' && p.isNew && (
                         <AnnounceButton
                           endpoint={`/api/admin/products/${p._id}/announce`}
@@ -349,37 +415,31 @@ export default function ProductsPage() {
                           audience="New Arrivals"
                           announcedAt={p.announcedAt}
                           confirm={confirmAction}
-                          onSent={(announcedAt) => setProducts((prev) => prev.map((x) => (x._id === p._id ? { ...x, announcedAt } : x)))}
+                          onSent={reload}
+                          className={iconButton}
                         />
                       )}
-                      <button onClick={() => openView(p)} className="text-black/40 hover:text-black"><Eye size={15} strokeWidth={1.75} /></button>
-                      <button onClick={() => openEdit(p)} className="text-black/40 hover:text-black"><Pencil size={14} strokeWidth={1.75} /></button>
-                      <button onClick={() => handleDelete(p)} className="text-black/40 hover:text-danger"><Trash2 size={14} strokeWidth={1.75} /></button>
+                      <button type="button" onClick={() => openView(p)} className={iconButton} aria-label={`View sales and stock of ${p.name}`} title="Sales & stock"><Eye size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => openEdit(p)} className={iconButton} aria-label={`Edit ${p.name}`} title="Edit"><Pencil size={14} strokeWidth={1.75} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => handleDelete(p)} className={`${iconButton} hover:!bg-danger/10 hover:!text-danger`} aria-label={`Delete ${p.name}`} title="Delete"><Trash2 size={14} strokeWidth={1.75} aria-hidden="true" /></button>
                     </div>
                   </Td>
                 </tr>
               ))}
             </AdminTable>
-
-            {totalPages > 1 && (
-              <div className="mt-4 flex justify-center gap-1">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button key={page} onClick={() => setCurrentPage(page)} className={`flex h-8 w-8 items-center justify-center border-2 text-[11px] ${currentPage === page ? 'border-black bg-black text-white' : 'border-black/20 text-black/70 hover:border-ink'}`}>{page}</button>
-                ))}
-              </div>
-            )}
-          </>
-        )}
+            <ListFooter data={data} onPageChange={setPage} onPageSizeChange={(size) => { setLimit(size); setPage(1); }} />
+          </div>
+        </ListState>
       </div>
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 sm:p-4" data-lenis-prevent="true">
-          <div role="dialog" aria-modal="true" aria-labelledby="wizard-title" className="flex h-dvh w-full max-w-4xl flex-col overflow-hidden bg-white shadow-pop sm:h-[92dvh] sm:rounded-2xl">
+          <div ref={wizardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="wizard-title" className="flex h-dvh w-full max-w-4xl flex-col overflow-hidden bg-white shadow-pop outline-none sm:h-[92dvh] sm:rounded-2xl">
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/10 px-5 py-3 sm:px-6">
               <div className="min-w-0">
                 <h3 id="wizard-title" className="font-display text-base font-extrabold tracking-tight text-ink">{editingId ? 'Edit Product' : 'Add New Product'}</h3>
                 {draftKey && (
-                  <p aria-live="polite" className={`truncate text-xs ${draft.status === 'error' ? 'text-danger' : 'text-ink/50'}`}>{DRAFT_STATUS_TEXT[draft.status]}</p>
+                  <p aria-live="polite" className={`truncate text-xs ${draft.status === 'error' ? 'text-danger' : 'text-ink/50'}`}>{draft.status === 'error' && draft.message ? draft.message : DRAFT_STATUS_TEXT[draft.status]}</p>
                 )}
               </div>
               <button type="button" onClick={closeWizard} disabled={isSaving || uploading} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/50 hover:bg-mist hover:text-ink disabled:opacity-40"><X size={18} aria-hidden="true" /></button>
@@ -405,10 +465,10 @@ export default function ProductsPage() {
                     <AdminInput value={form.sku} onChange={(e) => updateForm({ sku: e.target.value })} aria-invalid={Boolean(errors.sku)} disabled={Boolean(editingId)} placeholder="e.g. MB-ELC-006" />
                   </AdminField>
                   <AdminField label="Price (৳)" required error={errors.price}>
-                    <AdminInput type="number" min="0" value={form.price} onChange={(e) => updateForm({ price: e.target.value })} aria-invalid={Boolean(errors.price)} />
+                    <AdminInput type="number" min="0" step="0.01" inputMode="decimal" value={form.price} onChange={(e) => updateForm({ price: e.target.value })} aria-invalid={Boolean(errors.price)} />
                   </AdminField>
                   <AdminField label="Sale Price (৳)" error={errors.salePrice}>
-                    <AdminInput type="number" min="0" value={form.salePrice} onChange={(e) => updateForm({ salePrice: e.target.value })} aria-invalid={Boolean(errors.salePrice)} placeholder="Leave blank if no sale" />
+                    <AdminInput type="number" min="0" step="0.01" inputMode="decimal" value={form.salePrice} onChange={(e) => updateForm({ salePrice: e.target.value })} aria-invalid={Boolean(errors.salePrice)} placeholder="Leave blank if no sale" />
                   </AdminField>
                   <AdminField label="Status">
                     <AdminSelect value={form.status} onChange={(e) => updateForm({ status: e.target.value })} className="w-full">
@@ -438,19 +498,19 @@ export default function ProductsPage() {
                       className="w-full"
                     >
                       <option value="">Select category</option>
-                      {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                      {choosableCategories.map((c) => <option key={c._id} value={c._id}>{c.name}{c.isActive ? '' : ' (inactive)'}</option>)}
                     </AdminSelect>
                   </AdminField>
                   <AdminField label="Type (Subcategory)" required>
                     <AdminSelect value={form.categoryId} onChange={(e) => updateForm({ categoryId: e.target.value })} disabled={!form.rootCategoryId} className="w-full">
                       <option value="">Select type</option>
-                      {subcategoriesOf(form.rootCategoryId).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}
+                      {subcategoriesOf(form.rootCategoryId).map((t) => <option key={t._id} value={t._id}>{t.name}{t.isActive ? '' : ' (inactive)'}</option>)}
                     </AdminSelect>
                   </AdminField>
                   <AdminField label="Brand" required error={errors.brandId}>
                     <AdminSelect value={form.brandId} onChange={(e) => updateForm({ brandId: e.target.value })} aria-invalid={Boolean(errors.brandId)} className="w-full">
                       <option value="">Select brand</option>
-                      {brands.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
+                      {choosableBrands.map((b) => <option key={b._id} value={b._id}>{b.name}{b.isActive ? '' : ' (inactive)'}</option>)}
                     </AdminSelect>
                   </AdminField>
                 </div>
@@ -526,39 +586,31 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {viewingProduct && (
-        <div data-lenis-prevent="true" className="fixed inset-0 z-50 overscroll-contain flex justify-end bg-ink/55">
-          <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-pop overscroll-contain">
-            <div className="flex items-center justify-between border-b border-ink/20 px-6 py-4">
-              <div><h3 className="text-[13px] font-semibold text-black">Inventory Details</h3><p className="font-mono text-sm font-bold text-black">{viewingProduct.sku}</p></div>
-              <button onClick={() => setViewingProduct(null)} className="text-black/50 hover:text-black"><X size={20} /></button>
+      <Modal open={Boolean(viewingProduct)} onClose={closeView} title="Sales & stock" description={viewingProduct ? `${viewingProduct.name} · ${viewingProduct.sku}` : undefined} size="md">
+        {!viewingStats ? <AdminLoading variant="rows" /> : (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="rounded-lg border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Total Added</p><p className="tabular mt-1 font-display text-2xl font-extrabold text-black">{formatNumber(viewingStats.totalAdded)}</p></div>
+              <div className="rounded-lg border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Total Sold</p><p className="tabular mt-1 font-display text-2xl font-extrabold text-black">{formatNumber(viewingStats.totalSold)}</p></div>
+              <div className="rounded-lg border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Current Stock</p><p className="tabular mt-1 font-display text-2xl font-extrabold text-black">{formatNumber(viewingStats.currentStock)}</p></div>
+              <div className="rounded-lg border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Revenue</p><p className="tabular mt-1 text-xl font-bold text-black">{formatPrice(viewingStats.totalRevenue)}</p></div>
             </div>
-            <div className="flex-1 space-y-6 p-6">
-              {!viewingStats ? <AdminLoading variant="rows" /> : (
-                <>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Total Added</p><p className="mt-1 font-display font-extrabold text-2xl text-black">{viewingStats.totalAdded}</p></div>
-                    <div className="border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Total Sold</p><p className="mt-1 font-display font-extrabold text-2xl text-black">{viewingStats.totalSold}</p></div>
-                    <div className="border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Current Stock</p><p className="mt-1 font-display font-extrabold text-2xl text-black">{viewingStats.currentStock}</p></div>
-                    <div className="border border-ink/15 p-4 text-center"><p className="text-xs text-black/60">Revenue Gen.</p><p className="mt-1 text-xl font-bold text-black">৳{viewingStats.totalRevenue.toLocaleString()}</p></div>
+            <p className="text-xs text-ink/50">Sales do not include cancelled, returned or unpaid orders.</p>
+            <div className="overflow-hidden rounded-lg border border-ink/15">
+              <div className="border-b border-ink/15 bg-black/[0.03] px-4 py-2"><p className="text-xs font-semibold text-black">Size / Variant Breakdown</p></div>
+              <div className="space-y-3 p-4">
+                {viewingStats.sizesStats.length === 0 && <p className="text-[13px] text-ink/50">This product has no sizes yet.</p>}
+                {viewingStats.sizesStats.map((s) => (
+                  <div key={s.size || 'base'} className="flex items-center justify-between gap-2 text-[12px] text-black">
+                    <span className="w-1/4 break-words font-bold">{s.size || 'Quantity'}</span><span className="w-1/4 text-center text-black/60">Added: {s.initialAdded}</span>
+                    <span className="w-1/4 text-center text-black/60">Sold: {s.sold}</span><span className="w-1/4 text-right font-bold">Left: {s.currentStock}</span>
                   </div>
-                  <div className="border border-ink/15">
-                    <div className="border-b border-ink/15 bg-black/[0.03] px-4 py-2"><p className="text-xs font-semibold text-black">Size / Variant Breakdown</p></div>
-                    <div className="space-y-3 p-4">
-                      {viewingStats.sizesStats.map((s) => (
-                        <div key={s.size} className="flex items-center justify-between text-[12px] text-black">
-                          <span className="w-1/4 font-bold">{s.size || 'Quantity'}</span><span className="w-1/4 text-center text-black/60">Added: {s.initialAdded}</span>
-                          <span className="w-1/4 text-center text-black/60">Sold: {s.sold}</span><span className="w-1/4 text-right font-bold">Left: {s.currentStock}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       <ConfirmModal />
     </>

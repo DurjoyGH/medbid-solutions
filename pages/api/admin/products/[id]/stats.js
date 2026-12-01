@@ -1,38 +1,42 @@
-// pages/api/admin/products/[id]/stats.js
+// How many of one product were sold, and what is left, for each size.
 import mongoose from 'mongoose';
-import dbConnect from '@/lib/mongodb';
-import ProductVariant from '@/models/ProductVariant';
 import Inventory from '@/models/Inventory';
 import Order from '@/models/Order';
-import { requireAdmin } from '@/lib/auth/rbac';
+import Product from '@/models/Product';
+import ProductVariant from '@/models/ProductVariant';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
 
-export default async function handler(req, res) {
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-  const session = await requireAdmin(req, res, 'Products');
-  if (!session) return;
-  await dbConnect();
-  const { id } = req.query;
+// Orders that did not (or will not) bring in money are not sales.
+const NOT_SOLD = ['cancelled', 'returned', 'pending_payment'];
 
-  const variants = await ProductVariant.find({ product: id }).lean();
-  const inventories = await Inventory.find({ variant: { $in: variants.map((v) => v._id) } }).lean();
-  const invByVariant = Object.fromEntries(inventories.map((i) => [i.variant.toString(), i]));
+export default adminRoute('Products', {
+  async GET(req, res) {
+    const { id } = req.query;
+    if (typeof id !== 'string' || !mongoose.isValidObjectId(id) || !(await Product.exists({ _id: id }))) throw new HttpError(404, 'Product not found.');
+    const productId = new mongoose.Types.ObjectId(id);
 
-  const soldAgg = await Order.aggregate([
-    { $unwind: '$items' },
-    { $match: { 'items.product': new mongoose.Types.ObjectId(id), status: { $ne: 'cancelled' } } },
-    { $group: { _id: '$items.variant', unitsSold: { $sum: '$items.quantity' }, revenue: { $sum: { $toDouble: '$items.lineTotal' } } } },
-  ]);
-  const soldByVariant = Object.fromEntries(soldAgg.map((s) => [s._id.toString(), s]));
+    const variants = await ProductVariant.find({ product: productId }).lean();
+    const inventories = await Inventory.find({ variant: { $in: variants.map((v) => v._id) } }).lean();
+    const stockOf = new Map(inventories.map((i) => [String(i.variant), i.availableQuantity]));
 
-  const sizesStats = variants.map((v) => {
-    const sold = soldByVariant[v._id.toString()]?.unitsSold || 0;
-    const currentStock = invByVariant[v._id.toString()]?.availableQuantity ?? 0;
-    return { size: v.size, initialAdded: sold + currentStock, sold, currentStock };
-  });
+    const soldAgg = await Order.aggregate([
+      { $match: { 'items.product': productId, status: { $nin: NOT_SOLD } } },
+      { $unwind: '$items' },
+      { $match: { 'items.product': productId } },
+      { $group: { _id: '$items.variant', unitsSold: { $sum: '$items.quantity' }, revenue: { $sum: { $toDouble: '$items.lineTotal' } } } },
+    ]);
+    const soldOf = new Map(soldAgg.map((row) => [String(row._id), row]));
 
-  const totalSold = sizesStats.reduce((s, x) => s + x.sold, 0);
-  const totalRevenue = soldAgg.reduce((s, x) => s + x.revenue, 0);
-  const currentStock = sizesStats.reduce((s, x) => s + x.currentStock, 0);
+    const sizesStats = variants.map((v) => {
+      const sold = soldOf.get(String(v._id))?.unitsSold || 0;
+      const currentStock = stockOf.get(String(v._id)) ?? 0;
+      return { size: v.size, initialAdded: sold + currentStock, sold, currentStock };
+    });
 
-  return res.status(200).json({ totalAdded: totalSold + currentStock, totalSold, currentStock, totalRevenue, sizesStats });
-}
+    const totalSold = soldAgg.reduce((sum, row) => sum + row.unitsSold, 0); // includes sizes that were removed since
+    const totalRevenue = soldAgg.reduce((sum, row) => sum + row.revenue, 0);
+    const currentStock = sizesStats.reduce((sum, row) => sum + row.currentStock, 0);
+
+    return res.status(200).json({ totalAdded: totalSold + currentStock, totalSold, currentStock, totalRevenue, sizesStats });
+  },
+});

@@ -1,7 +1,8 @@
 // pages/admin/discounts.js — coupons: create, edit, switch off, delete (unused ones)
 // and announce to subscribers.
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Pencil, Plus, Tag, Trash2 } from 'lucide-react';
@@ -21,6 +22,7 @@ const HEADERS = ['Code', 'Discount', 'Min. order', 'Used', 'Per customer', 'Vali
 const iconButton = 'flex h-9 w-9 items-center justify-center rounded-lg text-ink/45 transition-colors hover:bg-mist hover:text-ink disabled:pointer-events-none disabled:opacity-30';
 
 export default function DiscountsPage() {
+  const router = useRouter();
   const { confirmDelete, confirmAction, ConfirmModal } = useConfirm();
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
@@ -29,6 +31,13 @@ export default function DiscountsPage() {
   const [editing, setEditing] = useState(null); // a coupon, 'new', or null
   const query = useDebounced(search.trim());
   const { data, error, isLoading, reload } = useApi('/api/admin/coupons', { status, search: query, page, limit });
+
+  // The dashboard's "Create Coupon" shortcut opens the form straight away.
+  useEffect(() => {
+    if (!router.isReady || router.query.action !== 'new') return;
+    router.replace('/admin/discounts', undefined, { shallow: true });
+    setEditing('new');
+  }, [router]);
 
   const close = useCallback(() => setEditing(null), []);
   const saved = useCallback(() => {

@@ -1,29 +1,23 @@
 // Checks a product before it is saved, so the wizard can stop on the right step.
-import dbConnect from '@/lib/mongodb';
+// POST { ...product, id? } -> { errors: { field: message } }
+import mongoose from 'mongoose';
 import Product from '@/models/Product';
-import { requireAdmin } from '@/lib/auth/rbac';
-import { validateProduct } from '@/lib/products/validation';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { cleanProductBody } from '@/lib/products/clean';
 import { findProductConflicts } from '@/lib/products/conflicts';
+import { validateProduct } from '@/lib/products/validation';
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-  const session = await requireAdmin(req, res, 'Products');
-  if (!session) return;
+export default adminRoute('Products', {
+  async POST(req, res) {
+    const { id, ...rest } = req.body && typeof req.body === 'object' ? req.body : {};
+    let product = null;
+    if (id) {
+      product = mongoose.isValidObjectId(id) ? await Product.findById(id).select('sku category brand images').lean() : null;
+      if (!product) throw new HttpError(404, 'Product not found.');
+    }
 
-  try {
-    await dbConnect();
-    const { id, ...values } = req.body || {};
-
-    const product = id ? await Product.findById(id).select('sku').lean() : null;
-    if (id && !product) return res.status(404).json({ error: 'Product not found.' });
-
+    const values = cleanProductBody(rest, { known: new Set((product?.images || []).map((image) => image.url)) });
     const errors = { ...validateProduct(values), ...(await findProductConflicts(values, product)) };
     return res.status(200).json({ errors });
-  } catch (err) {
-    console.error('Product validation failed:', err);
-    return res.status(500).json({ error: 'Could not check the product. Please try again.' });
-  }
-}
+  },
+});

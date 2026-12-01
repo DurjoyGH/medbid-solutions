@@ -1,99 +1,122 @@
-// pages/api/admin/products/index.js
-import dbConnect from '@/lib/mongodb';
+// The product list (GET, a page at a time) and creating a product (POST).
+// GET ?search&status&page&limit
+import Brand from '@/models/Brand';
+import Category from '@/models/Category';
+import Inventory from '@/models/Inventory';
 import Product from '@/models/Product';
 import ProductVariant from '@/models/ProductVariant';
-import Inventory from '@/models/Inventory';
-import Category from '@/models/Category';
-import Brand from '@/models/Brand';
-import AuditLog from '@/models/AuditLog';
-import { requireAdmin } from '@/lib/auth/rbac';
-import { slugify } from '@/lib/utils/slugify';
-import { generateSku } from '@/lib/utils/generateSku';
-import { validateProduct } from '@/lib/products/validation';
-import { createProduct } from '@/lib/products/createProduct';
+import { adminRoute, HttpError } from '@/lib/api/adminRoute';
+import { recordAudit } from '@/lib/audit';
+import { cleanProductBody, STATUSES } from '@/lib/products/clean';
 import { findProductConflicts } from '@/lib/products/conflicts';
+import { createProduct } from '@/lib/products/createProduct';
+import { validateProduct } from '@/lib/products/validation';
+import { generateSku } from '@/lib/utils/generateSku';
+import { slugify } from '@/lib/utils/slugify';
 import { escapeRegex } from '@/utils/escapeRegex';
+import { pageWindow } from '@/utils/pagination';
 
-export default async function handler(req, res) {
-  const session = await requireAdmin(req, res, 'Products');
-  if (!session) return;
-  await dbConnect();
+// Query values may arrive as arrays; only a single string is ever used.
+const param = (value) => (typeof value === 'string' ? value.trim() : '');
 
-  if (req.method === 'GET') {
-    const { search = '', status = 'all', page = 1, limit = 20 } = req.query;
-    const match = {};
-    if (status !== 'all') match.status = status;
-    if (search) match.$or = [{ name: new RegExp(escapeRegex(search), 'i') }, { sku: new RegExp(escapeRegex(search), 'i') }];
+export default adminRoute('Products', {
+  async GET(req, res) {
+    const search = param(req.query.search).slice(0, 100);
+    const status = param(req.query.status) || 'all';
+    if (status !== 'all' && !STATUSES.includes(status)) throw new HttpError(400, 'Unknown status.');
 
-    const skip = (Number(page) - 1) * Number(limit);
-    const [products, total] = await Promise.all([
-      Product.find(match).populate('category', 'name slug').populate('brand', 'name slug')
-        .sort({ createdAt: -1 }).skip(skip).limit(Number(limit)).lean(),
+    const base = search ? { $or: [{ name: new RegExp(escapeRegex(search), 'i') }, { sku: new RegExp(escapeRegex(search), 'i') }] } : {};
+    const match = status === 'all' ? base : { ...base, status };
+
+    const [total, countRows] = await Promise.all([
       Product.countDocuments(match),
+      Product.aggregate([{ $match: base }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
     ]);
+    const counts = { all: 0 };
+    for (const row of countRows) {
+      counts[row._id] = row.n;
+      counts.all += row.n;
+    }
 
-    const productIds = products.map((p) => p._id);
-    const variants = await ProductVariant.find({ product: { $in: productIds } }).lean();
-    const inventories = await Inventory.find({ variant: { $in: variants.map((v) => v._id) } }).lean();
-    const invByVariant = Object.fromEntries(inventories.map((i) => [i.variant.toString(), i]));
-    const sizesByProduct = {};
-    for (const v of variants) {
-      const pid = v.product.toString();
-      (sizesByProduct[pid] ||= []).push({ size: v.size, quantity: invByVariant[v._id.toString()]?.availableQuantity ?? 0 });
+    const { page, pageSize, totalPages, start } = pageWindow(req.query, total);
+    const products = await Product.find(match)
+      .select('name slug sku category brand price salePrice status isNew announcedAt images')
+      .populate('category', 'name slug')
+      .populate('brand', 'name slug')
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(start)
+      .limit(pageSize)
+      .lean();
+
+    // Stock of a product is the total over its sizes.
+    const variants = await ProductVariant.find({ product: { $in: products.map((p) => p._id) } }).select('product').lean();
+    const stockRows = await Inventory.aggregate([
+      { $match: { variant: { $in: variants.map((v) => v._id) } } },
+      { $group: { _id: '$variant', stock: { $sum: '$availableQuantity' } } },
+    ]);
+    const stockOf = new Map(stockRows.map((row) => [String(row._id), row.stock]));
+    const stockByProduct = new Map();
+    for (const variant of variants) {
+      stockByProduct.set(String(variant.product), (stockByProduct.get(String(variant.product)) || 0) + (stockOf.get(String(variant._id)) || 0));
     }
 
     return res.status(200).json({
-      products: products.map((p) => ({ 
-        ...p, 
-        price: p.price?.toString ? parseFloat(p.price.toString()) : p.price,
-        salePrice: p.salePrice?.toString ? parseFloat(p.salePrice.toString()) : p.salePrice,
-        sizes: sizesByProduct[p._id.toString()] || [] 
+      items: products.map((p) => ({
+        _id: String(p._id),
+        name: p.name,
+        sku: p.sku,
+        category: p.category ? { name: p.category.name } : null,
+        brand: p.brand ? { name: p.brand.name } : null,
+        price: Number(String(p.price)),
+        salePrice: p.salePrice == null ? null : Number(String(p.salePrice)),
+        status: p.status,
+        isNew: Boolean(p.isNew),
+        announcedAt: p.announcedAt || null,
+        image: p.images?.[0]?.url || '',
+        stock: stockByProduct.get(String(p._id)) ?? 0,
       })),
-      total, page: Number(page), totalPages: Math.max(Math.ceil(total / limit), 1),
+      total, page, pageSize, totalPages, counts,
     });
-  }
+  },
 
-  if (req.method === 'POST') {
-    const body = req.body;
-    const name = String(body.name || '').trim();
-    const sku = String(body.sku || '').trim();
-    const status = body.status || 'Draft';
-    const slug = body.slug || slugify(name);
+  async POST(req, res, session) {
+    const fields = cleanProductBody(req.body);
+    // The web address is made from the name; it is never taken from the request.
+    const values = { ...fields, status: fields.status || 'Draft', isNew: fields.isNew ?? false, isBestSeller: fields.isBestSeller ?? false };
+    const slug = slugify(values.name || '');
 
-    const values = { ...body, name, sku, status };
     const errors = { ...validateProduct(values), ...(await findProductConflicts({ ...values, slug }, null)) };
     // A blank SKU is generated below, so it is not an error here.
-    if (!sku) delete errors.sku;
-    if (Object.keys(errors).length) {
-      return res.status(400).json({ error: Object.values(errors)[0], errors });
+    if (!values.sku) delete errors.sku;
+    if (Object.keys(errors).length) throw new HttpError(400, Object.values(errors)[0], errors);
+
+    const [category, brand] = await Promise.all([Category.findById(values.categoryId).lean(), Brand.findById(values.brandId).lean()]);
+    if (!category || !brand) throw new HttpError(400, 'The category or brand no longer exists.', { categoryId: !category ? 'This category no longer exists.' : undefined, brandId: !brand ? 'This brand no longer exists.' : undefined });
+    const rootCategoryId = category.parentCategory || category._id;
+    const sku = values.sku || (await generateSku((await Category.findById(rootCategoryId).select('slug').lean()).slug));
+
+    let product;
+    try {
+      product = await createProduct({
+        name: values.name, slug, sku,
+        category: category._id, rootCategory: rootCategoryId, brand: brand._id,
+        price: values.price, salePrice: values.salePrice ?? null, weight: values.weight ?? null,
+        description: values.description || [], shortDescription: values.shortDescription || [],
+        materials: values.materials || [], care: values.care || [], specifications: values.specifications || [],
+        benefits: values.benefits || [], useCases: values.useCases || [],
+        sizeGuide: values.sizeGuide || { headers: [], rows: [], tips: '' },
+        estimatedDelivery: values.estimatedDelivery || '', shippingNotice: values.shippingNotice || '', returnPolicy: values.returnPolicy || '',
+        colors: values.colors || [],
+        images: (values.images || []).map((url, i) => ({ url, displayOrder: i })),
+        status: values.status, isNew: values.isNew, isBestSeller: values.isBestSeller,
+      }, values.sizes || []);
+    } catch (err) {
+      // Someone else saved the same name or SKU a moment ago.
+      if (err.code === 11000) throw new HttpError(409, 'A product with this name or SKU already exists.', { name: 'A product with this name or SKU already exists.' });
+      throw err;
     }
 
-    const category = await Category.findById(body.categoryId);
-    const rootCategoryId = category.parentCategory || category._id;
-    const brand = await Brand.findById(body.brandId);
-    const productSku = sku || await generateSku((await Category.findById(rootCategoryId)).slug);
-
-    const product = await createProduct({
-      name, slug, sku: productSku,
-      category: category._id, rootCategory: rootCategoryId, brand: brand._id,
-      price: body.price, salePrice: body.salePrice || null, weight: body.weight || null,
-      description: body.description || [], shortDescription: body.shortDescription || [],
-      materials: body.materials || [], care: body.care || [], specifications: body.specifications || [],
-      benefits: body.benefits || [], useCases: body.useCases || [],
-      sizeGuide: body.sizeGuide || { headers: [], rows: [], tips: '' },
-      estimatedDelivery: body.estimatedDelivery || '', shippingNotice: body.shippingNotice || '', returnPolicy: body.returnPolicy || '',
-      colors: body.colors || [],
-      images: (body.images || []).map((url, i) => ({ url, displayOrder: i })),
-      status, isNew: !!body.isNew, isBestSeller: !!body.isBestSeller,
-    }, body.sizes || []);
-
-    await AuditLog.create({
-      adminUser: session.user.id, action: 'product.created', targetEntity: 'Product', targetId: product.sku,
-      previousValue: null, newValue: { name: product.name, status: product.status },
-    });
-
+    await recordAudit(session, 'product.created', 'Product', product.sku, null, { name: product.name, status: product.status, price: values.price });
     return res.status(201).json(product);
-  }
-
-  return res.status(405).json({ error: 'Method not allowed' });
-}
+  },
+});

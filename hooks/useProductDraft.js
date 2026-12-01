@@ -12,10 +12,11 @@ export const newDraftKey = () => `${Date.now().toString(36)}-${Math.random().toS
 
 /**
  * @param {string|null} draftKey null turns auto-save off (e.g. while editing a saved product).
- * @returns {{status: 'idle'|'saving'|'saved'|'error', flush: Function, discard: Function}}
+ * @returns {{status: 'idle'|'saving'|'saved'|'error', message: string, flush: Function, discard: Function}}
  */
 export default function useProductDraft(draftKey, form, step) {
   const [status, setStatus] = useState('idle');
+  const [message, setMessage] = useState(''); // why the last save failed, when the server said
   const latest = useRef(null); // { key, body, saved }
   const queue = useRef(Promise.resolve()); // keeps saves and deletes in order
   const timer = useRef(null);
@@ -31,9 +32,12 @@ export default function useProductDraft(draftKey, form, step) {
       try {
         await axios.put(draftUrl(entry.key), entry.body);
         entry.saved = true;
+        setMessage('');
         setStatus('saved');
       } catch (err) {
         console.error('Draft save failed:', err);
+        // A reply from the server (e.g. too many drafts) is shown; no reply means the connection is down.
+        setMessage(err.response?.data?.message || '');
         setStatus('error');
       }
     });
@@ -82,5 +86,5 @@ export default function useProductDraft(draftKey, form, step) {
     await axios.delete(draftUrl(key));
   }, []);
 
-  return { status, flush, discard };
+  return { status, message, flush, discard };
 }

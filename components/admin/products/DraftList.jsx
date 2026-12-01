@@ -12,7 +12,7 @@ export default function DraftList({ drafts, totalSteps, onResume, onDiscard }) {
       </h3>
       <ul className="divide-y divide-ink/10">
         {drafts.map((draft) => {
-          const name = draft.data.name?.trim() || 'Untitled product';
+          const name = (typeof draft.data.name === 'string' && draft.data.name.trim()) || 'Untitled product';
           return (
             <li key={draft.key} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <FileClock size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-ochre" />

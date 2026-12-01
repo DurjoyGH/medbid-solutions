@@ -29,7 +29,7 @@ export default function BrandsSection({ heading, brands = [] }) {
   const base = Array(multiplier).fill(brands).flat();
 
   return (
-    <section aria-labelledby="brands-heading" className="overflow-hidden bg-mist py-10 sm:py-14">
+    <section aria-labelledby="brands-heading" className="overflow-hidden bg-mist pb-8 pt-6 sm:pb-10 sm:pt-8">
       <div className="container-page">
         <SectionHeader title={<span id="brands-heading">{heading.title}</span>} description={heading.description} href="/shop" linkLabel="All products" />
       </div>

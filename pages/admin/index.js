@@ -11,66 +11,45 @@ import {
   Td,
   SectionTitle,
   AdminLoading,
+  AdminBtn,
 } from '@/components/admin/AdminShared';
 import AdminLayout from '@/components/admin/AdminLayout';
 import RequireAdmin from '@/components/admin/RequireAdmin';
-import {
-  TrendingUp,
-  ShoppingBag,
-  Clock,
-  AlertTriangle,
-  Plus,
-  Percent,
-  Image as ImageIcon,
-} from 'lucide-react';
-import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { TrendingUp, ShoppingBag, Clock, AlertTriangle, Plus, Percent, ImageOff, Image as ImageIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import LoadError from '@/components/admin/LoadError';
-import { dashboardKpis as initialKpis, recentOrders as initialOrders, bestSellingProducts as initialBestSellers, lowStockProducts as initialLowStock } from '@/data/admin/dashboardData';
+import useApi from '@/components/admin/lists/useApi';
+import { formatDateTime, formatNumber, formatPrice } from '@/utils/format';
 
+// Each shortcut is shown only to roles that may open its page.
 const quickLinks = [
-  { label: 'Add Product', href: '/admin/products?action=new', icon: Plus },
-  { label: 'View Orders', href: '/admin/orders', icon: ShoppingBag },
-  { label: 'Create Coupon', href: '/admin/discounts?action=new', icon: Percent },
-  { label: 'Edit Homepage', href: '/admin/homepage', icon: ImageIcon },
+  { label: 'Add Product', href: '/admin/products?action=new', icon: Plus, permission: 'Products' },
+  { label: 'View Orders', href: '/admin/orders', icon: ShoppingBag, permission: 'Orders' },
+  { label: 'Create Coupon', href: '/admin/discounts?action=new', icon: Percent, permission: 'Coupons & Discounts' },
+  { label: 'Edit Homepage', href: '/admin/homepage', icon: ImageIcon, permission: 'Homepage & Banners' },
 ];
 
-function formatDate(iso) {
-  if (!iso) return '-';
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
+/** "+12.4%" or "-3%"; nothing when there is no earlier figure to compare with. */
+const change = (pct) => (pct === null || pct === undefined ? undefined : `${pct > 0 ? '+' : ''}${pct}%`);
 
 export default function AdminDashboard() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [dashboardKpis, setDashboardKpis] = useState(initialKpis);
-  const [recentOrders, setRecentOrders] = useState(initialOrders);
-  const [bestSellingProducts, setBestSellingProducts] = useState(initialBestSellers);
-  const [lowStockProducts, setLowStockProducts] = useState(initialLowStock);
+  const { data, error, reload } = useApi('/api/admin/dashboard');
+  const { data: session } = useSession();
+  const permissions = session?.user?.permissions || [];
 
-  useEffect(() => {
-    let isMounted = true;
-    axios.get('/api/admin/dashboard')
-      .then((res) => {
-        if (!isMounted || !res.data) return;
-        if (res.data.dashboardKpis) setDashboardKpis(res.data.dashboardKpis);
-        if (res.data.recentOrders) setRecentOrders(res.data.recentOrders);
-        if (res.data.bestSellingProducts) setBestSellingProducts(res.data.bestSellingProducts);
-        if (res.data.lowStockProducts) setLowStockProducts(res.data.lowStockProducts);
-      })
-      .catch((err) => {
-        console.error('Dashboard data fetch error:', err);
-        if (isMounted) setLoadError(err.response?.status === 403 ? 'Your role does not include this page. Use the menu to open one you have access to.' : 'Could not load the data. Please refresh the page.');
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
+  if (error && !data) {
+    return (
+      <div className="space-y-3 text-center">
+        <LoadError message={error} />
+        <AdminBtn variant="ghost" onClick={reload}>Try again</AdminBtn>
+      </div>
+    );
+  }
+  if (!data) return <AdminLoading variant="dashboard" />;
 
-    return () => { isMounted = false; };
-  }, []);
+  const { dashboardKpis, recentOrders, bestSellingProducts, lowStockProducts } = data;
+  const links = quickLinks.filter((link) => permissions.includes(link.permission));
 
-  if (isLoading) return <AdminLoading variant="dashboard" />;
-  if (loadError) return <LoadError message={loadError} />;
   return (
     <>
       <Head>
@@ -79,65 +58,63 @@ export default function AdminDashboard() {
 
       <AdminPageHeader title="Dashboard" subtitle="Overview" />
 
-      {/* KPI Row — FR-021 */}
+      {/* Sales do not include cancelled, returned or unpaid orders — the same rule as Analytics and Customers. */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Revenue (This Month)"
-          value={`৳${dashboardKpis.totalRevenue.toLocaleString()}`}
+          label="Month Revenue"
+          value={formatPrice(dashboardKpis.totalRevenue)}
           icon={TrendingUp}
-          delta={`+${dashboardKpis.revenueChangePct}%`}
+          delta={change(dashboardKpis.revenueChangePct)}
+          note="Compared with the same days of last month"
         />
         <StatCard
-          label="Orders (This Month)"
-          value={dashboardKpis.totalOrders}
+          label="Month Orders"
+          value={formatNumber(dashboardKpis.totalOrders)}
           icon={ShoppingBag}
-          delta={`+${dashboardKpis.ordersChangePct}%`}
+          delta={change(dashboardKpis.ordersChangePct)}
+          note="Compared with the same days of last month"
         />
-        <StatCard
-          label="Pending Orders"
-          value={dashboardKpis.pendingOrders}
-          icon={Clock}
-        />
-        <StatCard
-          label="Low Stock Alerts"
-          value={dashboardKpis.lowStockCount}
-          icon={AlertTriangle}
-        />
+        <StatCard label="Pending Orders" value={formatNumber(dashboardKpis.pendingOrders)} icon={Clock} note="Waiting to be confirmed or shipped" />
+        <StatCard label="Low Stock Alerts" value={formatNumber(dashboardKpis.lowStockCount)} icon={AlertTriangle} note="Sizes low or out of stock" />
       </div>
 
-      {/* Quick Actions */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {quickLinks.map((link) => {
-          const Icon = link.icon;
-          return (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="flex flex-col items-center justify-center gap-2 border border-ink/20 bg-white py-5 text-center transition hover:bg-ink hover:text-white"
-            >
-              <Icon size={18} strokeWidth={1.75} />
-              <span className="text-xs font-semibold">{link.label}</span>
-            </Link>
-          );
-        })}
-      </div>
+      {links.length > 0 && (
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {links.map((link) => {
+            const Icon = link.icon;
+            return (
+              <Link
+                key={link.label}
+                href={link.href}
+                className="flex flex-col items-center justify-center gap-2 border border-ink/20 bg-white py-5 text-center transition hover:bg-ink hover:text-white"
+              >
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                <span className="text-xs font-semibold">{link.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Recent Orders — FR-020 */}
-        <div className="lg:col-span-2">
+      <div className="mt-8">
+        <div>
           <SectionTitle>Recent Orders</SectionTitle>
-          <AdminTable headers={['Order ID', 'Customer', 'Payment', 'Status', 'Date', 'Total']}>
-            {recentOrders.map((order) => (
-              <tr key={order.orderId} className="transition hover:bg-black/[0.02]">
-                <Td className="font-mono font-bold text-black">{order.orderId}</Td>
-                <Td>{order.customerName}</Td>
-                <Td className="text-black/60">{order.paymentMethod}</Td>
-                <Td><StatusBadge status={order.status} /></Td>
-                <Td className="whitespace-nowrap text-black/60">{formatDate(order.createdAt)}</Td>
-                <Td className="text-right font-mono font-bold">৳{order.total.toLocaleString()}</Td>
-              </tr>
-            ))}
-          </AdminTable>
+          {recentOrders.length === 0 ? (
+            <AdminCard><p className="text-[12px] text-black/50">No orders yet.</p></AdminCard>
+          ) : (
+            <AdminTable headers={['Order ID', 'Customer', 'Payment', 'Status', 'Placed', 'Total']}>
+              {recentOrders.map((order) => (
+                <tr key={order.orderId} className="transition hover:bg-black/[0.02]">
+                  <Td className="font-mono font-bold text-black">{order.orderId}</Td>
+                  <Td>{order.customerName}</Td>
+                  <Td className="whitespace-nowrap text-black/60">{order.paymentMethod}</Td>
+                  <Td><StatusBadge status={order.status} /></Td>
+                  <Td className="whitespace-nowrap text-black/60">{formatDateTime(order.createdAt)}</Td>
+                  <Td className="whitespace-nowrap text-right font-mono font-bold">{formatPrice(order.total)}</Td>
+                </tr>
+              ))}
+            </AdminTable>
+          )}
           <div className="mt-3 text-right">
             <Link href="/admin/orders" className="text-[13px] font-semibold text-black underline hover:text-ochre">
               View All Orders →
@@ -145,23 +122,29 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Sidebar: Best Sellers + Low Stock */}
-        <div className="space-y-8">
+      </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
             <SectionTitle>Best Selling Products</SectionTitle>
-            <AdminCard className="divide-y divide-black/10 !p-0">
-              {bestSellingProducts.map((product) => (
-                <div key={product.id} className="flex items-center gap-3 p-3.5">
-                  <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden border border-ink/20 bg-mist">
-                    <Image src={product.images[0]} alt={product.name} fill sizes="44px" className="object-cover" />
+            {bestSellingProducts.length === 0 ? (
+              <AdminCard><p className="text-[12px] text-black/50">Best sellers appear here after the first sale.</p></AdminCard>
+            ) : (
+              <AdminCard className="divide-y divide-black/10 !p-0">
+                {bestSellingProducts.map((product) => (
+                  <div key={product.id} className="flex items-center gap-3 p-3.5">
+                    <div className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden border border-ink/20 bg-mist">
+                      {product.image ? <Image src={product.image} alt="" fill sizes="44px" className="object-cover" /> : <ImageOff size={14} aria-hidden="true" className="text-black/25" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[12px] font-bold text-black" title={product.name}>{product.name}</p>
+                      <p className="font-mono text-[11px] text-black/50">{formatNumber(product.units)} sold</p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12px] font-bold text-black">{product.name}</p>
-                    <p className="font-mono text-[11px] text-black/50">{product.unitsSold} sold</p>
-                  </div>
-                </div>
-              ))}
-            </AdminCard>
+                ))}
+              </AdminCard>
+            )}
+            <p className="mt-2 text-[11px] text-black/45">All time, from orders that were not cancelled or returned.</p>
           </div>
 
           <div>
@@ -172,18 +155,21 @@ export default function AdminDashboard() {
               </AdminCard>
             ) : (
               <AdminCard className="divide-y divide-black/10 !p-0">
-                {lowStockProducts.map((product) => {
-                  const totalQty = product.sizes.reduce((sum, s) => sum + (s.quantity || 0), 0);
-                  return (
-                    <div key={product.id} className="flex items-center justify-between gap-3 p-3.5">
-                      <p className="truncate text-[12px] font-bold text-black">{product.name}</p>
-                      <span className={`flex-shrink-0 font-mono text-[11px] font-bold ${totalQty === 0 ? 'text-danger' : 'text-ochre'}`}>
-                        {totalQty === 0 ? 'Out of stock' : `${totalQty} left`}
-                      </span>
-                    </div>
-                  );
-                })}
+                {lowStockProducts.map((item) => (
+                  <div key={item.sku} className="flex items-center justify-between gap-3 p-3.5">
+                    <p className="min-w-0 truncate text-[12px] font-bold text-black" title={item.name}>
+                      {item.name}
+                      {item.size && <span className="font-normal text-black/50"> · {item.size}</span>}
+                    </p>
+                    <span className={`flex-shrink-0 font-mono text-[11px] font-bold ${item.quantity === 0 ? 'text-danger' : 'text-ochre'}`}>
+                      {item.quantity === 0 ? 'Out of stock' : `${item.quantity} left`}
+                    </span>
+                  </div>
+                ))}
               </AdminCard>
+            )}
+            {dashboardKpis.lowStockCount > lowStockProducts.length && (
+              <p className="mt-2 text-[11px] text-black/45">Showing {lowStockProducts.length} of {dashboardKpis.lowStockCount}, lowest first.</p>
             )}
             <div className="mt-3 text-right">
               <Link href="/admin/products" className="text-[13px] font-semibold text-black underline hover:text-ochre">
@@ -191,7 +177,6 @@ export default function AdminDashboard() {
               </Link>
             </div>
           </div>
-        </div>
       </div>
     </>
   );

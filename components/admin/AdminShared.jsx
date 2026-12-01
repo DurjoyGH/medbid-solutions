@@ -47,8 +47,9 @@ export function AdminCard({ children, className = '' }) {
 }
 
 /** KPI card */
-export function StatCard({ label, value, icon: Icon, delta }) {
-  const positive = typeof delta === 'string' && delta.startsWith('+');
+export function StatCard({ label, value, icon: Icon, delta, deltaLabel = 'vs last month', note }) {
+  // "+12%" is good news, "-5%" is not, "0%" is neither.
+  const tone = typeof delta === 'string' && delta.startsWith('+') ? 'bg-success/10 text-success' : typeof delta === 'string' && delta.startsWith('-') ? 'bg-danger/10 text-danger' : 'bg-mist text-ink/60';
   return (
     <div className="card relative flex items-start justify-between gap-4 overflow-hidden p-5">
       <div className="min-w-0 flex-1">
@@ -59,10 +60,11 @@ export function StatCard({ label, value, icon: Icon, delta }) {
           {value}
         </p>
         {delta && (
-          <p className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${positive ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
-            {delta} <span className="font-normal text-ink/55">vs last month</span>
+          <p className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${tone}`}>
+            {delta} <span className="font-normal text-ink/55">{deltaLabel}</span>
           </p>
         )}
+        {note && <p className="mt-2 text-xs text-ink/50">{note}</p>}
       </div>
       {Icon && (
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mist text-ink">
@@ -74,8 +76,8 @@ export function StatCard({ label, value, icon: Icon, delta }) {
 }
 
 /** Status badge (shared vocabulary with the storefront) */
-export function StatusBadge({ status }) {
-  return <StatusPill status={status} />;
+export function StatusBadge({ status, children }) {
+  return <StatusPill status={status}>{children}</StatusPill>;
 }
 
 /** Responsive table: scrolls horizontally on small screens, sticky header row. */

@@ -183,7 +183,7 @@ export default function Navbar() {
                     aria-current={active ? 'page' : undefined}
                     aria-haspopup={link.megaMenu ? 'true' : undefined}
                     aria-expanded={link.megaMenu ? openMenu === link.label : undefined}
-                    className={`relative flex h-16 items-center gap-1 whitespace-nowrap text-[15px] transition-colors ${active ? 'font-semibold text-ink' : 'text-ink/65 hover:text-ink'}`}
+                    className={`group relative flex h-16 items-center gap-1 whitespace-nowrap text-[15px] transition-colors ${active ? 'font-semibold text-ink' : 'text-ink/65 hover:text-ink'}`}
                     onKeyDown={(e) => e.key === 'Escape' && setOpenMenu(null)}
                   >
                     {link.label}
@@ -192,7 +192,7 @@ export default function Navbar() {
                     ) : null}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-0 bottom-[13px] h-[3px] origin-left rounded-full bg-signal transition-transform duration-200 ${
+                      className={`absolute inset-x-0 bottom-[13px] h-[3px] origin-left rounded-full bg-signal transition-transform duration-200 group-hover:scale-x-100 group-focus-visible:scale-x-100 ${
                         active || openMenu === link.label ? 'scale-x-100' : 'scale-x-0'
                       }`}
                     />

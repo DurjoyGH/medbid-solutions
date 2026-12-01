@@ -9,15 +9,16 @@ export default function ReadyToWearSection({ data }) {
     <section aria-labelledby="deals-promo-heading" className="py-16 sm:py-20">
       <div className="container-page">
         <div className="relative overflow-hidden rounded-2xl bg-ink">
-          <div className="grid grid-cols-1 sm:grid-cols-2">
+          {/* Two pictures side by side on a phone too, with the words centred over them. */}
+          <div className="grid grid-cols-2">
             {data.panels.map((panel, idx) => (
-              <div key={idx} className="relative aspect-[4/3] sm:aspect-auto sm:min-h-[420px]">
+              <div key={idx} className="relative aspect-[3/4] sm:aspect-auto sm:min-h-[420px]">
                 {panel.image ? <Image src={panel.image} alt={panel.alt} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover opacity-80 grayscale" /> : null}
               </div>
             ))}
           </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent sm:bg-gradient-to-r sm:from-ink/90 sm:via-ink/50" aria-hidden="true" />
-          <div className="absolute inset-0 flex items-end p-6 sm:items-center sm:p-12">
+          <div className="absolute inset-0 bg-ink/55 sm:bg-transparent sm:bg-gradient-to-r sm:from-ink/90 sm:via-ink/50 sm:to-transparent" aria-hidden="true" />
+          <div className="absolute inset-0 flex items-center justify-center p-6 text-center sm:justify-start sm:p-12 sm:text-left">
             <div className="max-w-md">
               <h2 id="deals-promo-heading" className="heading-display text-3xl text-white sm:text-5xl">
                 {data.heading}

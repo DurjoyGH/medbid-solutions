@@ -11,7 +11,7 @@ export default function ReadIntoSection({ heading, posts }) {
     <section id="read-into" aria-labelledby="read-into-heading" className="py-16 sm:py-20">
       <div className="container-page">
         <SectionHeader title={<span id="read-into-heading">{heading.title}</span>} description={heading.description} href="/read-into" />
-        <ul className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        <ul className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory scroll-pl-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-pl-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {stories.map((story) => (
             <li key={story.id} className="w-[78%] shrink-0 snap-start sm:w-auto">
               <BlogCard post={story} compact />

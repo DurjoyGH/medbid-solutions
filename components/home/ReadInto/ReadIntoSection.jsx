@@ -8,7 +8,7 @@ export default function ReadIntoSection({ heading, posts }) {
   if (!stories.length) return null;
 
   return (
-    <section id="read-into" aria-labelledby="read-into-heading" className="pb-10 pt-0 sm:pb-14">
+    <section id="read-into" aria-labelledby="read-into-heading" className="py-10 sm:py-14">
       <div className="container-page">
         <SectionHeader title={<span id="read-into-heading">{heading.title}</span>} description={heading.description} href="/read-into" />
         <ul className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory scroll-pl-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-pl-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4">

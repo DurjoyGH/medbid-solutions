@@ -6,6 +6,7 @@ import { Search, Heart, ShoppingBag, Menu, X, ChevronDown } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 import IconButton from '@/components/ui/IconButton';
 import AccountDropdown from '@/components/account/AccountDropdown';
+import MobileTabBar from './MobileTabBar';
 import MobileMenu from './MobileMenu';
 import useNavbar from '@/hooks/useNavbar';
 import useCart from '@/hooks/useCart';
@@ -117,7 +118,7 @@ function MegaMenu({ link, onNavigate }) {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ tabBar = true }) {
   const router = useRouter();
   const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu, navData } = useNavbar();
   const [openMenu, setOpenMenu] = useState(null);
@@ -161,12 +162,13 @@ export default function Navbar() {
         }`}
         onMouseLeave={() => setOpenMenu(null)}
       >
-        <div className="container-page flex h-16 items-center gap-2 max-[359px]:gap-0.5 sm:gap-4">
+        <div className="container-page relative flex h-16 items-center gap-2 max-[359px]:gap-0.5 sm:gap-4">
           <div className="-ml-2.5 flex items-center xl:hidden">
             <IconButton icon={Menu} label="Open menu" onClick={toggleMobileMenu} size={22} />
           </div>
 
-          <Logo priority className="shrink-0" imgClassName="!h-8 max-[399px]:!h-7 max-[359px]:!h-6 sm:!h-10" />
+          {/* On a phone the logo sits in the middle, between the menu and the search button. */}
+          <Logo priority className="shrink-0 max-md:absolute max-md:left-1/2 max-md:top-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2" imgClassName="!h-11 max-[359px]:!h-9 md:!h-10" />
 
           <nav aria-label="Main" className="ml-10 hidden items-center gap-7 xl:flex">
             {dynamicNavLinks.map((link) => {
@@ -226,12 +228,15 @@ export default function Navbar() {
           </form>
 
           <div className="ml-auto flex items-center gap-1.5 max-[399px]:gap-1 max-[359px]:gap-0.5 sm:gap-2 md:ml-4">
-            <div className="md:hidden">
-              <IconButton variant="round" icon={Search} label="Search" onClick={openMobileSearch} />
+            <div className="-mr-2.5 md:hidden">
+              <IconButton icon={Search} label="Search" onClick={openMobileSearch} size={22} />
             </div>
-            <AccountDropdown />
-            <IconButton variant="round" icon={Heart} label="Wishlist" href="/wishlist" badge={wishlistCount} />
-            <IconButton variant="round" icon={ShoppingBag} label="Bag" href="/bag" badge={cartCount} />
+            {/* On a phone these live in the floating bar at the bottom instead. */}
+            <div className="hidden md:contents">
+              <AccountDropdown />
+              <IconButton variant="round" icon={Heart} label="Wishlist" href="/wishlist" badge={wishlistCount} />
+              <IconButton variant="round" icon={ShoppingBag} label="Bag" href="/bag" badge={cartCount} />
+            </div>
           </div>
         </div>
 
@@ -275,6 +280,9 @@ export default function Navbar() {
       </header>
 
       <MobileMenu isOpen={isMobileMenuOpen} onClose={closeMobileMenu} navLinks={dynamicNavLinks} wishlistCount={wishlistCount} />
+
+      {/* Outside the header: its blur would otherwise hold a fixed bar inside it. */}
+      {tabBar ? <MobileTabBar cartCount={cartCount} wishlistCount={wishlistCount} /> : null}
     </>
   );
 }

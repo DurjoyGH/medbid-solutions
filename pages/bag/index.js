@@ -48,8 +48,8 @@ export default function BagPage() {
         <title>My Bag | MedBid Solutions</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <Layout>
-        <div className="container-page pb-28 pt-6 sm:pt-8 lg:pb-24">
+      <Layout phoneBar={!showSkeleton && !isEmpty ? 'tabsAndTotal' : 'tabs'}>
+        <div className="container-page pb-28 pt-6 sm:pt-8 max-md:pb-12 lg:pb-24">
           <PageHeader
             title="My Bag"
             breadcrumb={breadcrumbItems}
@@ -87,7 +87,7 @@ export default function BagPage() {
         </div>
 
         {!showSkeleton && !isEmpty ? (
-          <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white/95 backdrop-blur lg:hidden">
+          <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white/95 backdrop-blur max-md:inset-x-3 max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:mx-auto max-md:max-w-md max-md:rounded-2xl max-md:border max-md:!pb-0 max-md:shadow-pop lg:hidden">
             <div className="container-page flex items-center justify-between gap-4 py-3">
               <div>
                 <p className="text-xs text-ink/55">Total</p>

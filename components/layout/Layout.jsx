@@ -32,7 +32,16 @@ function useSmoothScroll() {
   }, []);
 }
 
-export default function Layout({ children, mainClassName = '' }) {
+// Room kept under the footer on a phone, so a bar fixed to the bottom of the screen
+// never covers the last lines of a page.
+const SPACE = {
+  tabs: 'h-[calc(5.5rem+env(safe-area-inset-bottom))]',
+  buy: 'h-[calc(4.75rem+env(safe-area-inset-bottom))]',
+  tabsAndTotal: 'h-[calc(10.5rem+env(safe-area-inset-bottom))]',
+};
+
+/** `phoneBar`: what is fixed to the bottom on a phone: "tabs", "buy" (a product page) or "tabsAndTotal" (the bag). */
+export default function Layout({ children, mainClassName = '', phoneBar = 'tabs' }) {
   useSmoothScroll();
 
   return (
@@ -44,11 +53,12 @@ export default function Layout({ children, mainClassName = '' }) {
         Skip to content
       </a>
       <AnnouncementBar />
-      <Navbar />
+      <Navbar tabBar={phoneBar !== 'buy'} />
       <main id="main" tabIndex={-1} className={`flex-1 outline-none ${mainClassName}`}>
         {children}
       </main>
       <Footer />
+      <div aria-hidden="true" className={`shrink-0 bg-ink md:hidden ${SPACE[phoneBar]}`} />
       <PageScrollbar />
     </div>
   );

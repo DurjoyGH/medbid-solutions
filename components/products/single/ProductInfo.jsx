@@ -96,7 +96,7 @@ export default function ProductInfo({ product }) {
       </div>
 
       {selection.hasColors && (
-        <div className="mt-4">
+        <div className="mt-4" data-option="color">
           <p className="mb-2 text-sm font-semibold text-ink">
             Color{colorLabel ? <span className="ml-1.5 font-normal text-ink/60">{colorLabel}</span> : null}
           </p>
@@ -105,7 +105,7 @@ export default function ProductInfo({ product }) {
       )}
 
       {selection.hasSizes && (
-        <div className="mt-4">
+        <div className="mt-4" data-option="size">
           <ProductSizeSelector sizes={selection.validSizes} selectedSize={selection.selectedSize} onSelect={selection.setSelectedSize} />
         </div>
       )}

@@ -8,8 +8,9 @@ import ProductBadge from './ProductBadge';
 import ProductColorSelector from './ProductColorSelector';
 import useWishlist from '@/hooks/useWishlist';
 import { discountPercent, formatPrice } from '@/utils/format';
+import { actionError } from '@/utils/actionError';
 
-export default function ProductCard({ product, onQuickView, priority = false }) {
+export default function ProductCard({ product, onQuickView, priority = false, tone }) {
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || null);
   const [isLoading, setIsLoading] = useState(false);
   const { isWishlisted, toggle, isSignedIn } = useWishlist();
@@ -34,8 +35,8 @@ export default function ProductCard({ product, onQuickView, priority = false }) 
     try {
       const added = await toggle(productId);
       toast.success(added ? 'Added to wishlist.' : 'Removed from wishlist.');
-    } catch {
-      toast.error('Failed to update wishlist.');
+    } catch (err) {
+      toast.error(actionError(err, 'Failed to update wishlist.'));
     } finally {
       setIsLoading(false);
     }
@@ -46,19 +47,19 @@ export default function ProductCard({ product, onQuickView, priority = false }) 
       <div className="relative">
         {isActive ? (
           <Link href={href} className="block rounded-xl" tabIndex={-1} aria-hidden="true">
-            <ProductImage images={product.images} alt={product.name} priority={priority} />
+            <ProductImage images={product.images} alt={product.name} priority={priority} tone={tone} />
           </Link>
         ) : (
           <div className="cursor-not-allowed opacity-80">
-            <ProductImage images={product.images} alt={product.name} />
+            <ProductImage images={product.images} alt={product.name} tone={tone} />
           </div>
         )}
 
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
           {isComingSoon && <ProductBadge label="Coming Soon" variant="sale" />}
           {isSoldOut && !isComingSoon && <ProductBadge label="Sold Out" variant="muted" />}
-          {hasSale && isActive && !isSoldOut && <ProductBadge label={off ? `−${off}%` : 'Sale'} variant="new" />}
           {product.isNew && isActive && !isSoldOut && <ProductBadge label="New" variant="sale" />}
+          {hasSale && isActive && !isSoldOut && <ProductBadge label={off ? `−${off}%` : 'Sale'} variant="new" />}
         </div>
 
         <button

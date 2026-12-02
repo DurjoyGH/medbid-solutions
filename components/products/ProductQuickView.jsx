@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { toast } from 'sonner';
 import { ArrowRight } from 'lucide-react';
 import useCart from '@/hooks/useCart';
+import { actionError } from '@/utils/actionError';
 import { allowCheckout } from '@/lib/client/checkoutAccess';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
@@ -85,8 +86,8 @@ export default function ProductQuickView({ product, onClose }) {
       await add();
       toast.success(`${product.name} added to your bag.`);
       onClose();
-    } catch {
-      toast.error('Failed to add to bag. Please try again.');
+    } catch (err) {
+      toast.error(actionError(err, 'Failed to add to bag. Please try again.'));
     } finally {
       setIsAdding(false);
     }
@@ -100,8 +101,8 @@ export default function ProductQuickView({ product, onClose }) {
       onClose();
       allowCheckout();
       router.push('/checkout');
-    } catch {
-      toast.error('Something went wrong. Please try again.');
+    } catch (err) {
+      toast.error(actionError(err, 'Something went wrong. Please try again.'));
       setIsBuying(false);
     }
   };
@@ -116,7 +117,8 @@ export default function ProductQuickView({ product, onClose }) {
         </div>
 
         <div className="flex flex-col gap-5 p-6 sm:p-8">
-          <div>
+          {/* Room on the right for the dialog's close button. */}
+          <div className="md:pr-8">
             {product.brand ? <p className="text-sm font-medium text-ink/55">{product.brand?.name ?? product.brand}</p> : null}
             <h2 id="quick-view-title" className="mt-1 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink">
               {product.name}

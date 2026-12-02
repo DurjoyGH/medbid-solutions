@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { getHex } from '@/utils/getHex';
+import { StaffAccountError } from '@/utils/actionError';
 
 export const GUEST_CART_KEY = 'medbid_guest_cart';
 
@@ -75,6 +76,7 @@ function hydrateAuthItem(item) {
 // localStorage alone can't survive a device switch or auto-merge.
 export default function useCart() {
   const { data: session, status } = useSession();
+  const isStaff = session?.user?.accountType === 'admin';
 
   const [items, setItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -102,12 +104,16 @@ export default function useCart() {
 
   const refresh = useCallback(() => {
     if (status === 'loading') return;
-    if (session) {
+    if (isStaff) {
+      // Admin accounts have no bag, so there is nothing to ask for.
+      setItems([]);
+      setIsLoading(false);
+    } else if (session) {
       loadAuthCart();
     } else {
       loadGuestCart();
     }
-  }, [session, status, loadAuthCart, loadGuestCart]);
+  }, [session, status, isStaff, loadAuthCart, loadGuestCart]);
 
   useEffect(() => {
     refresh();
@@ -119,6 +125,7 @@ export default function useCart() {
   }, [refresh]);
 
   const addItem = useCallback(async ({ productId, product, quantity = 1, size, color }) => {
+    if (isStaff) throw new StaffAccountError();
     if (session) {
       await axios.post('/api/cart', { productId, quantity, size, color });
       window.dispatchEvent(new Event('cartUpdated'));
@@ -149,7 +156,7 @@ export default function useCart() {
     }
 
     writeGuestCart(lines);
-  }, [session]);
+  }, [session, isStaff]);
 
   const updateQuantity = useCallback(async (itemId, quantity) => {
     if (quantity < 1) return;

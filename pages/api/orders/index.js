@@ -1,7 +1,8 @@
 // pages/api/orders/index.js
 import dbConnect from '@/lib/mongodb';
 import Order from '@/models/Order';
-import { getAuthSession } from '@/lib/auth/rbac';
+import { getAuthSession, requireCustomer } from '@/lib/auth/rbac';
+import { STAFF_SHOPPING_MESSAGE } from '@/constants/auth';
 import { placeOrder, CheckoutError } from '@/lib/services/checkoutService';
 import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
 import { clientIp } from '@/lib/security/clientIp';
@@ -11,8 +12,8 @@ export default async function handler(req, res) {
   await dbConnect();
 
   if (req.method === 'GET') {
-    const session = await getAuthSession(req, res);
-    if (!session || session.user.accountType !== 'customer') return res.status(401).json({ error: 'Unauthorized' });
+    const session = await requireCustomer(req, res);
+    if (!session) return;
     const orders = await Order.find({ user: session.user.id })
       .populate(ORDER_PRODUCT_POPULATE)
       .sort({ createdAt: -1 })
@@ -22,6 +23,8 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     const session = await getAuthSession(req, res);
+    // Without this an admin's order would be saved as a guest's order.
+    if (session?.user?.accountType === 'admin') return res.status(403).json({ error: STAFF_SHOPPING_MESSAGE });
     const isGuest = !session || session.user.accountType !== 'customer';
 
     // Each order holds stock and sends email, so they cannot be placed endlessly.

@@ -2,11 +2,12 @@
 import Image from 'next/image';
 import { ImageOff } from 'lucide-react';
 
-export default function ProductImage({ images = [], alt, sizes = '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 48vw', priority = false }) {
+export default function ProductImage({ images = [], alt, sizes = '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 48vw', priority = false, tone }) {
   const [primary, secondary] = images;
 
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-mist">
+    // "white" is for a section with a grey background, where a grey tile would not stand out.
+    <div className={`relative aspect-[4/5] w-full overflow-hidden rounded-xl ${tone === 'white' ? 'bg-white shadow-lift ring-1 ring-ink/5' : 'bg-mist'}`}>
       {primary ? (
         <Image
           src={primary}

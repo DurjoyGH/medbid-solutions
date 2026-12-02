@@ -75,14 +75,14 @@ function automaticContent(section, { preview }) {
   }
   if (section === 'newArrivals') {
     return (
-      <Showing title="Showing now" count={preview.newArrivals.length} how="Products marked “New Arrival”, newest first. With none, the section is hidden." manage={<Manage href="/admin/products">Products</Manage>}>
+      <Showing title="Showing now" count={preview.newArrivals.length} how="Six products: those marked “New Arrival”, newest upload first. If fewer are marked, the newest others fill the row." manage={<Manage href="/admin/products">Products</Manage>}>
         <Products items={preview.newArrivals} />
       </Showing>
     );
   }
   if (section === 'bestSellers') {
     return (
-      <Showing title="Showing now" count={preview.bestSellers.length} how="Products marked “Best Seller” come first, then those ordered most." manage={<Manage href="/admin/products">Products</Manage>}>
+      <Showing title="Showing now" count={preview.bestSellers.length} how="Six products, picked automatically: the most sold first, then those marked “Best Seller”, then the most viewed." manage={<Manage href="/admin/products">Products</Manage>}>
         <Products items={preview.bestSellers} />
       </Showing>
     );

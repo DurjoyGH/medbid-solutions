@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { X, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
 import useCart from '@/hooks/useCart';
+import { actionError } from '@/utils/actionError';
 import ProductBadge from '@/components/products/ProductBadge';
 import { formatPrice } from '@/utils/format';
 
@@ -30,8 +31,8 @@ export default function WishlistCard({ item, onRemove }) {
       await addItem({ productId: item.id, product: item, quantity: 1, size: sizeLabel, color: firstColor });
       toast.success(`${item.name} moved to bag.`);
       onRemove(item.id, { silent: true });
-    } catch {
-      toast.error('Failed to move item to bag.');
+    } catch (err) {
+      toast.error(actionError(err, 'Failed to move item to bag.'));
     } finally {
       setMoving(false);
     }

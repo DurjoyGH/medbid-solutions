@@ -1,7 +1,7 @@
 // pages/api/orders/[id]/index.js
 import dbConnect from '@/lib/mongodb';
 import Order from '@/models/Order';
-import { getAuthSession } from '@/lib/auth/rbac';
+import { requireCustomer } from '@/lib/auth/rbac';
 import { serializeOrder, ORDER_PRODUCT_POPULATE } from '@/lib/services/orderService';
 import { HttpError } from '@/lib/api/adminRoute';
 import { moveOrder } from '@/lib/orders/admin';
@@ -12,8 +12,8 @@ import { CUSTOMER_CANCELLABLE_STATUSES } from '@/lib/orders/status';
 import { escapeRegex } from '@/utils/escapeRegex';
 
 export default async function handler(req, res) {
-  const session = await getAuthSession(req, res);
-  if (!session || session.user.accountType !== 'customer') return res.status(401).json({ error: 'Unauthorized' });
+  const session = await requireCustomer(req, res);
+  if (!session) return;
   await dbConnect();
 
   const { id } = req.query;
@@ -27,7 +27,8 @@ export default async function handler(req, res) {
 
   if (req.method === 'PATCH') {
     const { status } = req.body || {};
-    if (status !== 'cancelled') return res.status(400).json({ error: 'Customers can only cancel an order.' });
+    // Capital letters do not matter: "Cancelled" and "cancelled" mean the same.
+    if (typeof status !== 'string' || status.toLowerCase() !== 'cancelled') return res.status(400).json({ error: 'Customers can only cancel an order.' });
 
     if (!CUSTOMER_CANCELLABLE_STATUSES.includes(order.status)) {
       return res.status(400).json({ error: `This order can no longer be cancelled — it is already ${order.status}.` });

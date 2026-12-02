@@ -1,5 +1,6 @@
 import { BadgeCheck, Eye, EyeOff } from 'lucide-react';
 import RatingStars from './RatingStars';
+import Avatar from '@/components/ui/Avatar';
 import { refreshPage } from '@/utils/refreshPage';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -37,9 +38,13 @@ export default function ReviewCard({ review, isAdmin }) {
     <article className={`py-5 ${isHidden ? 'my-3 rounded-xl bg-mist px-4 opacity-75' : ''}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold uppercase text-signal" aria-hidden="true">
-            {review.initials}
-          </span>
+          {review.image ? (
+            <Avatar src={review.image} name={review.name} size={40} />
+          ) : (
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold uppercase text-signal" aria-hidden="true">
+              {review.initials}
+            </span>
+          )}
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
               <span className="min-w-0 break-words">{review.name}</span>

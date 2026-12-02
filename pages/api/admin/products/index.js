@@ -82,7 +82,7 @@ export default adminRoute('Products', {
   async POST(req, res, session) {
     const fields = cleanProductBody(req.body);
     // The web address is made from the name; it is never taken from the request.
-    const values = { ...fields, status: fields.status || 'Draft', isNew: fields.isNew ?? false, isBestSeller: fields.isBestSeller ?? false };
+    const values = { ...fields, status: fields.status || 'Draft', isNew: fields.isNew ?? true, isBestSeller: fields.isBestSeller ?? false };
     const slug = slugify(values.name || '');
 
     const errors = { ...validateProduct(values), ...(await findProductConflicts({ ...values, slug }, null)) };

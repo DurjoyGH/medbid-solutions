@@ -59,7 +59,7 @@ export default function Modal({
         className={`modal-panel relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-pop outline-none sm:rounded-2xl ${SIZES[size] || SIZES.md} ${className}`}
       >
         {title || !hideClose ? (
-          <div className={`flex shrink-0 items-start justify-between gap-4 ${title ? 'border-b border-ink/10 px-5 py-4 sm:px-6' : 'absolute right-2 top-2 z-10'}`}>
+          <div className={`flex shrink-0 items-start justify-between gap-4 ${title ? 'border-b border-ink/10 px-5 py-4 sm:px-6' : 'absolute right-3 top-3 z-10'}`}>
             {title ? (
               <div className="min-w-0">
                 <h2 id={titleId} className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
@@ -73,7 +73,7 @@ export default function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/80 text-ink transition-colors hover:bg-mist"
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/80 text-ink transition-colors hover:bg-mist ${title ? '-mr-2' : 'shadow-lift'}`}
               >
                 <X size={20} aria-hidden="true" />
               </button>

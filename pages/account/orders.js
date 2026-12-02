@@ -47,7 +47,7 @@ function OrderRow({ order}) {
     confirmDelete(async () => {
       setIsCancelling(true);
       try {
-        await axios.patch(`/api/orders/${order.orderId}`, { status: 'Cancelled' });
+        await axios.patch(`/api/orders/${order.orderId}`, { status: 'cancelled' });
         toast.success("Order cancelled successfully!");
         setTimeout(() => {
           window.location.reload();
@@ -58,7 +58,7 @@ function OrderRow({ order}) {
       } finally {
         setIsCancelling(false);
       }
-    }, "Are you sure you want to cancel this order? This action cannot be undone.", "Cancel Order", "Cancel");
+    }, "Are you sure you want to cancel this order? This action cannot be undone.", "Cancel this order?", "Yes, cancel order");
   };
 
   const panelId = `order-${order.orderId}`;
@@ -131,7 +131,7 @@ function OrderRow({ order}) {
               <button type="button" onClick={handleTrack} disabled={isTracking} className="btn btn-ghost btn-sm sm:ml-auto">
                 <Truck size={14} aria-hidden="true" /> {isTracking ? 'Checking…' : trackingStatus || 'Track Order'}
               </button>
-            ) : order.status !== 'Cancelled' ? (
+            ) : !['cancelled', 'returned', 'delivered'].includes(order.status) ? (
               <span className="text-xs text-ink/50 sm:ml-auto">Not yet dispatched</span>
             ) : null}
           </div>

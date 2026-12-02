@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { toast } from 'sonner';
 import { ShoppingBag, Zap } from 'lucide-react';
 import useCart from '@/hooks/useCart';
+import { actionError } from '@/utils/actionError';
 import { allowCheckout } from '@/lib/client/checkoutAccess';
 import Button from '@/components/ui/Button';
 import WishlistButton from './WishlistButton';
@@ -46,8 +47,8 @@ export default function AddToCartSection({ product, selection }) {
     try {
       await add();
       toast.success(`${product.name} added to your bag.`);
-    } catch {
-      toast.error('Failed to add to bag. Please try again.');
+    } catch (err) {
+      toast.error(actionError(err, 'Failed to add to bag. Please try again.'));
     } finally {
       setIsAdding(false);
     }
@@ -60,8 +61,8 @@ export default function AddToCartSection({ product, selection }) {
       await add();
       allowCheckout();
       router.push('/checkout');
-    } catch {
-      toast.error('Something went wrong. Please try again.');
+    } catch (err) {
+      toast.error(actionError(err, 'Something went wrong. Please try again.'));
       setIsBuying(false);
     }
   };

@@ -111,7 +111,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10">
-          <p className="container-page py-5 text-center text-xs text-white/50 sm:text-left">{settings ? `© ${new Date().getFullYear()} ${settings.storeName}. All rights reserved.` : brand.copyright}</p>
+          <p className="container-page py-5 text-center text-xs text-white/50">{settings ? `© ${new Date().getFullYear()} ${settings.storeName}. All rights reserved.` : brand.copyright}</p>
         </div>
       </footer>
     </>

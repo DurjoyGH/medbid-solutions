@@ -14,7 +14,7 @@ const GRIDS = {
   3: 'grid-cols-2 md:grid-cols-3',
 };
 
-export default function ProductGrid({ products, columns = 4, emptyState, priorityCount = 0 }) {
+export default function ProductGrid({ products, columns = 4, emptyState, priorityCount = 0, tone }) {
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   if (!products.length) {
@@ -34,7 +34,7 @@ export default function ProductGrid({ products, columns = 4, emptyState, priorit
       <ul className={`grid gap-x-4 gap-y-9 sm:gap-x-5 ${GRIDS[columns] || GRIDS[4]}`}>
         {products.map((product, i) => (
           <li key={product._id ?? product.id}>
-            <ProductCard product={product} onQuickView={setQuickViewProduct} priority={i < priorityCount} />
+            <ProductCard product={product} onQuickView={setQuickViewProduct} priority={i < priorityCount} tone={tone} />
           </li>
         ))}
       </ul>

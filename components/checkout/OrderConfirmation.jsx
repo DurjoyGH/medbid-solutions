@@ -11,7 +11,7 @@ import { deliveryArea, deliveryOption } from '@/lib/orders/delivery';
 function Summary({ order }) {
   const address = order.shippingAddressSnapshot || {};
   return (
-    <section aria-labelledby="confirmation-summary" className="border-t border-ink/10 px-6 py-6 text-left sm:px-10">
+    <section aria-labelledby="confirmation-summary" className="card min-w-0 px-5 py-6 text-left sm:px-8">
       <h2 id="confirmation-summary" className="font-display text-lg font-extrabold tracking-tight">
         Order Summary
       </h2>
@@ -73,38 +73,41 @@ export default function OrderConfirmation({ firstName, orderNumber, order, track
   const days = deliveryOption(deliveryArea(address?.cityId, address?.zoneId), settings)?.days;
 
   return (
-    <div className="container-page flex justify-center py-10 sm:py-16">
-      <div className="card w-full max-w-xl animate-fade-in overflow-hidden text-center">
-        <div className="px-6 py-8 sm:px-10" role="status">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-signal text-ink">
-            <Check size={32} strokeWidth={2.5} aria-hidden="true" />
-          </span>
-          <h1 className="heading-display mt-6 text-3xl sm:text-4xl">Order Confirmed</h1>
-          <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-ink/65">
-            Thank you, {firstName}. Your order has been placed{days ? ` and will be delivered within ${days} business days` : ''}.
-          </p>
-          {orderNumber && (
-            <p className="mt-5 inline-flex items-center gap-2 rounded-lg bg-mist px-4 py-2 text-sm">
-              <span className="text-ink/55">Order No.</span>
-              <span className="font-mono font-bold">{orderNumber}</span>
+    <div className="container-page py-8 sm:py-14">
+      {/* Side by side on a wide screen: the confirmation on the left, what was ordered on the right. */}
+      <div className={`mx-auto grid animate-fade-in grid-cols-1 items-start gap-5 ${order ? 'max-w-5xl lg:grid-cols-2 lg:gap-8' : 'max-w-xl'}`}>
+        <div className="card min-w-0 px-6 py-8 text-center sm:px-10 lg:sticky lg:top-24">
+          <div role="status">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-signal text-ink">
+              <Check size={32} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+            <h1 className="heading-display mt-6 text-3xl sm:text-4xl">Order Confirmed</h1>
+            <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-ink/65">
+              Thank you, {firstName}. Your order has been placed{days ? ` and will be delivered within ${days} business days` : ''}.
             </p>
-          )}
-          <p className="mt-4 text-[13px] text-ink/55">You&apos;ll receive a confirmation call shortly.</p>
+            {orderNumber && (
+              <p className="mt-5 inline-flex items-center gap-2 rounded-lg bg-mist px-4 py-2 text-sm">
+                <span className="text-ink/55">Order No.</span>
+                <span className="font-mono font-bold">{orderNumber}</span>
+              </p>
+            )}
+            <p className="mt-4 text-[13px] text-ink/55">You&apos;ll receive a confirmation call shortly.</p>
+          </div>
+
           <Link href={trackHref} className="btn btn-signal btn-lg btn-block mt-6">
             <Truck size={17} aria-hidden="true" /> Track Order
           </Link>
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <Link href="/shop" className="btn btn-primary btn-lg">
+              Continue Shopping
+            </Link>
+            <Link href="/" className="btn btn-outline btn-lg">
+              Go to Home
+            </Link>
+          </div>
         </div>
 
         {order ? <Summary order={order} /> : null}
-
-        <div className="flex flex-col justify-center gap-2.5 border-t border-ink/10 px-6 py-6 sm:flex-row">
-          <Link href="/shop" className="btn btn-primary btn-lg">
-            Continue Shopping
-          </Link>
-          <Link href="/" className="btn btn-outline btn-lg">
-            Go to Home
-          </Link>
-        </div>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
+import { StaffAccountError } from '@/utils/actionError';
 
 const EMPTY = { ids: new Set(), count: 0 };
 let snapshot = EMPTY;
@@ -45,7 +46,9 @@ async function fetchWishlist(userKey, force = false) {
 export default function useWishlist() {
   const { data: session, status } = useSession();
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const userKey = session?.user?.id || session?.user?.email || null;
+  const isStaff = session?.user?.accountType === 'admin';
+  // Admin accounts have no wishlist, so none is loaded for them.
+  const userKey = isStaff ? null : session?.user?.id || session?.user?.email || null;
 
   useEffect(() => {
     if (status === 'loading') return;
@@ -68,6 +71,7 @@ export default function useWishlist() {
 
   /** Toggles a product; returns true when added, false when removed. */
   const toggle = useCallback(async (productId) => {
+    if (isStaff) throw new StaffAccountError();
     const id = String(productId);
     const res = await axios.post('/api/wishlist', { productId: id });
     const next = new Set(snapshot.ids);
@@ -76,7 +80,7 @@ export default function useWishlist() {
     else next.delete(id);
     setSnapshot(next);
     return added;
-  }, []);
+  }, [isStaff]);
 
   return { itemCount: state.count, isWishlisted, toggle, isSignedIn: Boolean(session) };
 }

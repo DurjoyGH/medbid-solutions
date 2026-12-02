@@ -18,7 +18,7 @@ export default function RelatedProducts({ products = [] }) {
   if (!products.length) return null;
 
   return (
-    <section aria-labelledby="related-heading" className="border-t border-ink/10 bg-white py-14 sm:py-16">
+    <section aria-labelledby="related-heading" className="border-t border-ink/10 bg-white pb-14 pt-6 sm:pb-16">
       <div className="container-page">
         <SectionHeader title={<span id="related-heading">Frequently Bought Together</span>}>
           <div className="flex items-center gap-2">

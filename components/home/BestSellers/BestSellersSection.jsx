@@ -9,7 +9,7 @@ export default function BestSellersSection({ heading, products }) {
       <div className="container-page">
         <SectionHeader title={<span id="best-sellers-heading">{heading.title}</span>} description={heading.description} href="/shop?sort=best-selling" />
         <div className="mt-8 sm:mt-10">
-          <ProductGrid products={products} columns={6} />
+          <ProductGrid products={products} columns={6} tone="white" />
         </div>
       </div>
     </section>

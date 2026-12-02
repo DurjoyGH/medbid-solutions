@@ -5,8 +5,10 @@ import Address from '@/models/Address';
 import { requireCustomer } from '@/lib/auth/rbac';
 import { normalizePreferences, parsePreferenceChanges } from '@/lib/notifications/preferences';
 import { syncSubscriber } from '@/lib/notifications/subscribers';
+import { isShowableAvatar } from '@/lib/media/avatar';
 
-const toProfile = (user) => ({ ...user, notificationPreferences: normalizePreferences(user.notificationPreferences) });
+// Which providers are linked is enough for the page; the ids at Google/Facebook stay on the server.
+const toProfile = ({ oauthAccounts, ...user }) => ({ ...user, oauthProviders: (oauthAccounts || []).map((a) => a.provider), notificationPreferences: normalizePreferences(user.notificationPreferences) });
 
 export default async function handler(req, res) {
   const session = await requireCustomer(req, res);
@@ -27,7 +29,11 @@ export default async function handler(req, res) {
     const update = {};
     if (name !== undefined) update.name = name;
     if (phone !== undefined) update.phone = phone;
-    if (image !== undefined) update.image = image;
+    if (image !== undefined) {
+      // The photo is shown on this customer's reviews, so it cannot be a link to just anywhere.
+      if (image !== '' && !isShowableAvatar(image)) return res.status(400).json({ error: 'Upload your photo here; links to other sites cannot be used.' });
+      update.image = image;
+    }
     if (preferredLocale !== undefined) update.preferredLocale = preferredLocale;
     if (darkModeEnabled !== undefined) update.darkModeEnabled = darkModeEnabled;
     let preferenceChanges = null;

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import { toast } from 'sonner';
 import useWishlist from '@/hooks/useWishlist';
+import { actionError } from '@/utils/actionError';
 
 export default function WishlistButton({ productId }) {
   const { isWishlisted, toggle, isSignedIn } = useWishlist();
@@ -18,8 +19,8 @@ export default function WishlistButton({ productId }) {
     try {
       const added = await toggle(productId);
       toast.success(added ? 'Added to wishlist.' : 'Removed from wishlist.');
-    } catch {
-      toast.error('Failed to update wishlist.');
+    } catch (err) {
+      toast.error(actionError(err, 'Failed to update wishlist.'));
     } finally {
       setIsLoading(false);
     }

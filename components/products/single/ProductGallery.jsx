@@ -53,9 +53,7 @@ export default function ProductGallery({ images = [], alt }) {
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
-          <div key={images[activeIndex]} className="gallery-fade absolute inset-0">
-            <ProductImageZoom src={images[activeIndex]} alt={alt} onClick={openLightbox} priority={activeIndex === 0} />
-          </div>
+          <ProductImageZoom images={images} index={activeIndex} alt={alt} onClick={openLightbox} />
 
           {images.length > 1 && (
             <>
@@ -84,17 +82,6 @@ export default function ProductGallery({ images = [], alt }) {
       {lightboxLoaded ? (
         <ProductLightbox images={images} activeIndex={activeIndex} alt={alt} isOpen={isLightboxOpen} onClose={() => setIsLightboxOpen(false)} onNext={next} onPrev={prev} />
       ) : null}
-
-      <style jsx>{`
-        .gallery-fade {
-          animation: gallery-fade 280ms ease-out;
-        }
-        @keyframes gallery-fade {
-          from {
-            opacity: 0;
-          }
-        }
-      `}</style>
     </div>
   );
 }

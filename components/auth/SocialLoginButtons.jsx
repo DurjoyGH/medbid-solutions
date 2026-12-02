@@ -1,5 +1,6 @@
 // components/auth/SocialLoginButtons.jsx
 import { signIn } from 'next-auth/react';
+import GoogleIcon from './GoogleIcon';
 
 // NOTE (FR-001): These call the real NextAuth signIn() flow. They work once
 // GOOGLE_CLIENT_ID/SECRET and FACEBOOK_CLIENT_ID/SECRET are set in the
@@ -20,12 +21,7 @@ export default function SocialLoginButtons({ returnTo = '/account' }) {
         onClick={() => signIn('google', { callbackUrl: returnTo })}
         className="btn btn-outline btn-lg btn-block"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.43 3.58v2.98h3.93c2.3-2.12 3.52-5.24 3.52-8.8z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.93l-3.93-2.98c-1.09.73-2.48 1.16-4 1.16-3.08 0-5.69-2.08-6.62-4.87H1.32v3.06C3.29 21.3 7.31 24 12 24z"/>
-          <path fill="#FBBC05" d="M5.38 14.38c-.24-.73-.38-1.51-.38-2.38s.14-1.65.38-2.38V6.56H1.32C.48 8.24 0 10.06 0 12s.48 3.76 1.32 5.44l4.06-3.06z"/>
-          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.45-3.45C17.95 1.19 15.24 0 12 0 7.31 0 3.29 2.7 1.32 6.56l4.06 3.06C6.31 6.83 8.92 4.75 12 4.75z"/>
-        </svg>
+        <GoogleIcon />
         Continue with Google
       </button>
 

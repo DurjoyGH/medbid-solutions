@@ -25,6 +25,11 @@ export default function ProductCard({ product, onQuickView, priority = false, to
   const brandName = product.brand?.name ?? product.brand ?? '';
   const off = hasSale ? discountPercent(product.price, product.salePrice) : 0;
   const href = `/products/${product.slug}`;
+  const showNew = product.isNew && isActive && !isSoldOut;
+  const showOff = hasSale && isActive && !isSoldOut;
+  // With both, "New" keeps the left corner and the discount takes the right one.
+  const offOnRight = showNew && showOff;
+  const offBadge = showOff ? <ProductBadge label={off ? `−${off}%` : 'Sale'} variant="new" /> : null;
 
   const handleToggleWishlist = async () => {
     if (!isSignedIn) {
@@ -58,9 +63,10 @@ export default function ProductCard({ product, onQuickView, priority = false, to
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
           {isComingSoon && <ProductBadge label="Coming Soon" variant="sale" />}
           {isSoldOut && !isComingSoon && <ProductBadge label="Sold Out" variant="muted" />}
-          {product.isNew && isActive && !isSoldOut && <ProductBadge label="New" variant="sale" />}
-          {hasSale && isActive && !isSoldOut && <ProductBadge label={off ? `−${off}%` : 'Sale'} variant="new" />}
+          {showNew && <ProductBadge label="New" variant="sale" />}
+          {!offOnRight && offBadge}
         </div>
+        {offOnRight && <div className="pointer-events-none absolute right-2.5 top-2.5 flex">{offBadge}</div>}
 
         <button
           type="button"
@@ -68,7 +74,8 @@ export default function ProductCard({ product, onQuickView, priority = false, to
           disabled={isLoading}
           aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           aria-pressed={wishlisted}
-          className={`absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-lift transition-[transform,opacity] hover:scale-105 disabled:opacity-60 ${
+          // The heart moves below the discount when that sits in this corner.
+          className={`absolute right-2 ${offOnRight ? 'top-11' : 'top-2'} flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-lift transition-[transform,opacity] hover:scale-105 disabled:opacity-60 ${
             wishlisted ? '' : 'sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100'
           }`}
         >

@@ -18,7 +18,7 @@ const FEATURES = [
 
 export default function AuthLayout({ children }) {
   return (
-    <Layout mainClassName="bg-mist">
+    <Layout mainClassName="bg-mist" phoneBar="none">
       <div className="container-page flex justify-center py-8 sm:py-14">
         <div className="grid w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-lift ring-1 ring-ink/5 md:max-w-4xl md:grid-cols-[1fr_1.05fr] lg:max-w-5xl">
           <div className="relative hidden flex-col justify-between overflow-hidden bg-ink p-10 text-white md:flex lg:p-12">

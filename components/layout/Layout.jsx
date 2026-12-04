@@ -40,7 +40,7 @@ const SPACE = {
   tabsAndTotal: 'h-[calc(10.5rem+env(safe-area-inset-bottom))]',
 };
 
-/** `phoneBar`: what is fixed to the bottom on a phone: "tabs", "buy" (a product page) or "tabsAndTotal" (the bag). */
+/** `phoneBar`: what is fixed to the bottom on a phone: "tabs", "buy" (a product page), "tabsAndTotal" (the bag) or "none" (sign-in pages). */
 export default function Layout({ children, mainClassName = '', phoneBar = 'tabs' }) {
   useSmoothScroll();
 
@@ -53,12 +53,12 @@ export default function Layout({ children, mainClassName = '', phoneBar = 'tabs'
         Skip to content
       </a>
       <AnnouncementBar />
-      <Navbar tabBar={phoneBar !== 'buy'} />
+      <Navbar tabBar={phoneBar !== 'buy' && phoneBar !== 'none'} />
       <main id="main" tabIndex={-1} className={`flex-1 outline-none ${mainClassName}`}>
         {children}
       </main>
       <Footer />
-      <div aria-hidden="true" className={`shrink-0 bg-ink md:hidden ${SPACE[phoneBar]}`} />
+      {SPACE[phoneBar] ? <div aria-hidden="true" className={`shrink-0 bg-ink md:hidden ${SPACE[phoneBar]}`} /> : null}
       <PageScrollbar />
     </div>
   );

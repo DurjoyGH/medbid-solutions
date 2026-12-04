@@ -152,19 +152,24 @@
 }
 
 @layer components {
-  /* The sign-in card on a laptop: shrunk evenly on shorter screens so the whole card is seen at
-     once, under the header, without scrolling. Its look and proportions stay the same. */
-  @media (min-width: 1024px) and (max-height: 900px) {
+  /* The sign-in card on a laptop: as large as the screen's height allows (its tallest form, Sign
+     Up, is 675px at full size, and 140px goes to the header and spacing), so the whole card is seen
+     at once without scrolling. Its look and proportions stay the same. 10% larger only from 1280px
+     wide, where it still fits across. */
+  @media (min-width: 1280px) and (min-height: 885px) {
+    .auth-card-fit { zoom: 1.1; }
+  }
+  @media (min-width: 1024px) and (max-height: 819px) {
     .auth-card-fit { zoom: 0.92; }
   }
-  @media (min-width: 1024px) and (max-height: 800px) {
+  @media (min-width: 1024px) and (max-height: 769px) {
     .auth-card-fit { zoom: 0.84; }
   }
-  @media (min-width: 1024px) and (max-height: 720px) {
-    .auth-card-fit { zoom: 0.78; }
+  @media (min-width: 1024px) and (max-height: 714px) {
+    .auth-card-fit { zoom: 0.77; }
   }
-  @media (min-width: 1024px) and (max-height: 665px) {
-    .auth-card-fit { zoom: 0.73; }
+  @media (min-width: 1024px) and (max-height: 659px) {
+    .auth-card-fit { zoom: 0.72; }
   }
 
   /* Page container */

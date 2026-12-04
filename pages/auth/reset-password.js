@@ -1,4 +1,5 @@
 // pages/auth/reset-password.js
+import { KeyRound, Mail } from 'lucide-react';
 import Head from 'next/head';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
@@ -111,10 +112,11 @@ export default function ResetPasswordPage() {
         subtitle={`Enter the ${OTP_LENGTH}-digit code we sent to your email, then choose a new password.`}
       />
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-10 space-y-[22px]">
         <AuthInput
           label="Email"
           type="email"
+          icon={Mail}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email address"
@@ -125,6 +127,7 @@ export default function ResetPasswordPage() {
 
         <AuthInput
           label={`${OTP_LENGTH}-Digit Code`}
+          icon={KeyRound}
           type="text"
           value={code}
           onChange={(e) => setCode(e.target.value)}
@@ -154,13 +157,13 @@ export default function ResetPasswordPage() {
 
         <AuthButton loading={isSubmitting}>Reset Password</AuthButton>
 
-        <div className="mt-6 flex flex-col items-center gap-2 text-sm text-ink/65">
+        <div className="!mt-8 flex flex-col items-center gap-1 text-base text-ink/70">
           <p>Didn&apos;t receive the code?</p>
           <button
             type="button"
             disabled={resendTimer > 0 || isResending}
             onClick={handleResend}
-            className={`min-h-10 rounded-md px-2 font-semibold underline decoration-signal decoration-2 underline-offset-4 transition-colors ${
+            className={`min-h-10 rounded-md px-2 font-bold underline decoration-signal decoration-[3px] underline-offset-[7px] transition-colors ${
               resendTimer > 0 || isResending
                 ? 'cursor-not-allowed opacity-50'
                 : 'text-ink hover:text-ochre'

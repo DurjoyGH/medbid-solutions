@@ -3,6 +3,7 @@ import Head from 'next/head';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth/authOptions";
@@ -59,10 +60,11 @@ export default function ForgotPasswordPage() {
         subtitle={`Enter the email associated with your account and we'll send you a ${OTP_LENGTH}-digit code to reset your password.`}
       />
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-10 space-y-[22px]">
         <AuthInput
           label="Email"
           type="email"
+          icon={Mail}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email address"
@@ -71,10 +73,10 @@ export default function ForgotPasswordPage() {
 
         <AuthButton loading={isSubmitting}>Send Reset Code</AuthButton>
 
-        <div className="mt-6 flex items-center justify-center gap-2 text-sm text-ink/65">
+        <div className="!mt-10 flex items-center justify-center gap-2 text-[17px] text-ink/70">
           <p>
             Remembered your password?{' '}
-            <Link href="/auth/login" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 hover:text-ochre">
+            <Link href="/auth/login" className="font-bold text-ink underline decoration-signal decoration-[3px] underline-offset-[7px] hover:text-ochre">
               Sign In
             </Link>
           </p>

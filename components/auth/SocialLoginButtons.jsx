@@ -1,6 +1,7 @@
 // components/auth/SocialLoginButtons.jsx
 import { signIn } from 'next-auth/react';
 import GoogleIcon from './GoogleIcon';
+import Sparks from './Sparks';
 
 // NOTE (FR-001): These call the real NextAuth signIn() flow. They work once
 // GOOGLE_CLIENT_ID/SECRET and FACEBOOK_CLIENT_ID/SECRET are set in the
@@ -16,14 +17,17 @@ import GoogleIcon from './GoogleIcon';
 export default function SocialLoginButtons({ returnTo = '/account' }) {
   return (
     <div className="flex flex-col gap-3">
-      <button
-        type="button"
-        onClick={() => signIn('google', { callbackUrl: returnTo })}
-        className="btn btn-outline btn-lg btn-block"
-      >
-        <GoogleIcon />
-        Continue with Google
-      </button>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => signIn('google', { callbackUrl: returnTo })}
+          className="flex h-16 w-full items-center justify-center gap-3.5 rounded-xl border border-ink/15 bg-white text-[18px] font-bold text-ink shadow-[0_6px_18px_-8px_rgb(39_41_48/0.28)] transition-[border-color,box-shadow] hover:border-ink/40 hover:shadow-[0_10px_24px_-10px_rgb(39_41_48/0.35)]"
+        >
+          <GoogleIcon size={28} />
+          Continue with Google
+        </button>
+        <Sparks className="pointer-events-none absolute -right-2 -top-6 h-11 w-11" />
+      </div>
 
       {/* Facebook login button disabled for now */}
       {/*

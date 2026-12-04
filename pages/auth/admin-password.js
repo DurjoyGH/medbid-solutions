@@ -1,7 +1,7 @@
 // pages/auth/admin-password.js — reached from the emailed "set your password" link.
 import Head from 'next/head';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 import AuthLayout from '@/components/auth/AuthLayout';
@@ -11,7 +11,11 @@ import AuthButton from '@/components/auth/AuthButton';
 import { ADMIN_PASSWORD_MIN_LENGTH, PASSWORD_PATTERN } from '@/constants/auth';
 
 export default function AdminPasswordPage() {
-  const { query, isReady } = useRouter();
+  const { query, isReady: routerReady } = useRouter();
+  // The link is read only after the page has started in the browser, so the first render matches
+  // the page the server sent (which cannot see the link) and React does not report a mismatch.
+  const [isReady, setIsReady] = useState(false);
+  useEffect(() => setIsReady(routerReady), [routerReady]);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
@@ -52,15 +56,15 @@ export default function AdminPasswordPage() {
         />
 
         {status === 'done' ? (
-          <Link href="/auth/login" className="btn btn-primary btn-lg btn-block">Go to sign in</Link>
+          <Link href="/auth/login" className="btn btn-primary btn-block mt-10 h-14 rounded-[10px] text-[18px] font-bold">Go to sign in</Link>
         ) : isReady && !hasLink ? (
-          <p className="text-sm text-ink/70" role="alert">This link is incomplete. Open it again from your email, or ask for a new one.</p>
+          <p className="mt-8 text-base text-ink/70" role="alert">This link is incomplete. Open it again from your email, or ask for a new one.</p>
         ) : (
-          <form onSubmit={submit} className="space-y-5" noValidate>
+          <form onSubmit={submit} className="mt-10 space-y-[22px]" noValidate>
             <PasswordInput label="New password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             <PasswordInput label="Confirm password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
             {error && <p className="field-error" role="alert">{error}</p>}
-            <AuthButton type="submit" loading={status === 'saving'} disabled={!hasLink}>
+            <AuthButton type="submit" loading={status === 'saving'} disabled={!isReady || !hasLink}>
               {status === 'saving' ? 'Saving…' : 'Save password'}
             </AuthButton>
           </form>

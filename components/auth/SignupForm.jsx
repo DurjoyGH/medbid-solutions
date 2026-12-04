@@ -1,5 +1,6 @@
 // components/auth/SignupForm.jsx
 import Link from 'next/link';
+import { Mail, UserRound } from 'lucide-react';
 import AuthInput from './AuthInput';
 import PasswordInput from './PasswordInput';
 import AuthButton from './AuthButton';
@@ -8,7 +9,6 @@ import SocialLoginButtons from './SocialLoginButtons';
 import useAuthForm from '@/hooks/useAuthForm';
 import { authContent } from '@/data/auth/authContent';
 import {
-  AUTH_ROUTES,
   DEFAULT_COUNTRY_CODE,
   EMAIL_PATTERN,
   PHONE_PATTERN,
@@ -34,9 +34,15 @@ export default function SignupForm() {
   const onSubmit = handleSignupSubmit();
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
+    <div className="mt-10">
+      {/* The same order as Sign In: Google first, then the form. */}
+      <SocialLoginButtons />
+      <AuthDivider />
+
+    <form onSubmit={onSubmit} noValidate className="space-y-[22px]">
       <AuthInput
         label="Full Name"
+        icon={UserRound}
         placeholder="Enter your full name"
         autoComplete="name"
         error={errors.fullName?.message}
@@ -46,6 +52,7 @@ export default function SignupForm() {
       <AuthInput
         label="Email"
         type="email"
+        icon={Mail}
         placeholder="you@example.com"
         autoComplete="email"
         error={errors.email?.message}
@@ -105,19 +112,17 @@ export default function SignupForm() {
         })}
       />
 
-      <AuthButton loading={isSubmitting}>{content.submitLabel}</AuthButton>
-
-      <AuthDivider />
-      <SocialLoginButtons />
-
-      <div className="mt-6 flex items-center justify-center text-sm text-ink/65">
-        <p>
-          {content.switchPrompt}{' '}
-          <Link href={content.switchHref} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 hover:text-ochre">
-            {content.switchLabel}
-          </Link>
-        </p>
+      <div className="pt-2">
+        <AuthButton loading={isSubmitting}>{content.submitLabel}</AuthButton>
       </div>
     </form>
+
+      <p className="mt-10 text-center text-[17px] text-ink/70">
+        {content.switchPrompt}{' '}
+        <Link href={content.switchHref} className="font-bold text-ink underline decoration-signal decoration-[3px] underline-offset-[7px] hover:text-ochre">
+          {content.switchLabel}
+        </Link>
+      </p>
+    </div>
   );
 }

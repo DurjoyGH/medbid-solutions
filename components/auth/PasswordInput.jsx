@@ -1,6 +1,7 @@
-// components/auth/PasswordInput.jsx
+// components/auth/PasswordInput.jsx — a password box with a lock icon and a show/hide button.
 import { forwardRef, useId, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import { AUTH_FIELD, AUTH_ICON, AUTH_LABEL } from './fieldStyles';
 
 const PasswordInput = forwardRef(function PasswordInput({ label, placeholder, error, className = '', id, ...props }, ref) {
   const [visible, setVisible] = useState(false);
@@ -11,11 +12,12 @@ const PasswordInput = forwardRef(function PasswordInput({ label, placeholder, er
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={inputId} className="field-label">
+        <label htmlFor={inputId} className={AUTH_LABEL}>
           {label}
         </label>
       )}
       <div className="relative">
+        <LockKeyhole size={20} strokeWidth={1.75} aria-hidden="true" className={AUTH_ICON} />
         <input
           ref={ref}
           id={inputId}
@@ -23,7 +25,7 @@ const PasswordInput = forwardRef(function PasswordInput({ label, placeholder, er
           placeholder={placeholder}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`field pr-12 ${className}`}
+          className={`${AUTH_FIELD} pl-[62px] pr-14 ${className}`}
           {...props}
         />
         <button
@@ -31,9 +33,9 @@ const PasswordInput = forwardRef(function PasswordInput({ label, placeholder, er
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink/55 hover:text-ink"
+          className="absolute inset-y-0 right-0 flex w-14 items-center justify-center rounded-r-[10px] text-ink/55 hover:text-ink"
         >
-          {visible ? <EyeOff size={17} strokeWidth={1.75} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.75} aria-hidden="true" />}
+          {visible ? <EyeOff size={20} strokeWidth={1.75} aria-hidden="true" /> : <Eye size={20} strokeWidth={1.75} aria-hidden="true" />}
         </button>
       </div>
       {error && (

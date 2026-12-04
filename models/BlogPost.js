@@ -1,4 +1,5 @@
-// models/BlogPost.js
+// models/BlogPost.js — a blog post. A draft may be unfinished; what is needed to publish is
+// checked by lib/blog/schema.js (publishErrors).
 import mongoose from 'mongoose';
 
 const BlogPostSchema = new mongoose.Schema(
@@ -7,8 +8,8 @@ const BlogPostSchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     category: { type: String, required: true },
     author: { type: String, default: 'MedBid Solutions Team' },
-    coverImage: { type: String, required: true },
-    excerpt: { type: String, required: true },
+    coverImage: { type: String, default: '' },
+    excerpt: { type: String, default: '' },
     sections: [
       {
         title: { type: String, default: '' },
@@ -21,7 +22,7 @@ const BlogPostSchema = new mongoose.Schema(
     seoTitle: { type: String, default: '' },
     seoDescription: { type: String, default: '' },
     status: { type: String, enum: ['Draft', 'Published'], default: 'Draft' }, // FR-026's publish/unpublish
-    publishedAt: { type: Date, default: Date.now },
+    publishedAt: { type: Date, default: Date.now }, // a future date means "scheduled"
   },
   { timestamps: true }
 );

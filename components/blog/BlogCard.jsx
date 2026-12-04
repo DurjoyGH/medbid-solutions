@@ -1,7 +1,7 @@
-// components/blog/BlogCard.jsx — shared by the homepage blog row and /read-into.
+// components/blog/BlogCard.jsx — shared by the homepage blog row and the blog pages.
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatDate } from '@/utils/format';
+import { formatDay } from '@/utils/format';
 
 function CoverFallback({ title, category }) {
   return (
@@ -15,9 +15,8 @@ function CoverFallback({ title, category }) {
 }
 
 export default function BlogCard({ post, compact = false }) {
-  const date = formatDate(post.publishedAt);
-  const href = post.href || `/read-into/${post.slug}`;
-  const image = post.coverImage || post.image;
+  const href = `/blog/${post.slug}`;
+  const image = post.coverImage;
 
   return (
     <article className="group relative flex h-full flex-col">
@@ -38,12 +37,12 @@ export default function BlogCard({ post, compact = false }) {
 
       <div className="mt-4 flex flex-1 flex-col">
         <p className="text-[13px] text-ink/55">
-          {date}
+          {formatDay(post.publishedDay)}
           {!compact && post.author ? <span> · {post.author}</span> : null}
         </p>
         <h3 className={`mt-1.5 font-display font-extrabold leading-snug tracking-tight text-ink ${compact ? 'line-clamp-2 text-[17px]' : 'text-xl'}`}>
           <Link href={href} className="after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">
-            {post.title || 'Coming Soon'}
+            {post.title}
           </Link>
         </h3>
         {!compact && post.excerpt ? <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/65">{post.excerpt}</p> : null}

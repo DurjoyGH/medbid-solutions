@@ -14,7 +14,7 @@ export const footerColumns = [
     title: 'Company',
     links: [
       { label: 'About Us', href: '/about' },
-      { label: 'Blog', href: '/read-into' },
+      { label: 'Blog', href: '/blog' },
       { label: 'Contact Us', href: '/contact' },
     ],
   },

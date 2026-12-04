@@ -65,7 +65,7 @@ const menuGroups = [
     group: "Content & Marketing",
     items: [
       { name: "Homepage & Banners", icon: ImageIcon, path: "/admin/homepage" },
-      { name: "Blog", icon: BookOpen, path: "/admin/read-into" },
+      { name: "Blog", icon: BookOpen, path: "/admin/blog" },
       { name: "Policies & FAQs", icon: FileText, path: "/admin/policies" },
       { name: "Contact Inquiries", icon: Mail, path: "/admin/contact" },
     ],

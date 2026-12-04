@@ -15,7 +15,7 @@ const PATH_TO_PERMISSION = {
   '/admin/customers': 'Customers',
   '/admin/discounts': 'Coupons & Discounts',
   '/admin/homepage': 'Homepage & Banners',
-  '/admin/read-into': 'Blog',
+  '/admin/blog': 'Blog',
   '/admin/policies': 'Policies & FAQs',
   '/admin/size-guides': 'Size Guide Templates',
   '/admin/accounts': 'Admin Accounts & Roles',

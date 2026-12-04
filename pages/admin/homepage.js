@@ -104,7 +104,7 @@ function automaticContent(section, { preview }) {
   }
   if (section === 'articles') {
     return (
-      <Showing title="Showing now" count={preview.articles.length} how="These are the articles built into the website. Posts written in the Blog screen do not appear on the website yet.">
+      <Showing title="Showing now" count={preview.articles.length} how="The four newest published posts, written in the Blog screen.">
         <Names items={preview.articles} empty="No articles." />
       </Showing>
     );

@@ -2,12 +2,13 @@ import dbConnect from '@/lib/dbConnect';
 import Product from '@/models/Product';
 import Category from '@/models/Category';
 import BlogPost from '@/models/BlogPost';
+import { visible } from '@/lib/blog/server';
 
 const SITE_URL = 'https://medbidsolutions.com';
 
 function generateSiteMap(products, categories, blogPosts) {
   const staticPages = [
-    '', 'shop', 'read-into', 'faqs', 'contact', 'shipping',
+    '', 'shop', 'blog', 'faqs', 'contact', 'shipping',
     'size-guide', 'returns', 'privacy-policy', 'terms-of-service'
   ];
 
@@ -41,7 +42,7 @@ function generateSiteMap(products, categories, blogPosts) {
   ${blogPosts
     .map((b) => `
     <url>
-      <loc>${SITE_URL}/read-into/${b.slug}</loc>
+      <loc>${SITE_URL}/blog/${b.slug}</loc>
       <changefreq>monthly</changefreq>
       <priority>0.5</priority>
     </url>`)
@@ -54,7 +55,7 @@ export async function getServerSideProps({ res }) {
 
   const products = await Product.find({ status: 'Active' }, 'slug updatedAt').lean();
   const categories = await Category.find({ isActive: true }, 'slug').lean();
-  const blogPosts = await BlogPost.find({ status: 'Published' }, 'slug').lean();
+  const blogPosts = await BlogPost.find(visible(), 'slug').lean();
 
   const sitemap = generateSiteMap(products, categories, blogPosts);
 

@@ -8,7 +8,7 @@ import ReadyToWearSection from '@/components/home/ReadyToWear/ReadyToWearSection
 import BestSellersSection from '@/components/home/BestSellers/BestSellersSection';
 import NewArrivalsSection from '@/components/home/NewArrivals/NewArrivalsSection';
 import BrandsSection from '@/components/home/Brands/BrandsSection';
-import ReadIntoSection from '@/components/home/ReadInto/ReadIntoSection';
+import BlogSection from '@/components/home/Blog/BlogSection';
 import { readHomeContent } from '@/lib/home/content';
 import { getHomeData } from '@/lib/home/data';
 
@@ -77,7 +77,7 @@ export default function Home({ content, data }) {
         {content.brands.show ? <BrandsSection heading={content.brands} brands={data.brands} /> : null}
         {content.trustBadges.show ? <TrustBadgesSection data={content.trustBadges.items} /> : null}
         {content.deals.show ? <ReadyToWearSection data={content.deals} /> : null}
-        {content.articles.show ? <ReadIntoSection heading={content.articles} posts={data.articles} /> : null}
+        {content.articles.show ? <BlogSection heading={content.articles} posts={data.articles} /> : null}
       </Layout>
     </>
   );

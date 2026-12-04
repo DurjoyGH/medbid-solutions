@@ -11,4 +11,9 @@ export const startOfDay = (value) => new Date(`${dayOf(value)}T00:00:00.000${OFF
 export const endOfDay = (value) => new Date(`${dayOf(value)}T23:59:59.999${OFFSET}`);
 
 /** Whether text is a real calendar day written "YYYY-MM-DD". */
-export const isDay = (text) => typeof text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(text) && new Date(`${text}T00:00:00Z`).toISOString().startsWith(text);
+export const isDay = (text) => {
+  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const date = new Date(`${text}T00:00:00Z`);
+  // "2026-13-45" is not a date at all, and "2026-02-30" rolls over to March.
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+};

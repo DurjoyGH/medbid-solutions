@@ -37,7 +37,7 @@ const PAGES = {
   '/returns': ReturnsSkeleton,
   '/privacy-policy': LegalSkeleton,
   '/terms-of-service': LegalSkeleton,
-  '/read-into': BlogListSkeleton,
+  '/blog': BlogListSkeleton,
   '/size-guide': SizeGuideSkeleton,
 };
 
@@ -49,7 +49,7 @@ function skeletonFor(url) {
   if (path.startsWith('/bag') || path.startsWith('/wishlist')) return BagSkeleton;
   if (path.startsWith('/checkout')) return hasCheckoutAccess() ? CheckoutSkeleton : null;
   if (path.startsWith('/account')) return AccountSkeleton;
-  if (path.startsWith('/read-into/')) return ArticleSkeleton;
+  if (path.startsWith('/blog/')) return ArticleSkeleton;
   // Anything else (order tracking included) shows only the progress bar: a loader
   // of the wrong shape is worse than none.
   return PAGES[path] || null;

@@ -21,6 +21,14 @@ const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
+  // The blog used to live at /read-into: old links and search results still arrive.
+  async redirects() {
+    return [
+      { source: '/read-into', destination: '/blog', permanent: true },
+      { source: '/read-into/:slug', destination: '/blog/:slug', permanent: true },
+      { source: '/admin/read-into', destination: '/admin/blog', permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

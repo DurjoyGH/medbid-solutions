@@ -29,12 +29,12 @@ export default function LoginForm() {
   const onSubmit = handleLoginSubmit();
 
   return (
-    <div className="mt-[46px]">
+    <div className="mt-6">
       {/* Google first, as the quickest way in; then the email form. */}
       <SocialLoginButtons returnTo={returnTo} />
       <AuthDivider />
 
-      <form onSubmit={onSubmit} noValidate className="space-y-[25px]">
+      <form onSubmit={onSubmit} noValidate className="space-y-[18px]">
         <AuthInput
           label="Email"
           type="email"
@@ -56,8 +56,8 @@ export default function LoginForm() {
             error={errors.password?.message}
             {...register('password', { required: 'Password is required' })}
           />
-          <div className="mt-[21px] flex justify-end">
-            <Link href="/auth/forgot-password" className="rounded-sm text-base font-bold text-ink/60 underline-offset-4 transition-colors hover:text-ink hover:underline">
+          <div className="mt-2.5 flex justify-end">
+            <Link href="/auth/forgot-password" className="rounded-sm text-sm font-bold text-ink/60 underline-offset-4 transition-colors hover:text-ink hover:underline">
               Forgot Password?
             </Link>
           </div>
@@ -66,7 +66,7 @@ export default function LoginForm() {
         <AuthButton loading={isSubmitting}>{content.submitLabel}</AuthButton>
       </form>
 
-      <p className="mt-[38px] text-center text-[17px] text-ink/70">
+      <p className="mt-6 text-center text-[15px] text-ink/70">
         {content.switchPrompt}{' '}
         <Link href={content.switchHref} className="font-bold text-ink underline decoration-signal decoration-[3px] underline-offset-[7px] hover:text-ochre">
           {content.switchLabel}

@@ -60,7 +60,7 @@ export default function ForgotPasswordPage() {
         subtitle={`Enter the email associated with your account and we'll send you a ${OTP_LENGTH}-digit code to reset your password.`}
       />
 
-      <form onSubmit={handleSubmit} className="mt-10 space-y-[22px]">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-[16px]">
         <AuthInput
           label="Email"
           type="email"
@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
 
         <AuthButton loading={isSubmitting}>Send Reset Code</AuthButton>
 
-        <div className="!mt-10 flex items-center justify-center gap-2 text-[17px] text-ink/70">
+        <div className="!mt-6 flex items-center justify-center gap-2 text-[15px] text-ink/70">
           <p>
             Remembered your password?{' '}
             <Link href="/auth/login" className="font-bold text-ink underline decoration-signal decoration-[3px] underline-offset-[7px] hover:text-ochre">

@@ -15,9 +15,9 @@ const AuthInput = forwardRef(function AuthInput({ label, type = 'text', placehol
         </label>
       )}
       <div className="relative flex">
-        {Icon && !prefix ? <Icon size={20} strokeWidth={1.75} aria-hidden="true" className={AUTH_ICON} /> : null}
+        {Icon && !prefix ? <Icon size={18} strokeWidth={1.75} aria-hidden="true" className={AUTH_ICON} /> : null}
         {prefix && (
-          <span className="tabular flex shrink-0 items-center rounded-l-[10px] border border-r-0 border-ink/15 bg-mist px-4 text-base font-semibold text-ink/70">{prefix}</span>
+          <span className="tabular flex shrink-0 items-center rounded-l-[10px] border border-r-0 border-ink/15 bg-mist px-3.5 text-[15px] font-semibold text-ink/70">{prefix}</span>
         )}
         <input
           ref={ref}
@@ -27,7 +27,7 @@ const AuthInput = forwardRef(function AuthInput({ label, type = 'text', placehol
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
           spellCheck={type === 'email' ? false : undefined}
-          className={`${AUTH_FIELD} ${Icon && !prefix ? 'pl-[62px]' : 'pl-4'} pr-4 ${prefix ? 'rounded-l-none' : ''} ${className}`}
+          className={`${AUTH_FIELD} ${Icon && !prefix ? 'pl-12' : 'pl-4'} pr-4 ${prefix ? 'rounded-l-none' : ''} ${className}`}
           {...props}
         />
       </div>

@@ -56,11 +56,11 @@ export default function AdminPasswordPage() {
         />
 
         {status === 'done' ? (
-          <Link href="/auth/login" className="btn btn-primary btn-block mt-10 h-14 rounded-[10px] text-[18px] font-bold">Go to sign in</Link>
+          <Link href="/auth/login" className="btn btn-primary btn-block mt-6 h-12 rounded-[10px] text-base font-bold">Go to sign in</Link>
         ) : isReady && !hasLink ? (
-          <p className="mt-8 text-base text-ink/70" role="alert">This link is incomplete. Open it again from your email, or ask for a new one.</p>
+          <p className="mt-6 text-[15px] text-ink/70" role="alert">This link is incomplete. Open it again from your email, or ask for a new one.</p>
         ) : (
-          <form onSubmit={submit} className="mt-10 space-y-[22px]" noValidate>
+          <form onSubmit={submit} className="mt-6 space-y-[16px]" noValidate>
             <PasswordInput label="New password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             <PasswordInput label="Confirm password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
             {error && <p className="field-error" role="alert">{error}</p>}

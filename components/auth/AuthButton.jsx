@@ -7,7 +7,7 @@ export default function AuthButton({ children, type = 'submit', loading = false,
       onClick={onClick}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`btn btn-primary btn-block h-14 rounded-[10px] text-[18px] font-bold ${className}`}
+      className={`btn btn-primary btn-block h-12 rounded-[10px] text-base font-bold ${className}`}
     >
       {loading && <Spinner size={16} />}
       {children}

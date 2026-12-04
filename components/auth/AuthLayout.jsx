@@ -33,42 +33,42 @@ function PageCorners() {
 
 function WelcomePanel() {
   return (
-    <div className="relative isolate hidden min-w-0 flex-col overflow-hidden bg-ink px-12 pb-[92px] pt-[54px] text-white lg:flex xl:px-[60px]">
+    <div className="relative isolate hidden min-w-0 flex-col overflow-hidden bg-ink px-10 pb-[68px] pt-9 text-white lg:flex xl:px-[46px]">
       {/* A lighter sweep across the top right corner, and a yellow wave at the bottom left. */}
       <svg aria-hidden="true" viewBox="0 0 400 320" preserveAspectRatio="none" className="pointer-events-none absolute -right-px -top-px -z-10 h-[27%] w-[30%]">
         <path d="M150 0 H400 V320 C 360 250, 330 170, 290 110 C 255 58, 210 22, 150 0 Z" fill="#ffffff" fillOpacity="0.045" />
       </svg>
-      <svg aria-hidden="true" viewBox="0 0 320 70" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-px -left-px -z-10 h-[62px] w-[47%]">
+      <svg aria-hidden="true" viewBox="0 0 320 70" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-px -left-px -z-10 h-[46px] w-[47%]">
         <path d="M0 0 C 70 2, 150 18, 215 40 C 260 55, 295 64, 320 70 H0 Z" className="fill-signal" />
       </svg>
 
-      <Link href="/" aria-label="MedBid Solutions home" className="-ml-2 inline-flex w-fit rounded-md">
-        <Image src="/medbidsolutions.png" alt="MedBid Solutions" width={210} height={52} className="h-[52px] w-auto" priority />
+      <Link href="/" aria-label="MedBid Solutions home" className="-ml-1.5 inline-flex w-fit rounded-md">
+        <Image src="/medbidsolutions.png" alt="MedBid Solutions" width={162} height={40} className="h-10 w-auto" priority />
       </Link>
 
-      <p className="heading-display mt-9 max-w-[30rem] text-[clamp(2.25rem,3.6vw,3.2rem)] leading-[1.12] text-white">
+      <p className="heading-display mt-6 max-w-[24rem] text-[clamp(1.875rem,2.75vw,2.5rem)] leading-[1.12] text-white">
         Online Shopping in Bangladesh, All in{' '}
         <span className="relative inline-block whitespace-nowrap text-signal">
           One Place.
-          <svg aria-hidden="true" viewBox="0 0 240 12" preserveAspectRatio="none" className="absolute -bottom-3 left-0.5 h-3 w-[96%]">
+          <svg aria-hidden="true" viewBox="0 0 240 12" preserveAspectRatio="none" className="absolute -bottom-2.5 left-0.5 h-2.5 w-[96%]">
             <path d="M2 9 C 70 2, 160 1, 238 6" className="stroke-signal" strokeWidth="4" strokeLinecap="round" fill="none" />
           </svg>
         </span>
       </p>
-      <p className="mt-10 text-[18.5px] text-white/85">Buy everything — pay Cash on Delivery</p>
+      <p className="mt-7 text-[15px] text-white/85">Buy everything — pay Cash on Delivery</p>
 
-      <ul className="mt-[58px] space-y-[19.5px]">
+      <ul className="mt-9 space-y-3.5">
         {TRUST_POINTS.map(({ icon: Icon, label, sub }) => (
-          <li key={label} className="flex items-center gap-3.5 text-[18.5px]">
-            <Icon size={30} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-signal" />
+          <li key={label} className="flex items-center gap-3 text-[15px]">
+            <Icon size={24} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-signal" />
             <span className="font-bold">{label}</span>
             <span className="text-white/80">{sub}</span>
           </li>
         ))}
       </ul>
 
-      <Link href="/shop" className="btn btn-signal mt-[54px] h-14 w-fit rounded-xl px-[22px] text-[17.5px] font-bold">
-        Browse Marketplace <ArrowRight size={20} strokeWidth={2.25} aria-hidden="true" />
+      <Link href="/shop" className="btn btn-signal mt-9 h-12 w-fit rounded-[10px] px-5 text-[15px] font-bold">
+        Browse Marketplace <ArrowRight size={17} strokeWidth={2.25} aria-hidden="true" />
       </Link>
 
       {/* Shown from "xl" up, where the panel is wide enough to keep it clear of the text and button. */}
@@ -78,8 +78,8 @@ function WelcomePanel() {
         aria-hidden="true"
         width={640}
         height={732}
-        sizes="300px"
-        className="pointer-events-none absolute bottom-[52px] right-[22px] -z-10 hidden h-auto w-[clamp(200px,42%,290px)] select-none xl:block"
+        sizes="240px"
+        className="pointer-events-none absolute bottom-10 right-[18px] -z-10 hidden h-auto w-[clamp(170px,40%,230px)] select-none xl:block"
       />
     </div>
   );
@@ -89,10 +89,10 @@ export default function AuthLayout({ children }) {
   return (
     <Layout mainClassName="relative bg-[#f7f7f8]" phoneBar="none">
       <PageCorners />
-      <div className="container-page relative flex justify-center py-8 sm:py-14 lg:py-[62px]">
-        <div style={cardFont} className={`${poppins.className} grid w-full max-w-[560px] overflow-hidden rounded-[28px] bg-white shadow-[0_30px_70px_-30px_rgb(39_41_48/0.35)] ring-1 ring-ink/[0.06] lg:max-w-[1288px] lg:grid-cols-2`}>
+      <div className="container-page relative flex justify-center py-6 sm:py-10 lg:py-5">
+        <div style={cardFont} className={`${poppins.className} auth-card-fit grid w-full max-w-[520px] overflow-hidden rounded-[24px] bg-white shadow-[0_30px_70px_-30px_rgb(39_41_48/0.35)] ring-1 ring-ink/[0.06] lg:max-w-[1080px] lg:grid-cols-2`}>
           <WelcomePanel />
-          <div className="flex min-w-0 flex-col justify-center px-6 py-9 sm:px-12 sm:py-12 lg:pb-[51px] lg:pl-[62px] lg:pr-[55px] lg:pt-[32px]">{children}</div>
+          <div className="flex min-w-0 flex-col justify-center px-6 py-8 sm:px-10 sm:py-10 lg:pb-8 lg:pl-12 lg:pr-11 lg:pt-7">{children}</div>
         </div>
       </div>
     </Layout>

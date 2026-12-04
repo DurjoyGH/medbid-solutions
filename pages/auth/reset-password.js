@@ -112,7 +112,7 @@ export default function ResetPasswordPage() {
         subtitle={`Enter the ${OTP_LENGTH}-digit code we sent to your email, then choose a new password.`}
       />
 
-      <form onSubmit={handleSubmit} className="mt-10 space-y-[22px]">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-[16px]">
         <AuthInput
           label="Email"
           type="email"
@@ -139,9 +139,10 @@ export default function ResetPasswordPage() {
           required
         />
 
+        <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
         <PasswordInput
           label="New Password"
-          placeholder="Create a new password"
+          placeholder="New password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -149,15 +150,16 @@ export default function ResetPasswordPage() {
 
         <PasswordInput
           label="Confirm New Password"
-          placeholder="Re-enter your new password"
+          placeholder="Type it again"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
+        </div>
 
         <AuthButton loading={isSubmitting}>Reset Password</AuthButton>
 
-        <div className="!mt-8 flex flex-col items-center gap-1 text-base text-ink/70">
+        <div className="!mt-5 flex flex-col items-center gap-0.5 text-[15px] text-ink/70">
           <p>Didn&apos;t receive the code?</p>
           <button
             type="button"

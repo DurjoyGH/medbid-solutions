@@ -34,12 +34,12 @@ export default function SignupForm() {
   const onSubmit = handleSignupSubmit();
 
   return (
-    <div className="mt-10">
+    <div className="mt-6">
       {/* The same order as Sign In: Google first, then the form. */}
       <SocialLoginButtons />
       <AuthDivider />
 
-    <form onSubmit={onSubmit} noValidate className="space-y-[22px]">
+    <form onSubmit={onSubmit} noValidate className="space-y-[16px]">
       <AuthInput
         label="Full Name"
         icon={UserRound}
@@ -49,6 +49,8 @@ export default function SignupForm() {
         {...register('fullName', { required: 'Full name is required' })}
       />
 
+      {/* Two to a row from "sm" up, so the form stays short. */}
+      <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
       <AuthInput
         label="Email"
         type="email"
@@ -83,9 +85,12 @@ export default function SignupForm() {
         })}
       />
 
+      </div>
+
+      <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
       <PasswordInput
         label="Password"
-        placeholder="Create a password"
+        placeholder="New password"
         autoComplete="new-password"
         error={errors.password?.message}
         {...register('password', {
@@ -103,7 +108,7 @@ export default function SignupForm() {
 
       <PasswordInput
         label="Confirm Password"
-        placeholder="Re-enter your password"
+        placeholder="Type it again"
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
         {...register('confirmPassword', {
@@ -111,13 +116,14 @@ export default function SignupForm() {
           validate: (value) => value === watch('password') || 'Passwords do not match',
         })}
       />
+      </div>
 
-      <div className="pt-2">
+      <div className="pt-1">
         <AuthButton loading={isSubmitting}>{content.submitLabel}</AuthButton>
       </div>
     </form>
 
-      <p className="mt-10 text-center text-[17px] text-ink/70">
+      <p className="mt-6 text-center text-[15px] text-ink/70">
         {content.switchPrompt}{' '}
         <Link href={content.switchHref} className="font-bold text-ink underline decoration-signal decoration-[3px] underline-offset-[7px] hover:text-ochre">
           {content.switchLabel}

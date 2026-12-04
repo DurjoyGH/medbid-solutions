@@ -17,7 +17,7 @@ const PasswordInput = forwardRef(function PasswordInput({ label, placeholder, er
         </label>
       )}
       <div className="relative">
-        <LockKeyhole size={20} strokeWidth={1.75} aria-hidden="true" className={AUTH_ICON} />
+        <LockKeyhole size={18} strokeWidth={1.75} aria-hidden="true" className={AUTH_ICON} />
         <input
           ref={ref}
           id={inputId}
@@ -25,7 +25,7 @@ const PasswordInput = forwardRef(function PasswordInput({ label, placeholder, er
           placeholder={placeholder}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`${AUTH_FIELD} pl-[62px] pr-14 ${className}`}
+          className={`${AUTH_FIELD} pl-12 pr-14 ${className}`}
           {...props}
         />
         <button
@@ -35,7 +35,7 @@ const PasswordInput = forwardRef(function PasswordInput({ label, placeholder, er
           aria-pressed={visible}
           className="absolute inset-y-0 right-0 flex w-14 items-center justify-center rounded-r-[10px] text-ink/55 hover:text-ink"
         >
-          {visible ? <EyeOff size={20} strokeWidth={1.75} aria-hidden="true" /> : <Eye size={20} strokeWidth={1.75} aria-hidden="true" />}
+          {visible ? <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" /> : <Eye size={18} strokeWidth={1.75} aria-hidden="true" />}
         </button>
       </div>
       {error && (

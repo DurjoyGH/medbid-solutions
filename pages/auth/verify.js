@@ -109,7 +109,7 @@ export default function VerifyPage() {
     <AuthLayout>
       <AuthHeader eyebrow="Verification" title="Verify Email" subtitle={`Enter the ${OTP_LENGTH}-digit code sent to your email to verify your account.`} />
       
-      <form onSubmit={handleSubmit} className="mt-10 space-y-[22px]">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-[16px]">
         <AuthInput
           label="Email"
           type="email"
@@ -138,7 +138,7 @@ export default function VerifyPage() {
 
         <AuthButton loading={isSubmitting}>Verify Email</AuthButton>
 
-        <div className="!mt-8 flex flex-col items-center gap-1 text-base text-ink/70">
+        <div className="!mt-5 flex flex-col items-center gap-0.5 text-[15px] text-ink/70">
           <p>Didn't receive the code?</p>
           <button
             type="button"

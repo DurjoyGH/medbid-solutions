@@ -21,12 +21,12 @@ export default function SocialLoginButtons({ returnTo = '/account' }) {
         <button
           type="button"
           onClick={() => signIn('google', { callbackUrl: returnTo })}
-          className="flex h-16 w-full items-center justify-center gap-3.5 rounded-xl border border-ink/15 bg-white text-[18px] font-bold text-ink shadow-[0_6px_18px_-8px_rgb(39_41_48/0.28)] transition-[border-color,box-shadow] hover:border-ink/40 hover:shadow-[0_10px_24px_-10px_rgb(39_41_48/0.35)]"
+          className="flex h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-ink/15 bg-white text-base font-bold text-ink shadow-[0_6px_18px_-8px_rgb(39_41_48/0.28)] transition-[border-color,box-shadow] hover:border-ink/40 hover:shadow-[0_10px_24px_-10px_rgb(39_41_48/0.35)]"
         >
-          <GoogleIcon size={28} />
+          <GoogleIcon size={22} />
           Continue with Google
         </button>
-        <Sparks className="pointer-events-none absolute -right-2 -top-6 h-11 w-11" />
+        <Sparks className="pointer-events-none absolute -right-2 -top-5 h-9 w-9" />
       </div>
 
       {/* Facebook login button disabled for now */}

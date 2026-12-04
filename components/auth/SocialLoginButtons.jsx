@@ -26,7 +26,8 @@ export default function SocialLoginButtons({ returnTo = '/account' }) {
           <GoogleIcon size={22} />
           Continue with Google
         </button>
-        <Sparks className="pointer-events-none absolute -right-2 -top-5 h-9 w-9" />
+        {/* The corner of the button (12px round) meets the sparks' anchor point. */}
+        <Sparks className="pointer-events-none absolute -right-4 -top-6 h-10 w-[52px]" />
       </div>
 
       {/* Facebook login button disabled for now */}

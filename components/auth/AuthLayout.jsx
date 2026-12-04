@@ -16,16 +16,19 @@ const TRUST_POINTS = [
   { icon: RotateCcw, label: '7-day', sub: 'Easy returns' },
 ];
 
-/** The soft yellow shapes in two corners of the page. */
+/**
+ * The yellow shapes in two corners of the page, traced from the design (drawn at 1728px wide):
+ * a wave from the top left, and a pale and a strong layer rising from the bottom right.
+ */
 function PageCorners() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <svg viewBox="0 0 200 120" preserveAspectRatio="none" className="absolute left-0 top-0 h-20 w-32 sm:h-[120px] sm:w-[200px]">
-        <path d="M0 0 H200 C 160 30, 120 50, 70 78 C 40 95, 18 108, 0 120 Z" className="fill-signal" />
+      <svg viewBox="0 0 197 117" preserveAspectRatio="none" className="absolute left-0 top-0 aspect-[197/117] w-[clamp(110px,11.4vw,197px)]">
+        <path d="M0 0 H197 C 175 30, 140 45, 100 62 C 60 79, 25 95, 0 117 Z" fill="#ffce02" />
       </svg>
-      <svg viewBox="0 0 320 180" preserveAspectRatio="none" className="absolute bottom-0 right-0 h-28 w-44 sm:h-[180px] sm:w-[320px]">
-        <path d="M320 0 V180 H0 C 70 160, 140 130, 205 85 C 250 52, 285 22, 320 0 Z" className="fill-signal" />
-        <path d="M320 34 V180 H70 C 140 165, 205 135, 255 95 C 285 70, 305 52, 320 34 Z" className="fill-signal-hover" opacity="0.55" />
+      <svg viewBox="0 0 310 177" preserveAspectRatio="none" className="absolute bottom-0 right-0 aspect-[310/177] w-[clamp(170px,17.9vw,310px)]">
+        <path d="M0 177 C 40 168, 110 150, 150 116 C 200 60, 250 15, 310 0 V177 Z" fill="#fee67e" />
+        <path d="M87 177 C 115 160, 140 135, 166 102 C 200 60, 250 15, 310 0 V177 Z" fill="#fece03" />
       </svg>
     </div>
   );
@@ -87,13 +90,17 @@ function WelcomePanel() {
 
 export default function AuthLayout({ children }) {
   return (
-    <Layout mainClassName="relative bg-[#f7f7f8]" phoneBar="none">
+    // The sign-in area fills the screen under the header (36px notice bar + 64px header), so the
+    // page below only starts after a scroll; the corner shapes sit in the corners of the screen.
+    <Layout mainClassName="bg-[#f8f8fa]" phoneBar="none">
+      <div className="relative flex min-h-[calc(100svh-100px)] items-center">
       <PageCorners />
       <div className="container-page relative flex justify-center py-6 sm:py-10 lg:py-5">
         <div style={cardFont} className={`${poppins.className} auth-card-fit grid w-full max-w-[520px] overflow-hidden rounded-[24px] bg-white shadow-[0_30px_70px_-30px_rgb(39_41_48/0.35)] ring-1 ring-ink/[0.06] lg:max-w-[1080px] lg:grid-cols-2`}>
           <WelcomePanel />
           <div className="flex min-w-0 flex-col justify-center px-6 py-8 sm:px-10 sm:py-10 lg:pb-8 lg:pl-12 lg:pr-11 lg:pt-7">{children}</div>
         </div>
+      </div>
       </div>
     </Layout>
   );

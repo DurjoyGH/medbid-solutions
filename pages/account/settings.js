@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { signIn, useSession } from 'next-auth/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import AccountLayout from '@/components/account/AccountLayout';
@@ -45,6 +45,11 @@ export default function SettingsPage() {
         currentPassword: pwForm.current,
         newPassword: pwForm.next,
       });
+      // A password change ends every session made with the old password, this one
+      // included, so this browser signs in again with the new one and stays signed in.
+      if (session?.user?.email) {
+        await signIn('credentials', { email: session.user.email, password: pwForm.next, redirect: false }).catch(() => {});
+      }
       toast.success('Password changed successfully.');
       setPwForm({ current: '', next: '', confirm: '' });
     } catch (err) {

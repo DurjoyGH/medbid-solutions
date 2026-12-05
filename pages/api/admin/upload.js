@@ -19,7 +19,8 @@ export default async function handler(req, res) {
   const form = formidable({
     multiples: true,
     maxFileSize: 8 * 1024 * 1024,
-    filter: ({ mimetype }) => mimetype && mimetype.startsWith("image/"),
+    // No SVG: an SVG file can carry script, as the customer photo upload also refuses.
+    filter: ({ mimetype }) => Boolean(mimetype?.startsWith("image/") && !mimetype.includes("svg")),
   });
 
   form.parse(req, async (err, fields, files) => {

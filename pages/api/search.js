@@ -35,6 +35,7 @@ export default async function handler(req, res) {
     })
       .populate('category', 'name slug')
       .populate('rootCategory', 'name slug')
+      .limit(50) // a search box needs the best few, not the whole catalogue
       .lean();
 
     res.status(200).json(products);

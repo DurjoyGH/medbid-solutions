@@ -8,12 +8,13 @@
 // Replaces pages/api/dev/clear-pathao-token.js (which had no auth at all - delete that file).
 
 import dbConnect from '@/lib/dbConnect';
+import { hasCronSecret } from '@/lib/security/cronSecret';
 import PathaoToken from '@/models/PathaoToken';
 import { PathaoCity, PathaoZone, PathaoArea } from '@/models/PathaoLocation';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  if (!process.env.CRON_SECRET || req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!hasCronSecret(req)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

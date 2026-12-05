@@ -1,5 +1,6 @@
 // pages/api/cron/sync-pathao-locations.js
 import dbConnect from "@/lib/dbConnect";
+import { hasCronSecret } from "@/lib/security/cronSecret";
 import { pathaoFetch, fetchPathaoCities } from "@/lib/pathao";
 import { PathaoCity, PathaoZone, PathaoArea } from "@/models/PathaoLocation";
 
@@ -25,7 +26,7 @@ async function pathaoFetchWithRetry(path, maxRetries = 3) {
 }
 
 export default async function handler(req, res) {
-  if (!process.env.CRON_SECRET || req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!hasCronSecret(req)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
